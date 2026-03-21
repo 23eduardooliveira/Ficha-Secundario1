@@ -56,13 +56,15 @@ const MAPA_STATUS_ATRIBUTO = {
 // --- CORES & LISTAS ---
 const CORES_TEXTO_RARIDADE = { 
     'Comum': '#555555', 'Incomum': '#2e8b57', 'Raro': '#00008b', 
-    'Raríssima': '#800080', 'Rarissima': '#800080', 
+    'Raríssima': '#800080', 'Rarissima': '#800080', 'Rarissimo': '#800080',
     'Épico': '#b8860b', 'Epico': '#b8860b', 
     'Lendário': '#8b0000', 'Lendario': '#8b0000', 
     'Mítico': '#008080', 'Mitico': '#008080' 
 };
 
-const CUSTO_RARIDADE = { 'Comum': 1, 'Incomum': 3, 'Raro': 6, 'Épico': 14, 'Lendário': 18, 'Mítico': 22 };
+const CUSTO_RARIDADE = { 
+    'Comum': 1, 'Incomum': 3, 'Raro': 6, 'Rarissimo': 10, 'Epico': 14, 'Lendario': 14, 'Mitico': 14 
+};
 const CUSTO_BASE_SKILL_ATIVA = { 'Comum': 10, 'Incomum': 15, 'Raro': 20, 'Rarissima': 25, 'Epico': 30, 'Lendario': 35, 'Mitico': 40 };
 
 // LISTA DE MODIFICADORES
@@ -695,3 +697,60 @@ function mostrarPreview(src) { const imgPreview = document.getElementById('modal
 function finalizarBotao(btn, texto) { btn.innerText = texto; btn.disabled = false; }
 function atualizarGrafico() { const ctx = document.getElementById('graficoAtributos'); if (!ctx) return; const dados = [ getAttrValue("Forca"), getAttrValue("Destreza"), getAttrValue("Agilidade"), getAttrValue("Resistencia"), getAttrValue("Espírito"), getAttrValue("Carisma"), getAttrValue("Inteligencia") ]; if (graficoInstance) { graficoInstance.data.datasets[0].data = dados; graficoInstance.update(); return; } graficoInstance = new Chart(ctx, { type: 'radar', data: { labels: ['FOR', 'DES', 'AGI', 'RES', 'ESP', 'CAR', 'INT'], datasets: [{ label: 'Nível', data: dados, backgroundColor: 'rgba(139, 0, 0, 0.4)', borderColor: '#8B0000', borderWidth: 2, pointBackgroundColor: '#B8860B', pointBorderColor: '#2E2315' }] }, options: { scales: { r: { angleLines: { color: 'rgba(0,0,0,0.2)' }, grid: { color: 'rgba(0,0,0,0.1)' }, pointLabels: { color: '#5c0a0a', font: { size: 12, family: 'Cinzel' } }, ticks: { display: false }, suggestedMin: 0, suggestedMax: 10 } }, plugins: { legend: { display: false } } } }); }
 function gerarPDF() { const elemento = document.querySelector(".container"); const opt = { margin: [5, 5, 5, 5], filename: 'Grimorio.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#e3dcd2', useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }; html2pdf().set(opt).from(elemento).save(); }
+// Sobrescreve a função de salvar para incluir os dados da barra de status
+window.gerarObjetoFicha = function() {
+    // Tenta pegar a iniciativa se ela existir na tela
+    let iniciativaValor = 0;
+    const gruposBatalha = document.querySelectorAll('.battle-group');
+    gruposBatalha.forEach(g => {
+        if(g.querySelector('label') && g.querySelector('label').innerText.includes('Iniciativa')) {
+            iniciativaValor = g.querySelector('input').value;
+        }
+    });
+
+    // Pega o objeto padrão que seu script já criava (recriando a estrutura manualmente para garantir compatibilidade)
+    return {
+        // Dados Básicos
+        docId: (typeof docIdAtual !== 'undefined') ? docIdAtual : null,
+        nome: document.getElementById('nome-personagem-input').value,
+        imagem: document.getElementById('char-image-display').src,
+
+        // --- DADOS ESSENCIAIS PARA A ARENA (NOVO) ---
+        hpAtual: document.getElementById('hp-atual').innerText,
+        maxHP: document.getElementById('hp-max').innerText,
+        mpAtual: document.getElementById('mp-atual').innerText,
+        maxMP: document.getElementById('mp-max').innerText,
+        stAtual: document.getElementById('st-atual').innerText,
+        maxST: document.getElementById('st-max').innerText,
+        psiAtual: document.getElementById('psi-atual').innerText,
+        maxPSI: document.getElementById('psi-max').innerText,
+        iniciativa: iniciativaValor,
+        // ---------------------------------------------
+
+        // Dados Originais do seu Script
+        atributos: Array.from(document.querySelectorAll('.atributo-row')).map(r => ({ 
+            nome: r.dataset.nome, 
+            valor: r.querySelector('.atributo-input').value, 
+            uso: r.querySelector('.treino-contador').innerText 
+        })),
+        batalha: Array.from(document.querySelectorAll('.status-extra-wrapper')).map(w => ({ 
+            nome: w.querySelector('.status-nome-editavel').value, 
+            valor: w.querySelector('.batalha-input').value 
+        })),
+        skills: Array.from(document.querySelectorAll('.skill-item')).map(s => ({ 
+            nome: s.querySelector('.skill-nome').value, 
+            raridade: s.dataset.raridade, 
+            tipo: s.dataset.tipo, 
+            custoRecurso: s.dataset.recurso, 
+            descricao: s.querySelector('.skill-descricao').value, 
+            isBuffAtivo: s.querySelector('.chk-buff-ativo')?.checked, 
+            modificadores: Array.from(s.querySelectorAll('.modifier-entry')).map(m => ({ 
+                categoria: m.dataset.category, 
+                nome: m.dataset.modName, 
+                rep: m.dataset.repetitions 
+            })) 
+        })),
+        inventario: Array.from(document.querySelectorAll('.inv-item')).map(i => Object.assign({}, i.dataset)), 
+        slotAssignments: (typeof slotAssignments !== 'undefined') ? slotAssignments : {}
+    };
+};

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ficha Secundario</title>
+    <title>Grimório RPG - Ficha</title>
     
     <link rel="stylesheet" href="stilus.css">
     
@@ -25,8 +25,11 @@
 <body>
 
     <div class="main-header">
-        <h1>Ficha do Jogador</h1>
+        <h1>Grimório do Jogador</h1>
         <div class="dropdown-menu-container">
+            <button onclick="salvarAutomaticamente(); window.open('arena.html', '_blank');" class="header-arena-btn" style="border: 1px solid var(--cor-destaque); color: var(--cor-destaque); background: transparent; font-weight: bold; padding: 5px 15px; margin-right: 10px;">
+    ⚔️ ABRIR ARENA
+             </button>
             <button onclick="toggleMenu()" class="menu-btn">
                 <span>📜</span> Menu
             </button>
@@ -332,10 +335,10 @@
                             <option value="Comum">Comum</option>
                             <option value="Incomum">Incomum</option>
                             <option value="Raro">Raro</option>
-                            <option value="Rarissimo">Rarissimo<option>
-                            <option value="Épico">Épico</option>
-                            <option value="Lendário">Lendário</option>
-                            <option value="Rarissimo">Mitico<option>
+                            <option value="Rarissimo">Rarissimo</option>
+                            <option value="Epico">Epico</option>
+                            <option value="Lendario">Lendario</option>
+                            <option value="Mitico">Mitico</option>
                         </select>
                     </div>
                 </div>
@@ -419,6 +422,4 @@
 
     <script src="script.js"></script>
 </body>
-
 </html>
-
