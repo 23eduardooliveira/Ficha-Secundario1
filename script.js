@@ -6,6 +6,8 @@
 window.recursosAtuais = null; 
 window.regra = {};             
 let docIdAtual = null; 
+let carregandoFicha = false; // trava o autosave enquanto uma ficha esta sendo aplicada na tela
+function escaparHtml(texto) { return String(texto ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 const PONTOS_POR_NIVEL_FLOAT = 70; 
 let currentSkillTab = 'ST'; 
@@ -136,6 +138,7 @@ function redimensionarImagem(file, maxWidth, callback) {
 
 // --- SAVE LOCAL ---
 function salvarAutomaticamente() { 
+    if (carregandoFicha) return; // nao grava ficha parcial no meio do carregamento
     const dados = gerarObjetoFicha(); 
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); } 
     catch (e) { console.warn("Erro no Auto-Save Local:", e); }
@@ -143,7 +146,7 @@ function salvarAutomaticamente() {
 function carregarDadosAutomaticos() { 
     const dadosSalvos = localStorage.getItem(STORAGE_KEY); 
     if (dadosSalvos) { 
-        try { const dados = JSON.parse(dadosSalvos); aplicarDadosNaTela(dados); } 
+        try { const dados = JSON.parse(dadosSalvos); aplicarDadosNaTela(dados); salvarAutomaticamente(); } 
         catch (e) { console.error("Erro ao carregar auto-save", e); } 
     } 
 }
@@ -281,8 +284,8 @@ function adicionarStatusExtra(nome = "", valor = "") {
     div.className = 'status-extra-wrapper';
     div.innerHTML = `
         <button class="btn-remove-status" onclick="this.parentElement.remove(); salvarAutomaticamente();" title="Remover">x</button>
-        <input type="text" class="status-nome-editavel" placeholder="NOME" value="${nome}" oninput="calcularStatusDerivados(); salvarAutomaticamente()">
-        <input type="text" class="batalha-input" placeholder="0" value="${valor}" oninput="salvarAutomaticamente()">
+        <input type="text" class="status-nome-editavel" placeholder="NOME" value="${escaparHtml(nome)}" oninput="calcularStatusDerivados(); salvarAutomaticamente()">
+        <input type="text" class="batalha-input" placeholder="0" value="${escaparHtml(valor)}" oninput="salvarAutomaticamente()">
     `;
     container.appendChild(div);
     salvarAutomaticamente();
@@ -290,16 +293,17 @@ function adicionarStatusExtra(nome = "", valor = "") {
 }
 
 // --- RECURSOS ---
-function calcularRecursos() { const F = getAttrValue("Forca"); const R = getAttrValue("Resistencia"); const E = getAttrValue("Espírito"); const I = getAttrValue("Inteligencia"); const C = getAttrValue("Carisma"); const maxHP = R * 4; const maxST = R * 2 + F; const maxMP = E * 2 + I; const maxPSI = I * 2 + C; if (!window.recursosAtuais) { window.recursosAtuais = { hp: maxHP, st: maxST, mp: maxMP, psi: maxPSI }; } document.getElementById('hp-max').innerText = maxHP; document.getElementById('st-max').innerText = maxST; document.getElementById('mp-max').innerText = maxMP; document.getElementById('psi-max').innerText = maxPSI; atualizarBarrasVisuais(maxHP, maxST, maxMP, maxPSI); }
-function atualizarBarrasVisuais(maxHP, maxST, maxMP, maxPSI) { if (!window.recursosAtuais) return; let curHP = window.recursosAtuais.hp; let curST = window.recursosAtuais.st; let curMP = window.recursosAtuais.mp; let curPSI = window.recursosAtuais.psi; document.getElementById('hp-atual').innerText = curHP; document.getElementById('st-atual').innerText = curST; document.getElementById('mp-atual').innerText = curMP; document.getElementById('psi-atual').innerText = curPSI; document.getElementById('hp-bar-fill').style.width = Math.min(100, Math.max(0, (curHP / maxHP) * 100)) + '%'; document.getElementById('st-bar-fill').style.width = Math.min(100, Math.max(0, (curST / maxST) * 100)) + '%'; document.getElementById('mp-bar-fill').style.width = Math.min(100, Math.max(0, (curMP / maxMP) * 100)) + '%'; document.getElementById('psi-bar-fill').style.width = Math.min(100, Math.max(0, (curPSI / maxPSI) * 100)) + '%'; }
-function alterarRecurso(tipo, multiplicador) { const inputId = `mod-${tipo}`; const inputVal = document.getElementById(inputId).value; const valorDigitado = parseInt(inputVal) || 0; if (valorDigitado === 0) return; if (!window.recursosAtuais) window.recursosAtuais = { hp:0, st:0, mp:0, psi:0 }; window.recursosAtuais[tipo] += (valorDigitado * multiplicador); document.getElementById(inputId).value = ''; calcularRecursos(); salvarAutomaticamente(); }
+function calcularRecursos() { const F = getAttrValue("Forca"); const R = getAttrValue("Resistencia"); const E = getAttrValue("Espírito"); const I = getAttrValue("Inteligencia"); const C = getAttrValue("Carisma"); const maxHP = R * 4; const maxST = R * 2 + F; const maxMP = E * 2 + I; const maxPSI = I * 2 + C; if (!window.recursosAtuais) { window.recursosAtuais = { hp: maxHP, st: maxST, mp: maxMP, psi: maxPSI, sobrevida: 0 }; } if (window.recursosAtuais.sobrevida === undefined) { window.recursosAtuais.sobrevida = Math.max(0, (window.recursosAtuais.hp || 0) - maxHP); window.recursosAtuais.hp = Math.min(window.recursosAtuais.hp || 0, maxHP); } window.recursosAtuais.hp = Math.max(0, Math.min(window.recursosAtuais.hp || 0, maxHP)); window.recursosAtuais.st = Math.max(0, Math.min(window.recursosAtuais.st || 0, maxST)); window.recursosAtuais.mp = Math.max(0, Math.min(window.recursosAtuais.mp || 0, maxMP)); window.recursosAtuais.psi = Math.max(0, Math.min(window.recursosAtuais.psi || 0, maxPSI)); window.recursosAtuais.sobrevida = Math.max(0, window.recursosAtuais.sobrevida || 0); document.getElementById('hp-max').innerText = maxHP; document.getElementById('st-max').innerText = maxST; document.getElementById('mp-max').innerText = maxMP; document.getElementById('psi-max').innerText = maxPSI; atualizarBarrasVisuais(maxHP, maxST, maxMP, maxPSI); }
+function atualizarBarrasVisuais(maxHP, maxST, maxMP, maxPSI) { if (!window.recursosAtuais) return; let curHP = window.recursosAtuais.hp; let curST = window.recursosAtuais.st; let curMP = window.recursosAtuais.mp; let curPSI = window.recursosAtuais.psi; document.getElementById('hp-atual').innerText = curHP; document.getElementById('st-atual').innerText = curST; document.getElementById('mp-atual').innerText = curMP; document.getElementById('psi-atual').innerText = curPSI; const sobrevida = Math.max(0, window.recursosAtuais.sobrevida || 0); const dispSobrevida = document.getElementById('sobrevida-display'); if (dispSobrevida) dispSobrevida.innerText = sobrevida > 0 ? ` + ${sobrevida} Sobrevida` : ''; const totalBarra = Math.max(maxHP, curHP + sobrevida, 1); document.getElementById('hp-bar-fill').style.width = Math.min(100, Math.max(0, (curHP / totalBarra) * 100)) + '%'; const fillSobrevida = document.getElementById('sobrevida-bar-fill'); if (fillSobrevida) fillSobrevida.style.width = Math.min(100, (sobrevida / totalBarra) * 100) + '%'; document.getElementById('st-bar-fill').style.width = Math.min(100, Math.max(0, (curST / maxST) * 100)) + '%'; document.getElementById('mp-bar-fill').style.width = Math.min(100, Math.max(0, (curMP / maxMP) * 100)) + '%'; document.getElementById('psi-bar-fill').style.width = Math.min(100, Math.max(0, (curPSI / maxPSI) * 100)) + '%'; }
+function alterarRecurso(tipo, multiplicador) { const inputId = `mod-${tipo}`; const inputVal = document.getElementById(inputId).value; const valorDigitado = Math.abs(parseInt(inputVal) || 0); if (valorDigitado === 0) return; if (!window.recursosAtuais) window.recursosAtuais = { hp:0, st:0, mp:0, psi:0, sobrevida:0 }; if (tipo === 'hp' && multiplicador < 0) { let dano = valorDigitado; const escudo = Math.min(window.recursosAtuais.sobrevida || 0, dano); window.recursosAtuais.sobrevida = (window.recursosAtuais.sobrevida || 0) - escudo; dano -= escudo; window.recursosAtuais.hp -= dano; } else { window.recursosAtuais[tipo] += (valorDigitado * multiplicador); } document.getElementById(inputId).value = ''; calcularRecursos(); salvarAutomaticamente(); }
+function alterarSobrevida(multiplicador) { const valorDigitado = Math.abs(parseInt(document.getElementById('mod-hp').value) || 0); if (valorDigitado === 0) return; if (!window.recursosAtuais) window.recursosAtuais = { hp:0, st:0, mp:0, psi:0, sobrevida:0 }; window.recursosAtuais.sobrevida = Math.max(0, (window.recursosAtuais.sobrevida || 0) + (valorDigitado * multiplicador)); document.getElementById('mod-hp').value = ''; calcularRecursos(); salvarAutomaticamente(); }
 
 // --- PERÍCIAS ---
 function calcularCustoPericia(elemento) { const item = elemento.closest('.pericia-item'); const raridade = item.querySelector('.pericia-raridade').value; item.dataset.custo = CUSTO_RARIDADE[raridade] || 0; calcularPericias(); salvarAutomaticamente(); }
 function calcularPericias() { const nivel = window.regra.nivelAtual || 0.01; const ptsBase = Math.floor(nivel * 10); const ptsPrincipal = ptsBase; const ptsSecundaria = Math.max(0, ptsBase - 5); const ptsTerciaria = Math.max(0, ptsBase - 10); document.getElementById('pericia-principal-pts').innerText = ptsPrincipal; document.getElementById('pericia-secundaria-pts').innerText = ptsSecundaria; document.getElementById('pericia-terciaria-pts').innerText = ptsTerciaria; atualizarDisplayGastos('principal', somarGastosPericia('principal'), ptsPrincipal); atualizarDisplayGastos('secundaria', somarGastosPericia('secundaria'), ptsSecundaria); atualizarDisplayGastos('terciaria', somarGastosPericia('terciaria'), ptsTerciaria); }
 function somarGastosPericia(cat) { const container = document.getElementById(`pericias-${cat}`); let total = 0; if (container) container.querySelectorAll('.pericia-item').forEach(item => total += parseInt(item.dataset.custo) || 0); return total; }
 function atualizarDisplayGastos(cat, gastos, limite) { const display = document.getElementById(`pericia-${cat}-gastos`); if (display) { display.innerText = gastos; display.style.color = (gastos > limite) ? 'var(--cor-perigo)' : 'var(--cor-sucesso)'; } }
-function criarPericiaElement(categoria, dados) { const item = document.createElement('div'); item.className = 'pericia-item'; item.dataset.categoria = categoria; item.dataset.custo = dados.custo || CUSTO_RARIDADE[dados.raridade] || 1; const raridade = dados.raridade || 'Comum'; const raridadeOptions = Object.keys(CUSTO_RARIDADE).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); item.innerHTML = ` <input type="text" class="pericia-nome" value="${dados.nome || 'Nova Perícia'}" placeholder="Nome"> <select class="pericia-raridade" onchange="calcularCustoPericia(this)">${raridadeOptions}</select> <button onclick="removerPericia(this)" class="remover-pericia-btn">X</button> `; item.querySelector('.pericia-nome').addEventListener('input', () => { calcularPericias(); salvarAutomaticamente(); }); item.querySelector('.pericia-raridade').addEventListener('change', () => salvarAutomaticamente()); return item; }
+function criarPericiaElement(categoria, dados) { const item = document.createElement('div'); item.className = 'pericia-item'; item.dataset.categoria = categoria; item.dataset.custo = dados.custo || CUSTO_RARIDADE[dados.raridade] || 1; const raridade = dados.raridade || 'Comum'; const raridadeOptions = Object.keys(CUSTO_RARIDADE).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); item.innerHTML = ` <input type="text" class="pericia-nome" value="${escaparHtml(dados.nome || 'Nova Perícia')}" placeholder="Nome"> <select class="pericia-raridade" onchange="calcularCustoPericia(this)">${raridadeOptions}</select> <button onclick="removerPericia(this)" class="remover-pericia-btn">X</button> `; item.querySelector('.pericia-nome').addEventListener('input', () => { calcularPericias(); salvarAutomaticamente(); }); item.querySelector('.pericia-raridade').addEventListener('change', () => salvarAutomaticamente()); return item; }
 function adicionarPericia(cat) { const container = document.getElementById(`pericias-${cat}`); const item = criarPericiaElement(cat, { nome: 'Nova Perícia', raridade: 'Comum' }); container.appendChild(item); calcularCustoPericia(item.querySelector('.pericia-raridade')); salvarAutomaticamente(); }
 function removerPericia(btn) { btn.closest('.pericia-item').remove(); calcularPericias(); salvarAutomaticamente(); }
 
@@ -317,7 +321,7 @@ function criarSkillElement(dados) {
     const isBuffAtivo = dados.isBuffAtivo ? 'checked' : '';
     const raridadeOptions = Object.keys(CUSTO_BASE_SKILL_ATIVA).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); 
     const buffHtml = (tipo === 'A') ? `<label style="font-size:0.7rem; margin-right:5px; display:flex; align-items:center; cursor:pointer; background:rgba(0,0,0,0.1); padding:2px 5px; border-radius:3px;"><input type="checkbox" class="chk-buff-ativo" ${isBuffAtivo} onchange="calcularStatusDerivados(); salvarAutomaticamente()" style="margin-right:4px;"> Buff</label>` : '';
-    item.innerHTML = ` <div class="skill-header-row"> <div style="display:flex; align-items:center; flex-grow:1;"> <button class="toggle-skill-btn" onclick="toggleSkill(this)">▼</button> ${buffHtml} <input type="text" class="skill-nome skill-input-text" value="${dados.nome || 'Nova Skill'}" placeholder="Nome" data-tippy-content="${dados.descricao || 'Sem descrição'}" oninput="this.dataset.tippyContent = this.closest('.skill-item').querySelector('.skill-descricao').value; handleSkillChange(this)"> </div> <div class="skill-header-info"> <span class="header-rarity-display" style="color:${CORES_TEXTO_RARIDADE[raridade]}">${raridade}</span> <div class="header-cost-box"> <span style="font-size:0.7rem; color:#666;">Custo:</span> <span class="header-cost-val" style="font-weight:bold; font-size:1.1rem;">0.0</span> </div> <button onclick="removerSkill(this)" class="remover-skill-btn">✕</button> </div> </div> <div class="skill-main-content"> <div class="skill-controls-row"> <div style="flex:1; margin-right:10px;"> <label>Raridade Base:</label> <select class="skill-raridade-select" onchange="handleSkillChange(this)" style="width:100%;">${raridadeOptions}</select> </div> <div class="skill-cost-detail"> <label>Limite:</label> <span class="skill-limite-display">0.0</span> <span style="margin:0 5px;">|</span> <label>Total:</label> <input type="number" class="skill-custo-input skill-input-num" value="${parseFloat(item.dataset.custo).toFixed(1)}" min="0" readonly> </div> <span class="skill-gasto-display" style="display:none;">0.0</span> </div> <textarea class="skill-descricao" placeholder="Descrição da habilidade..." oninput="handleSkillChange(this)">${dados.descricao || ''}</textarea> </div> <div class="skill-modificadores-container"> <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"> <label style="font-weight:bold; font-size:0.8rem;">Modificadores:</label> <button onclick="adicionarModificador(this)" class="adicionar-mod-btn">+ Efeito</button> </div> <div class="modifier-list"></div> </div> `; 
+    item.innerHTML = ` <div class="skill-header-row"> <div style="display:flex; align-items:center; flex-grow:1;"> <button class="toggle-skill-btn" onclick="toggleSkill(this)">▼</button> ${buffHtml} <input type="text" class="skill-nome skill-input-text" value="${escaparHtml(dados.nome || 'Nova Skill')}" placeholder="Nome" data-tippy-content="${escaparHtml(dados.descricao || 'Sem descrição')}" oninput="this.dataset.tippyContent = this.closest('.skill-item').querySelector('.skill-descricao').value; handleSkillChange(this)"> </div> <div class="skill-header-info"> <span class="header-rarity-display" style="color:${CORES_TEXTO_RARIDADE[raridade]}">${raridade}</span> <div class="header-cost-box"> <span style="font-size:0.7rem; color:#666;">Custo:</span> <span class="header-cost-val" style="font-weight:bold; font-size:1.1rem;">0.0</span> </div> <button onclick="removerSkill(this)" class="remover-skill-btn">✕</button> </div> </div> <div class="skill-main-content"> <div class="skill-controls-row"> <div style="flex:1; margin-right:10px;"> <label>Raridade Base:</label> <select class="skill-raridade-select" onchange="handleSkillChange(this)" style="width:100%;">${raridadeOptions}</select> </div> <div class="skill-cost-detail"> <label>Limite:</label> <span class="skill-limite-display">0.0</span> <span style="margin:0 5px;">|</span> <label>Total:</label> <input type="number" class="skill-custo-input skill-input-num" value="${parseFloat(item.dataset.custo).toFixed(1)}" min="0" readonly> </div> <span class="skill-gasto-display" style="display:none;">0.0</span> </div> <textarea class="skill-descricao" placeholder="Descrição da habilidade..." oninput="handleSkillChange(this)">${escaparHtml(dados.descricao || '')}</textarea> </div> <div class="skill-modificadores-container"> <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"> <label style="font-weight:bold; font-size:0.8rem;">Modificadores:</label> <button onclick="adicionarModificador(this)" class="adicionar-mod-btn">+ Efeito</button> </div> <div class="modifier-list"></div> </div> `; 
     const modListContainer = item.querySelector('.modifier-list'); if (dados.modificadores) { dados.modificadores.forEach(modData => { modListContainer.appendChild(criarModificadorEntryHTML({ key: modData.categoria, nome: modData.nome, rep: modData.rep })); }); } 
     tippy(item.querySelector('.skill-nome'), { theme: 'translucent', animation: 'scale', placement: 'top' }); 
     setTimeout(() => { calcularCustoSkill(item); calcularSkills(); }, 0); 
@@ -424,22 +428,22 @@ function adicionarItemInventario() {
     const itensExistentes = Array.from(container.querySelectorAll('.inv-item')); 
     const itemDuplicado = itensExistentes.find(item => item.dataset.nome.toLowerCase() === nome.toLowerCase() && item.dataset.raridade === raridade); 
     
-    if (itemDuplicado) { alterarQtdInventario(itemDuplicado, qtd); } 
+    if (itemDuplicado) { if (desc) itemDuplicado.dataset.desc = desc; if (extraVal !== '') itemDuplicado.dataset.extra = extraVal; if (tempItemImage) itemDuplicado.dataset.imagem = tempItemImage; alterarQtdInventario(itemDuplicado, qtd); const cont = document.getElementById('inventario-container'); const dadosItem = { categoria: itemDuplicado.dataset.categoria, raridade: itemDuplicado.dataset.raridade, nome: itemDuplicado.dataset.nome, qtd: itemDuplicado.dataset.qtd, desc: itemDuplicado.dataset.desc, extra: itemDuplicado.dataset.extra, imagem: itemDuplicado.dataset.imagem, duasMaos: itemDuplicado.dataset.duasmaos }; const novoItem = criarElementoItem(cont, dadosItem); cont.replaceChild(novoItem, itemDuplicado); mudarAbaInventario(currentInvTab); } 
     else { criarElementoItem(container, { categoria, raridade, nome, qtd, desc, extra: extraVal, duasMaos: isDuasMaos, imagem: tempItemImage }); mudarAbaInventario(currentInvTab); } 
     document.getElementById('item-modal').style.display = 'none'; salvarAutomaticamente(); 
 }
 
 function criarElementoItem(container, dados) { 
     const div = document.createElement('div'); div.className = 'inv-item'; 
-    div.dataset.categoria = dados.categoria; div.dataset.raridade = dados.raridade; div.dataset.nome = dados.nome; div.dataset.qtd = dados.qtd; div.dataset.desc = dados.desc; div.dataset.extra = dados.extra; div.dataset.imagem = dados.imagem || ''; div.dataset.duasmaos = dados.duasMaos;
+    div.dataset.categoria = dados.categoria; div.dataset.raridade = dados.raridade; div.dataset.nome = dados.nome; div.dataset.qtd = dados.qtd; div.dataset.desc = dados.desc; div.dataset.extra = dados.extra; div.dataset.imagem = dados.imagem || ''; div.dataset.duasmaos = (dados.duasMaos !== undefined ? dados.duasMaos : dados.duasmaos);
     
     let displayStats = ''; 
-    if(dados.categoria === 'arma') displayStats = `Dano: ${dados.extra} ${dados.duasMaos ? '(2 Mãos)' : ''}`; 
+    if(dados.categoria === 'arma') displayStats = `Dano: ${dados.extra} ${(dados.duasMaos === true || dados.duasMaos === 'true' || dados.duasmaos === 'true') ? '(2 Mãos)' : ''}`; 
     else if(dados.categoria === 'armadura') displayStats = `Def. Física: ${dados.extra || 0}`; 
     else displayStats = dados.categoria.charAt(0).toUpperCase() + dados.categoria.slice(1);
     
-    const colorRaridade = CORES_TEXTO_RARIDADE[dados.raridade] || '#333'; let imgHtml = ''; if (dados.imagem) { imgHtml = `<img src="${dados.imagem}" class="inv-item-real-img">`; } else { imgHtml = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#777;">S/ IMG</div>`; }
-    div.innerHTML = ` <div class="inv-main-row"> <div class="inv-img-wrapper" onclick="this.querySelector('input[type=file]').click()" title="Alterar Imagem"> ${imgHtml} <div class="inv-img-upload-icon">📷</div> <input type="file" accept="image/*" style="display:none;" onchange="uploadImagemItemInventario(event, this)"> </div> <div class="inv-info-col"> <div class="inv-nome-linha"> ${dados.nome} <span style="color:#aaa;">|</span> <span class="inv-raridade-text" style="color:${colorRaridade};">${dados.raridade}</span> </div> <div class="inv-stats-text">${displayStats}</div> </div> <div class="inv-contador-absolute"> <button onclick="alterarQtdInventario(this.closest('.inv-item'), 1)" class="btn-qtd-mini">+</button> <span class="inv-qtd-display">x${dados.qtd}</span> <button onclick="alterarQtdInventario(this.closest('.inv-item'), -1)" class="btn-qtd-mini">-</button> </div> </div> <div class="inv-desc-display">${dados.desc}</div> <div class="inv-footer"> <button onclick="if(confirm('Deletar este item?')) { this.closest('.inv-item').remove(); salvarAutomaticamente(); }" class="btn-remover-mini">Remover Item</button> </div> `; 
+    const colorRaridade = CORES_TEXTO_RARIDADE[dados.raridade] || '#333'; let imgHtml = ''; if (dados.imagem) { imgHtml = `<img src="${escaparHtml(dados.imagem)}" class="inv-item-real-img">`; } else { imgHtml = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#777;">S/ IMG</div>`; }
+    div.innerHTML = ` <div class="inv-main-row"> <div class="inv-img-wrapper" onclick="this.querySelector('input[type=file]').click()" title="Alterar Imagem"> ${imgHtml} <div class="inv-img-upload-icon">📷</div> <input type="file" accept="image/*" style="display:none;" onchange="uploadImagemItemInventario(event, this)"> </div> <div class="inv-info-col"> <div class="inv-nome-linha"> ${escaparHtml(dados.nome)} <span style="color:#aaa;">|</span> <span class="inv-raridade-text" style="color:${colorRaridade};">${dados.raridade}</span> </div> <div class="inv-stats-text">${escaparHtml(displayStats)}</div> </div> <div class="inv-contador-absolute"> <button onclick="alterarQtdInventario(this.closest('.inv-item'), 1)" class="btn-qtd-mini">+</button> <span class="inv-qtd-display">x${dados.qtd}</span> <button onclick="alterarQtdInventario(this.closest('.inv-item'), -1)" class="btn-qtd-mini">-</button> </div> </div> <div class="inv-desc-display">${escaparHtml(dados.desc || '')}</div> <div class="inv-footer"> <button onclick="if(confirm('Deletar este item?')) { this.closest('.inv-item').remove(); salvarAutomaticamente(); }" class="btn-remover-mini">Remover Item</button> </div> `; 
     container.appendChild(div); return div;
 }
 
@@ -498,8 +502,8 @@ function abrirSelecaoSlot(tipoFiltro, idSlot) {
         const cat = divItem.dataset.categoria;
         if (cat === tipoFiltro || (tipoFiltro === 'arma' && cat === 'arma') || (tipoFiltro === 'consumivel' && cat === 'consumivel') || (tipoFiltro === 'acessorio' && (cat === 'acessorio' || cat === 'acessorio'))) {
             const nome = divItem.dataset.nome; const img = divItem.dataset.imagem; const qtd = divItem.dataset.qtd;
-            const row = document.createElement('div'); row.className = 'item-selecao-row'; let imgTag = img ? `<img src="${img}" class="item-selecao-img">` : `<div class="item-selecao-img" style="background:#ccc;"></div>`;
-            row.innerHTML = `${imgTag} <div><strong>${nome}</strong> <span style="font-size:0.8rem;">(x${qtd})</span></div>`; row.onclick = () => confirmarSelecaoSlot(nome); listaDiv.appendChild(row); encontrou = true;
+            const row = document.createElement('div'); row.className = 'item-selecao-row'; let imgTag = img ? `<img src="${escaparHtml(img)}" class="item-selecao-img">` : `<div class="item-selecao-img" style="background:#ccc;"></div>`;
+            row.innerHTML = `${imgTag} <div><strong>${escaparHtml(nome)}</strong> <span style="font-size:0.8rem;">(x${qtd})</span></div>`; row.onclick = () => confirmarSelecaoSlot(nome); listaDiv.appendChild(row); encontrou = true;
         }
     });
     if (!encontrou) { listaDiv.innerHTML += `<div style="padding:10px; text-align:center;">Nenhum item disponível.</div>`; }
@@ -534,7 +538,7 @@ function renderizarSlot(idSlot, nomeItem) {
         const imgSrc = itemInv.dataset.imagem; const qtd = itemInv.dataset.qtd; const desc = itemInv.dataset.desc || "Sem descrição"; const raridade = itemInv.dataset.raridade || "Comum"; const extra = itemInv.dataset.extra ? `(${itemInv.dataset.extra})` : ""; const corRaridade = CORES_TEXTO_RARIDADE[raridade] || '#fff';
         if (imgSrc) { imgEl.src = imgSrc; imgEl.style.display = 'block'; placeholderEl.style.display = 'none'; } else { imgEl.style.display = 'none'; placeholderEl.style.display = 'block'; placeholderEl.innerText = "📦"; }
         if(nameDisplay) nameDisplay.innerText = nomeItem; if(qtdDisplay) qtdDisplay.innerText = qtd;
-        const htmlTooltip = ` <div style="text-align: center; min-width: 200px; max-width: 300px;"> <strong style="color: var(--cor-destaque); font-size: 1rem; display:block; margin-bottom:2px;">${nomeItem}</strong> <span style="font-size: 0.8rem; color: #ccc;">${extra}</span> <div style="font-size: 0.75rem; color: ${corRaridade}; margin-bottom: 5px; font-weight: bold;">${raridade}</div> <hr style="border-color: #555; margin: 4px 0;"> <div style="font-size: 0.85rem; text-align: left; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; color: #e0e0e0;">${desc}</div> </div> `;
+        const htmlTooltip = ` <div style="text-align: center; min-width: 200px; max-width: 300px;"> <strong style="color: var(--cor-destaque); font-size: 1rem; display:block; margin-bottom:2px;">${escaparHtml(nomeItem)}</strong> <span style="font-size: 0.8rem; color: #ccc;">${escaparHtml(extra)}</span> <div style="font-size: 0.75rem; color: ${corRaridade}; margin-bottom: 5px; font-weight: bold;">${raridade}</div> <hr style="border-color: #555; margin: 4px 0;"> <div style="font-size: 0.85rem; text-align: left; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; color: #e0e0e0;">${escaparHtml(desc)}</div> </div> `;
         tippy(slotEl, { content: htmlTooltip, allowHTML: true, theme: 'translucent', animation: 'scale', placement: 'top', maxWidth: 350 });
     } else { if(nameDisplay) nameDisplay.innerText = `${nomeItem} (?)`; tippy(slotEl, { content: "Item não encontrado no inventário", theme: 'translucent' }); }
     
@@ -561,12 +565,18 @@ function gerarObjetoFicha() {
         imagem: document.getElementById('char-image-display').src,
         imagemCorpo: document.getElementById('full-body-img').src,
         slotAssignments: slotAssignments, 
+        notasCombate: document.getElementById('notas-combate') ? document.getElementById('notas-combate').value : '',
         titulosPericias: {
             principal: document.getElementById('titulo-principal').value,
             secundaria: document.getElementById('titulo-secundaria').value,
             terciaria: document.getElementById('titulo-terciaria').value
         },
         recursosAtuais: window.recursosAtuais,
+        hpAtual: document.getElementById('hp-atual').innerText, maxHP: document.getElementById('hp-max').innerText,
+        mpAtual: document.getElementById('mp-atual').innerText, maxMP: document.getElementById('mp-max').innerText,
+        stAtual: document.getElementById('st-atual').innerText, maxST: document.getElementById('st-max').innerText,
+        psiAtual: document.getElementById('psi-atual').innerText, maxPSI: document.getElementById('psi-max').innerText,
+        iniciativa: (() => { let v = 0; document.querySelectorAll('.battle-group').forEach(g => { if (g.querySelector('label') && g.querySelector('label').innerText.includes('Iniciativa')) v = g.querySelector('input').value; }); return v; })(),
         atributos: {}, batalha: {}, batalhaExtras: [], pericias: { principal: [], secundaria: [], terciaria: [] }, skills: [], inventario: [] 
     };
     
@@ -593,25 +603,29 @@ function gerarObjetoFicha() {
 }
 
 function aplicarDadosNaTela(dados) {
+    carregandoFicha = true;
+    try {
     if (dados.docId) { docIdAtual = dados.docId; } else { docIdAtual = null; }
-    if(dados.nome) document.getElementById('nome-personagem-input').value = dados.nome;
-    if(dados.imagem) document.getElementById('char-image-display').src = dados.imagem;
-    if(dados.imagemCorpo) document.getElementById('full-body-img').src = dados.imagemCorpo;
-    if(dados.titulosPericias) { if(document.getElementById('titulo-principal')) document.getElementById('titulo-principal').value = dados.titulosPericias.principal; if(document.getElementById('titulo-secundaria')) document.getElementById('titulo-secundaria').value = dados.titulosPericias.secundaria; if(document.getElementById('titulo-terciaria')) document.getElementById('titulo-terciaria').value = dados.titulosPericias.terciaria; }
-    if(dados.cabecalho) { if(document.getElementById('cabecalho-talento')) document.getElementById('cabecalho-talento').value = dados.cabecalho.talento || ""; if(document.getElementById('cabecalho-ascensao')) document.getElementById('cabecalho-ascensao').value = dados.cabecalho.ascensao || ""; if(document.getElementById('cabecalho-racial')) document.getElementById('cabecalho-racial').value = dados.cabecalho.racial || ""; if(document.getElementById('cabecalho-info')) document.getElementById('cabecalho-info').value = dados.cabecalho.info || ""; document.querySelectorAll('.auto-resize').forEach(el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }); }
-    if (dados.recursosAtuais) { window.recursosAtuais = dados.recursosAtuais; } else { window.recursosAtuais = null; }
-    if (dados.atributos) { document.querySelectorAll('.atributo-row').forEach(row => { const nomeAttr = row.dataset.nome; if (dados.atributos[nomeAttr]) { let valor = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].valor : dados.atributos[nomeAttr]; let uso = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].uso : 0; row.querySelector('.atributo-input').value = valor; row.querySelector('.treino-contador').innerText = uso; } }); }
+    document.getElementById('nome-personagem-input').value = dados.nome || '';
+    document.getElementById('char-image-display').src = dados.imagem || 'https://via.placeholder.com/150/000000/FFFFFF?text=Avatar';
+    document.getElementById('full-body-img').src = dados.imagemCorpo || 'https://via.placeholder.com/200x450/1a1510/555555?text=Foto+Vertical';
+    if(document.getElementById('titulo-principal')) document.getElementById('titulo-principal').value = (dados.titulosPericias && dados.titulosPericias.principal) || ''; if(document.getElementById('titulo-secundaria')) document.getElementById('titulo-secundaria').value = (dados.titulosPericias && dados.titulosPericias.secundaria) || ''; if(document.getElementById('titulo-terciaria')) document.getElementById('titulo-terciaria').value = (dados.titulosPericias && dados.titulosPericias.terciaria) || '';
+    { const cab = dados.cabecalho || {}; dados.cabecalho = cab; if(document.getElementById('cabecalho-talento')) document.getElementById('cabecalho-talento').value = dados.cabecalho.talento || ""; if(document.getElementById('cabecalho-ascensao')) document.getElementById('cabecalho-ascensao').value = dados.cabecalho.ascensao || ""; if(document.getElementById('cabecalho-racial')) document.getElementById('cabecalho-racial').value = dados.cabecalho.racial || ""; if(document.getElementById('cabecalho-info')) document.getElementById('cabecalho-info').value = dados.cabecalho.info || ""; document.querySelectorAll('.auto-resize').forEach(el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }); }
+    if (dados.recursosAtuais) { window.recursosAtuais = dados.recursosAtuais; } else if (dados.hpAtual !== undefined) { window.recursosAtuais = { hp: parseInt(dados.hpAtual) || 0, st: parseInt(dados.stAtual) || 0, mp: parseInt(dados.mpAtual) || 0, psi: parseInt(dados.psiAtual) || 0 }; } else { window.recursosAtuais = null; }
+    if (Array.isArray(dados.atributos)) { const obj = {}; dados.atributos.forEach(a => { if (a && a.nome) obj[a.nome] = { valor: parseInt(a.valor) || 0, uso: parseInt(a.uso) || 0 }; }); dados.atributos = obj; } if (dados.atributos) { document.querySelectorAll('.atributo-row').forEach(row => { const nomeAttr = row.dataset.nome; if (dados.atributos[nomeAttr]) { let valor = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].valor : dados.atributos[nomeAttr]; let uso = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].uso : 0; row.querySelector('.atributo-input').value = valor; row.querySelector('.treino-contador').innerText = uso; } }); }
     ['principal', 'secundaria', 'terciaria'].forEach(cat => { const container = document.getElementById(`pericias-${cat}`); container.innerHTML = ''; if(dados.pericias && dados.pericias[cat]) dados.pericias[cat].forEach(p => { const novo = criarPericiaElement(cat, p); container.appendChild(novo); calcularCustoPericia(novo.querySelector('.pericia-raridade')); }); });
     document.getElementById('container-visualizacao').innerHTML = ''; document.getElementById('skills-storage').innerHTML = ''; const storage = document.getElementById('skills-storage'); if(dados.skills) dados.skills.forEach(s => storage.appendChild(criarSkillElement(s))); organizarSkillsVisualmente();
     const invContainer = document.getElementById('inventario-container'); invContainer.innerHTML = ''; if(dados.inventario) { dados.inventario.forEach(item => criarElementoItem(invContainer, item)); }
-    if (dados.batalha) { document.querySelectorAll('.batalha-input').forEach(input => { if(input.dataset.id && dados.batalha[input.dataset.id]) input.value = dados.batalha[input.dataset.id]; }); }
+    if (Array.isArray(dados.batalha) && !dados.batalhaExtras) { dados.batalhaExtras = dados.batalha; dados.batalha = {}; } document.querySelectorAll('.batalha-input').forEach(input => { if(input.dataset.id && !input.closest('.status-extra-wrapper')) input.value = (dados.batalha && dados.batalha[input.dataset.id]) || ''; });
     
     const containerExtras = document.getElementById('grid-status-extras');
     if (containerExtras) { containerExtras.innerHTML = ''; if (dados.batalhaExtras && Array.isArray(dados.batalhaExtras)) { dados.batalhaExtras.forEach(item => { adicionarStatusExtra(item.nome, item.valor); }); } }
 
-    if (dados.slotAssignments) { slotAssignments = dados.slotAssignments; renderizarSlotsConsumiveisIniciais(); setTimeout(() => { for (const [id, nome] of Object.entries(slotAssignments)) { renderizarSlot(id, nome); } }, 100); } else { renderizarSlotsConsumiveisIniciais(); }
+    if (dados.slotAssignments) { slotAssignments = Object.assign({ 'slot-arma1':'', 'slot-arma2':'', 'slot-armadura':'', 'slot-acessorio':'', 'slot-magico1':'', 'slot-magico2':'', 'slot-magico3':'', 'slot-magico4':'', 'slot-magico5':'', 'slot-cons1':'', 'slot-cons2':'', 'slot-cons3':'' }, dados.slotAssignments); renderizarSlotsConsumiveisIniciais(); setTimeout(() => { for (const [id, nome] of Object.entries(slotAssignments)) { renderizarSlot(id, nome); } }, 100); } else { renderizarSlotsConsumiveisIniciais(); }
+    if (document.getElementById('notas-combate')) document.getElementById('notas-combate').value = dados.notasCombate || '';
     mudarAbaInventario('equipado'); 
     setTimeout(() => { atualizarSistemaCompleto(); calcularStatusDerivados(); }, 500);
+    } finally { carregandoFicha = false; }
 }
 
 // --- FIREBASE ---
@@ -633,6 +647,8 @@ function salvarNovaFichaNuvem() {
     if (!usuarioAtual) return; 
     const btn = document.querySelector('#nuvem-modal button'); const txt = btn?btn.innerText:"Salvar"; if(btn) btn.innerText="Processando...";
     const dadosFicha = gerarObjetoFicha(); 
+    const tamanhoFicha = new Blob([JSON.stringify(dadosFicha)]).size;
+    if (tamanhoFicha > 950000) { alert(`A ficha esta com ${(tamanhoFicha/1024).toFixed(0)} KB e o limite da nuvem e de cerca de 1 MB. Provavelmente sao as imagens (retrato, corpo inteiro ou itens). Troque por imagens menores e tente de novo.`); if(btn) btn.innerText = txt; return; }
     if (docIdAtual) {
         if (confirm(`Já existe uma versão salva desta ficha na nuvem.\n\nClique OK para SOBREPOR (Atualizar o arquivo existente).\nClique CANCELAR para criar uma NOVA cópia.`)) {
             db.collection("fichas").doc(docIdAtual).update({ nome_personagem: dadosFicha.nome || "Sem Nome", dados: JSON.stringify(dadosFicha), data_atualizacao: firebase.firestore.FieldValue.serverTimestamp() })
@@ -667,7 +683,7 @@ function renderizarListaNuvem(querySnapshot) {
         const ficha = doc.data(); const idDoc = doc.id; 
         let dataStr = "S/ Data"; if (ficha.data_atualizacao && ficha.data_atualizacao.toDate) { dataStr = ficha.data_atualizacao.toDate().toLocaleString('pt-BR'); } 
         const item = document.createElement('div'); item.style.cssText = "border-bottom:1px solid #aaa; padding:10px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.2); margin-bottom:5px;";
-        item.innerHTML = ` <div><strong style="color:var(--cor-destaque); display:block;">${ficha.nome_personagem}</strong><span style="font-size:0.75rem;">${dataStr}</span></div> <div> <button class="mod-btn compact-btn" onclick="carregarDaNuvem('${idDoc}')" style="color:green; border-color:green;">Abrir</button> <button class="mod-btn compact-btn" onclick="deletarDaNuvem('${idDoc}')" style="color:red; border-color:red;">X</button> </div> `; 
+        item.innerHTML = ` <div><strong style="color:var(--cor-destaque); display:block;">${escaparHtml(ficha.nome_personagem)}</strong><span style="font-size:0.75rem;">${dataStr}</span></div> <div> <button class="mod-btn compact-btn" onclick="carregarDaNuvem('${idDoc}')" style="color:green; border-color:green;">Abrir</button> <button class="mod-btn compact-btn" onclick="deletarDaNuvem('${idDoc}')" style="color:red; border-color:red;">X</button> </div> `; 
         listaDiv.appendChild(item); 
     }); 
 }
@@ -677,12 +693,12 @@ function carregarDaNuvem(idDoc) {
     db.collection("fichas").doc(idDoc).get().then((doc) => { 
         if (doc.exists) { 
             try { 
-                const dados = JSON.parse(doc.data().dados); dados.docId = idDoc; aplicarDadosNaTela(dados); salvarAutomaticamente(); fecharModalNuvem(); alert("Carregado!"); 
+                const bruto = doc.data().dados; const dados = (typeof bruto === 'string') ? JSON.parse(bruto) : bruto; dados.docId = idDoc; aplicarDadosNaTela(dados); salvarAutomaticamente(); fecharModalNuvem(); alert("Carregado!"); 
             } catch(e) { alert("Erro ao ler dados: " + e.message); }
         } 
     }).catch(e => alert("Erro conexão: " + e.message)); 
 }
-function deletarDaNuvem(idDoc) { if(confirm("Apagar da nuvem?")) { db.collection("fichas").doc(idDoc).delete().then(() => listarFichasNuvem()); } }
+function deletarDaNuvem(idDoc) { if(confirm("Apagar da nuvem?")) { db.collection("fichas").doc(idDoc).delete().then(() => { if (idDoc === docIdAtual) { docIdAtual = null; salvarAutomaticamente(); } listarFichasNuvem(); }); } }
 
 // --- EXPORTAR / IMPORTAR / D20 ---
 function baixarFicha() { const dados = gerarObjetoFicha(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" })); a.download = (dados.nome || "Ficha") + ".json"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
@@ -697,60 +713,3 @@ function mostrarPreview(src) { const imgPreview = document.getElementById('modal
 function finalizarBotao(btn, texto) { btn.innerText = texto; btn.disabled = false; }
 function atualizarGrafico() { const ctx = document.getElementById('graficoAtributos'); if (!ctx) return; const dados = [ getAttrValue("Forca"), getAttrValue("Destreza"), getAttrValue("Agilidade"), getAttrValue("Resistencia"), getAttrValue("Espírito"), getAttrValue("Carisma"), getAttrValue("Inteligencia") ]; if (graficoInstance) { graficoInstance.data.datasets[0].data = dados; graficoInstance.update(); return; } graficoInstance = new Chart(ctx, { type: 'radar', data: { labels: ['FOR', 'DES', 'AGI', 'RES', 'ESP', 'CAR', 'INT'], datasets: [{ label: 'Nível', data: dados, backgroundColor: 'rgba(139, 0, 0, 0.4)', borderColor: '#8B0000', borderWidth: 2, pointBackgroundColor: '#B8860B', pointBorderColor: '#2E2315' }] }, options: { scales: { r: { angleLines: { color: 'rgba(0,0,0,0.2)' }, grid: { color: 'rgba(0,0,0,0.1)' }, pointLabels: { color: '#5c0a0a', font: { size: 12, family: 'Cinzel' } }, ticks: { display: false }, suggestedMin: 0, suggestedMax: 10 } }, plugins: { legend: { display: false } } } }); }
 function gerarPDF() { const elemento = document.querySelector(".container"); const opt = { margin: [5, 5, 5, 5], filename: 'Grimorio.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#e3dcd2', useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }; html2pdf().set(opt).from(elemento).save(); }
-// Sobrescreve a função de salvar para incluir os dados da barra de status
-window.gerarObjetoFicha = function() {
-    // Tenta pegar a iniciativa se ela existir na tela
-    let iniciativaValor = 0;
-    const gruposBatalha = document.querySelectorAll('.battle-group');
-    gruposBatalha.forEach(g => {
-        if(g.querySelector('label') && g.querySelector('label').innerText.includes('Iniciativa')) {
-            iniciativaValor = g.querySelector('input').value;
-        }
-    });
-
-    // Pega o objeto padrão que seu script já criava (recriando a estrutura manualmente para garantir compatibilidade)
-    return {
-        // Dados Básicos
-        docId: (typeof docIdAtual !== 'undefined') ? docIdAtual : null,
-        nome: document.getElementById('nome-personagem-input').value,
-        imagem: document.getElementById('char-image-display').src,
-
-        // --- DADOS ESSENCIAIS PARA A ARENA (NOVO) ---
-        hpAtual: document.getElementById('hp-atual').innerText,
-        maxHP: document.getElementById('hp-max').innerText,
-        mpAtual: document.getElementById('mp-atual').innerText,
-        maxMP: document.getElementById('mp-max').innerText,
-        stAtual: document.getElementById('st-atual').innerText,
-        maxST: document.getElementById('st-max').innerText,
-        psiAtual: document.getElementById('psi-atual').innerText,
-        maxPSI: document.getElementById('psi-max').innerText,
-        iniciativa: iniciativaValor,
-        // ---------------------------------------------
-
-        // Dados Originais do seu Script
-        atributos: Array.from(document.querySelectorAll('.atributo-row')).map(r => ({ 
-            nome: r.dataset.nome, 
-            valor: r.querySelector('.atributo-input').value, 
-            uso: r.querySelector('.treino-contador').innerText 
-        })),
-        batalha: Array.from(document.querySelectorAll('.status-extra-wrapper')).map(w => ({ 
-            nome: w.querySelector('.status-nome-editavel').value, 
-            valor: w.querySelector('.batalha-input').value 
-        })),
-        skills: Array.from(document.querySelectorAll('.skill-item')).map(s => ({ 
-            nome: s.querySelector('.skill-nome').value, 
-            raridade: s.dataset.raridade, 
-            tipo: s.dataset.tipo, 
-            custoRecurso: s.dataset.recurso, 
-            descricao: s.querySelector('.skill-descricao').value, 
-            isBuffAtivo: s.querySelector('.chk-buff-ativo')?.checked, 
-            modificadores: Array.from(s.querySelectorAll('.modifier-entry')).map(m => ({ 
-                categoria: m.dataset.category, 
-                nome: m.dataset.modName, 
-                rep: m.dataset.repetitions 
-            })) 
-        })),
-        inventario: Array.from(document.querySelectorAll('.inv-item')).map(i => Object.assign({}, i.dataset)), 
-        slotAssignments: (typeof slotAssignments !== 'undefined') ? slotAssignments : {}
-    };
-};

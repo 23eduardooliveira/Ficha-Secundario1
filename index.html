@@ -86,13 +86,15 @@
             <div class="recurso-row">
                 <div class="rec-header">
                     <span>Vida (HP)</span>
-                    <span class="rec-values"><span id="hp-atual">0</span> / <span id="hp-max">0</span></span>
+                    <span class="rec-values"><span id="hp-atual">0</span> / <span id="hp-max">0</span><span id="sobrevida-display" class="sobrevida-display"></span></span>
                 </div>
-                <div class="rec-bar-container"><div id="hp-bar-fill" class="rec-bar-fill hp-fill" style="width: 100%;"></div></div>
+                <div class="rec-bar-container"><div id="hp-bar-fill" class="rec-bar-fill hp-fill" style="width: 100%;"></div><div id="sobrevida-bar-fill" class="rec-bar-fill sobrevida-fill" style="width: 0%;"></div></div>
                 <div class="rec-controls">
-                    <button class="rec-btn-mini rec-btn-danger" onclick="alterarRecurso('hp', -1)">-</button>
+                    <button class="rec-btn-mini rec-btn-danger" onclick="alterarRecurso('hp', -1)" title="Dano (consome a Sobrevida primeiro)">-</button>
                     <input type="number" id="mod-hp" class="rec-input" placeholder="Qtd">
-                    <button class="rec-btn-mini rec-btn-success" onclick="alterarRecurso('hp', 1)">+</button>
+                    <button class="rec-btn-mini rec-btn-success" onclick="alterarRecurso('hp', 1)" title="Cura (so HP, ate o maximo)">+</button>
+                    <button class="rec-btn-mini sobrevida-btn" onclick="alterarSobrevida(1)" title="Adicionar Sobrevida (escudo)">🛡️+</button>
+                    <button class="rec-btn-mini sobrevida-btn" onclick="alterarSobrevida(-1)" title="Remover Sobrevida (escudo)">🛡️−</button>
                 </div>
             </div>
             <div class="recurso-row">
@@ -266,6 +268,7 @@
                             <div class="battle-group"><label>Área Critica</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
                             <div class="battle-group"><label>Defesa Real</label><input type="text" class="batalha-input" data-id="defesa_real" placeholder="0"></div>
                             <div class="battle-group"><label>Deslocamento</label><input type="text" class="batalha-input" data-id="critico" placeholder="0"></div>
+                            <div id="grid-status-extras" style="display: contents;"></div>
                         </div>
                         
                         <hr>
