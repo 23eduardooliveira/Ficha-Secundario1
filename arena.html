@@ -29,6 +29,7 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
 .btn.perigo{background:var(--cor-perigo);color:#fff}
 .btn.magia{background:var(--cor-magia);color:#fff}
 .btn.pequeno{padding:4px 9px;font-size:.8rem}
+.btn.grande{padding:12px 22px;font-size:1.05rem}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .painel{background:var(--cor-papel);color:var(--cor-texto-principal);border:2px solid var(--cor-borda-forte);border-radius:8px;padding:16px;margin:16px auto;max-width:640px;box-shadow:0 6px 24px rgba(0,0,0,.7)}
 .painel h2{color:var(--cor-titulo);margin-bottom:10px;font-size:1.1rem}
@@ -43,7 +44,6 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
 .ficha-item img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid var(--cor-borda-forte)}
 .ficha-item .info{flex:1}
 .codigo-sala{font-family:'Cinzel',serif;font-size:1.6rem;letter-spacing:4px;color:var(--cor-destaque)}
-/* Layout da arena */
 #tela-arena{display:none}
 .arena-layout{display:flex;gap:12px;padding:12px;align-items:flex-start}
 #ordem-turno{background:rgba(0,0,0,.55);border:2px solid var(--cor-borda-forte);border-radius:8px;padding:10px;width:168px;flex-shrink:0;position:sticky;top:12px}
@@ -62,15 +62,28 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
 .banner-turno .vez{font-family:'Cinzel',serif;font-size:1.05rem;color:var(--cor-destaque)}
 .mapa-caixa{background:rgba(0,0,0,.5);border:2px solid var(--cor-borda-forte);border-radius:8px;padding:10px;margin-bottom:12px}
 .mapa-caixa h3{color:var(--cor-destaque);font-size:.9rem;margin-bottom:6px}
-#mapa-svg{width:100%;height:auto;display:block}
+#mapa-svg{width:100%;height:auto;display:block;touch-action:none}
 .hex{fill:#2a2118;stroke:#6b5636;stroke-width:1.2;cursor:pointer}
-.hex.alcancavel{fill:#274b73;stroke:#7db3e8}
+#mapa-svg.fundo-floresta .hex{fill:#1d2b18}
+#mapa-svg.fundo-deserto .hex{fill:#4a3a1e}
+#mapa-svg.fundo-gelo .hex{fill:#2c3e4a}
+#mapa-svg.fundo-abismo .hex{fill:#17102a}
+#mapa-svg.fundo-pedra .hex{fill:#2a2118}
+.hex.alcancavel{fill:#274b73!important;stroke:#7db3e8}
 .hex.selecionado{stroke:#ffd76a;stroke-width:2.6}
-.hex.bloqueado{fill:#111;stroke:#000}
-.hex.obstrucao{fill:#4a3520}
-.hex.elevacao{fill:#3d3a55}
+.hex.bloqueado{fill:#111!important;stroke:#000}
+.hex.obstrucao{fill:#35502a!important}
+.hex.elevacao{fill:#3d3a55!important}
+.hex.lama{fill:#3a2c14!important;stroke:#8a6a2a}
+.hex.perigo{fill:#5a1414!important;stroke:#c0392b}
+.hex.recortado{fill:transparent!important;stroke:rgba(255,255,255,.08);stroke-dasharray:3 4}
+.hex.mira-alcance{fill:#1e5a3a!important;stroke:#57d98d;stroke-width:2}
+.hex.mira-area{fill:#6a4a08!important;stroke:#ffd76a;stroke-width:2.4}
+.hex.mira-obstruido{fill:#5a1a1a!important;stroke:#e86a6a;stroke-dasharray:4 3}
+.hex.previa-editor{stroke:#fff;stroke-width:2.6}
 .hex-custo{fill:#cfe6ff;font-size:11px;font-weight:bold;text-anchor:middle;pointer-events:none}
 .hex-rotulo{fill:#e8dcc0;font-size:12px;text-anchor:middle;pointer-events:none}
+.hex-coord{fill:rgba(255,255,255,.45);font-size:8px;text-anchor:middle;pointer-events:none}
 .token{cursor:pointer}
 .token circle{stroke-width:2.6}
 .token.jogador circle{stroke:#2e8b57}
@@ -79,10 +92,13 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
 .ferramentas{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
 .ferramentas .rotulo{font-weight:bold;color:var(--cor-destaque);font-family:'Cinzel',serif;font-size:.8rem}
 .btn.pincel-ativo{background:#fff;color:#000}
-.abas{display:flex;gap:0;margin-bottom:0}
+.abas{display:flex;gap:0;margin-bottom:0;flex-wrap:wrap}
 .aba-btn{padding:9px 18px;background:#0f0a05;color:#aaa;border:2px solid var(--cor-borda-forte);border-bottom:none;border-radius:8px 8px 0 0;font-weight:bold}
 .aba-btn.ativa{color:var(--cor-destaque);background:rgba(255,255,255,.06)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;background:rgba(0,0,0,.35);border:2px solid var(--cor-borda-forte);border-radius:0 8px 8px 8px;padding:12px}
+.abas-raridade{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.aba-raridade{padding:4px 10px;background:#0f0a05;color:#bbb;border:1px solid var(--cor-borda-forte);border-radius:12px;font-size:.78rem;font-weight:bold}
+.aba-raridade.ativa{color:#000;background:var(--cor-destaque);border-color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;background:rgba(0,0,0,.35);border:2px solid var(--cor-borda-forte);border-radius:0 8px 8px 8px;padding:12px}
 .card{background:var(--cor-papel);color:var(--cor-texto-principal);border:2px solid var(--cor-borda-forte);border-radius:8px;padding:12px}
 .card.monstro{border-color:var(--cor-perigo)}
 .card.atual{box-shadow:0 0 0 3px var(--cor-destaque)}
@@ -104,13 +120,29 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
 .condicoes{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
 .condicao{background:#3a2a08;color:#ffe9b0;border:1px solid var(--cor-destaque);border-radius:12px;padding:2px 9px;font-size:.78rem}
 .condicao button{background:none;border:none;color:#ffb3b3;font-weight:bold;margin-left:4px}
+.defesas{background:rgba(255,255,255,.45);border:1px solid var(--cor-borda-sutil);border-radius:6px;padding:7px 9px;margin:8px 0;font-size:.88rem;line-height:1.45}
 .skills{margin-top:8px;border-top:1px dashed var(--cor-borda-sutil);padding-top:8px}
-.skill{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dotted var(--cor-borda-sutil)}
+.skill{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dotted var(--cor-borda-sutil);flex-wrap:wrap}
 .skill .detalhe{font-size:.8rem;color:#5a4a33}
-#log{background:#0a0703;border:2px solid var(--cor-borda-forte);border-radius:8px;padding:10px 14px;margin-top:12px;max-height:220px;overflow-y:auto;font-size:.92rem}
+.skill .acoes-skill{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.skill select{font-size:.85rem;padding:3px;max-width:150px}
+.previa{font-size:.85rem;background:rgba(0,0,0,.08);border-radius:4px;padding:4px 7px;margin:4px 0}
+#presencial-caixa{background:rgba(0,0,0,.55);border:2px solid var(--cor-destaque);border-radius:8px;padding:14px;margin-bottom:12px}
+#presencial-caixa h3{color:var(--cor-destaque);margin-bottom:8px}
+.presencial-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:6px;border:1px solid var(--cor-borda-forte);background:rgba(255,255,255,.04);flex-wrap:wrap}
+.presencial-item.atual{background:rgba(184,134,11,.22);border-color:var(--cor-destaque);font-size:1.12rem}
+.presencial-item.proximo{border-color:#7db3e8}
+.presencial-item.ja-agiu{opacity:.4}
+.presencial-item .numero{font-family:'Cinzel',serif;font-weight:900;font-size:1.3rem;color:var(--cor-destaque);min-width:34px;text-align:center}
+.presencial-item .estado-acao{margin-left:auto;font-family:'Cinzel',serif;font-size:.8rem;font-weight:bold}
+.progresso{height:12px;background:#222;border:1px solid var(--cor-borda-forte);border-radius:8px;overflow:hidden;margin:8px 0}
+.progresso>div{height:100%;background:var(--cor-destaque);transition:width .3s}
+#log{background:#0a0703;border:2px solid var(--cor-borda-forte);border-radius:8px;padding:10px 14px;margin-top:12px;max-height:260px;overflow-y:auto;font-size:.92rem}
 #log h3{color:var(--cor-destaque);font-size:.85rem;margin-bottom:6px}
 #log p{margin:2px 0;color:#e8dcc0}
 .oculto{display:none!important}
+.alvos-area{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.alvos-area label{background:rgba(0,0,0,.08);border:1px solid var(--cor-borda-sutil);border-radius:14px;padding:3px 10px;font-size:.88rem;cursor:pointer}
 @media(max-width:760px){
   .arena-layout{flex-direction:column;padding:8px}
   #ordem-turno{width:100%;position:static;order:-1}
@@ -133,7 +165,6 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
 
 <div id="aviso-global" class="aviso oculto"></div>
 
-<!-- LOGIN -->
 <section id="tela-login" class="painel">
   <h2>Entrar com a conta da ficha</h2>
   <p>Use o mesmo e-mail e senha do site da ficha. A Arena puxa seus personagens salvos na nuvem.</p>
@@ -148,7 +179,6 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
   <p class="erro" id="login-erro"></p>
 </section>
 
-<!-- LOBBY -->
 <section id="tela-lobby" class="painel oculto">
   <h2>Como você vai jogar?</h2>
   <h3 style="color:var(--cor-titulo);margin-top:12px">👑 Mestre</h3>
@@ -169,7 +199,6 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
   <div id="lista-fichas"><p>Carregando…</p></div>
 </section>
 
-<!-- ARENA -->
 <section id="tela-arena">
   <div class="arena-layout">
     <aside id="ordem-turno">
@@ -186,20 +215,25 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
           <span id="sala-info"></span>
           <button class="btn pequeno" id="btn-iniciar">▶ Iniciar combate</button>
           <button class="btn pequeno" id="btn-proximo-turno">Próximo turno ⏭</button>
+          <button class="btn secundario pequeno" id="btn-presencial">🎲 Mesa presencial (sem mapa)</button>
           <button class="btn secundario pequeno" id="btn-alternar-mapa">Ocultar mapa</button>
         </div>
       </div>
 
+      <div id="presencial-caixa" class="oculto"></div>
+
       <div class="mapa-caixa" id="mapa-caixa">
         <h3>🗺️ Mapa de combate (hexágonos)</h3>
         <div class="ferramentas" id="ferramentas-mapa"></div>
+        <div id="mira-info"></div>
         <div id="mapa-container"></div>
         <p id="mapa-ajuda" style="font-size:.88rem;margin-top:6px"></p>
       </div>
 
       <div id="area-cards"></div>
-
+      <div id="painel-dano-area"></div>
       <div id="ferramentas-mestre"></div>
+      <div id="painel-arquivos"></div>
 
       <div id="log"><h3>📜 Registro de combate</h3><div id="log-lista"></div></div>
     </div>
@@ -209,28 +243,28 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
 <script>
 'use strict';
 /* ============================================================
-   ARENA DO GRIMÓRIO RPG
-   Regras reaproveitadas do código original da ficha
-   (Ficha-Secundario1 / script.js):
-   - Recursos máximos: HP = Resistência×4 (sem teto fixo),
-     ST = Resistência×2 + Força, MP = Espírito×2 + Inteligência,
-     PSI = Inteligência×2 + Carisma  [calcularRecursos]
-   - Sobrevida separada: dano consome a Sobrevida primeiro,
-     cura só enche o HP até o máximo, ST/MP/PSI entre 0 e o
-     máximo  [alterarRecurso / alterarSobrevida]
-   - Custo de skill a partir dos modificadores: nerfs não
-     somam, "Redução de custo" subtrai 1 por repetição, o
-     restante soma baseCost×repetições, mínimo 0
-     [calcularCustoSkill]
-   - Dados da ficha: campo `imagem` (foto principal),
-     `recursosAtuais`, `skills` (nome/raridade/tipo/
-     custoRecurso ST|MP|PSI/modificadores), `iniciativa`
-     manual da aba Batalha, `atributos` por nome
-     (Forca, Destreza, Agilidade, Resistencia, Espírito,
-     Carisma, Inteligencia)  [gerarObjetoFicha]
-   - Firebase Auth + Firestore, coleção `fichas`, documento
-     { uid_dono, nome_personagem, dados (string JSON),
-       data_atualizacao }  [salvarNovaFichaNuvem/listarFichasNuvem]
+   ARENA DO GRIMÓRIO RPG (com os refinamentos da simulação)
+   Regras da ficha (Ficha-Secundario1 / script.js):
+   - Máximos: HP=Resistência×4 (sem teto), ST=Resistência×2+Força,
+     MP=Espírito×2+Inteligência, PSI=Inteligência×2+Carisma.
+   - Sobrevida separada: dano consome primeiro; cura só HP até o
+     máximo; ST/MP/PSI entre 0 e o máximo; HP legado acima do
+     máximo vira Sobrevida.
+   - Custo de skill pelos modificadores (nerfs não somam,
+     Redução de custo −1/rep, mínimo 0) no recurso custoRecurso.
+   - Defesas (calcularStatusDerivados): Física=Resistência,
+     Mágica=Espírito, Psíquica=Inteligência + modificadores de
+     skills passivas/buffs ativos + bônus "Defesa X +N" dos itens
+     equipados; o `extra` da armadura é a Defesa Física e não
+     duplica se já estiver escrita na descrição.
+   - Firebase da ficha (ficha-rpg-3112e), coleção `fichas`;
+     sala na coleção `arenas` com fallback local.
+   Refinamentos portados: descanso rápido no máximo, skills em
+   abas por raridade, mesa presencial enxuta, dano em área com
+   alvos dos dois lados, skills por modificadores (alcance/área/
+   visão), armaduras/defesas, 6 tipos de dano, resistência de
+   armadura, alcances por UP, editor de mapa completo e
+   baixar/importar arena ou mapa em .json.
    ============================================================ */
 const firebaseConfig = { apiKey: "AIzaSyB4tfFp463ZwSHTW22uiyV35GwdlCEgk8k", authDomain: "ficha-rpg-3112e.firebaseapp.com", projectId: "ficha-rpg-3112e", storageBucket: "ficha-rpg-3112e.firebasestorage.app", messagingSenderId: "1009323913618", appId: "1:1009323913618:web:202ed84838549bf990514b" };
 let auth = null, db = null;
@@ -241,30 +275,45 @@ try {
   }
 } catch (e) { console.warn('Firebase indisponível:', e); }
 
-const COLS = 12, ROWS = 9;               // grade maior, hexágonos menores
 const CONDICOES = ['Envenenado','Queimando','Congelado','Atordoado','Lento','Buff de dano','Debuff de defesa','Concentrando'];
-const DANO_POR_TURNO = { 'Envenenado': 2, 'Queimando': 2 }; // como na simulação aprovada
+const DANO_POR_TURNO = { 'Envenenado': 2, 'Queimando': 2 };
+const RARIDADES = ['Comum','Incomum','Raro','Raríssima','Épico','Lendário','Mítico'];
+const TIPOS_DANO = [
+  ['generico','Genérico'],['cortante','Cortante'],['perfurante','Perfurante'],
+  ['contusao','Contusão'],['magico','Mágico'],['psiquico','Psíquico']
+];
+const TERRENOS = ['bloqueado','obstrucao','elevacao','lama','perigo','recortado'];
+const FUNDOS = [['pedra','Pedra'],['floresta','Floresta'],['deserto','Deserto'],['gelo','Gelo'],['abismo','Abismo']];
 
 let usuarioAtual = null;
-let fichasNuvem = [];        // [{docId, nome, dados}]
+let fichasNuvem = [];
 let modo = null;             // 'local' | 'online'
 let papel = null;            // 'mestre' | 'jogador'
 let codigoSala = null;
-let meuCombatenteId = null;  // jogador online
-let abaMestre = 'jogadores'; // 'jogadores' | 'monstros'
+let meuCombatenteId = null;
+let abaMestre = 'jogadores';
 let selecionadoId = null;
-let pincel = 'mover';        // mover|bloqueado|elevacao|obstrucao|limpar
-let movimentoLivre = false;  // mestre reposicionando
+let pincel = 'mover';        // mover|posicionar|bloqueado|elevacao|obstrucao|lama|perigo|recortar|limpar
+let movimentoLivre = false;
 let mapaOculto = false;      // preferência deste aparelho
 let revLocal = 0;
 let unsubscribeSala = null;
 let timersSalvarFicha = {};
+let mira = null;             // {combatenteId, skillIdx, alvoId, centroQ, centroR}
+let abaRaridade = {};        // combatenteId -> raridade normalizada | 'todas'
+let editor = { modoDesenho:'ponto', tamanho:1, nivel:1, inicio:null, previa:[], arrastando:false, historico:[], futuro:[] };
+let areaConfig = { valor:5, tipo:'generico', alcance:0, origemId:'', lado:'', selecionados:{} };
+let importPendente = null;   // {tipo, dados, resumo}
 
+function mapaPadrao(){ return { cols:12, rows:9, fundo:'pedra', coords:false }; }
 function estadoInicial() {
   return { fase:'preparacao', rodada:1, ordem:[], turnoAtualId:null, agiram:[],
-           combatentes:{}, terreno:{}, revelarHpMonstros:false, log:[] };
+           combatentes:{}, terreno:{}, mapa:mapaPadrao(), presencial:false,
+           revelarHpMonstros:false, log:[] };
 }
 let estado = estadoInicial();
+function cols(){ return (estado.mapa && estado.mapa.cols) || 12; }
+function rows(){ return (estado.mapa && estado.mapa.rows) || 9; }
 
 const $ = id => document.getElementById(id);
 function escaparHtml(t){ return String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -273,21 +322,31 @@ function fmt(v){ const n = Math.round(num(v)*10)/10; return Number.isInteger(n) 
 function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
 function novoId(p){ return (p||'c') + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function aviso(html){ const a=$('aviso-global'); if(!html){a.classList.add('oculto');a.innerHTML='';return;} a.innerHTML=html; a.classList.remove('oculto'); }
-function registrar(msg){ estado.log.unshift('Rodada '+estado.rodada+': '+msg); estado.log = estado.log.slice(0,80); }
+function registrar(msg){ estado.log.unshift('Rodada '+estado.rodada+': '+msg); estado.log = estado.log.slice(0,120); }
+function semAcentos(t){ return String(t==null?'':t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(); }
+function raridadeNorm(r){
+  const n = semAcentos(r);
+  const achada = RARIDADES.find(x=>semAcentos(x)===n);
+  if (achada) return achada;
+  if (n==='rarissimo') return 'Raríssima';
+  return r ? String(r) : 'Comum';
+}
+function tipoDanoRotulo(t){ const f=TIPOS_DANO.find(x=>x[0]===t); return f?f[1]:t; }
 
 /* ---------- Regras da ficha ---------- */
 function atributo(dados, nome){
   const a = dados && dados.atributos;
   if (!a) return 0;
-  if (Array.isArray(a)) { const f = a.find(x=>x && x.nome===nome); return f ? num(f.valor) : 0; }
-  const v = a[nome];
-  return num(v && typeof v==='object' ? v.valor : v);
+  if (Array.isArray(a)) { const f = a.find(x=>x && semAcentos(x.nome)===semAcentos(nome)); return f ? num(f.valor) : 0; }
+  if (a[nome] !== undefined) { const v=a[nome]; return num(v && typeof v==='object' ? v.valor : v); }
+  const chave = Object.keys(a).find(k=>semAcentos(k)===semAcentos(nome));
+  if (!chave) return 0;
+  const v = a[chave]; return num(v && typeof v==='object' ? v.valor : v);
 }
 function maximosDaFicha(dados){
   const F=atributo(dados,'Forca'), R=atributo(dados,'Resistencia'),
         E=atributo(dados,'Espírito'), I=atributo(dados,'Inteligencia'), C=atributo(dados,'Carisma');
   const m = { hp:R*4, st:R*2+F, mp:E*2+I, psi:I*2+C };
-  // Ficha legada sem atributos: usa os máximos salvos (maxHP etc.)
   if (!m.hp && dados) { m.hp=num(dados.maxHP); m.st=num(dados.maxST); m.mp=num(dados.maxMP); m.psi=num(dados.maxPSI); }
   return m;
 }
@@ -297,11 +356,11 @@ function recursosDaFicha(dados, maximos){
   else if (dados && dados.hpAtual !== undefined)
     r = { hp:num(dados.hpAtual), st:num(dados.stAtual), mp:num(dados.mpAtual), psi:num(dados.psiAtual) };
   if (!r) r = { hp:maximos.hp, st:maximos.st, mp:maximos.mp, psi:maximos.psi, sobrevida:0 };
-  // Migração igual à ficha: HP acima do máximo vira Sobrevida
   if (r.sobrevida === undefined) { r.sobrevida = Math.max(0, num(r.hp)-maximos.hp); r.hp = Math.min(num(r.hp), maximos.hp); }
   return normalizarRecursos(r, maximos);
 }
 function normalizarRecursos(r, maximos){
+  r = r || {};
   return { hp:clamp(num(r.hp),0,maximos.hp), st:clamp(num(r.st),0,maximos.st),
            mp:clamp(num(r.mp),0,maximos.mp), psi:clamp(num(r.psi),0,maximos.psi),
            sobrevida:Math.max(0,num(r.sobrevida)) };
@@ -311,17 +370,65 @@ function custoSkill(skill){
   let upsReais = 0;
   (skill.modificadores||[]).forEach(m=>{
     const baseCost = num(m.baseCost), reps = parseInt(m.rep)||1;
-    if (m.categoria === 'Efeitos Adversos (Nerfs)') return;      // nerf não soma custo
-    if (m.nome === 'Redução de custo') upsReais -= (1*reps);
+    if (m.categoria === 'Efeitos Adversos (Nerfs)') return;
+    if (semAcentos(m.nome) === 'reducao de custo') upsReais -= (1*reps);
     else upsReais += baseCost*reps;
   });
   return Math.max(0, Math.round(upsReais*10)/10);
+}
+// Bônus "Defesa Física +X" / "+X Defesa Mágica" na descrição (como na ficha)
+function bonusDefesaDescricao(desc, statusNorm){
+  const d = semAcentos(desc||'');
+  let m = d.match(new RegExp(statusNorm + '\\s*\\+\\s*(\\d+)'));
+  if (m) return parseInt(m[1]);
+  m = d.match(new RegExp('\\+\\s*(\\d+)\\s*' + statusNorm));
+  return m ? parseInt(m[1]) : 0;
+}
+function resistenciasDaDescricao(desc){
+  const d = semAcentos(desc||'');
+  const r = { cortante:false, perfurante:false, contusao:false };
+  if (/resist/.test(d)) {
+    if (/cortante/.test(d)) r.cortante = true;
+    if (/perfurante/.test(d)) r.perfurante = true;
+    if (/contusao/.test(d)) r.contusao = true;
+  }
+  return r;
+}
+function equipamentosDaFicha(dados){
+  const inventario = (dados && dados.inventario) || [];
+  const slots = (dados && dados.slotAssignments) || {};
+  const equipados = [];
+  Object.entries(slots).forEach(([slot, nomeItem])=>{
+    if (!nomeItem || String(nomeItem).includes('BLOQUEADO')) return;
+    const item = inventario.find(i=>i && i.nome===nomeItem);
+    if (item) equipados.push({ slot, nome:item.nome, categoria:item.categoria||'',
+      desc:item.desc||'', extra:item.extra==null?'':item.extra, raridade:item.raridade||'' });
+  });
+  return equipados;
+}
+function armaduraDaFicha(dados, equipados){
+  const item = (equipados||[]).find(e=>e.slot==='slot-armadura');
+  if (!item) return { nome:'', valor:0, equipada:false, resistencias:{cortante:false,perfurante:false,contusao:false}, desc:'' };
+  const daDesc = bonusDefesaDescricao(item.desc, 'defesa fisica');
+  // extra da armadura = Defesa Física, sem duplicar a da descrição
+  const valor = daDesc > 0 ? daDesc : Math.max(0, num(item.extra));
+  return { nome:item.nome, valor, equipada:true, resistencias:resistenciasDaDescricao(item.desc), desc:item.desc||'' };
+}
+function skillDaFicha(s){
+  const skill = { nome:s.nome||'Skill', raridade:raridadeNorm(s.raridade), tipo:s.tipo||'A',
+    custoRecurso:(s.custoRecurso||'ST'), descricao:s.descricao||'',
+    isBuffAtivo: !!s.isBuffAtivo, tipoDanoManual: s.tipoDanoManual||'',
+    modificadores:(s.modificadores||[]).map(m=>({ categoria:m.categoria||'', nome:m.nome||'',
+      rep:parseInt(m.rep)||1, baseCost:num(m.baseCost) })) };
+  skill.custo = custoSkill(skill);
+  return skill;
 }
 function combatenteDaFicha(ficha, uidDono){
   const dados = ficha.dados || {};
   const maximos = maximosDaFicha(dados);
   const iniciativaFicha = num(dados.iniciativa);
-  return {
+  const equipados = equipamentosDaFicha(dados);
+  return normalizarCombatente({
     id: novoId('jog'), tipo:'jogador', nome: dados.nome || ficha.nome || 'Sem Nome',
     imagem: dados.imagem || '', uidDono: uidDono || null, fichaDocId: ficha.docId || null,
     iniciativa: iniciativaFicha > 0 ? iniciativaFicha : atributo(dados,'Agilidade'),
@@ -331,16 +438,258 @@ function combatenteDaFicha(ficha, uidDono){
       Agilidade:atributo(dados,'Agilidade'), Resistencia:atributo(dados,'Resistencia'),
       'Espírito':atributo(dados,'Espírito'), Carisma:atributo(dados,'Carisma'),
       Inteligencia:atributo(dados,'Inteligencia') },
-    skills: (dados.skills||[]).map(s=>({ nome:s.nome||'Skill', raridade:s.raridade||'Comum',
-      tipo:s.tipo||'A', custoRecurso:(s.custoRecurso||'ST'), descricao:s.descricao||'',
-      custo:custoSkill(s) })),
+    skills: (dados.skills||[]).map(skillDaFicha),
+    equipamentos: equipados, armadura: armaduraDaFicha(dados, equipados),
     condicoes: []
+  });
+}
+function criarMonstro(d){
+  d = d || {};
+  const maximos = { hp:Math.max(1,num(d.hp==null?30:d.hp)), st:num(d.st==null?10:d.st),
+    mp:num(d.mp==null?10:d.mp), psi:num(d.psi==null?10:d.psi) };
+  const c = normalizarCombatente({
+    id: novoId('mon'), tipo:'monstro', nome: String(d.nome||'Monstro').trim()||'Monstro',
+    imagem: d.imagem||'', uidDono:null, fichaDocId:null,
+    iniciativa: num(d.iniciativa==null?10:d.iniciativa),
+    movimentoMax: Math.max(0,num(d.movimento==null?6:d.movimento)),
+    movimentoRestante: Math.max(0,num(d.movimento==null?6:d.movimento)),
+    q: cols()-2, r: Math.min(4, rows()-1), oculto: !!d.oculto, maximos,
+    recursos:{ hp:maximos.hp, st:maximos.st, mp:maximos.mp, psi:maximos.psi, sobrevida:0 },
+    atributos:{ Forca:num(d.forca), Destreza:num(d.destreza), Agilidade:num(d.agilidade),
+      Resistencia:num(d.resistencia), 'Espírito':num(d.espirito), Carisma:num(d.carisma),
+      Inteligencia:num(d.inteligencia) },
+    armadura:{ nome:d.armaduraNome||'', valor:Math.max(0,num(d.armadura)),
+      equipada: num(d.armadura)>0 || !!d.armaduraNome,
+      resistencias:{ cortante:!!(d.resistencias&&d.resistencias.cortante),
+        perfurante:!!(d.resistencias&&d.resistencias.perfurante),
+        contusao:!!(d.resistencias&&d.resistencias.contusao) }, desc:'' },
+    defesasExtras:{ fisica:num(d.defesaFisicaExtra), magica:num(d.defesaMagicaExtra), psiquica:num(d.defesaPsiquicaExtra) },
+    skills: (d.skills||[]).map(skillDaFicha), equipamentos:[], condicoes:[]
+  });
+  outer: for (let q=cols()-1;q>=0;q--) for (let r=0;r<rows();r++)
+    if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
+  return c;
+}
+function normalizarCombatente(c){
+  c = c || {};
+  c.id = String(c.id || novoId('c'));
+  c.tipo = c.tipo==='monstro' ? 'monstro' : 'jogador';
+  c.nome = String(c.nome || 'Sem Nome').slice(0,80);
+  c.imagem = typeof c.imagem==='string' ? c.imagem : '';
+  c.iniciativa = num(c.iniciativa);
+  c.movimentoMax = Math.max(0, num(c.movimentoMax==null?6:c.movimentoMax));
+  c.movimentoRestante = Math.max(0, num(c.movimentoRestante==null?c.movimentoMax:c.movimentoRestante));
+  c.q = clamp(Math.round(num(c.q)), 0, Math.max(0,cols()-1));
+  c.r = clamp(Math.round(num(c.r)), 0, Math.max(0,rows()-1));
+  c.oculto = !!c.oculto;
+  c.maximos = { hp:Math.max(0,num(c.maximos&&c.maximos.hp)), st:Math.max(0,num(c.maximos&&c.maximos.st)),
+    mp:Math.max(0,num(c.maximos&&c.maximos.mp)), psi:Math.max(0,num(c.maximos&&c.maximos.psi)) };
+  c.recursos = normalizarRecursos(c.recursos||{}, c.maximos);
+  if (!c.atributos) c.atributos = { Forca:0,Destreza:0,Agilidade:0,Resistencia:0,'Espírito':0,Carisma:0,Inteligencia:0 };
+  ['Forca','Destreza','Agilidade','Resistencia','Espírito','Carisma','Inteligencia'].forEach(k=>{ c.atributos[k]=num(c.atributos[k]); });
+  c.skills = (Array.isArray(c.skills)?c.skills:[]).map(s=>{ const sk=skillDaFicha(s); return sk; });
+  c.equipamentos = Array.isArray(c.equipamentos) ? c.equipamentos.slice(0,30) : [];
+  const arm = c.armadura || {};
+  c.armadura = { nome:String(arm.nome||'').slice(0,80), valor:Math.max(0,num(arm.valor)),
+    equipada: arm.equipada!==false && (num(arm.valor)>0 || !!arm.nome),
+    resistencias:{ cortante:!!(arm.resistencias&&arm.resistencias.cortante),
+      perfurante:!!(arm.resistencias&&arm.resistencias.perfurante),
+      contusao:!!(arm.resistencias&&arm.resistencias.contusao) },
+    desc:String(arm.desc||'') };
+  const de = c.defesasExtras || {};
+  c.defesasExtras = { fisica:num(de.fisica), magica:num(de.magica), psiquica:num(de.psiquica) };
+  c.condicoes = (Array.isArray(c.condicoes)?c.condicoes:[]).map(cond=>({
+    nome:String(cond.nome||'Condição').slice(0,60), rodadas:Math.max(0,parseInt(cond.rodadas)||0),
+    danoPorTurno:num(cond.danoPorTurno), bonusDefesaFisica:num(cond.bonusDefesaFisica),
+    bonusDefesaMagica:num(cond.bonusDefesaMagica), bonusDefesaPsiquica:num(cond.bonusDefesaPsiquica),
+    bonusDano:num(cond.bonusDano) }));
+  return c;
+}
+function normalizarEstado(e){
+  const base = estadoInicial();
+  e = (e && typeof e==='object') ? e : {};
+  const out = Object.assign(base, e);
+  out.fase = out.fase==='combate' ? 'combate' : 'preparacao';
+  out.rodada = Math.max(1, parseInt(out.rodada)||1);
+  out.mapa = Object.assign(mapaPadrao(), out.mapa||{});
+  out.mapa.cols = clamp(Math.round(num(out.mapa.cols))||12, 8, 20);
+  out.mapa.rows = clamp(Math.round(num(out.mapa.rows))||9, 6, 14);
+  if (!FUNDOS.some(f=>f[0]===out.mapa.fundo)) out.mapa.fundo='pedra';
+  out.mapa.coords = !!out.mapa.coords;
+  out.presencial = !!out.presencial;
+  out.revelarHpMonstros = !!out.revelarHpMonstros;
+  out.terreno = {};
+  Object.entries(e.terreno||{}).forEach(([chave,t])=>{
+    const m = /^(\d+),(\d+)$/.exec(chave); if (!m || !t || !TERRENOS.includes(t.tipo)) return;
+    const q=parseInt(m[1]), r=parseInt(m[2]);
+    if (q>=out.mapa.cols || r>=out.mapa.rows) return;
+    out.terreno[chave] = t.tipo==='elevacao' ? { tipo:'elevacao', nivel:clamp(parseInt(t.nivel)||1,1,3) } : { tipo:t.tipo };
+  });
+  out.combatentes = {};
+  Object.values(e.combatentes||{}).forEach(c=>{
+    const qBruto=c.q, rBruto=c.r; // preserva posição p/ a grade carregada, não a atual
+    const n=normalizarCombatente(c);
+    n.q=clamp(Math.round(num(qBruto)),0,out.mapa.cols-1);
+    n.r=clamp(Math.round(num(rBruto)),0,out.mapa.rows-1);
+    out.combatentes[n.id]=n;
+  });
+  out.ordem = (Array.isArray(out.ordem)?out.ordem:[]).filter(id=>out.combatentes[id]);
+  Object.keys(out.combatentes).forEach(id=>{ if(!out.ordem.includes(id)) out.ordem.push(id); });
+  out.agiram = (Array.isArray(out.agiram)?out.agiram:[]).filter(id=>out.combatentes[id]);
+  if (!out.combatentes[out.turnoAtualId]) out.turnoAtualId = out.ordem[0] || null;
+  out.log = (Array.isArray(out.log)?out.log:[]).map(l=>String(l).slice(0,400)).slice(0,120);
+  return out;
+}
+
+/* ---------- Defesas e armadura ---------- */
+function defesas(c){
+  const a = c.atributos || {};
+  const res = num(a.Resistencia), esp = num(a['Espírito']), intel = num(a.Inteligencia);
+  const skill = { fisica:0, magica:0, psiquica:0 };
+  (c.skills||[]).forEach(s=>{
+    if (!(s.tipo==='P' || s.isBuffAtivo)) return; // passivas + buffs ativos, como na ficha
+    (s.modificadores||[]).forEach(m=>{
+      const nome = semAcentos(m.nome), rep = parseInt(m.rep)||0;
+      if (nome==='defesa fisica') skill.fisica += rep;
+      else if (nome==='defesa magica') skill.magica += rep;
+      else if (nome==='defesa psiquica') skill.psiquica += rep;
+    });
+  });
+  const item = { fisica:0, magica:0, psiquica:0 };
+  (c.equipamentos||[]).forEach(eq=>{
+    const ehArmadura = eq.slot==='slot-armadura';
+    if (ehArmadura && !(c.armadura && c.armadura.equipada)) return; // desequipada não conta
+    // Física da armadura entra pelo valor da armadura (sem duplicar a descrição)
+    if (!ehArmadura) item.fisica += bonusDefesaDescricao(eq.desc,'defesa fisica');
+    item.magica += bonusDefesaDescricao(eq.desc,'defesa magica');
+    item.psiquica += bonusDefesaDescricao(eq.desc,'defesa psiquica');
+    if (!ehArmadura && eq.categoria==='armadura' && !bonusDefesaDescricao(eq.desc,'defesa fisica'))
+      item.fisica += Math.max(0,num(eq.extra));
+  });
+  const cond = { fisica:0, magica:0, psiquica:0 };
+  (c.condicoes||[]).forEach(x=>{ cond.fisica+=num(x.bonusDefesaFisica); cond.magica+=num(x.bonusDefesaMagica); cond.psiquica+=num(x.bonusDefesaPsiquica); });
+  const manual = c.defesasExtras || { fisica:0, magica:0, psiquica:0 };
+  const armadura = (c.armadura && c.armadura.equipada) ? Math.max(0,num(c.armadura.valor)) : 0;
+  const bonusFisicaSemArmadura = skill.fisica + item.fisica + cond.fisica + num(manual.fisica);
+  const bonusMagica = skill.magica + item.magica + cond.magica + num(manual.magica);
+  const bonusPsiquica = skill.psiquica + item.psiquica + cond.psiquica + num(manual.psiquica);
+  return {
+    resistencia:res, espirito:esp, inteligencia:intel, armadura,
+    skill, item, cond, manual:{ fisica:num(manual.fisica), magica:num(manual.magica), psiquica:num(manual.psiquica) },
+    bonusFisicaSemArmadura, bonusMagica, bonusPsiquica,
+    fisica: res + armadura + bonusFisicaSemArmadura,
+    magica: esp + bonusMagica,
+    psiquica: intel + bonusPsiquica
   };
+}
+
+/* ---------- Dano tipado ---------- */
+function calcularDano(c, bruto, tipo, opts){
+  opts = opts || {};
+  bruto = Math.abs(num(bruto));
+  tipo = TIPOS_DANO.some(t=>t[0]===tipo) ? tipo : 'generico';
+  const d = defesas(c);
+  const resist = (c.armadura && c.armadura.equipada && c.armadura.resistencias) || {};
+  let defesa = 0, formula = '', destino = 'HP (Sobrevida absorve primeiro)';
+  const metadeArmadura = Math.floor(d.armadura/2);
+  if (tipo==='generico' || tipo==='cortante'){
+    defesa = d.fisica;
+    formula = 'Resistência '+fmt(d.resistencia)+' + armadura '+fmt(d.armadura)+' + bônus '+fmt(d.bonusFisicaSemArmadura);
+  } else if (tipo==='perfurante' || tipo==='contusao'){
+    const cheia = !!resist[tipo];
+    const parteArmadura = cheia ? d.armadura : metadeArmadura;
+    defesa = d.resistencia + d.bonusFisicaSemArmadura + parteArmadura;
+    formula = 'Resistência '+fmt(d.resistencia)+' + bônus '+fmt(d.bonusFisicaSemArmadura)+' + '+
+      (cheia ? 'armadura inteira '+fmt(d.armadura)+' (resistência a '+tipoDanoRotulo(tipo).toLowerCase()+')'
+             : 'metade da armadura ⌊'+fmt(d.armadura)+'/2⌋='+fmt(metadeArmadura));
+  } else if (tipo==='magico'){
+    defesa = d.magica;
+    formula = 'Espírito '+fmt(d.espirito)+' + bônus '+fmt(d.bonusMagica);
+  } else if (tipo==='psiquico'){
+    defesa = d.psiquica;
+    formula = 'Inteligência '+fmt(d.inteligencia)+' + bônus '+fmt(d.bonusPsiquica);
+    destino = 'direto no PSI (sem Sobrevida)';
+  }
+  if (tipo==='contusao') destino = 'direto na ST (sem Sobrevida)';
+  if (tipo==='cortante') destino = 'completo no HP (Sobrevida absorve) e completo na ST';
+  let notaContinuo = '';
+  if (opts.continuo && ['generico','cortante','perfurante','contusao'].includes(tipo)){
+    // Dano contínuo ignora a armadura (a parte dela sai da defesa)
+    const parteArmadura = (tipo==='perfurante'||tipo==='contusao')
+      ? (resist[tipo] ? d.armadura : metadeArmadura) : d.armadura;
+    defesa -= parteArmadura;
+    notaContinuo = '; dano contínuo ignora a armadura (−'+fmt(parteArmadura)+' de defesa)';
+  }
+  defesa = Math.max(0, defesa);
+  const liquido = Math.max(0, bruto - defesa);
+  const texto = tipoDanoRotulo(tipo)+' '+fmt(bruto)+' − defesa '+fmt(defesa)+' ('+formula+notaContinuo+') = '+
+    fmt(liquido)+' → '+destino;
+  return { bruto, tipo, defesa, liquido, destino, formula, texto, defesas:d };
+}
+function aplicarLiquidoHp(c, liquido){
+  let dano = liquido;
+  const escudo = Math.min(c.recursos.sobrevida||0, dano);
+  c.recursos.sobrevida = (c.recursos.sobrevida||0) - escudo; dano -= escudo;
+  c.recursos.hp = clamp(c.recursos.hp - dano, 0, c.maximos.hp);
+  return escudo;
+}
+function aplicarDanoTipado(c, bruto, tipo, fonte, opts){
+  const conta = calcularDano(c, bruto, tipo, opts);
+  let escudo = 0;
+  if (conta.liquido > 0){
+    if (tipo==='contusao') c.recursos.st = clamp(c.recursos.st - conta.liquido, 0, c.maximos.st);
+    else if (tipo==='psiquico') c.recursos.psi = clamp(c.recursos.psi - conta.liquido, 0, c.maximos.psi);
+    else {
+      escudo = aplicarLiquidoHp(c, conta.liquido);
+      if (tipo==='cortante') c.recursos.st = clamp(c.recursos.st - conta.liquido, 0, c.maximos.st);
+    }
+  }
+  registrar(c.nome+': '+conta.texto+(fonte?' ('+fonte+')':'')+
+    (escudo?' — Sobrevida absorveu '+fmt(escudo):'')+
+    '. HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+' · ST '+fmt(c.recursos.st)+'/'+fmt(c.maximos.st)+
+    ' · PSI '+fmt(c.recursos.psi)+'/'+fmt(c.maximos.psi)+'.');
+  agendarSalvarFicha(c);
+  return Object.assign({}, conta, { escudo });
+}
+// Dano direto legado (condições, perigo): Sobrevida primeiro, sem defesa
+function aplicarDano(c, valor, fonte){
+  let dano = Math.abs(num(valor)); if (!dano) return;
+  const escudo = aplicarLiquidoHp(c, dano);
+  registrar(c.nome+' sofreu '+fmt(dano)+' de dano'+(fonte?' ('+fonte+')':'')+
+    (escudo?' — Sobrevida absorveu '+fmt(escudo):'')+'. HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+'.');
+  agendarSalvarFicha(c);
+}
+function alterarRecursoArena(c, tipo, delta){
+  if (tipo==='hp' && delta<0){ aplicarDano(c, -delta); return; }
+  c.recursos[tipo] = clamp(num(c.recursos[tipo]) + delta, 0, c.maximos[tipo]);
+  registrar(c.nome+': '+tipo.toUpperCase()+' agora '+fmt(c.recursos[tipo])+'/'+fmt(c.maximos[tipo])+'.');
+  agendarSalvarFicha(c);
+}
+function alterarSobrevidaArena(c, delta){
+  c.recursos.sobrevida = Math.max(0, num(c.recursos.sobrevida)+delta);
+  registrar(c.nome+': Sobrevida agora '+fmt(c.recursos.sobrevida)+'.');
+  agendarSalvarFicha(c);
+}
+function descansoRapido(c){
+  if (!c) return false;
+  c.recursos.hp = c.maximos.hp; c.recursos.st = c.maximos.st;
+  c.recursos.mp = c.maximos.mp; c.recursos.psi = c.maximos.psi;
+  registrar('🌙 Descanso rápido: '+c.nome+' recuperou HP/ST/MP/PSI NO MÁXIMO ('+
+    fmt(c.maximos.hp)+'/'+fmt(c.maximos.st)+'/'+fmt(c.maximos.mp)+'/'+fmt(c.maximos.psi)+').');
+  agendarSalvarFicha(c);
+  return true;
+}
+function descansoGrupo(){
+  const jogadores = Object.values(estado.combatentes).filter(c=>c.tipo==='jogador');
+  jogadores.forEach(descansoRapido);
+  registrar('🌙 Descanso rápido do grupo: '+jogadores.length+' jogador(es) no máximo.');
+  sincronizar(); render();
+  return jogadores.length;
 }
 
 /* ---------- Hexágonos (offset odd-r) ---------- */
 function chaveHex(q,r){ return q+','+r; }
-function dentroMapa(q,r){ return q>=0 && q<COLS && r>=0 && r<ROWS; }
+function dentroMapa(q,r){ return q>=0 && q<cols() && r>=0 && r<rows(); }
 function vizinhos(q,r){
   const pares = (r%2===0)
     ? [[1,0],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]]
@@ -352,18 +701,89 @@ function nivelEm(q,r){ const t=terrenoEm(q,r); return (t && t.tipo==='elevacao')
 function ocupanteEm(q,r,excetoId){
   return Object.values(estado.combatentes).find(c=>c.q===q && c.r===r && c.id!==excetoId) || null;
 }
+function offsetParaCubo(q,r){ const x=q-((r-(r&1))/2), z=r; return [x,-x-z,z]; }
+function cuboParaOffset(x,y,z){ return [x+((z-(z&1))/2), z]; }
+function distanciaHex(q1,r1,q2,r2){
+  const a=offsetParaCubo(q1,r1), b=offsetParaCubo(q2,r2);
+  return Math.max(Math.abs(a[0]-b[0]), Math.abs(a[1]-b[1]), Math.abs(a[2]-b[2]));
+}
+function cuboArredondar(x,y,z){
+  let rx=Math.round(x), ry=Math.round(y), rz=Math.round(z);
+  const dx=Math.abs(rx-x), dy=Math.abs(ry-y), dz=Math.abs(rz-z);
+  if (dx>dy && dx>dz) rx=-ry-rz; else if (dy>dz) ry=-rx-rz; else rz=-rx-ry;
+  return [rx,ry,rz];
+}
+function hexesLinha(q1,r1,q2,r2){
+  const n = distanciaHex(q1,r1,q2,r2);
+  if (!n) return [[q1,r1]];
+  const a=offsetParaCubo(q1,r1), b=offsetParaCubo(q2,r2), out=[];
+  for (let i=0;i<=n;i++){
+    const t=i/n;
+    const c=cuboArredondar(a[0]+(b[0]-a[0])*t+1e-6, a[1]+(b[1]-a[1])*t+2e-6, a[2]+(b[2]-a[2])*t-3e-6);
+    out.push(cuboParaOffset(c[0],c[1],c[2]));
+  }
+  return out;
+}
+function linhaDeVisao(q1,r1,q2,r2){
+  const linha = hexesLinha(q1,r1,q2,r2);
+  const nivelOrigem = nivelEm(q1,r1), nivelDestino = nivelEm(q2,r2);
+  const bloqueios = [];
+  for (let i=1;i<linha.length-1;i++){
+    const [q,r] = linha[i];
+    if (!dentroMapa(q,r)) continue;
+    const t = terrenoEm(q,r);
+    if (t && t.tipo==='bloqueado') bloqueios.push({q,r,motivo:'hexágono bloqueado em '+(q+1)+','+(r+1)});
+    else if (t && t.tipo==='obstrucao') bloqueios.push({q,r,motivo:'obstrução em '+(q+1)+','+(r+1)});
+    else if (t && t.tipo==='recortado') bloqueios.push({q,r,motivo:'vão recortado em '+(q+1)+','+(r+1)});
+    else if (nivelEm(q,r) > Math.max(nivelOrigem,nivelDestino))
+      bloqueios.push({q,r,motivo:'elevação nível '+nivelEm(q,r)+' mais alta no caminho em '+(q+1)+','+(r+1)});
+  }
+  return { livre: bloqueios.length===0, bloqueios,
+    motivo: bloqueios.length ? 'visão obstruída: '+bloqueios[0].motivo : '' };
+}
+function hexesRaio(q,r,raio){
+  const out=[];
+  for (let qq=0;qq<cols();qq++) for (let rr=0;rr<rows();rr++)
+    if (distanciaHex(q,r,qq,rr)<=raio) out.push([qq,rr]);
+  return out;
+}
+function centroHex(q,r,size){
+  return [Math.sqrt(3)*size*(q+0.5*(r%2))+size, 1.5*size*r+size];
+}
+function hexesCone(q,r,alvoQ,alvoR,fileiras){
+  fileiras = Math.max(1, parseInt(fileiras)||1);
+  const [ox,oy]=centroHex(q,r,30), [tx,ty]=centroHex(alvoQ,alvoR,30);
+  let angAlvo = Math.atan2(ty-oy, tx-ox);
+  if (q===alvoQ && r===alvoR) angAlvo = 0; // sem direção: aponta para leste
+  const out=[];
+  for (let fila=1;fila<=fileiras;fila++){
+    const candidatos=[];
+    for (let qq=0;qq<cols();qq++) for (let rr=0;rr<rows();rr++){
+      if (distanciaHex(q,r,qq,rr)!==fila) continue;
+      const [cx,cy]=centroHex(qq,rr,30);
+      let dif = Math.abs(Math.atan2(cy-oy,cx-ox)-angAlvo);
+      if (dif>Math.PI) dif = 2*Math.PI-dif;
+      candidatos.push({qq,rr,dif});
+    }
+    candidatos.sort((a,b)=>a.dif-b.dif);
+    // fileira 1 = 3 casas, fileira 2 = 5, fileira 3 = 7…
+    candidatos.slice(0, 2*fila+1).forEach(c=>out.push([c.qq,c.rr]));
+  }
+  return out;
+}
 function custoEntrar(deQ,deR,paraQ,paraR){
   const t = terrenoEm(paraQ,paraR);
-  if (t && t.tipo==='bloqueado') return Infinity;             // intransponível: dá a volta
+  if (t && (t.tipo==='bloqueado' || t.tipo==='recortado')) return Infinity;
   let custo = 1;
-  if (t && t.tipo==='obstrucao') custo = 2;                   // obstrução: entrar custa 2
+  if (t && t.tipo==='obstrucao') custo = 2;
+  if (t && t.tipo==='lama') custo = 2;               // lama/água: custa 2, visão livre
   const subida = nivelEm(paraQ,paraR) - nivelEm(deQ,deR);
-  if (subida > 0) custo += subida;                            // elevação: +1 por nível subido
+  if (subida > 0) custo += subida;
   return custo;
 }
-// Dijkstra: hexágonos alcançáveis com o movimento restante
-function alcancaveis(c){
-  const dist = {}; dist[chaveHex(c.q,c.r)] = 0;
+function alcancaveisComCaminho(c){
+  const dist = {}, anterior = {};
+  dist[chaveHex(c.q,c.r)] = 0;
   const fila = [[0,c.q,c.r]];
   while (fila.length){
     fila.sort((a,b)=>a[0]-b[0]);
@@ -374,16 +794,18 @@ function alcancaveis(c){
       const nd = d + custoEntrar(q,r,nq,nr);
       if (!isFinite(nd) || nd > c.movimentoRestante) continue;
       if (dist[chaveHex(nq,nr)] === undefined || nd < dist[chaveHex(nq,nr)]){
-        dist[chaveHex(nq,nr)] = nd; fila.push([nd,nq,nr]);
+        dist[chaveHex(nq,nr)] = nd; anterior[chaveHex(nq,nr)] = chaveHex(q,r);
+        fila.push([nd,nq,nr]);
       }
     }
   }
   delete dist[chaveHex(c.q,c.r)];
-  return dist;
+  return { dist, anterior };
 }
+function alcancaveis(c){ return alcancaveisComCaminho(c).dist; }
 function movimentoDoTurno(c){
-  if (c.condicoes.some(x=>x.nome==='Congelado'||x.nome==='Atordoado')) return 0;
-  if (c.condicoes.some(x=>x.nome==='Lento')) return Math.floor(c.movimentoMax/2);
+  if (c.condicoes.some(x=>semAcentos(x.nome)==='congelado'||semAcentos(x.nome)==='atordoado'||semAcentos(x.nome)==='atordoamento')) return 0;
+  if (c.condicoes.some(x=>['lento','lentidao'].includes(semAcentos(x.nome)))) return Math.floor(c.movimentoMax/2);
   return c.movimentoMax;
 }
 function podeControlar(c){
@@ -391,31 +813,41 @@ function podeControlar(c){
   if (papel==='mestre') return true;
   return c.id===meuCombatenteId;
 }
+function visivelParaMim(c){ return papel==='mestre' ? true : !c.oculto; }
 function moverCombatente(c,q,r){
   if (!podeControlar(c)) return false;
-  if (ocupanteEm(q,r,c.id)) return false;
+  if (!dentroMapa(q,r) || ocupanteEm(q,r,c.id)) return false;
   const t = terrenoEm(q,r);
-  if (t && t.tipo==='bloqueado' && !movimentoLivre) return false;
+  if (t && t.tipo==='recortado') return false;
+  if (t && t.tipo==='bloqueado' && !movimentoLivre && estado.fase!=='preparacao') return false;
   if (estado.fase==='preparacao' || movimentoLivre){
-    c.q=q; c.r=r; registrar(c.nome+' posicionado em '+(q+1)+','+(r+1)+'.');
+    if (t && t.tipo==='bloqueado') return false;
+    c.q=q; c.r=r; registrar(c.nome+' posicionado em '+(q+1)+','+(r+1)+' (sem gastar movimento).');
     sincronizar(); render(); return true;
   }
   if (estado.turnoAtualId !== c.id) return false;
-  const alcance = alcancaveis(c);
-  const custo = alcance[chaveHex(q,r)];
+  const { dist, anterior } = alcancaveisComCaminho(c);
+  const custo = dist[chaveHex(q,r)];
   if (custo === undefined) return false;
+  // caminho para aplicar perigo (5 de dano ao entrar) casa a casa
+  const caminho=[]; let chave=chaveHex(q,r);
+  while (chave && chave!==chaveHex(c.q,c.r)){ caminho.unshift(chave); chave=anterior[chave]; }
   c.movimentoRestante -= custo; c.q=q; c.r=r;
-  registrar(c.nome+' andou '+custo+' espaço(s); restam '+fmt(c.movimentoRestante)+'.');
+  registrar(c.nome+' andou '+fmt(custo)+' espaço(s); restam '+fmt(c.movimentoRestante)+'.');
+  caminho.forEach(ch=>{
+    const [cq,cr]=ch.split(',').map(Number), tt=terrenoEm(cq,cr);
+    if (tt && tt.tipo==='perigo') aplicarDano(c, 5, 'hexágono de perigo em '+(cq+1)+','+(cr+1));
+  });
   sincronizar(); render(); return true;
 }
 
-/* ---------- Ordem de turno / iniciativa ---------- */
+/* ---------- Ordem de turno / iniciativa / presencial ---------- */
 function ordenar(){
   const atual = estado.turnoAtualId;
   estado.ordem = Object.values(estado.combatentes)
     .sort((a,b)=> (b.iniciativa-a.iniciativa) || a.nome.localeCompare(b.nome))
     .map(c=>c.id);
-  estado.turnoAtualId = atual; // digitar iniciativa não perde de quem é o turno
+  estado.turnoAtualId = atual;
 }
 function definirIniciativa(id, valor){
   const c = estado.combatentes[id]; if (!c) return;
@@ -433,16 +865,24 @@ function iniciarCombate(){
 }
 function comecarTurno(c, primeiro){
   if (!c) return;
-  // Dano por turno (respeitando a Sobrevida) e contagem das condições
   c.condicoes = c.condicoes.filter(cond=>{
-    const dano = DANO_POR_TURNO[cond.nome];
-    if (dano && !primeiro) aplicarDano(c, dano, cond.nome);
+    const dano = num(cond.danoPorTurno) || DANO_POR_TURNO[cond.nome] ||
+      (/dano continuo/.test(semAcentos(cond.nome)) ? 2 : 0);
+    if (dano && !primeiro) aplicarDano(c, dano, cond.nome+' (contínuo, ignora armadura)');
     cond.rodadas -= (primeiro ? 0 : 1);
     if (cond.rodadas <= 0){ registrar(cond.nome+' em '+c.nome+' expirou.'); return false; }
     return true;
   });
   c.movimentoRestante = movimentoDoTurno(c);
-  registrar('Vez de '+c.nome+' (movimento: '+fmt(c.movimentoRestante)+' hexágonos).');
+  registrar('Vez de '+c.nome+(estado.presencial?'':' (movimento: '+fmt(c.movimentoRestante)+' hexágonos)')+'.');
+}
+function todosAgiram(){
+  return estado.ordem.length>0 && estado.ordem.every(id=>estado.agiram.includes(id) || id===estado.turnoAtualId) &&
+    estado.ordem.indexOf(estado.turnoAtualId)===estado.ordem.length-1;
+}
+function rotuloProximo(){
+  if (estado.fase!=='combate') return 'Próximo a agir';
+  return todosAgiram() ? 'Próximo turno' : 'Próximo a agir';
 }
 function proximoTurno(){
   if (papel!=='mestre' || estado.fase!=='combate') return;
@@ -455,73 +895,580 @@ function proximoTurno(){
   comecarTurno(estado.combatentes[estado.turnoAtualId], false);
   sincronizar(); render();
 }
-
-/* ---------- Recursos, dano, cura, skills, condições ---------- */
-function aplicarDano(c, valor, fonte){
-  let dano = Math.abs(num(valor)); if (!dano) return;
-  const escudo = Math.min(c.recursos.sobrevida||0, dano);   // Sobrevida absorve primeiro
-  c.recursos.sobrevida = (c.recursos.sobrevida||0) - escudo; dano -= escudo;
-  c.recursos.hp = clamp(c.recursos.hp - dano, 0, c.maximos.hp);
-  registrar(c.nome+' sofreu '+fmt(Math.abs(num(valor)))+' de dano'+(fonte?' ('+fonte+')':'')+
-    (escudo?' — Sobrevida absorveu '+fmt(escudo):'')+'. HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+'.');
-  agendarSalvarFicha(c);
-}
-function alterarRecursoArena(c, tipo, delta){
-  if (tipo==='hp' && delta<0){ aplicarDano(c, -delta); return; }
-  // Cura só enche HP até o máximo; ST/MP/PSI entre 0 e o máximo (regra da ficha)
-  c.recursos[tipo] = clamp(num(c.recursos[tipo]) + delta, 0, c.maximos[tipo]);
-  registrar(c.nome+': '+tipo.toUpperCase()+' agora '+fmt(c.recursos[tipo])+'/'+fmt(c.maximos[tipo])+'.');
-  agendarSalvarFicha(c);
-}
-function alterarSobrevidaArena(c, delta){
-  c.recursos.sobrevida = Math.max(0, num(c.recursos.sobrevida)+delta);
-  registrar(c.nome+': Sobrevida agora '+fmt(c.recursos.sobrevida)+'.');
-  agendarSalvarFicha(c);
-}
-function usarSkill(c, indice){
-  const s = c.skills[indice]; if (!s) return false;
-  const recurso = String(s.custoRecurso||'ST').toLowerCase(); // st|mp|psi
-  if (num(c.recursos[recurso]) < s.custo){
-    registrar(c.nome+' tentou usar '+s.nome+', mas não tem '+recurso.toUpperCase()+' suficiente ('+fmt(c.recursos[recurso])+'/'+fmt(s.custo)+').');
-    sincronizar(); render(); return false;
-  }
-  c.recursos[recurso] = clamp(num(c.recursos[recurso]) - s.custo, 0, c.maximos[recurso]);
-  registrar(c.nome+' usou '+s.nome+' ('+s.raridade+') gastando '+fmt(s.custo)+' de '+recurso.toUpperCase()+'.');
-  agendarSalvarFicha(c); sincronizar(); render(); return true;
-}
-function aplicarCondicao(c, nome, rodadas){
-  const existente = c.condicoes.find(x=>x.nome===nome);
-  if (existente) existente.rodadas = Math.max(existente.rodadas, rodadas);
-  else c.condicoes.push({ nome, rodadas });
-  if (estado.turnoAtualId===c.id) c.movimentoRestante = Math.min(c.movimentoRestante, movimentoDoTurno(c));
-  registrar(c.nome+' está sob efeito de '+nome+' por '+rodadas+' rodada(s).');
+function definirPresencial(v){
+  if (papel!=='mestre') return;
+  estado.presencial = !!v;
+  registrar(estado.presencial ? '🎲 Mesa presencial: mapa oculto, ordem de ação em destaque (tabuleiro físico).'
+                               : '🗺️ Voltou ao mapa da Arena.');
   sincronizar(); render();
+}
+function aplicarCondicao(c, nome, rodadas, extras){
+  extras = extras || {};
+  const existente = c.condicoes.find(x=>x.nome===nome);
+  const dados = { nome, rodadas:Math.max(1,parseInt(rodadas)||1),
+    danoPorTurno:num(extras.danoPorTurno), bonusDefesaFisica:num(extras.bonusDefesaFisica),
+    bonusDefesaMagica:num(extras.bonusDefesaMagica), bonusDefesaPsiquica:num(extras.bonusDefesaPsiquica),
+    bonusDano:num(extras.bonusDano) };
+  if (existente) Object.assign(existente, dados, { rodadas:Math.max(existente.rodadas, dados.rodadas) });
+  else c.condicoes.push(dados);
+  if (estado.turnoAtualId===c.id) c.movimentoRestante = Math.min(c.movimentoRestante, movimentoDoTurno(c));
+  registrar(c.nome+' está sob efeito de '+nome+' por '+dados.rodadas+' rodada(s).');
 }
 function removerCondicao(c, nome){
   c.condicoes = c.condicoes.filter(x=>x.nome!==nome);
   registrar(nome+' removido de '+c.nome+'.'); sincronizar(); render();
 }
 
-/* ---------- Renderização ---------- */
+/* ---------- Skills pelos modificadores da ficha ---------- */
+const STATUS_POSITIVOS = ['Arma Encantada','Aparo Desarmado','Aparo Aprimorado','Desengajar','Esmaecer','Regeneração I','Liberdade','Triagem','Força do Gigante','Reflexo Felino','Olho de Águia','Couro de Elefante','Aura do Unicórnio','Astúcia da Raposa','Persuasão Feérica','Refletir Dano I','Aparo Místico','Defletir','Contra-ataque','Adrenalina','Erudição','Foco','Regeneração II','Assepsia','Autonomia','Solidez','Refletir Dano II','Invisibilidade','Regeneração III','Prevenção','Refletir Dano III'];
+const STATUS_NEGATIVOS = ['Dano Contínuo I','Derreter','Congelado','Peso','Exaustão','Mana Burn','Desconexão','Pasmar','Bloqueio Psíquico','Imobilização','Distração','Atraso','Sufocamento','Inflamação','Afugentado','Dissociação','Confusão','Vertigem','Dano Contínuo II','Lentidão','Estupidez','Ruído','Expurgo','Selo Físico','Selo Mágico','Selo Psíquico','Sugestão','Charm','Infecção','Medo','Cegueira','Berserk','Quebra Estância','Quebra Encanto','Quebra Influência','Quebra de Armadura','Quebra Arcana','Quebra Psíquica','Dano Contínuo III','Atordoamento','Comando','Decadência','Terror','Controle'];
+const ALCANCES = { 'toque':'toque', 'projetil':'projetil', 'feitico':'feitico', 'raio':'raio', 'cone':'cone' };
+// Alcance máximo em hexágonos a partir das repetições (UPs) do modificador
+function alcanceMaximo(tipo, ups){
+  ups = Math.max(1, parseInt(ups)||1);
+  if (tipo==='toque') return 1;
+  if (tipo==='projetil') return 2*ups+1;   // 1 UP=3, 2=5, 3=7, 4=9
+  if (tipo==='feitico') return ups+1;      // 1 UP=2, 2=3, 3=4, 4=5
+  return null;                              // raio/cone: forma, sem alcance simples
+}
+function raioDaArea(ups){
+  // 3 UPs = raio 1; +4 (7) = raio 2; +5 (12) = raio 3; +6 (18) = raio 4…
+  let raio=0, custo=3, acumulado=0;
+  while (ups >= acumulado+custo){ acumulado+=custo; raio++; custo++; }
+  return raio;
+}
+function interpretarSkill(skill){
+  const mods = skill.modificadores || [];
+  const info = { categoria:'livre', dano:0, protecao:0, sobrevida:0, danoBuff:0,
+    duracao:0, alcanceTipo:null, alcanceUps:0, alcanceMax:null, raioArea:0, coneFileiras:0,
+    statusPositivos:[], statusNegativos:[], barreiras:{}, danoContinuo:0,
+    tipoDanoSugerido: skill.custoRecurso==='MP' ? 'magico' : (skill.custoRecurso==='PSI' ? 'psiquico' : 'generico') };
+  mods.forEach(m=>{
+    const nome = semAcentos(m.nome), cat = semAcentos(m.categoria), rep = parseInt(m.rep)||1;
+    if (ALCANCES[nome] && (cat==='alcances basicos' || !info.alcanceTipo)){
+      if (!info.alcanceTipo){ info.alcanceTipo=ALCANCES[nome]; info.alcanceUps=rep; }
+      return;
+    }
+    if (nome==='dano (generico)') info.dano += rep;
+    else if (nome==='dano fisico'){ info.dano += rep; info.tipoDanoSugerido='generico'; }
+    else if (nome==='dano magico'){ info.dano += rep; info.tipoDanoSugerido='magico'; }
+    else if (nome==='dano psiquico'){ info.dano += rep; info.tipoDanoSugerido='psiquico'; }
+    else if (nome==='protecao') info.protecao += rep;
+    else if (nome==='sobrevida') info.sobrevida += rep;
+    else if (nome==='dano (buff)') info.danoBuff += rep;
+    else if (nome==='duracao' || nome==='duracao de buff/debuff') info.duracao += rep;
+    else if (cat==='barreiras'){
+      if (/espacos/.test(nome)) info.barreiras.espacos = (info.barreiras.espacos||0)+rep;
+      else if (/altura/.test(nome)) info.barreiras.altura = (info.barreiras.altura||0)+rep;
+      else if (/duracao/.test(nome)) info.barreiras.duracao = (info.barreiras.duracao||0)+rep;
+      else if (/protecao|resistencia/.test(nome)) info.barreiras.protecao = (info.barreiras.protecao||0)+rep;
+    }
+    else if (STATUS_POSITIVOS.some(s=>semAcentos(s)===nome)) info.statusPositivos.push(m.nome);
+    else if (STATUS_NEGATIVOS.some(s=>semAcentos(s)===nome)){
+      info.statusNegativos.push(m.nome);
+      if (nome==='dano continuo i') info.danoContinuo = Math.max(info.danoContinuo,2);
+      if (nome==='dano continuo ii') info.danoContinuo = Math.max(info.danoContinuo,4);
+      if (nome==='dano continuo iii') info.danoContinuo = Math.max(info.danoContinuo,6);
+    }
+  });
+  if (info.alcanceTipo){
+    info.alcanceMax = alcanceMaximo(info.alcanceTipo, info.alcanceUps);
+    if (info.alcanceTipo==='raio') info.raioArea = raioDaArea(info.alcanceUps);
+    if (info.alcanceTipo==='cone') info.coneFileiras = Math.max(1, info.alcanceUps);
+  }
+  const temBarreira = Object.keys(info.barreiras).length>0;
+  if (info.dano>0 || info.statusNegativos.length) info.categoria='ataque';
+  else if (info.sobrevida>0 || info.protecao>0 || temBarreira) info.categoria='escudo';
+  else if (info.danoBuff>0 || info.statusPositivos.length) info.categoria='buff';
+  else info.categoria='livre';
+  if (info.categoria==='ataque' && !info.alcanceTipo){
+    info.alcanceTipo='toque'; info.alcanceUps=1; info.alcanceMax=1; // sem alcance: só adjacente
+  }
+  info.duracaoEfetiva = info.duracao || info.barreiras.duracao || 3;
+  const partes=[];
+  if (info.categoria==='ataque') partes.push('ataque'+(info.dano?' de '+info.dano+' de dano':''));
+  if (info.categoria==='buff') partes.push('buff'+(info.danoBuff?' +'+info.danoBuff+' de dano':''));
+  if (info.categoria==='escudo') partes.push('escudo'+(info.sobrevida?' +'+info.sobrevida+' Sobrevida':'')+(info.protecao?' +'+info.protecao+' Proteção':''));
+  if (info.categoria==='livre') partes.push('efeito livre (só custo e registro)');
+  if (info.alcanceTipo==='toque') partes.push('Toque (adjacente)');
+  else if (info.alcanceTipo==='projetil') partes.push('Projétil '+info.alcanceUps+' UP(s) = alcance '+info.alcanceMax);
+  else if (info.alcanceTipo==='feitico') partes.push('Feitiço '+info.alcanceUps+' UP(s) = alcance '+info.alcanceMax);
+  else if (info.alcanceTipo==='raio') partes.push('Raio '+info.alcanceUps+' UP(s) = centro + raio '+info.raioArea);
+  else if (info.alcanceTipo==='cone') partes.push('Cone '+info.alcanceUps+' fileira(s) (3/5/7…)');
+  if (info.statusNegativos.length) partes.push('status: '+info.statusNegativos.join(', '));
+  if (info.statusPositivos.length) partes.push('status: '+info.statusPositivos.join(', '));
+  info.resumo = partes.join(' · ');
+  return info;
+}
+function hexesFormaSkill(c, info, alvoQ, alvoR){
+  if (info.alcanceTipo==='raio') return hexesRaio(alvoQ, alvoR, info.raioArea);
+  if (info.alcanceTipo==='cone') return hexesCone(c.q, c.r, alvoQ, alvoR, info.coneFileiras);
+  return [[alvoQ,alvoR]];
+}
+function validarAlvoSkill(c, skill, alvo, centro){
+  const info = interpretarSkill(skill);
+  if (info.categoria==='livre') return { ok:true, info, motivo:'' };
+  if (estado.presencial) return { ok:true, info, motivo:'mesa presencial: alcance/visão conferidos no tabuleiro físico' };
+  const alvoQ = centro ? centro.q : (alvo ? alvo.q : c.q);
+  const alvoR = centro ? centro.r : (alvo ? alvo.r : c.r);
+  const dist = distanciaHex(c.q,c.r,alvoQ,alvoR);
+  if (info.categoria==='ataque'){
+    if (!alvo && !centro) return { ok:false, info, motivo:'escolha um alvo (botão Mirar ou seletor de alvo)' };
+    if (alvo && alvo.id===c.id) return { ok:false, info, motivo:'não dá para atacar a si mesmo com esta skill' };
+    if (info.alcanceTipo==='raio' || info.alcanceTipo==='cone'){
+      // centro/direção: precisa enxergar o centro (raio) ou a direção (cone)
+      const visao = linhaDeVisao(c.q,c.r,alvoQ,alvoR);
+      if (!visao.livre) return { ok:false, info, distancia:dist, motivo:visao.motivo };
+      return { ok:true, info, distancia:dist, motivo:'' };
+    }
+    if (dist > info.alcanceMax)
+      return { ok:false, info, distancia:dist,
+        motivo:(info.alcanceTipo==='toque' ? 'Toque só acerta na casa adjacente' : 'fora do alcance')+
+          ': distância '+dist+', alcance '+info.alcanceMax };
+    const visao = linhaDeVisao(c.q,c.r,alvoQ,alvoR);
+    if (!visao.livre) return { ok:false, info, distancia:dist, motivo:visao.motivo };
+    return { ok:true, info, distancia:dist, motivo:'' };
+  }
+  // buff/escudo: em si mesmo sempre; em aliado respeita alcance/visão se houver
+  if (!alvo || alvo.id===c.id) return { ok:true, info, distancia:0, motivo:'' };
+  if (info.alcanceMax!=null && dist > info.alcanceMax)
+    return { ok:false, info, distancia:dist, motivo:'aliado fora do alcance: distância '+dist+', alcance '+info.alcanceMax };
+  const visao = linhaDeVisao(c.q,c.r,alvoQ,alvoR);
+  if (!visao.livre) return { ok:false, info, distancia:dist, motivo:visao.motivo };
+  return { ok:true, info, distancia:dist, motivo:'' };
+}
+function mirarSkill(c, indice){
+  const s = c.skills[indice]; if (!s) return false;
+  mira = { combatenteId:c.id, skillIdx:indice, alvoId:null, centroQ:null, centroR:null };
+  selecionadoId = c.id;
+  registrar('🎯 '+c.nome+' mirando '+s.nome+': '+interpretarSkill(s).resumo+'. Toque num alvo/hexágono e depois em Usar.');
+  render(); return true;
+}
+function cancelarMira(){ mira=null; render(); }
+function usarSkill(c, indice, opcoes){
+  const s = c.skills[indice]; if (!s) return false;
+  if (typeof opcoes==='string') opcoes = { alvoId:opcoes };
+  opcoes = opcoes || {};
+  const info = interpretarSkill(s);
+  const recurso = String(s.custoRecurso||'ST').toLowerCase();
+  let alvo = opcoes.alvoId ? estado.combatentes[opcoes.alvoId] : null;
+  let centro = (opcoes.centroQ!=null && opcoes.centroR!=null) ? { q:opcoes.centroQ, r:opcoes.centroR } : null;
+  if (!alvo && mira && mira.combatenteId===c.id && mira.skillIdx===indice){
+    if (mira.alvoId) alvo = estado.combatentes[mira.alvoId];
+    if (mira.centroQ!=null) centro = { q:mira.centroQ, r:mira.centroR };
+  }
+  if ((info.categoria==='buff'||info.categoria==='escudo') && !alvo) alvo = c;
+  const validacao = validarAlvoSkill(c, s, alvo, centro);
+  if (!validacao.ok){
+    registrar('🚫 '+c.nome+' não conseguiu usar '+s.nome+': '+validacao.motivo+'. (custo não gasto)');
+    sincronizar(); render(); return false;
+  }
+  if (num(c.recursos[recurso]) < s.custo){
+    registrar(c.nome+' tentou usar '+s.nome+', mas não tem '+recurso.toUpperCase()+' suficiente ('+fmt(c.recursos[recurso])+'/'+fmt(s.custo)+').');
+    sincronizar(); render(); return false;
+  }
+  // Área: resolve alvos antes de gastar, para não cobrar skill sem ninguém na forma
+  let alvosArea = null;
+  if (info.categoria==='ataque' && (info.alcanceTipo==='raio' || info.alcanceTipo==='cone') && !estado.presencial){
+    const alvoQ = centro ? centro.q : alvo.q, alvoR = centro ? centro.r : alvo.r;
+    const forma = hexesFormaSkill(c, info, alvoQ, alvoR);
+    const naForma = new Set(forma.map(([q,r])=>chaveHex(q,r)));
+    alvosArea = Object.values(estado.combatentes)
+      .filter(x=>x.id!==c.id && naForma.has(chaveHex(x.q,x.r)) && visivelParaMim(x));
+    if (!alvosArea.length){
+      registrar('🚫 '+c.nome+' mirou '+s.nome+', mas não há ninguém na área. (custo não gasto)');
+      sincronizar(); render(); return false;
+    }
+  }
+  c.recursos[recurso] = clamp(num(c.recursos[recurso]) - s.custo, 0, c.maximos[recurso]);
+  const tipoDano = opcoes.tipoDano || s.tipoDanoManual || info.tipoDanoSugerido;
+  const bonusDanoBuff = (c.condicoes||[]).reduce((soma,x)=>soma+num(x.bonusDano),0);
+  registrar(c.nome+' usou '+s.nome+' ('+s.raridade+') gastando '+fmt(s.custo)+' de '+recurso.toUpperCase()+
+    ' — '+info.resumo+(validacao.motivo?' ['+validacao.motivo+']':'')+'.');
+  const aplicarAtaqueEm = (alvoFinal)=>{
+    if (info.dano>0 || bonusDanoBuff>0)
+      aplicarDanoTipado(alvoFinal, info.dano+bonusDanoBuff, tipoDano, s.nome+(bonusDanoBuff?' +'+bonusDanoBuff+' de buff':''));
+    info.statusNegativos.forEach(nome=>aplicarCondicao(alvoFinal, nome, info.duracaoEfetiva,
+      { danoPorTurno: /dano continuo/.test(semAcentos(nome)) ? info.danoContinuo : 0 }));
+    agendarSalvarFicha(alvoFinal);
+  };
+  if (info.categoria==='ataque'){
+    if (alvosArea){
+      alvosArea.forEach(x=>{
+        const visao = linhaDeVisao(c.q,c.r,x.q,x.r);
+        if (!visao.livre){ registrar('🚫 '+x.nome+' escapou de '+s.nome+': '+visao.motivo+'.'); return; }
+        aplicarAtaqueEm(x);
+      });
+    } else if (alvo) aplicarAtaqueEm(alvo);
+    // ataque que também protege/buffa o usuário
+    if (info.sobrevida>0) alterarSobrevidaArena(c, info.sobrevida);
+    if (info.protecao>0) aplicarCondicao(c, 'Proteção ('+s.nome+')', info.duracaoEfetiva,
+      { bonusDefesaFisica:info.protecao, bonusDefesaMagica:info.protecao, bonusDefesaPsiquica:info.protecao });
+  } else if (info.categoria==='escudo'){
+    const destino = alvo || c;
+    const barreiraValor = info.barreiras.protecao || info.barreiras.espacos || 0;
+    if (info.sobrevida>0) alterarSobrevidaArena(destino, info.sobrevida);
+    if (barreiraValor>0) alterarSobrevidaArena(destino, barreiraValor);
+    if (info.protecao>0 || barreiraValor>0)
+      aplicarCondicao(destino, (barreiraValor?'Barreira':'Proteção')+' ('+s.nome+')', info.duracaoEfetiva,
+        { bonusDefesaFisica:info.protecao, bonusDefesaMagica:info.protecao, bonusDefesaPsiquica:info.protecao });
+    info.statusPositivos.forEach(nome=>aplicarCondicao(destino, nome, info.duracaoEfetiva));
+    agendarSalvarFicha(destino);
+  } else if (info.categoria==='buff'){
+    const destino = alvo || c;
+    if (info.danoBuff>0) aplicarCondicao(destino, 'Buff de dano ('+s.nome+')', info.duracaoEfetiva, { bonusDano:info.danoBuff });
+    if (info.protecao>0) aplicarCondicao(destino, 'Proteção ('+s.nome+')', info.duracaoEfetiva,
+      { bonusDefesaFisica:info.protecao, bonusDefesaMagica:info.protecao, bonusDefesaPsiquica:info.protecao });
+    if (info.sobrevida>0) alterarSobrevidaArena(destino, info.sobrevida);
+    info.statusPositivos.forEach(nome=>aplicarCondicao(destino, nome, info.duracaoEfetiva));
+    agendarSalvarFicha(destino);
+  } else {
+    registrar(c.nome+': '+s.nome+' sem modificadores de dano/alcance reconhecíveis — efeito resolvido na mesa'+
+      (s.descricao?': '+s.descricao:'')+'.');
+  }
+  mira = null;
+  agendarSalvarFicha(c); sincronizar(); render(); return true;
+}
+function adicionarSkillMonstro(combatenteId, dados){
+  const c = estado.combatentes[combatenteId]; if (!c) return false;
+  dados = dados || {};
+  const mods = [];
+  if (num(dados.dano)>0) mods.push({ categoria:'Efeitos Imediatos', nome:'Dano (Genérico)', rep:Math.round(num(dados.dano)), baseCost:1 });
+  if (num(dados.sobrevida)>0) mods.push({ categoria:'Buff/Debuff', nome:'Sobrevida', rep:Math.round(num(dados.sobrevida)), baseCost:0.5 });
+  if (num(dados.protecao)>0) mods.push({ categoria:'Buff/Debuff', nome:'Proteção', rep:Math.round(num(dados.protecao)), baseCost:1 });
+  const alcanceNomes = { toque:'Toque', projetil:'Projétil', feitico:'Feitiço', raio:'Raio', cone:'Cone' };
+  if (alcanceNomes[dados.alcanceTipo])
+    mods.push({ categoria:'Alcances Básicos', nome:alcanceNomes[dados.alcanceTipo],
+      rep:Math.max(1,Math.round(num(dados.alcanceUps)||1)), baseCost:1 });
+  if (num(dados.duracao)>0) mods.push({ categoria:'Buff/Debuff', nome:'Duração', rep:Math.round(num(dados.duracao)), baseCost:1 });
+  const skill = skillDaFicha({ nome:dados.nome||'Skill do monstro', raridade:dados.raridade||'Comum',
+    tipo:'A', custoRecurso:dados.custoRecurso||'ST', descricao:dados.descricao||'',
+    tipoDanoManual:dados.tipoDano||'', modificadores:mods });
+  if (dados.custo!=null && dados.custo!=='') skill.custo = Math.max(0,num(dados.custo));
+  c.skills.push(skill);
+  registrar(c.nome+' ganhou a skill '+skill.nome+' ('+interpretarSkill(skill).resumo+').');
+  sincronizar(); render(); return true;
+}
+
+/* ---------- Dano em área com escolha de alvos (dois lados) ---------- */
+function aplicarDanoEmArea(opcoes){
+  opcoes = opcoes || {};
+  const origem = opcoes.origemId ? estado.combatentes[opcoes.origemId] : null;
+  const valor = Math.abs(num(opcoes.valor));
+  const tipo = opcoes.tipo || 'generico';
+  const alcance = num(opcoes.alcance);
+  const aplicados = [], recusados = [];
+  (opcoes.alvoIds||[]).forEach(id=>{
+    const alvo = estado.combatentes[id]; if (!alvo) return;
+    if (origem && !estado.presencial){
+      const dist = distanciaHex(origem.q,origem.r,alvo.q,alvo.r);
+      if (alcance>0 && dist>alcance){
+        recusados.push({ id, motivo:alvo.nome+' fora da área: distância '+dist+', alcance '+fmt(alcance) });
+        registrar('🚫 Dano em área não alcançou '+alvo.nome+': distância '+dist+' > alcance '+fmt(alcance)+'.');
+        return;
+      }
+      const visao = linhaDeVisao(origem.q,origem.r,alvo.q,alvo.r);
+      if (!visao.livre){
+        recusados.push({ id, motivo:alvo.nome+': '+visao.motivo });
+        registrar('🚫 Dano em área não acertou '+alvo.nome+': '+visao.motivo+'.');
+        return;
+      }
+    }
+    const conta = aplicarDanoTipado(alvo, valor, tipo, 'dano em área'+(origem?' de '+origem.nome:''),
+      { continuo: !!opcoes.continuo });
+    aplicados.push({ id, liquido:conta.liquido, texto:conta.texto });
+  });
+  sincronizar(); render();
+  return { aplicados, recusados };
+}
+
+/* ---------- Editor de mapa do mestre ---------- */
+function snapshotMapa(){
+  return JSON.stringify({ terreno:estado.terreno, mapa:estado.mapa });
+}
+function registrarHistoricoMapa(){
+  editor.historico.push(snapshotMapa());
+  if (editor.historico.length>60) editor.historico.shift();
+  editor.futuro = [];
+}
+function aplicarSnapshotMapa(snap){
+  const dados = JSON.parse(snap);
+  estado.terreno = dados.terreno || {};
+  estado.mapa = Object.assign(mapaPadrao(), dados.mapa||{});
+  Object.values(estado.combatentes).forEach(c=>{ c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1); });
+}
+function desfazerMapa(){
+  if (!editor.historico.length) return false;
+  editor.futuro.push(snapshotMapa());
+  aplicarSnapshotMapa(editor.historico.pop());
+  registrar('↩️ Edição de mapa desfeita.');
+  sincronizar(); render(); return true;
+}
+function refazerMapa(){
+  if (!editor.futuro.length) return false;
+  editor.historico.push(snapshotMapa());
+  aplicarSnapshotMapa(editor.futuro.pop());
+  registrar('↪️ Edição de mapa refeita.');
+  sincronizar(); render(); return true;
+}
+function hexesPincel(q,r,tamanho){
+  if (tamanho>=19) return hexesRaio(q,r,2);
+  if (tamanho>=7) return hexesRaio(q,r,1);
+  return dentroMapa(q,r) ? [[q,r]] : [];
+}
+function hexesAreaRetangulo(q1,r1,q2,r2){
+  const out=[];
+  for (let q=Math.min(q1,q2);q<=Math.max(q1,q2);q++)
+    for (let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)
+      if (dentroMapa(q,r)) out.push([q,r]);
+  return out;
+}
+// Pinta uma lista de hexágonos com o pincel atual. Tocar de novo no mesmo
+// terreno tira (toggle) quando é um toque único; arrastar/linha/área só coloca.
+function pintarHexes(lista, opcoes){
+  opcoes = opcoes || {};
+  if (papel!=='mestre') return false;
+  const pincelAtual = opcoes.pincel || pincel;
+  if (['mover','posicionar'].includes(pincelAtual)) return false;
+  if (!opcoes.semHistorico) registrarHistoricoMapa();
+  const tipo = pincelAtual==='recortar' ? 'recortado' : pincelAtual;
+  lista.forEach(([q,r])=>{
+    if (!dentroMapa(q,r)) return;
+    const chave = chaveHex(q,r), atual = terrenoEm(q,r);
+    if (pincelAtual==='limpar'){ delete estado.terreno[chave]; return; }
+    if (opcoes.alternar && atual && atual.tipo===tipo &&
+        (tipo!=='elevacao' || (atual.nivel||1)===(opcoes.nivel||editor.nivel))){
+      delete estado.terreno[chave]; return;
+    }
+    estado.terreno[chave] = tipo==='elevacao'
+      ? { tipo:'elevacao', nivel:clamp(opcoes.nivel||editor.nivel||1,1,3) } : { tipo };
+  });
+  // ninguém fica dentro de hexágono recortado/bloqueado: empurra p/ casa livre
+  Object.values(estado.combatentes).forEach(c=>{
+    const t = terrenoEm(c.q,c.r);
+    if (t && (t.tipo==='recortado' || t.tipo==='bloqueado')){
+      outer: for (let q=0;q<cols();q++) for (let r=0;r<rows();r++){
+        const tt=terrenoEm(q,r);
+        if (!ocupanteEm(q,r,c.id) && !(tt&&['recortado','bloqueado'].includes(tt.tipo))){ c.q=q;c.r=r;break outer; }
+      }
+    }
+  });
+  sincronizar(); render(); return true;
+}
+function aplicarPincel(q,r,opcoes){
+  opcoes = opcoes || {};
+  const tamanho = opcoes.tamanho || editor.tamanho || 1;
+  return pintarHexes(hexesPincel(q,r,tamanho),
+    Object.assign({ alternar: tamanho===1 && editor.modoDesenho==='ponto' }, opcoes));
+}
+function redimensionarMapa(novasCols, novasRows){
+  if (papel!=='mestre') return false;
+  registrarHistoricoMapa();
+  estado.mapa.cols = clamp(Math.round(num(novasCols))||12, 8, 20);
+  estado.mapa.rows = clamp(Math.round(num(novasRows))||9, 6, 14);
+  Object.keys(estado.terreno).forEach(chave=>{
+    const [q,r]=chave.split(',').map(Number);
+    if (q>=cols() || r>=rows()) delete estado.terreno[chave];
+  });
+  Object.values(estado.combatentes).forEach(c=>{ c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1); });
+  registrar('🗺️ Grade redimensionada para '+cols()+'×'+rows()+'.');
+  sincronizar(); render(); return true;
+}
+function limparTerreno(){
+  if (papel!=='mestre') return false;
+  registrarHistoricoMapa();
+  estado.terreno = {};
+  registrar('🧹 Terreno limpo.');
+  sincronizar(); render(); return true;
+}
+function aplicarModeloMapa(nome){
+  if (papel!=='mestre') return false;
+  registrarHistoricoMapa();
+  const C=cols(), R=rows(), meioQ=Math.floor(C/2), meioR=Math.floor(R/2);
+  const t={};
+  const por=(q,r,tipo,nivel)=>{ if(q>=0&&q<C&&r>=0&&r<R) t[chaveHex(q,r)]= tipo==='elevacao'?{tipo,nivel:nivel||1}:{tipo}; };
+  if (nome==='muralha'){
+    for (let r=0;r<R;r++) if (r!==meioR) por(meioQ,r,'bloqueado');
+    por(meioQ,meioR,'lama'); por(meioQ-1,0,'elevacao',2); por(meioQ-1,R-1,'elevacao',2);
+  } else if (nome==='ponte'){
+    for (let q=0;q<C;q++) for (let r=0;r<R;r++)
+      if (q>=2 && q<C-2 && r!==meioR) por(q,r,'recortado');
+    for (let q=2;q<C-2;q++) por(q,meioR,'lama');
+    por(1,meioR,'elevacao',1); por(C-2,meioR,'elevacao',1);
+  } else if (nome==='floresta'){
+    for (let q=0;q<C;q++) for (let r=0;r<R;r++){
+      if ((q*7+r*13)%5===0) por(q,r,'obstrucao');
+      else if ((q*3+r*11)%9===0) por(q,r,'lama');
+    }
+    por(meioQ,meioR,'elevacao',1);
+  } else if (nome==='ilha'){
+    for (let q=0;q<C;q++) for (let r=0;r<R;r++){
+      const borda = q===0||r===0||q===C-1||r===R-1;
+      const canto = (q<=1&&r<=1)||(q>=C-2&&r<=1)||(q<=1&&r>=R-2)||(q>=C-2&&r>=R-2);
+      if (borda||canto) por(q,r,'recortado');
+      else if (q===1||r===1||q===C-2||r===R-2) por(q,r,'lama');
+    }
+    por(meioQ,meioR,'elevacao',2); por(meioQ-1,meioR,'elevacao',1); por(meioQ+1,meioR,'elevacao',1);
+  } else if (nome==='fortaleza'){
+    const q1=2,q2=C-3,r1=1,r2=R-2;
+    for (let q=q1;q<=q2;q++){ por(q,r1,'bloqueado'); if(q!==meioQ) por(q,r2,'bloqueado'); }
+    for (let r=r1;r<=r2;r++){ por(q1,r,'bloqueado'); por(q2,r,'bloqueado'); }
+    por(q1,r1,'elevacao',3); por(q2,r1,'elevacao',3); por(q1,r2,'elevacao',3); por(q2,r2,'elevacao',3);
+    por(meioQ,meioR,'obstrucao'); por(meioQ,r2,'lama');
+  } else return false;
+  estado.terreno = t;
+  Object.values(estado.combatentes).forEach(c=>{
+    const tt=terrenoEm(c.q,c.r);
+    if (tt && ['recortado','bloqueado'].includes(tt.tipo)){
+      outer: for (let q=0;q<C;q++) for (let r=0;r<R;r++){
+        const ttt=terrenoEm(q,r);
+        if (!ocupanteEm(q,r,c.id) && !(ttt&&['recortado','bloqueado'].includes(ttt.tipo))){ c.q=q;c.r=r;break outer; }
+      }
+    }
+  });
+  registrar('🗺️ Modelo "'+nome+'" aplicado (dá para remodelar com o pincel).');
+  sincronizar(); render(); return true;
+}
+function clicarHex(q,r){
+  // Mirando skill: toque define alvo/centro
+  if (mira){
+    const ocupante = ocupanteEm(q,r);
+    mira.centroQ=q; mira.centroR=r;
+    mira.alvoId = ocupante ? ocupante.id : null;
+    render(); return;
+  }
+  if (papel==='mestre' && pincel==='posicionar'){
+    const selId = ($('editor-combatente') && $('editor-combatente').value) || selecionadoId;
+    const c = estado.combatentes[selId];
+    if (c && !ocupanteEm(q,r,c.id) && !(terrenoEm(q,r)&&['recortado','bloqueado'].includes(terrenoEm(q,r).tipo))){
+      c.q=q; c.r=r;
+      registrar('✋ '+c.nome+' posicionado pelo mestre em '+(q+1)+','+(r+1)+' (sem gastar movimento).');
+      sincronizar(); render();
+    }
+    return;
+  }
+  if (papel==='mestre' && pincel!=='mover'){
+    if (editor.modoDesenho==='linha' || editor.modoDesenho==='area'){
+      if (!editor.inicio){ editor.inicio=[q,r]; editor.previa=[[q,r]]; render(); return; }
+      const lista = editor.modoDesenho==='linha'
+        ? hexesLinha(editor.inicio[0],editor.inicio[1],q,r)
+        : hexesAreaRetangulo(editor.inicio[0],editor.inicio[1],q,r);
+      const expandida = [];
+      lista.forEach(([lq,lr])=>hexesPincel(lq,lr,editor.tamanho).forEach(h=>expandida.push(h)));
+      editor.inicio=null; editor.previa=[];
+      pintarHexes(expandida, { alternar:false });
+      return;
+    }
+    aplicarPincel(q,r);
+    return;
+  }
+  const c = estado.combatentes[selecionadoId] || estado.combatentes[estado.turnoAtualId];
+  if (c) moverCombatente(c,q,r);
+}
+function passarHex(q,r){ // prévia de linha/área e desenho arrastando
+  if (papel!=='mestre' || pincel==='mover' || pincel==='posicionar') return;
+  if (editor.arrastando && editor.modoDesenho==='ponto'){
+    pintarHexes(hexesPincel(q,r,editor.tamanho), { alternar:false, semHistorico:true });
+    return;
+  }
+  if (editor.inicio){
+    editor.previa = editor.modoDesenho==='linha'
+      ? hexesLinha(editor.inicio[0],editor.inicio[1],q,r)
+      : hexesAreaRetangulo(editor.inicio[0],editor.inicio[1],q,r);
+    render();
+  }
+}
+
+/* ---------- Baixar / importar (.json) ---------- */
+function exportarArena(nome){
+  return { tipo:'arena-grimorio', versao:1, nome:String(nome||'arena-grimorio').slice(0,80),
+    exportadoEm:new Date().toISOString(), estado:JSON.parse(JSON.stringify(estado)) };
+}
+function exportarMapa(nome){
+  return { tipo:'mapa-grimorio', versao:1, nome:String(nome||'mapa-grimorio').slice(0,80),
+    exportadoEm:new Date().toISOString(), mapa:JSON.parse(JSON.stringify(estado.mapa)),
+    terreno:JSON.parse(JSON.stringify(estado.terreno)) };
+}
+function baixarJson(nomeArquivo, objeto){
+  const texto = JSON.stringify(objeto, null, 2);
+  try {
+    const blob = new Blob([texto], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download=(nomeArquivo||'arena-grimorio').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  } catch(e){ console.warn('Download indisponível:', e); }
+  return texto;
+}
+function validarImportacao(objeto){
+  if (!objeto || typeof objeto!=='object' || Array.isArray(objeto))
+    return { ok:false, erro:'Arquivo desconhecido: não é um objeto JSON da Arena.' };
+  if (objeto.tipo!=='arena-grimorio' && objeto.tipo!=='mapa-grimorio')
+    return { ok:false, erro:'Arquivo desconhecido: tipo "'+String(objeto.tipo||'(vazio)')+'" não é arena-grimorio nem mapa-grimorio.' };
+  if (num(objeto.versao)>1)
+    return { ok:false, erro:'Versão '+objeto.versao+' é mais nova que a suportada (1). Atualize a Arena.' };
+  if (objeto.tipo==='arena-grimorio'){
+    if (!objeto.estado || typeof objeto.estado!=='object')
+      return { ok:false, erro:'Arena sem o campo "estado".' };
+    const estadoLimpo = normalizarEstado(objeto.estado);
+    const nomes = Object.values(estadoLimpo.combatentes).map(c=>c.nome);
+    return { ok:true, tipo:'arena', dados:estadoLimpo,
+      resumo:'Arena completa "'+String(objeto.nome||'')+'": '+nomes.length+' combatente(s) ('+
+        nomes.join(', ')+'), rodada '+estadoLimpo.rodada+', mapa '+estadoLimpo.mapa.cols+'×'+estadoLimpo.mapa.rows+
+        ', '+Object.keys(estadoLimpo.terreno).length+' hexágono(s) de terreno.' };
+  }
+  if (!objeto.mapa || typeof objeto.mapa!=='object')
+    return { ok:false, erro:'Mapa sem o campo "mapa".' };
+  const parcial = normalizarEstado({ mapa:objeto.mapa, terreno:objeto.terreno||{} });
+  return { ok:true, tipo:'mapa', dados:{ mapa:parcial.mapa, terreno:parcial.terreno },
+    resumo:'Só o mapa "'+String(objeto.nome||'')+'": grade '+parcial.mapa.cols+'×'+parcial.mapa.rows+
+      ', fundo '+parcial.mapa.fundo+', '+Object.keys(parcial.terreno).length+' hexágono(s) de terreno. Combatentes não mudam.' };
+}
+function prepararImportacao(texto){
+  let objeto;
+  try { objeto = typeof texto==='string' ? JSON.parse(texto) : texto; }
+  catch(e){ importPendente=null; renderPainelArquivos(); return { ok:false, erro:'JSON inválido: '+e.message }; }
+  const resultado = validarImportacao(objeto);
+  importPendente = resultado.ok ? resultado : null;
+  renderPainelArquivos();
+  if (!resultado.ok) aviso('<strong>Importação recusada:</strong> '+escaparHtml(resultado.erro));
+  return resultado;
+}
+function confirmarImportacao(){
+  if (!importPendente) return false;
+  if (papel!=='mestre'){ aviso('Só o mestre importa arena/mapa (na sala online e no modo local).'); return false; }
+  if (importPendente.tipo==='arena'){
+    estado = importPendente.dados;
+    mira=null; selecionadoId = estado.turnoAtualId;
+    registrar('📥 Arena importada de arquivo .json.');
+  } else {
+    registrarHistoricoMapa();
+    estado.mapa = importPendente.dados.mapa;
+    estado.terreno = importPendente.dados.terreno;
+    Object.values(estado.combatentes).forEach(c=>{ c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1); });
+    registrar('📥 Mapa importado de arquivo .json.');
+  }
+  importPendente=null;
+  sincronizar(); render(); return true;
+}
+function cancelarImportacao(){ importPendente=null; renderPainelArquivos(); }
+
+/* ---------- Renderização: ordem, presencial, mapa ---------- */
 function retratoHtml(c, classe){
   if (c.imagem) return '<img class="'+classe+'" src="'+escaparHtml(c.imagem)+'" alt="'+escaparHtml(c.nome)+'">';
   return '<div class="'+classe+' retrato-vazio">'+escaparHtml((c.nome||'?').slice(0,2).toUpperCase())+'</div>';
 }
-function visivelParaMim(c){
-  if (papel==='mestre') return true;
-  return !c.oculto;
-}
+function nomeVisivel(c){ return (papel==='jogador' && c.oculto) ? '???' : c.nome; }
 function renderOrdem(){
   const lista = $('ordem-lista');
   if (!estado.ordem.length){ lista.innerHTML='<p style="text-align:center;font-size:.85rem">Ninguém em combate ainda.</p>'; return; }
-  lista.innerHTML = estado.ordem.map(id=>{
+  lista.innerHTML = estado.ordem.map((id,idx)=>{
     const c = estado.combatentes[id]; if (!c) return '';
     const atual = id===estado.turnoAtualId && estado.fase==='combate';
     const agiu = estado.agiram.includes(id);
     if (papel==='jogador' && c.oculto)
-      return '<div class="ordem-item '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'"><div class="retrato-vazio">???</div><div class="nome">???</div><div class="ini">iniciativa ?</div></div>';
-    // HP/ST/PSI rápidos somente na ordem de turno:
-    // aliados mostram os três; HP de monstro só se o mestre revelar.
+      return '<div class="ordem-item '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'"><div class="retrato-vazio">???</div><div class="nome">'+(idx+1)+'º ???</div><div class="ini">iniciativa ?</div></div>';
     let recursos = '';
     if (papel==='mestre' || c.tipo==='jogador')
       recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' 🛡️'+fmt(c.recursos.sobrevida):'')+
@@ -530,53 +1477,174 @@ function renderOrdem(){
       recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp);
     return '<div class="ordem-item '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'">'+
       retratoHtml(c,'retrato')+
-      '<div class="nome">'+escaparHtml(c.nome)+(c.oculto?' 👁️‍🗨️':'')+'</div>'+
-      '<div class="ini">iniciativa '+fmt(c.iniciativa)+(atual?' · anda '+fmt(c.movimentoRestante):'')+'</div>'+
+      '<div class="nome">'+(idx+1)+'º '+escaparHtml(c.nome)+(c.oculto?' 👁️‍🗨️':'')+'</div>'+
+      '<div class="ini">iniciativa '+fmt(c.iniciativa)+(atual&&!estado.presencial?' · anda '+fmt(c.movimentoRestante):'')+'</div>'+
       (recursos?'<div class="recursos-rapidos">'+recursos+'</div>':'')+'</div>';
   }).join('');
 }
-function centroHex(q,r,size){
-  return [Math.sqrt(3)*size*(q+0.5*(r%2))+size, 1.5*size*r+size];
+function renderPresencial(){
+  const caixa = $('presencial-caixa');
+  caixa.classList.toggle('oculto', !estado.presencial);
+  if (!estado.presencial){ caixa.innerHTML=''; return; }
+  const idxAtual = estado.ordem.indexOf(estado.turnoAtualId);
+  const agiramCount = estado.ordem.filter(id=>estado.agiram.includes(id)).length;
+  const total = estado.ordem.length;
+  let h = '<h3>🎲 Mesa presencial — ordem de ação (rodada '+estado.rodada+')</h3>';
+  if (estado.fase==='preparacao'){
+    h += '<p>Preparação: confira a iniciativa de cada um nos cards e inicie o combate.</p>';
+    if (papel==='mestre') h += '<div class="ferramentas"><button class="btn grande" id="btn-iniciar-presencial">▶ Iniciar combate</button></div>';
+  } else {
+    h += '<div class="progresso"><div style="width:'+(total?Math.round(agiramCount/total*100):0)+'%"></div></div>'+
+      '<p>'+agiramCount+' de '+total+' já agiram nesta rodada.</p>';
+  }
+  h += estado.ordem.map((id,idx)=>{
+    const c = estado.combatentes[id]; if (!c) return '';
+    const atual = estado.fase==='combate' && id===estado.turnoAtualId;
+    const proximo = estado.fase==='combate' && idx===idxAtual+1;
+    const agiu = estado.agiram.includes(id);
+    const estadoAcao = estado.fase!=='combate' ? 'aguardando'
+      : atual ? '🔥 AGINDO AGORA' : agiu ? '✔ já agiu' : proximo ? '⏭ próximo' : 'aguardando';
+    let recursos='';
+    if (!(papel==='jogador' && c.oculto) && (papel==='mestre' || c.tipo==='jogador'))
+      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' 🛡️'+fmt(c.recursos.sobrevida):'')+
+        ' · ST '+fmt(c.recursos.st)+' · MP '+fmt(c.recursos.mp)+' · PSI '+fmt(c.recursos.psi);
+    else if (!(papel==='jogador' && c.oculto) && estado.revelarHpMonstros)
+      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp);
+    return '<div class="presencial-item '+(atual?'atual':'')+' '+(proximo?'proximo':'')+' '+(agiu&&!atual?'ja-agiu':'')+'">'+
+      '<span class="numero">'+(idx+1)+'º</span>'+retratoHtml(c,'retrato')+
+      '<span><strong>'+escaparHtml(nomeVisivel(c))+'</strong> · iniciativa '+
+      ((papel==='jogador'&&c.oculto)?'?':fmt(c.iniciativa))+
+      (recursos?'<br><small>'+recursos+'</small>':'')+
+      (c.condicoes.length&&!(papel==='jogador'&&c.oculto)?'<br><small>'+c.condicoes.map(x=>escaparHtml(x.nome)+' ('+x.rodadas+')').join(', ')+'</small>':'')+
+      '</span><span class="estado-acao">'+estadoAcao+'</span></div>';
+  }).join('') || '<p>Ninguém em combate ainda.</p>';
+  if (papel==='mestre' && estado.fase==='combate')
+    h += '<div class="ferramentas"><button class="btn grande" id="btn-proximo-agir">'+rotuloProximo()+' ⏭</button></div>';
+  caixa.innerHTML = h;
+  const btnIni=$('btn-iniciar-presencial'); if (btnIni) btnIni.onclick=iniciarCombate;
+  const btnProx=$('btn-proximo-agir'); if (btnProx) btnProx.onclick=proximoTurno;
 }
 function pontosHex(cx,cy,size){
   const pts=[];
   for (let i=0;i<6;i++){ const ang=Math.PI/180*(60*i-30); pts.push((cx+size*Math.cos(ang)).toFixed(1)+','+(cy+size*Math.sin(ang)).toFixed(1)); }
   return pts.join(' ');
 }
-function renderMapa(){
-  $('mapa-caixa').classList.toggle('oculto', mapaOculto);
-  $('btn-alternar-mapa').textContent = mapaOculto ? 'Mostrar mapa' : 'Ocultar mapa';
-  // Ferramentas de terreno (mestre)
+function renderFerramentasMapa(){
   const ferr = $('ferramentas-mapa');
-  if (papel==='mestre'){
-    const botoes = [['mover','✋ Mover'],['bloqueado','🧱 Bloqueado'],['elevacao','⛰️ Elevação'],['obstrucao','🌿 Obstrução'],['limpar','🧹 Limpar']];
-    ferr.innerHTML = '<span class="rotulo">Pincel:</span>' + botoes.map(([v,t])=>
+  if (papel!=='mestre'){ ferr.innerHTML=''; return; }
+  const botoes = [['mover','✋ Mover'],['posicionar','📌 Posicionar personagem'],['bloqueado','🧱 Obstáculo/bloqueado'],
+    ['elevacao','⛰️ Elevação'],['obstrucao','🌿 Obstrução'],['lama','💧 Lama/água (custa 2)'],
+    ['perigo','☠️ Perigo (5 ao entrar)'],['recortar','✂️ Recortar forma'],['limpar','🧹 Apagar']];
+  const combatentes = Object.values(estado.combatentes);
+  ferr.innerHTML =
+    '<span class="rotulo">🎨 Editar o mapa:</span>' + botoes.map(([v,t])=>
       '<button class="btn secundario pequeno '+(pincel===v?'pincel-ativo':'')+'" data-pincel="'+v+'">'+t+'</button>').join('')+
-      '<label class="campo-inline" style="color:var(--cor-papel)"><input type="checkbox" id="chk-movimento-livre" '+(movimentoLivre?'checked':'')+'> Movimento livre (mestre)</label>'+
-      '<label class="campo-inline" style="color:var(--cor-papel)"><input type="checkbox" id="chk-revelar-hp" '+(estado.revelarHpMonstros?'checked':'')+'> Revelar HP dos monstros</label>';
-    ferr.querySelectorAll('[data-pincel]').forEach(b=>b.onclick=()=>{ pincel=b.dataset.pincel; render(); });
-    $('chk-movimento-livre').onchange = e=>{ movimentoLivre=e.target.checked; render(); };
-    $('chk-revelar-hp').onchange = e=>{ estado.revelarHpMonstros=e.target.checked; sincronizar(); render(); };
-  } else ferr.innerHTML='';
+    (pincel==='posicionar'
+      ? '<select id="editor-combatente">'+combatentes.map(c=>'<option value="'+c.id+'"'+(c.id===selecionadoId?' selected':'')+'>'+escaparHtml(c.nome)+'</option>').join('')+'</select>'
+      : '')+
+    (pincel==='elevacao'
+      ? '<span class="rotulo">Nível:</span>'+[1,2,3].map(n=>'<button class="btn secundario pequeno '+(editor.nivel===n?'pincel-ativo':'')+'" data-nivel="'+n+'">'+n+'</button>').join('')
+      : '')+
+    '<span class="rotulo">Desenho:</span>'+
+    [['ponto','Toque/arrastar'],['linha','Linha'],['area','Área']].map(([v,t])=>
+      '<button class="btn secundario pequeno '+(editor.modoDesenho===v?'pincel-ativo':'')+'" data-desenho="'+v+'">'+t+'</button>').join('')+
+    '<span class="rotulo">Pincel:</span>'+
+    [1,7,19].map(n=>'<button class="btn secundario pequeno '+(editor.tamanho===n?'pincel-ativo':'')+'" data-tamanho="'+n+'">'+n+'</button>').join('')+
+    '<label class="campo-inline" style="color:var(--cor-papel)">Grade <input type="number" id="grade-cols" min="8" max="20" value="'+cols()+'"> × <input type="number" id="grade-rows" min="6" max="14" value="'+rows()+'"></label>'+
+    '<button class="btn secundario pequeno" id="btn-grade">Redimensionar</button>'+
+    '<label class="campo-inline" style="color:var(--cor-papel)">Fundo <select id="mapa-fundo">'+
+      FUNDOS.map(([v,t])=>'<option value="'+v+'"'+(estado.mapa.fundo===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+    '<label class="campo-inline" style="color:var(--cor-papel)"><input type="checkbox" id="chk-coords" '+(estado.mapa.coords?'checked':'')+'> Coordenadas</label>'+
+    '<span class="rotulo">Modelos:</span>'+
+    [['muralha','🧱 Muralha'],['ponte','🌉 Ponte'],['floresta','🌲 Floresta'],['ilha','🏝️ Ilha'],['fortaleza','🏰 Fortaleza']]
+      .map(([v,t])=>'<button class="btn secundario pequeno" data-modelo="'+v+'">'+t+'</button>').join('')+
+    '<button class="btn secundario pequeno" id="btn-desfazer-mapa" '+(editor.historico.length?'':'disabled')+'>↩️ Desfazer</button>'+
+    '<button class="btn secundario pequeno" id="btn-refazer-mapa" '+(editor.futuro.length?'':'disabled')+'>↪️ Refazer</button>'+
+    '<button class="btn secundario pequeno" id="btn-limpar-terreno">Limpar terreno</button>'+
+    '<label class="campo-inline" style="color:var(--cor-papel)"><input type="checkbox" id="chk-movimento-livre" '+(movimentoLivre?'checked':'')+'> Movimento livre (mestre)</label>'+
+    '<label class="campo-inline" style="color:var(--cor-papel)"><input type="checkbox" id="chk-revelar-hp" '+(estado.revelarHpMonstros?'checked':'')+'> Revelar HP dos monstros</label>';
+  ferr.querySelectorAll('[data-pincel]').forEach(b=>b.onclick=()=>{ pincel=b.dataset.pincel; editor.inicio=null; editor.previa=[]; render(); });
+  ferr.querySelectorAll('[data-nivel]').forEach(b=>b.onclick=()=>{ editor.nivel=parseInt(b.dataset.nivel); render(); });
+  ferr.querySelectorAll('[data-desenho]').forEach(b=>b.onclick=()=>{ editor.modoDesenho=b.dataset.desenho; editor.inicio=null; editor.previa=[]; render(); });
+  ferr.querySelectorAll('[data-tamanho]').forEach(b=>b.onclick=()=>{ editor.tamanho=parseInt(b.dataset.tamanho); render(); });
+  ferr.querySelectorAll('[data-modelo]').forEach(b=>b.onclick=()=>aplicarModeloMapa(b.dataset.modelo));
+  $('btn-grade').onclick=()=>redimensionarMapa($('grade-cols').value, $('grade-rows').value);
+  $('mapa-fundo').onchange=e=>{ registrarHistoricoMapa(); estado.mapa.fundo=e.target.value; sincronizar(); render(); };
+  $('chk-coords').onchange=e=>{ estado.mapa.coords=e.target.checked; sincronizar(); render(); };
+  $('btn-desfazer-mapa').onclick=desfazerMapa;
+  $('btn-refazer-mapa').onclick=refazerMapa;
+  $('btn-limpar-terreno').onclick=limparTerreno;
+  $('chk-movimento-livre').onchange=e=>{ movimentoLivre=e.target.checked; render(); };
+  $('chk-revelar-hp').onchange=e=>{ estado.revelarHpMonstros=e.target.checked; sincronizar(); render(); };
+}
+function renderMapa(){
+  const escondido = mapaOculto || estado.presencial;
+  $('mapa-caixa').classList.toggle('oculto', escondido);
+  $('btn-alternar-mapa').textContent = mapaOculto ? 'Mostrar mapa' : 'Ocultar mapa';
+  $('btn-presencial').textContent = estado.presencial ? '🗺️ Voltar ao mapa' : '🎲 Mesa presencial (sem mapa)';
+  $('btn-presencial').style.display = papel==='mestre' ? '' : 'none';
+  renderFerramentasMapa();
+  // Info da mira
+  const miraInfo = $('mira-info');
+  if (mira && estado.combatentes[mira.combatenteId]){
+    const c = estado.combatentes[mira.combatenteId], s = c.skills[mira.skillIdx];
+    const info = interpretarSkill(s);
+    const alvo = mira.alvoId ? estado.combatentes[mira.alvoId] : null;
+    const centro = mira.centroQ!=null ? { q:mira.centroQ, r:mira.centroR } : null;
+    const validacao = validarAlvoSkill(c, s, alvo, centro);
+    let previa = '';
+    if (alvo && info.dano>0) previa = '<div class="previa">Prévia em '+escaparHtml(alvo.nome)+': '+
+      escaparHtml(calcularDano(alvo, info.dano, s.tipoDanoManual||info.tipoDanoSugerido).texto)+'</div>';
+    miraInfo.innerHTML = '<div class="previa">🎯 Mirando <strong>'+escaparHtml(s.nome)+'</strong> ('+escaparHtml(info.resumo)+'). '+
+      (alvo ? 'Alvo: <strong>'+escaparHtml(alvo.nome)+'</strong>. ' : centro ? 'Centro: '+(centro.q+1)+','+(centro.r+1)+'. ' : 'Toque num alvo ou hexágono. ')+
+      (validacao.ok ? '✅ Pode usar.' : '🚫 '+escaparHtml(validacao.motivo))+
+      ' <button class="btn pequeno" id="btn-usar-mira" '+(validacao.ok?'':'disabled')+'>Usar skill</button>'+
+      ' <button class="btn secundario pequeno" id="btn-cancelar-mira">Cancelar mira</button>'+previa+'</div>';
+    $('btn-cancelar-mira').onclick=cancelarMira;
+    const btnUsar=$('btn-usar-mira');
+    if (btnUsar) btnUsar.onclick=()=>usarSkill(c, mira.skillIdx,
+      { alvoId:mira.alvoId, centroQ:mira.centroQ, centroR:mira.centroR });
+  } else miraInfo.innerHTML='';
 
-  const size=30, largura=Math.sqrt(3)*size*(COLS+0.5)+size, altura=1.5*size*(ROWS-1)+2*size;
+  const size=30, largura=Math.sqrt(3)*size*(cols()+0.5)+size, altura=1.5*size*(rows()-1)+2*size;
   const sel = estado.combatentes[selecionadoId] || estado.combatentes[estado.turnoAtualId];
-  const alcance = (sel && podeControlar(sel) && estado.fase==='combate' && !movimentoLivre && estado.turnoAtualId===sel.id)
+  const alcance = (!mira && sel && podeControlar(sel) && estado.fase==='combate' && !movimentoLivre && estado.turnoAtualId===sel.id)
     ? alcancaveis(sel) : {};
-  let svg = '<svg id="mapa-svg" viewBox="0 0 '+largura.toFixed(0)+' '+altura.toFixed(0)+'" role="img" aria-label="Mapa hexagonal">';
-  for (let r=0;r<ROWS;r++) for (let q=0;q<COLS;q++){
+  // Destaques da mira: alcance/forma e visão obstruída
+  const miraAlcance=new Set(), miraArea=new Set(), miraObstruido=new Set();
+  if (mira && estado.combatentes[mira.combatenteId]){
+    const c=estado.combatentes[mira.combatenteId], info=interpretarSkill(c.skills[mira.skillIdx]);
+    if (info.alcanceTipo==='raio' || info.alcanceTipo==='cone'){
+      const alvoQ = mira.centroQ!=null ? mira.centroQ : Math.min(cols()-1,c.q+2);
+      const alvoR = mira.centroR!=null ? mira.centroR : c.r;
+      hexesFormaSkill(c, info, alvoQ, alvoR).forEach(([q,r])=>miraArea.add(chaveHex(q,r)));
+    } else if (info.alcanceMax!=null){
+      for (let q=0;q<cols();q++) for (let r=0;r<rows();r++){
+        if ((q===c.q&&r===c.r) || distanciaHex(c.q,c.r,q,r)>info.alcanceMax) continue;
+        (linhaDeVisao(c.q,c.r,q,r).livre ? miraAlcance : miraObstruido).add(chaveHex(q,r));
+      }
+    }
+  }
+  const previaSet = new Set((editor.previa||[]).map(([q,r])=>chaveHex(q,r)));
+  let svg = '<svg id="mapa-svg" class="fundo-'+estado.mapa.fundo+'" viewBox="0 0 '+largura.toFixed(0)+' '+altura.toFixed(0)+'" role="img" aria-label="Mapa hexagonal">';
+  for (let r=0;r<rows();r++) for (let q=0;q<cols();q++){
     const [cx,cy]=centroHex(q,r,size), t=terrenoEm(q,r);
-    const custo=alcance[chaveHex(q,r)];
+    const custo=alcance[chaveHex(q,r)], chave=chaveHex(q,r);
     const classes=['hex', t?t.tipo:'', custo!==undefined?'alcancavel':'',
-      (sel && sel.q===q && sel.r===r)?'selecionado':''].join(' ');
+      (sel && sel.q===q && sel.r===r)?'selecionado':'',
+      miraAlcance.has(chave)?'mira-alcance':'', miraArea.has(chave)?'mira-area':'',
+      miraObstruido.has(chave)?'mira-obstruido':'', previaSet.has(chave)?'previa-editor':''].join(' ');
     svg += '<polygon class="'+classes+'" data-q="'+q+'" data-r="'+r+'" points="'+pontosHex(cx,cy,size-1.5)+'"></polygon>';
     if (t && t.tipo==='bloqueado') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">🧱</text>';
     if (t && t.tipo==='obstrucao') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">🌿</text>';
+    if (t && t.tipo==='lama') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">💧</text>';
+    if (t && t.tipo==='perigo') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">☠️</text>';
     if (t && t.tipo==='elevacao') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+16)+'">⛰️'+(t.nivel||1)+'</text>';
     if (custo!==undefined) svg += '<text class="hex-custo" x="'+cx+'" y="'+(cy+4)+'">'+fmt(custo)+'</text>';
+    if (estado.mapa.coords) svg += '<text class="hex-coord" x="'+cx+'" y="'+(cy-14)+'">'+(q+1)+','+(r+1)+'</text>';
   }
   Object.values(estado.combatentes).forEach(c=>{
-    if (!visivelParaMim(c)) return; // token oculto não aparece para o jogador; sem HP nos tokens
+    if (!visivelParaMim(c)) return;
     const [cx,cy]=centroHex(c.q,c.r,size);
     const atual = c.id===estado.turnoAtualId && estado.fase==='combate';
     svg += '<g class="token '+c.tipo+(atual?' atual':'')+'" data-token="'+c.id+'">'+
@@ -586,41 +1654,114 @@ function renderMapa(){
         : '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="#222"></circle>'+
           '<text x="'+cx+'" y="'+(cy+5)+'" fill="#eee" font-size="12" font-weight="bold" text-anchor="middle">'+escaparHtml((c.nome||'?').slice(0,2).toUpperCase())+'</text>')+
       '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="none"></circle>'+
-      '<text x="'+cx+'" y="'+(cy+29)+'" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" style="text-shadow:1px 1px 2px #000">'+escaparHtml(c.nome)+(c.oculto?' 👁️‍🗨️':'')+'</text></g>';
+      '<text x="'+cx+'" y="'+(cy+29)+'" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">'+escaparHtml(c.nome)+(c.oculto?' 👁️‍🗨️':'')+'</text></g>';
   });
   svg += '</svg>';
   $('mapa-container').innerHTML = svg;
-  $('mapa-container').querySelectorAll('.hex').forEach(h=>h.onclick=()=>clicarHex(parseInt(h.dataset.q),parseInt(h.dataset.r)));
+  $('mapa-container').querySelectorAll('.hex').forEach(h=>{
+    const q=parseInt(h.dataset.q), r=parseInt(h.dataset.r);
+    h.onclick=()=>{ if (editor.suprimirClique){ editor.suprimirClique=false; return; } clicarHex(q,r); };
+    h.onpointerdown=()=>{ if (!mira && papel==='mestre' && !['mover','posicionar'].includes(pincel) && editor.modoDesenho==='ponto'){
+      registrarHistoricoMapa(); editor.arrastando=true; editor.suprimirClique=true;
+      pintarHexes(hexesPincel(q,r,editor.tamanho), { alternar:editor.tamanho===1, semHistorico:true }); } };
+    h.onpointerenter=()=>passarHex(q,r);
+  });
+  document.onpointerup=()=>{ editor.arrastando=false; };
   $('mapa-container').querySelectorAll('[data-token]').forEach(t=>t.onclick=()=>{
     const c=estado.combatentes[t.dataset.token];
+    if (mira){ mira.alvoId=c.id; mira.centroQ=c.q; mira.centroR=c.r; render(); return; }
     if (podeControlar(c)){ selecionadoId=c.id; render(); }
   });
-  $('mapa-ajuda').textContent = estado.fase==='preparacao'
+  $('mapa-ajuda').textContent = mira
+    ? 'Verde = alcance com visão livre · amarelo = forma da área · vermelho tracejado = visão obstruída. Toque no alvo e confirme em "Usar skill".'
+    : estado.fase==='preparacao'
     ? 'Preparação: toque num token seu e depois num hexágono para posicionar.'+
-      (papel==='mestre'?' Use o pincel para pintar terreno bloqueado, elevação e obstrução.':'')
+      (papel==='mestre'?' Use "Editar o mapa" para moldar o terreno: toque, arraste, linha ou área; tocar de novo tira.':'')
     : (sel && podeControlar(sel)
-        ? 'Movimento de '+sel.nome+': '+fmt(sel.movimentoRestante)+' hexágono(s) restante(s). Hexágonos azuis mostram o custo; bloqueados obrigam dar a volta.'
+        ? 'Movimento de '+sel.nome+': '+fmt(sel.movimentoRestante)+' hexágono(s) restante(s). Azuis mostram o custo; bloqueado/recortado obrigam dar a volta, lama/obstrução custam 2, subir elevação custa mais, perigo causa 5 ao entrar.'
         : 'Aguarde sua vez; o mestre avança os turnos.');
 }
-function clicarHex(q,r){
-  if (papel==='mestre' && pincel!=='mover'){
-    const chave=chaveHex(q,r), atual=terrenoEm(q,r);
-    if (pincel==='limpar') delete estado.terreno[chave];
-    else if (pincel==='elevacao'){
-      const nivel = (atual && atual.tipo==='elevacao') ? Math.min(3,(atual.nivel||1)+1) : 1;
-      estado.terreno[chave]={ tipo:'elevacao', nivel };
-    } else estado.terreno[chave]={ tipo:pincel };
-    sincronizar(); render(); return;
-  }
-  const c = estado.combatentes[selecionadoId] || estado.combatentes[estado.turnoAtualId];
-  if (c) moverCombatente(c,q,r);
-}
+
+/* ---------- Cards, skills por raridade ---------- */
 function barraHtml(rotulo, classe, atual, maximo, sobrevida){
   const pct = maximo>0 ? clamp(atual/maximo*100,0,100) : 0;
   const pctSobre = (sobrevida && maximo>0) ? clamp(sobrevida/maximo*100,0,100) : 0;
   return '<div class="barra '+classe+'"><div class="preenchimento" style="width:'+pct+'%"></div>'+
     (pctSobre?'<div class="sobrevida-seg" style="width:'+pctSobre+'%"></div>':'')+
     '<div class="texto">'+rotulo+' '+fmt(atual)+'/'+fmt(maximo)+(sobrevida?' + '+fmt(sobrevida)+' Sobrevida 🛡️':'')+'</div></div>';
+}
+function opcoesTipoDano(selecionado){
+  return TIPOS_DANO.map(([v,t])=>'<option value="'+v+'"'+(v===selecionado?' selected':'')+'>'+t+'</option>').join('');
+}
+function skillsHtml(c, meu){
+  if (!c.skills || !c.skills.length) return '';
+  const contagem = {};
+  c.skills.forEach(s=>{ const r=raridadeNorm(s.raridade); contagem[r]=(contagem[r]||0)+1; });
+  const presentes = RARIDADES.filter(r=>contagem[r])
+    .concat(Object.keys(contagem).filter(r=>!RARIDADES.includes(r)));
+  const abaAtual = abaRaridade[c.id] || 'todas';
+  let h = '<div class="skills"><strong>Skills</strong>'+
+    '<div class="abas-raridade">'+
+    '<button class="aba-raridade '+(abaAtual==='todas'?'ativa':'')+'" data-raridade-aba="todas">Todas ('+c.skills.length+')</button>'+
+    presentes.map(r=>'<button class="aba-raridade '+(abaAtual===r?'ativa':'')+'" data-raridade-aba="'+escaparHtml(r)+'">'+escaparHtml(r)+' ('+contagem[r]+')</button>').join('')+
+    '</div>';
+  const outros = Object.values(estado.combatentes).filter(x=>visivelParaMim(x));
+  c.skills.forEach((s,i)=>{
+    if (abaAtual!=='todas' && raridadeNorm(s.raridade)!==abaAtual) return;
+    const info = interpretarSkill(s);
+    const tipoDano = s.tipoDanoManual || info.tipoDanoSugerido;
+    h += '<div class="skill" data-skill-linha="'+i+'"><div><strong>'+escaparHtml(s.nome)+'</strong> '+
+      '<span class="detalhe">('+escaparHtml(raridadeNorm(s.raridade))+' · '+(s.tipo==='P'?'Passiva':'Ativa')+
+      (s.isBuffAtivo?' · buff ligado':'')+' · custo '+fmt(s.custo)+' '+escaparHtml(s.custoRecurso)+')</span>'+
+      '<div class="detalhe">'+escaparHtml(info.resumo)+'</div>'+
+      (s.descricao?'<div class="detalhe">'+escaparHtml(s.descricao)+'</div>':'')+'</div>';
+    if (meu && s.tipo!=='P'){
+      const alvos = (info.categoria==='buff'||info.categoria==='escudo')
+        ? outros : outros.filter(x=>x.id!==c.id);
+      h += '<div class="acoes-skill">'+
+        '<select data-skill-alvo="'+i+'" aria-label="Alvo da skill">'+
+        (info.categoria==='livre' ? '<option value="">— sem alvo —</option>' : '')+
+        alvos.map(x=>'<option value="'+x.id+'"'+((info.categoria!=='ataque'&&x.id===c.id)?' selected':'')+'>'+
+          (x.id===c.id?'Eu ('+escaparHtml(x.nome)+')':escaparHtml(x.nome))+'</option>').join('')+'</select>'+
+        (info.categoria==='ataque'
+          ? '<select data-skill-tipo-dano="'+i+'" aria-label="Tipo de dano">'+opcoesTipoDano(tipoDano)+'</select>' : '')+
+        '<button class="btn secundario pequeno" data-mirar="'+i+'" '+(estado.presencial?'disabled title="Sem mapa na mesa presencial"':'')+'>🎯 Mirar</button>'+
+        '<button class="btn pequeno" data-skill="'+i+'">Usar</button></div>';
+    }
+    h += '</div>';
+  });
+  return h+'</div>';
+}
+function defesasHtml(c, meu){
+  const d = defesas(c);
+  const arm = c.armadura || { nome:'', valor:0, equipada:false, resistencias:{} };
+  const resistTxt = ['cortante','perfurante','contusao'].filter(t=>arm.resistencias && arm.resistencias[t])
+    .map(t=>tipoDanoRotulo(t).toLowerCase()).join(', ');
+  let h = '<div class="defesas">🛡️ <strong>Defesa Física '+fmt(d.fisica)+'</strong> (Resistência '+fmt(d.resistencia)+
+    ' + armadura '+fmt(d.armadura)+' + bônus '+fmt(d.bonusFisicaSemArmadura)+')<br>'+
+    '✨ <strong>Defesa Mágica '+fmt(d.magica)+'</strong> (Espírito '+fmt(d.espirito)+' + bônus '+fmt(d.bonusMagica)+') · '+
+    '🧠 <strong>Defesa Psíquica '+fmt(d.psiquica)+'</strong> (Inteligência '+fmt(d.inteligencia)+' + bônus '+fmt(d.bonusPsiquica)+')<br>'+
+    'Armadura: '+(arm.nome?escaparHtml(arm.nome):'(nenhuma)')+' · valor '+fmt(arm.valor)+
+    ' · '+(arm.equipada?'equipada':'desequipada (não conta)')+
+    (resistTxt?' · resistência a '+resistTxt+' (armadura conta inteira contra esse tipo)':'');
+  if (meu){
+    h += '<div class="controles"><label class="campo-inline">Armadura <input type="number" min="0" value="'+fmt(arm.valor)+'" data-armadura-valor></label>'+
+      '<label class="campo-inline"><input type="checkbox" data-armadura-equipada '+(arm.equipada?'checked':'')+'> Equipada</label>'+
+      ['cortante','perfurante','contusao'].map(t=>
+        '<label class="campo-inline"><input type="checkbox" data-armadura-resist="'+t+'" '+(arm.resistencias&&arm.resistencias[t]?'checked':'')+'> Resiste '+tipoDanoRotulo(t).toLowerCase()+'</label>').join('')+
+      '</div>'+
+      '<div class="controles"><span style="font-size:.85rem;font-weight:bold">Bônus manual de defesa:</span>'+
+      [['fisica','Física'],['magica','Mágica'],['psiquica','Psíquica']].map(([k,t])=>
+        '<label class="campo-inline">'+t+' <input type="number" value="'+fmt(c.defesasExtras[k])+'" data-defesa-extra="'+k+'"></label>').join('')+
+      '</div>';
+    if (c.tipo==='monstro'){
+      h += '<div class="controles"><span style="font-size:.85rem;font-weight:bold">Atributos do peão:</span>'+
+        [['Resistencia','Res'],['Espírito','Esp'],['Inteligencia','Int'],['Forca','For'],['Agilidade','Agi']].map(([k,t])=>
+          '<label class="campo-inline">'+t+' <input type="number" value="'+fmt(c.atributos[k])+'" data-atributo="'+k+'"></label>').join('')+
+        '</div>';
+    }
+  }
+  return h+'</div>';
 }
 function cardHtml(c){
   const meu = podeControlar(c);
@@ -634,15 +1775,21 @@ function cardHtml(c){
     barraHtml('ST','barra-st',c.recursos.st,c.maximos.st)+
     barraHtml('MP','barra-mp',c.recursos.mp,c.maximos.mp)+
     barraHtml('PSI','barra-psi',c.recursos.psi,c.maximos.psi)+
+    defesasHtml(c, meu)+
     '<div class="condicoes">'+c.condicoes.map(cond=>
       '<span class="condicao">'+escaparHtml(cond.nome)+' · '+cond.rodadas+' rodada(s)'+
+      (cond.danoPorTurno?' · '+fmt(cond.danoPorTurno)+'/turno':'')+
+      (cond.bonusDano?' · +'+fmt(cond.bonusDano)+' dano':'')+
       (meu?'<button data-remover-condicao="'+escaparHtml(cond.nome)+'" title="Remover">✕</button>':'')+'</span>').join('')+'</div>';
   if (meu){
     h += '<div class="controles"><input type="number" min="0" value="5" data-valor aria-label="Valor">'+
+      '<select data-tipo-dano aria-label="Tipo de dano">'+opcoesTipoDano('generico')+'</select>'+
       '<button class="btn perigo pequeno" data-acao="dano">💥 Dano</button>'+
       '<button class="btn pequeno" data-acao="cura">💚 Curar HP</button>'+
       '<button class="btn secundario pequeno" data-acao="sobrevida-mais">🛡️+ Sobrevida</button>'+
-      '<button class="btn secundario pequeno" data-acao="sobrevida-menos">🛡️−</button></div>'+
+      '<button class="btn secundario pequeno" data-acao="sobrevida-menos">🛡️−</button>'+
+      '<button class="btn magia pequeno" data-acao="descanso">🌙 Descanso rápido (tudo no máximo)</button></div>'+
+      '<div class="previa" data-previa-dano></div>'+
       '<div class="controles">'+['st','mp','psi'].map(t=>
         '<button class="btn secundario pequeno" data-acao="gastar-'+t+'">− '+t.toUpperCase()+'</button>'+
         '<button class="btn secundario pequeno" data-acao="recuperar-'+t+'">+ '+t.toUpperCase()+'</button>').join('')+'</div>'+
@@ -663,34 +1810,38 @@ function cardHtml(c){
         : '')+
       '<button class="btn perigo pequeno" data-acao="remover">Remover</button></div>';
   }
-  if (c.skills && c.skills.length){
-    h += '<div class="skills"><strong>Skills</strong>'+c.skills.map((s,i)=>
-      '<div class="skill"><div>'+escaparHtml(s.nome)+' <span class="detalhe">('+escaparHtml(s.raridade)+' · '+(s.tipo==='P'?'Passiva':'Ativa')+
-      ' · custo '+fmt(s.custo)+' '+escaparHtml(s.custoRecurso)+')</span>'+
-      (s.descricao?'<div class="detalhe">'+escaparHtml(s.descricao)+'</div>':'')+'</div>'+
-      (meu?'<button class="btn pequeno" data-skill="'+i+'">Usar</button>':'')+'</div>').join('')+'</div>';
-  }
+  h += skillsHtml(c, meu);
   return h+'</article>';
 }
 function ligarCards(){
   document.querySelectorAll('[data-card]').forEach(card=>{
     const c = estado.combatentes[card.dataset.card]; if (!c) return;
     const valor = ()=>Math.abs(num(card.querySelector('[data-valor]')?.value));
+    const atualizarPrevia = ()=>{
+      const previa = card.querySelector('[data-previa-dano]');
+      if (previa) previa.textContent = 'Prévia: '+calcularDano(c, valor(),
+        card.querySelector('[data-tipo-dano]')?.value||'generico').texto;
+    };
+    atualizarPrevia();
+    ['[data-valor]','[data-tipo-dano]'].forEach(sel=>{
+      const el=card.querySelector(sel); if (el) el.onchange=atualizarPrevia, el.oninput=atualizarPrevia;
+    });
     card.querySelectorAll('[data-acao]').forEach(b=>b.onclick=()=>{
       const a=b.dataset.acao;
-      if (a==='dano') alterarRecursoArena(c,'hp',-valor());
+      if (a==='dano') aplicarDanoTipado(c, valor(), card.querySelector('[data-tipo-dano]').value, 'dano manual');
       else if (a==='cura') alterarRecursoArena(c,'hp',valor());
       else if (a==='sobrevida-mais') alterarSobrevidaArena(c,valor());
       else if (a==='sobrevida-menos') alterarSobrevidaArena(c,-valor());
+      else if (a==='descanso') descansoRapido(c);
       else if (a.startsWith('gastar-')) alterarRecursoArena(c,a.slice(7),-valor());
       else if (a.startsWith('recuperar-')) alterarRecursoArena(c,a.slice(10),valor());
-      else if (a==='condicao') return aplicarCondicao(c, card.querySelector('[data-condicao]').value,
-        Math.max(1,parseInt(card.querySelector('[data-condicao-rodadas]').value)||1));
+      else if (a==='condicao'){ aplicarCondicao(c, card.querySelector('[data-condicao]').value,
+        Math.max(1,parseInt(card.querySelector('[data-condicao-rodadas]').value)||1)); }
       else if (a==='ocultar'){ c.oculto=!c.oculto; registrar(c.nome+(c.oculto?' ficou oculto.':' foi revelado!')); }
       else if (a==='duplicar'){
         const copia=JSON.parse(JSON.stringify(c)); copia.id=novoId('mon');
-        copia.nome=c.nome+' (cópia)'; copia.q=clamp(c.q+1,0,COLS-1); copia.condicoes=[];
-        estado.combatentes[copia.id]=copia; ordenar(); registrar(copia.nome+' entrou no combate.');
+        copia.nome=c.nome+' (cópia)'; copia.q=clamp(c.q+1,0,cols()-1); copia.condicoes=[];
+        estado.combatentes[copia.id]=normalizarCombatente(copia); ordenar(); registrar(copia.nome+' entrou no combate.');
       }
       else if (a==='remover'){
         delete estado.combatentes[c.id];
@@ -699,7 +1850,17 @@ function ligarCards(){
       }
       sincronizar(); render();
     });
-    card.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>usarSkill(c,parseInt(b.dataset.skill)));
+    card.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{
+      const i=parseInt(b.dataset.skill);
+      const alvoSel=card.querySelector('[data-skill-alvo="'+i+'"]');
+      const tipoSel=card.querySelector('[data-skill-tipo-dano="'+i+'"]');
+      usarSkill(c, i, { alvoId: alvoSel && alvoSel.value ? alvoSel.value : null,
+        tipoDano: tipoSel ? tipoSel.value : null });
+    });
+    card.querySelectorAll('[data-mirar]').forEach(b=>b.onclick=()=>mirarSkill(c,parseInt(b.dataset.mirar)));
+    card.querySelectorAll('[data-raridade-aba]').forEach(b=>b.onclick=()=>{
+      abaRaridade[c.id]=b.dataset.raridadeAba; render();
+    });
     card.querySelectorAll('[data-remover-condicao]').forEach(b=>b.onclick=()=>removerCondicao(c,b.dataset.removerCondicao));
     const ini=card.querySelector('[data-iniciativa]');
     if (ini) ini.onchange=()=>definirIniciativa(c.id, ini.value);
@@ -707,12 +1868,30 @@ function ligarCards(){
     if (mov) mov.onchange=()=>{ c.movimentoMax=Math.max(0,num(mov.value));
       c.movimentoRestante=Math.min(c.movimentoRestante, movimentoDoTurno(c));
       registrar(c.nome+' anda '+fmt(c.movimentoMax)+' hexágono(s) por turno.'); sincronizar(); render(); };
+    const armValor=card.querySelector('[data-armadura-valor]');
+    if (armValor) armValor.onchange=()=>{ c.armadura.valor=Math.max(0,num(armValor.value));
+      if (c.armadura.valor>0) c.armadura.equipada=true;
+      registrar('Armadura de '+c.nome+' ajustada para '+fmt(c.armadura.valor)+' (só na Arena).'); sincronizar(); render(); };
+    const armEq=card.querySelector('[data-armadura-equipada]');
+    if (armEq) armEq.onchange=()=>{ c.armadura.equipada=armEq.checked;
+      registrar(c.nome+(armEq.checked?' equipou':' desequipou')+' a armadura'+(armEq.checked?'.':' (não conta na defesa).'));
+      sincronizar(); render(); };
+    card.querySelectorAll('[data-armadura-resist]').forEach(chk=>chk.onchange=()=>{
+      c.armadura.resistencias[chk.dataset.armaduraResist]=chk.checked;
+      registrar('Armadura de '+c.nome+': resistência a '+chk.dataset.armaduraResist+' '+(chk.checked?'ligada':'desligada')+'.');
+      sincronizar(); render();
+    });
+    card.querySelectorAll('[data-defesa-extra]').forEach(inp=>inp.onchange=()=>{
+      c.defesasExtras[inp.dataset.defesaExtra]=num(inp.value); sincronizar(); render();
+    });
+    card.querySelectorAll('[data-atributo]').forEach(inp=>inp.onchange=()=>{
+      c.atributos[inp.dataset.atributo]=num(inp.value); sincronizar(); render();
+    });
   });
 }
 function renderCards(){
   const area=$('area-cards');
   if (papel==='jogador'){
-    // Só a ficha do próprio personagem; nada dos outros
     const meu = estado.combatentes[meuCombatenteId];
     area.innerHTML = '<div class="cards" style="border-radius:8px">'+
       (meu ? cardHtml(meu) : '<p>Seu personagem ainda não entrou na sala.</p>')+'</div>';
@@ -730,9 +1909,76 @@ function renderCards(){
   }
   ligarCards();
 }
+
+/* ---------- Painel de dano em área (mestre e jogador) ---------- */
+function alvosAreaPossiveis(){
+  const todos = Object.values(estado.combatentes).filter(c=>visivelParaMim(c));
+  if (papel==='jogador') return todos.filter(c=>c.tipo==='monstro');
+  const lado = areaConfig.lado || 'jogador';
+  return todos.filter(c=>c.tipo===lado);
+}
+function renderPainelDanoArea(){
+  const el=$('painel-dano-area');
+  const alvos = alvosAreaPossiveis();
+  const origens = Object.values(estado.combatentes).filter(c=>visivelParaMim(c) && podeControlar(c));
+  if (!areaConfig.origemId || !estado.combatentes[areaConfig.origemId])
+    areaConfig.origemId = papel==='jogador' ? (meuCombatenteId||'') : (estado.turnoAtualId||(origens[0]&&origens[0].id)||'');
+  const origem = estado.combatentes[areaConfig.origemId];
+  const selecionados = alvos.filter(c=>areaConfig.selecionados[c.id]);
+  const previa = selecionados.map(c=>{
+    let avisoAlvo='';
+    if (origem && !estado.presencial){
+      const dist=distanciaHex(origem.q,origem.r,c.q,c.r);
+      if (areaConfig.alcance>0 && dist>areaConfig.alcance) avisoAlvo=' 🚫 fora do alcance (distância '+dist+')';
+      else { const v=linhaDeVisao(origem.q,origem.r,c.q,c.r); if(!v.livre) avisoAlvo=' 🚫 '+v.motivo; }
+    }
+    return '<div>'+escaparHtml(c.nome)+': '+escaparHtml(calcularDano(c, areaConfig.valor, areaConfig.tipo).texto)+escaparHtml(avisoAlvo)+'</div>';
+  }).join('');
+  el.innerHTML =
+   '<div class="painel" style="max-width:none;margin:12px 0"><h2>💥 Dano em área — escolha os alvos</h2>'+
+   '<p>'+(papel==='jogador' ? 'Você marca os monstros atingidos.' : 'Você marca os jogadores atingidos (ou troque o lado).')+
+   (estado.presencial ? ' Mesa presencial: alcance/visão conferidos no tabuleiro.' : ' Com mapa, alcance e linha de visão são respeitados.')+'</p>'+
+   '<div class="controles">'+
+   (papel==='mestre'
+     ? '<select id="area-lado"><option value="jogador"'+((areaConfig.lado||'jogador')==='jogador'?' selected':'')+'>Alvos: jogadores</option>'+
+       '<option value="monstro"'+(areaConfig.lado==='monstro'?' selected':'')+'>Alvos: monstros</option></select>' : '')+
+   '<label class="campo-inline">Quem causa <select id="area-origem">'+
+     origens.map(c=>'<option value="'+c.id+'"'+(c.id===areaConfig.origemId?' selected':'')+'>'+escaparHtml(c.nome)+'</option>').join('')+'</select></label>'+
+   '<label class="campo-inline">Dano <input type="number" id="area-valor" min="0" value="'+fmt(areaConfig.valor)+'"></label>'+
+   '<select id="area-tipo">'+opcoesTipoDano(areaConfig.tipo)+'</select>'+
+   '<label class="campo-inline">Alcance (0 = sem limite) <input type="number" id="area-alcance" min="0" value="'+fmt(areaConfig.alcance)+'"></label>'+
+   '</div>'+
+   '<div class="controles"><button class="btn secundario pequeno" id="area-todos">Marcar todos</button>'+
+   '<button class="btn secundario pequeno" id="area-nenhum">Desmarcar todos</button>'+
+   '<button class="btn secundario pequeno" id="area-inverter">Inverter seleção</button></div>'+
+   '<div class="alvos-area">'+(alvos.length
+     ? alvos.map(c=>'<label><input type="checkbox" data-area-alvo="'+c.id+'" '+(areaConfig.selecionados[c.id]?'checked':'')+'> '+escaparHtml(c.nome)+'</label>').join('')
+     : '<span>Nenhum alvo disponível.</span>')+'</div>'+
+   (previa?'<div class="previa"><strong>Prévia das contas:</strong>'+previa+'</div>':'')+
+   '<div class="controles"><button class="btn perigo" id="btn-dano-area" '+(selecionados.length?'':'disabled')+'>Aplicar dano em área ('+selecionados.length+' alvo(s))</button></div></div>';
+  const ladoSel=$('area-lado');
+  if (ladoSel) ladoSel.onchange=()=>{ areaConfig.lado=ladoSel.value; areaConfig.selecionados={}; render(); };
+  $('area-origem').onchange=e=>{ areaConfig.origemId=e.target.value; render(); };
+  $('area-valor').onchange=e=>{ areaConfig.valor=Math.abs(num(e.target.value)); render(); };
+  $('area-tipo').onchange=e=>{ areaConfig.tipo=e.target.value; render(); };
+  $('area-alcance').onchange=e=>{ areaConfig.alcance=Math.max(0,num(e.target.value)); render(); };
+  el.querySelectorAll('[data-area-alvo]').forEach(chk=>chk.onchange=()=>{
+    areaConfig.selecionados[chk.dataset.areaAlvo]=chk.checked; render();
+  });
+  $('area-todos').onclick=()=>{ alvos.forEach(c=>areaConfig.selecionados[c.id]=true); render(); };
+  $('area-nenhum').onclick=()=>{ areaConfig.selecionados={}; render(); };
+  $('area-inverter').onclick=()=>{ alvos.forEach(c=>areaConfig.selecionados[c.id]=!areaConfig.selecionados[c.id]); render(); };
+  $('btn-dano-area').onclick=()=>{
+    aplicarDanoEmArea({ origemId:areaConfig.origemId, valor:areaConfig.valor, tipo:areaConfig.tipo,
+      alcance:areaConfig.alcance, alvoIds:selecionados.map(c=>c.id) });
+  };
+}
+
+/* ---------- Ferramentas do mestre / arquivos ---------- */
 function renderFerramentasMestre(){
   const el=$('ferramentas-mestre');
   if (papel!=='mestre'){ el.innerHTML=''; return; }
+  const monstros=Object.values(estado.combatentes).filter(c=>c.tipo==='monstro');
   el.innerHTML =
    '<div class="painel" style="max-width:none;margin:12px 0"><h2>👑 Ferramentas do mestre</h2>'+
    '<h3 style="color:var(--cor-titulo)">Adicionar monstro / peão</h3>'+
@@ -742,30 +1988,41 @@ function renderFerramentasMestre(){
    '<label class="campo-inline">MP <input type="number" id="monstro-mp" value="10"></label>'+
    '<label class="campo-inline">PSI <input type="number" id="monstro-psi" value="10"></label>'+
    '<label class="campo-inline">Iniciativa <input type="number" id="monstro-ini" value="10"></label>'+
-   '<label class="campo-inline">Anda <input type="number" id="monstro-mov" value="6"></label>'+
+   '<label class="campo-inline">Anda <input type="number" id="monstro-mov" value="6"></label></div>'+
+   '<div class="controles"><span style="font-weight:bold;font-size:.9rem">Defesas do peão:</span>'+
+   '<label class="campo-inline">Resistência <input type="number" id="monstro-res" value="3"></label>'+
+   '<label class="campo-inline">Espírito <input type="number" id="monstro-esp" value="2"></label>'+
+   '<label class="campo-inline">Inteligência <input type="number" id="monstro-int" value="2"></label>'+
+   '<label class="campo-inline">Armadura <input type="number" id="monstro-armadura" value="0"></label>'+
+   ['cortante','perfurante','contusao'].map(t=>'<label class="campo-inline"><input type="checkbox" id="monstro-resist-'+t+'"> Resiste '+t+'</label>').join('')+
    '<button class="btn perigo pequeno" id="btn-add-monstro">Adicionar monstro</button></div>'+
    (modo==='local' && fichasNuvem.length
      ? '<h3 style="color:var(--cor-titulo);margin-top:10px">Adicionar jogador (suas fichas)</h3><div class="controles">'+
        '<select id="ficha-local-select">'+fichasNuvem.map((f,i)=>'<option value="'+i+'">'+escaparHtml(f.nome)+'</option>').join('')+'</select>'+
        '<button class="btn pequeno" id="btn-add-jogador-local">Adicionar jogador</button></div>'
      : '')+
-   '<h3 style="color:var(--cor-titulo);margin-top:10px">Dano em área</h3>'+
-   '<div class="controles"><select id="area-alvo"><option value="jogador">Todos os jogadores</option><option value="monstro">Todos os monstros</option></select>'+
-   '<input type="number" id="area-valor" value="5" min="0">'+
-   '<button class="btn perigo pequeno" id="btn-dano-area">Aplicar dano em área</button>'+
-   '<button class="btn secundario pequeno" id="btn-descanso">🌙 Descanso curto (ST/MP/PSI +50%)</button></div></div>';
+   '<h3 style="color:var(--cor-titulo);margin-top:10px">Criar skill de monstro</h3>'+
+   '<div class="controles"><select id="skill-monstro-alvo">'+
+     monstros.map(c=>'<option value="'+c.id+'">'+escaparHtml(c.nome)+'</option>').join('')+'</select>'+
+   '<input type="text" id="skill-monstro-nome" placeholder="Nome da skill" style="min-width:130px">'+
+   '<label class="campo-inline">Dano <input type="number" id="skill-monstro-dano" value="6"></label>'+
+   '<select id="skill-monstro-tipo-dano">'+opcoesTipoDano('generico')+'</select>'+
+   '<label class="campo-inline">Alcance <select id="skill-monstro-alcance">'+
+     [['toque','Toque'],['projetil','Projétil'],['feitico','Feitiço'],['raio','Raio'],['cone','Cone']]
+       .map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>'+
+   '<label class="campo-inline">UPs <input type="number" id="skill-monstro-ups" value="1" min="1"></label>'+
+   '<label class="campo-inline">Custo <input type="number" id="skill-monstro-custo" value="3"></label>'+
+   '<select id="skill-monstro-recurso"><option>ST</option><option>MP</option><option>PSI</option></select>'+
+   '<button class="btn magia pequeno" id="btn-add-skill-monstro" '+(monstros.length?'':'disabled')+'>Adicionar skill</button></div>'+
+   '<h3 style="color:var(--cor-titulo);margin-top:10px">Descanso</h3>'+
+   '<div class="controles"><button class="btn pequeno" id="btn-descanso">🌙 Descanso rápido do grupo (HP/ST/MP/PSI no máximo)</button></div></div>';
   $('btn-add-monstro').onclick=()=>{
-    const maximos={ hp:Math.max(1,num($('monstro-hp').value)), st:num($('monstro-st').value),
-      mp:num($('monstro-mp').value), psi:num($('monstro-psi').value) };
-    const c={ id:novoId('mon'), tipo:'monstro', nome:$('monstro-nome').value.trim()||'Monstro',
-      imagem:'', uidDono:null, fichaDocId:null, iniciativa:num($('monstro-ini').value),
-      movimentoMax:Math.max(0,num($('monstro-mov').value)), movimentoRestante:Math.max(0,num($('monstro-mov').value)),
-      q:COLS-2, r:4, oculto:false, maximos,
-      recursos:{ hp:maximos.hp, st:maximos.st, mp:maximos.mp, psi:maximos.psi, sobrevida:0 },
-      atributos:null, skills:[], condicoes:[] };
-    // Procura um hexágono livre perto da borda direita
-    outer: for (let q=COLS-1;q>=0;q--) for (let r=0;r<ROWS;r++)
-      if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&terrenoEm(q,r).tipo==='bloqueado')){ c.q=q;c.r=r;break outer; }
+    const c=criarMonstro({ nome:$('monstro-nome').value, hp:$('monstro-hp').value, st:$('monstro-st').value,
+      mp:$('monstro-mp').value, psi:$('monstro-psi').value, iniciativa:$('monstro-ini').value,
+      movimento:$('monstro-mov').value, resistencia:$('monstro-res').value, espirito:$('monstro-esp').value,
+      inteligencia:$('monstro-int').value, armadura:$('monstro-armadura').value,
+      resistencias:{ cortante:$('monstro-resist-cortante').checked,
+        perfurante:$('monstro-resist-perfurante').checked, contusao:$('monstro-resist-contusao').checked } });
     estado.combatentes[c.id]=c; ordenar(); registrar(c.nome+' entrou no combate.');
     sincronizar(); render();
   };
@@ -773,24 +2030,46 @@ function renderFerramentasMestre(){
   if (btnLocal) btnLocal.onclick=()=>{
     const ficha=fichasNuvem[parseInt($('ficha-local-select').value)]; if(!ficha) return;
     const c=combatenteDaFicha(ficha, usuarioAtual?usuarioAtual.uid:null);
-    outer: for (let q=0;q<COLS;q++) for (let r=0;r<ROWS;r++)
-      if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&terrenoEm(q,r).tipo==='bloqueado')){ c.q=q;c.r=r;break outer; }
+    outer: for (let q=0;q<cols();q++) for (let r=0;r<rows();r++)
+      if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
     estado.combatentes[c.id]=c; ordenar(); registrar(c.nome+' entrou no combate.');
     sincronizar(); render();
   };
-  $('btn-dano-area').onclick=()=>{
-    const alvo=$('area-alvo').value, valor=Math.abs(num($('area-valor').value));
-    Object.values(estado.combatentes).filter(c=>c.tipo===alvo).forEach(c=>aplicarDano(c,valor,'dano em área'));
-    sincronizar(); render();
+  const btnSkill=$('btn-add-skill-monstro');
+  if (btnSkill) btnSkill.onclick=()=>adicionarSkillMonstro($('skill-monstro-alvo').value, {
+    nome:$('skill-monstro-nome').value.trim()||'Skill do monstro', dano:$('skill-monstro-dano').value,
+    tipoDano:$('skill-monstro-tipo-dano').value, alcanceTipo:$('skill-monstro-alcance').value,
+    alcanceUps:$('skill-monstro-ups').value, custo:$('skill-monstro-custo').value,
+    custoRecurso:$('skill-monstro-recurso').value });
+  $('btn-descanso').onclick=descansoGrupo;
+}
+function renderPainelArquivos(){
+  const el=$('painel-arquivos'); if (!el) return;
+  if (papel!=='mestre'){ el.innerHTML=''; return; }
+  el.innerHTML =
+   '<div class="painel" style="max-width:none;margin:12px 0"><h2>💾 Baixar / importar (.json)</h2>'+
+   '<p>A arena não fica salva só no Firebase: baixe a arena completa ou só o mapa e importe quando quiser reutilizar'+
+   (modo==='online'?' nesta sala online':' nesta mesa local')+'.</p>'+
+   '<div class="controles"><label class="campo-inline">Nome do arquivo <input type="text" id="arquivo-nome" value="arena-grimorio" style="width:180px"></label>'+
+   '<button class="btn pequeno" id="btn-baixar-arena">⬇ Baixar arena completa</button>'+
+   '<button class="btn secundario pequeno" id="btn-baixar-mapa">⬇ Baixar só o mapa</button></div>'+
+   '<div class="controles"><label class="campo-inline">Importar <input type="file" id="arquivo-importar" accept=".json,application/json"></label></div>'+
+   (importPendente
+     ? '<div class="previa"><strong>Prévia da importação:</strong> '+escaparHtml(importPendente.resumo)+
+       '<br>Substituir o que está na tela agora?'+
+       '<div class="controles"><button class="btn perigo pequeno" id="btn-confirmar-importar">Confirmar e substituir</button>'+
+       '<button class="btn secundario pequeno" id="btn-cancelar-importar">Cancelar</button></div></div>'
+     : '')+
+   '</div>';
+  $('btn-baixar-arena').onclick=()=>baixarJson($('arquivo-nome').value||'arena-grimorio', exportarArena($('arquivo-nome').value));
+  $('btn-baixar-mapa').onclick=()=>baixarJson(($('arquivo-nome').value||'mapa-grimorio')+'-mapa', exportarMapa($('arquivo-nome').value));
+  $('arquivo-importar').onchange=e=>{
+    const arquivo=e.target.files && e.target.files[0]; if (!arquivo) return;
+    arquivo.text().then(texto=>prepararImportacao(texto))
+      .catch(err=>aviso('<strong>Importação recusada:</strong> '+escaparHtml(err.message||err)));
   };
-  $('btn-descanso').onclick=()=>{
-    Object.values(estado.combatentes).filter(c=>c.tipo==='jogador').forEach(c=>{
-      ['st','mp','psi'].forEach(t=>{ c.recursos[t]=clamp(c.recursos[t]+Math.ceil(c.maximos[t]/2),0,c.maximos[t]); });
-      agendarSalvarFicha(c);
-    });
-    registrar('🌙 Descanso curto: jogadores recuperaram metade de ST/MP/PSI.');
-    sincronizar(); render();
-  };
+  const btnConf=$('btn-confirmar-importar'); if (btnConf) btnConf.onclick=confirmarImportacao;
+  const btnCanc=$('btn-cancelar-importar'); if (btnCanc) btnCanc.onclick=cancelarImportacao;
 }
 function render(){
   if (!papel) return;
@@ -805,11 +2084,14 @@ function render(){
         : 'sem turno');
   $('banner-detalhe').textContent =
     (papel==='mestre'?'Você é o mestre.':'Você é jogador.')+
-    (modo==='online'?' Sala online sincronizada.':' Mesa local (um aparelho).');
+    (modo==='online'?' Sala online sincronizada.':' Mesa local (um aparelho).')+
+    (estado.presencial?' Mesa presencial sem mapa.':'');
   $('sala-info').innerHTML = codigoSala ? 'Código da sala: <span class="codigo-sala">'+escaparHtml(codigoSala)+'</span>' : '';
   $('btn-iniciar').style.display = (papel==='mestre' && estado.fase==='preparacao') ? '' : 'none';
   $('btn-proximo-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
-  renderOrdem(); renderMapa(); renderCards(); renderFerramentasMestre();
+  $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ⏭' : 'Próximo turno ⏭';
+  renderOrdem(); renderPresencial(); renderMapa(); renderCards();
+  renderPainelDanoArea(); renderFerramentasMestre(); renderPainelArquivos();
   $('log-lista').innerHTML = estado.log.map(l=>'<p>'+escaparHtml(l)+'</p>').join('') || '<p>Sem registros ainda.</p>';
 }
 
@@ -825,7 +2107,7 @@ async function carregarFichasNuvem(){
   try {
     snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid)
       .orderBy('data_atualizacao','desc').get();
-  } catch(e) { // mesmo fallback da ficha: sem ordenação
+  } catch(e) {
     snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid).get();
   }
   snap.forEach(doc=>{
@@ -853,7 +2135,7 @@ function renderLobby(){
 // (nunca sobrescreve a ficha inteira com objeto reduzido).
 async function salvarRecursosNaFicha(c){
   if (!db || !usuarioAtual || !c.fichaDocId) return false;
-  if (c.uidDono && c.uidDono !== usuarioAtual.uid) return false; // só o dono grava na própria ficha
+  if (c.uidDono && c.uidDono !== usuarioAtual.uid) return false;
   const ref = db.collection('fichas').doc(c.fichaDocId);
   const doc = await ref.get();
   if (!doc.exists) return false;
@@ -913,15 +2195,15 @@ async function entrarSalaOnline(codigo, ficha){
   const ref = db.collection('arenas').doc(codigoSala);
   const doc = await ref.get();
   if (!doc.exists) throw new Error('Sala não encontrada. Confira o código com o mestre.');
-  estado = Object.assign(estadoInicial(), JSON.parse(doc.data().estado||'{}'));
+  estado = normalizarEstado(JSON.parse(doc.data().estado||'{}'));
   papel='jogador'; modo='online';
   const existente = Object.values(estado.combatentes)
     .find(c=>c.tipo==='jogador' && c.uidDono===usuarioAtual.uid && c.fichaDocId===ficha.docId);
   if (existente) meuCombatenteId = existente.id;
   else {
     const c = combatenteDaFicha(ficha, usuarioAtual.uid);
-    outer: for (let q=0;q<COLS;q++) for (let r=0;r<ROWS;r++)
-      if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&terrenoEm(q,r).tipo==='bloqueado')){ c.q=q;c.r=r;break outer; }
+    outer: for (let q=0;q<cols();q++) for (let r=0;r<rows();r++)
+      if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
     estado.combatentes[c.id]=c; meuCombatenteId=c.id; ordenar();
     registrar(c.nome+' entrou na sala.');
     await gravarSala();
@@ -948,7 +2230,7 @@ function ouvirSala(){
     const dados = doc.data();
     if (dados.ultimoEditor && usuarioAtual && dados.ultimoEditor===usuarioAtual.uid && dados.rev===revLocal) return;
     try {
-      estado = Object.assign(estadoInicial(), JSON.parse(dados.estado||'{}'));
+      estado = normalizarEstado(JSON.parse(dados.estado||'{}'));
       if (papel==='jogador' && !estado.combatentes[meuCombatenteId]){
         const meu = Object.values(estado.combatentes)
           .find(c=>c.tipo==='jogador' && usuarioAtual && c.uidDono===usuarioAtual.uid);
@@ -960,6 +2242,7 @@ function ouvirSala(){
 }
 function entrarModoLocal(){
   papel='mestre'; modo='local'; codigoSala=null; estado=estadoInicial();
+  mira=null; editor.historico=[]; editor.futuro=[]; areaConfig.selecionados={};
   registrar('Mesa local iniciada (um aparelho). Adicione jogadores e monstros.');
   render();
 }
@@ -998,6 +2281,7 @@ function ligarEventos(){
   $('btn-iniciar').onclick = iniciarCombate;
   $('btn-proximo-turno').onclick = proximoTurno;
   $('btn-alternar-mapa').onclick = ()=>{ mapaOculto=!mapaOculto; render(); };
+  $('btn-presencial').onclick = ()=>definirPresencial(!estado.presencial);
 }
 ligarEventos();
 if (auth) auth.onAuthStateChanged(user=>{
@@ -1008,22 +2292,38 @@ else aviso('Firebase não carregou (sem internet?). Você ainda pode usar o modo
 
 // API exposta para testes automatizados
 window.Arena = {
-  get estado(){ return estado; }, set estado(v){ estado=v; },
+  get estado(){ return estado; }, set estado(v){ estado=normalizarEstado(v); },
   get papel(){ return papel; }, set papel(v){ papel=v; },
   get modo(){ return modo; }, set modo(v){ modo=v; },
   get meuCombatenteId(){ return meuCombatenteId; }, set meuCombatenteId(v){ meuCombatenteId=v; },
   get fichasNuvem(){ return fichasNuvem; },
-  maximosDaFicha, recursosDaFicha, custoSkill, combatenteDaFicha,
+  get mira(){ return mira; },
+  get editor(){ return editor; },
+  get areaConfig(){ return areaConfig; },
+  get importPendente(){ return importPendente; },
+  maximosDaFicha, recursosDaFicha, custoSkill, combatenteDaFicha, criarMonstro,
+  equipamentosDaFicha, armaduraDaFicha, defesas, calcularDano, aplicarDanoTipado,
+  descansoRapido, descansoGrupo,
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente,
-  ordenar, definirIniciativa, iniciarCombate, proximoTurno,
-  aplicarDano, alterarRecursoArena, alterarSobrevidaArena, usarSkill,
-  aplicarCondicao, removerCondicao, clicarHex, render,
+  distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
+  ordenar, definirIniciativa, iniciarCombate, proximoTurno, rotuloProximo, todosAgiram,
+  definirPresencial,
+  aplicarDano, alterarRecursoArena, alterarSobrevidaArena, usarSkill, mirarSkill, cancelarMira,
+  interpretarSkill, alcanceMaximo, raioDaArea, validarAlvoSkill, hexesFormaSkill,
+  adicionarSkillMonstro, aplicarDanoEmArea,
+  aplicarCondicao, removerCondicao, clicarHex, passarHex, render,
+  aplicarPincel, pintarHexes, hexesPincel, hexesAreaRetangulo, redimensionarMapa,
+  limparTerreno, aplicarModeloMapa, desfazerMapa, refazerMapa,
+  exportarArena, exportarMapa, baixarJson, validarImportacao, prepararImportacao,
+  confirmarImportacao, cancelarImportacao, normalizarEstado, normalizarCombatente,
   carregarFichasNuvem, salvarRecursosNaFicha, criarSalaOnline,
   entrarSalaOnline, entrarModoLocal,
   setSelecionado(id){ selecionadoId=id; },
   setPincel(p){ pincel=p; },
   setMapaOculto(v){ mapaOculto=v; },
-  setAbaMestre(a){ abaMestre=a; }
+  setAbaMestre(a){ abaMestre=a; },
+  setAbaRaridade(id,r){ abaRaridade[id]=r; },
+  setEditor(o){ Object.assign(editor,o); }
 };
 </script>
 </body>
