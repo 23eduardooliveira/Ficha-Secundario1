@@ -362,6 +362,17 @@ let timersSalvarFicha = {};
 let mira = null;             // {combatenteId, skillIdx, alvoId, centroQ, centroR}
 let abaRaridade = {};        // combatenteId -> raridade normalizada | 'todas'
 let editor = { modoDesenho:'ponto', tamanho:1, nivel:1, inicio:null, previa:[], arrastando:false, historico:[], futuro:[] };
+// O arrasto do pincel precisa desligar mesmo se o pointerup acontecer fora da
+// janela/mapa (senão o hover continua pintando). Listeners globais uma vez só.
+function encerrarArrasto(){
+  editor.arrastando = false;
+  // o clique que segue o pointerup consome a supressão; se ele não vier
+  // (elemento trocado no re-render), limpa o resto para não comer o próximo clique
+  if (editor.suprimirClique) setTimeout(()=>{ editor.suprimirClique=false; }, 80);
+}
+window.addEventListener('pointerup', encerrarArrasto, true);
+window.addEventListener('pointercancel', encerrarArrasto, true);
+window.addEventListener('blur', encerrarArrasto);
 let areaConfig = { valor:5, tipo:'generico', alcance:0, origemId:'', lado:'', selecionados:{} };
 let importPendente = null;   // {tipo, dados, resumo}
 
@@ -1425,9 +1436,12 @@ function clicarHex(q,r){
   const c = estado.combatentes[selecionadoId] || estado.combatentes[estado.turnoAtualId];
   if (c) moverCombatente(c,q,r);
 }
-function passarHex(q,r){ // prévia de linha/área e desenho arrastando
+function passarHex(q,r,ev){ // prévia de linha/área e desenho arrastando
   if (papel!=='mestre' || pincel==='mover' || pincel==='posicionar') return;
   if (editor.arrastando && editor.modoDesenho==='ponto'){
+    // Hover sem botão pressionado NUNCA pinta: se o pointerup se perdeu
+    // (soltou fora da janela), o primeiro hover desliga o arrasto preso.
+    if (ev && ev.pointerType!=='touch' && !(ev.buttons & 1)){ encerrarArrasto(); return; }
     pintarHexes(hexesPincel(q,r,editor.tamanho), { alternar:false, semHistorico:true });
     return;
   }
@@ -1721,12 +1735,12 @@ function renderMapa(){
   $('mapa-container').querySelectorAll('.hex').forEach(h=>{
     const q=parseInt(h.dataset.q), r=parseInt(h.dataset.r);
     h.onclick=()=>{ if (editor.suprimirClique){ editor.suprimirClique=false; return; } clicarHex(q,r); };
-    h.onpointerdown=()=>{ if (!mira && papel==='mestre' && !['mover','posicionar'].includes(pincel) && editor.modoDesenho==='ponto'){
+    h.onpointerdown=ev=>{ if (ev.button!==undefined && ev.button!==0) return; // só botão principal/toque
+      if (!mira && papel==='mestre' && !['mover','posicionar'].includes(pincel) && editor.modoDesenho==='ponto'){
       registrarHistoricoMapa(); editor.arrastando=true; editor.suprimirClique=true;
       pintarHexes(hexesPincel(q,r,editor.tamanho), { alternar:editor.tamanho===1, semHistorico:true }); } };
-    h.onpointerenter=()=>passarHex(q,r);
+    h.onpointerenter=ev=>passarHex(q,r,ev);
   });
-  document.onpointerup=()=>{ editor.arrastando=false; };
   $('mapa-container').querySelectorAll('[data-token]').forEach(t=>t.onclick=()=>{
     const c=estado.combatentes[t.dataset.token];
     if (mira){ mira.alvoId=c.id; mira.centroQ=c.q; mira.centroR=c.r; render(); return; }
