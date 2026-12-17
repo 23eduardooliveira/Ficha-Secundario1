@@ -8,157 +8,217 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap');
 :root{
-  --cor-fundo-tela:#100c08; --cor-papel:#e3dcd2; --cor-papel-escuro:#d4c5a3;
-  --cor-texto-principal:#292015; --cor-titulo:#5c0a0a; --cor-destaque:#b8860b;
-  --cor-borda-sutil:#a69279; --cor-borda-forte:#4a3b2a; --cor-sucesso:#2e8b57;
-  --cor-perigo:#8b0000; --cor-alerta:#d2691e; --cor-magia:#483d8b;
+  --bg:#d9dce6; --panel:#f4f5f9; --panel-2:#e7eaf2; --ink:#1c2130; --muted:#5a6178;
+  --line:#c3c9da; --bar-track:#ccd1e0; --shadow:0 10px 28px rgba(28,33,48,.16);
+  --gold:#9a6b14; --gold-bright:#c08a1e; --gold-soft:#f3e3bd; --on-gold:#fff8e6;
+  --red:#b3271e; --red-soft:#f6d9d5; --green:#1e7a46; --green-soft:#d3ecdd;
+  --cyan:#0e7490; --cyan-soft:#cdeef7; --violet:#6d28d9; --violet-soft:#e6dbfb;
+  --cor-papel:var(--ink); --cor-titulo:var(--ink); --cor-destaque:var(--gold);
+  --cor-borda-sutil:var(--line); --cor-borda-forte:var(--line);
+  --cor-perigo:var(--red); --cor-magia:var(--violet); --cor-sucesso:var(--green);
 }
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Crimson Text',serif}
-body{background:var(--cor-fundo-tela);background-image:radial-gradient(circle,#1a1510 0%,#000 100%);color:var(--cor-papel);min-height:100vh;padding-bottom:40px}
-h1,h2,h3{font-family:'Cinzel',serif;text-transform:uppercase;letter-spacing:1px}
-button{cursor:pointer;font-family:'Cinzel',serif;transition:all .2s}
-input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6px;border:1px solid var(--cor-borda-forte);border-radius:3px;background:#fff8ec;color:var(--cor-texto-principal)}
-.topo{background:#0f0a05;border-bottom:3px double var(--cor-destaque);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.topo h1{color:var(--cor-destaque);font-size:1.25rem;text-shadow:2px 2px 0 #000}
-.topo .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{background:var(--cor-destaque);color:#000;border:1px solid #fff;padding:7px 14px;font-weight:bold;border-radius:3px}
-.btn:hover{filter:brightness(1.15)}
-.btn.secundario{background:transparent;color:var(--cor-destaque);border:1px solid var(--cor-destaque)}
-.btn.perigo{background:var(--cor-perigo);color:#fff}
-.btn.magia{background:var(--cor-magia);color:#fff}
-.btn.pequeno{padding:4px 9px;font-size:.8rem}
-.btn.grande{padding:12px 22px;font-size:1.05rem}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.painel{background:var(--cor-papel);color:var(--cor-texto-principal);border:2px solid var(--cor-borda-forte);border-radius:8px;padding:16px;margin:16px auto;max-width:640px;box-shadow:0 6px 24px rgba(0,0,0,.7)}
-.painel h2{color:var(--cor-titulo);margin-bottom:10px;font-size:1.1rem}
-.painel label{display:block;margin:10px 0 4px;font-weight:bold}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10131e; --panel:#1a1f30; --panel-2:#232a42; --ink:#ece7d9; --muted:#a3a9c0;
+    --line:#39415e; --bar-track:#313a57; --shadow:0 12px 32px rgba(0,0,0,.45);
+    --gold:#d4a94e; --gold-bright:#eec26a; --gold-soft:#3d3220; --on-gold:#171204;
+    --red:#f0766a; --red-soft:#472622; --green:#5fce8f; --green-soft:#1e3d2b;
+    --cyan:#5fd4f0; --cyan-soft:#173c47; --violet:#b79af5; --violet-soft:#322452;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Alegreya Sans',system-ui,sans-serif;font-size:16px;line-height:1.45;min-height:100vh;padding:16px 16px 40px}
+h1,h2,h3{font-family:'Cinzel',Georgia,serif;letter-spacing:.02em}
+button{cursor:pointer;font-family:inherit;transition:background .2s,border-color .2s,filter .2s}
+input,select,textarea{font-family:inherit;font-size:1rem;font-weight:600;padding:5.6px 8.8px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);max-width:100%}
+input[type=checkbox]{min-height:0;width:20.8px;height:20.8px;accent-color:var(--gold);vertical-align:middle}
+input[type=file]{font-weight:500}
+.topo{max-width:1380px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.topo h1{font-weight:800;font-size:clamp(1.55rem,4.5vw,2.4rem);line-height:1.1}
+.topo h1 span{color:var(--gold)}
+.topo .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--muted);font-weight:700}
+.btn{background:var(--gold);color:var(--on-gold);border:1px solid var(--gold);padding:7.2px 14.4px;min-height:40px;font-weight:800;border-radius:10px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{filter:brightness(1.08)}
+.btn.secundario{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
+.btn.perigo{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+.btn.magia{background:var(--violet-soft);color:var(--violet);border:1px solid var(--violet)}
+.btn.pequeno{padding:4.8px 10.4px;min-height:36px;font-size:.92rem}
+.btn.grande{padding:10px 22px;min-height:51.2px;font-size:1.08rem;border-radius:12px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.painel{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14.4px;box-shadow:var(--shadow)}
+.painel h2{font-size:1.12rem;margin-bottom:8px}
+.painel h3{font-size:1rem}
+.painel label{display:block;margin:10px 0 4px;font-weight:800}
 .painel input,.painel select{width:100%}
 .painel .linha{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.erro{color:var(--cor-perigo);font-weight:bold;margin-top:8px;min-height:1.2em}
-.aviso{background:#3a2a08;border:1px solid var(--cor-destaque);color:#ffe9b0;border-radius:6px;padding:10px 14px;margin:12px 16px 0}
-.aviso code,.aviso pre{background:#000;color:#ffd76a;padding:2px 5px;border-radius:3px}
+#tela-login,#tela-lobby{max-width:640px;margin:24px auto}
+#tela-login p,#tela-lobby p{color:var(--muted)}
+.erro{color:var(--red);font-weight:800;margin-top:8px;min-height:1.2em}
+.aviso{max-width:1380px;margin:0 auto 16px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--ink);border-radius:14px;padding:10.4px 16px;box-shadow:var(--shadow)}
+.aviso code,.aviso pre{background:var(--panel);color:var(--gold);padding:2px 5px;border-radius:6px}
 .aviso pre{padding:8px;overflow-x:auto;margin-top:6px;white-space:pre-wrap}
-.ficha-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--cor-borda-sutil);border-radius:6px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.45)}
-.ficha-item img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid var(--cor-borda-forte)}
+.ficha-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--panel-2)}
+.ficha-item img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid var(--line)}
 .ficha-item .info{flex:1}
-.codigo-sala{font-family:'Cinzel',serif;font-size:1.6rem;letter-spacing:4px;color:var(--cor-destaque)}
+.codigo-sala{font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:1.25rem;letter-spacing:3px;color:var(--gold)}
 #tela-arena{display:none}
-.arena-layout{display:flex;gap:12px;padding:12px;align-items:flex-start}
-#ordem-turno{background:rgba(0,0,0,.55);border:2px solid var(--cor-borda-forte);border-radius:8px;padding:10px;width:168px;flex-shrink:0;position:sticky;top:12px}
-#ordem-turno h3{color:var(--cor-destaque);font-size:.85rem;text-align:center;margin-bottom:8px}
-.ordem-item{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px;border-radius:8px;margin-bottom:6px;border:1px solid transparent}
-.ordem-item .retrato{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #555;background:#222}
-.ordem-item .retrato-vazio{width:52px;height:52px;border-radius:50%;border:3px solid #555;background:#222;color:#ccc;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:bold}
-.ordem-item.atual{background:rgba(184,134,11,.18);border-color:var(--cor-destaque)}
-.ordem-item.atual .retrato,.ordem-item.atual .retrato-vazio{width:68px;height:68px;border-color:var(--cor-destaque);box-shadow:0 0 14px rgba(184,134,11,.9)}
-.ordem-item.ja-agiu{opacity:.38;filter:grayscale(.8)}
-.ordem-item .nome{font-weight:bold;font-size:.85rem;line-height:1.1;margin-top:3px}
-.ordem-item .ini{font-size:.75rem;color:var(--cor-destaque)}
-.ordem-item .recursos-rapidos{font-size:.72rem;line-height:1.25;color:#e8dcc0}
-.arena-principal{flex:1;min-width:0}
-.banner-turno{background:#0f0a05;border:2px solid var(--cor-destaque);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.banner-turno .vez{font-family:'Cinzel',serif;font-size:1.05rem;color:var(--cor-destaque)}
-.mapa-caixa{background:rgba(0,0,0,.5);border:2px solid var(--cor-borda-forte);border-radius:8px;padding:10px;margin-bottom:12px}
-.mapa-caixa h3{color:var(--cor-destaque);font-size:.9rem;margin-bottom:6px}
-#mapa-svg{width:100%;height:auto;display:block;touch-action:none}
-.hex{fill:#2a2118;stroke:#6b5636;stroke-width:1.2;cursor:pointer}
-#mapa-svg.fundo-floresta .hex{fill:#1d2b18}
-#mapa-svg.fundo-deserto .hex{fill:#4a3a1e}
-#mapa-svg.fundo-gelo .hex{fill:#2c3e4a}
-#mapa-svg.fundo-abismo .hex{fill:#17102a}
-#mapa-svg.fundo-pedra .hex{fill:#2a2118}
-.hex.alcancavel{fill:#274b73!important;stroke:#7db3e8}
-.hex.selecionado{stroke:#ffd76a;stroke-width:2.6}
-.hex.bloqueado{fill:#111!important;stroke:#000}
-.hex.obstrucao{fill:#35502a!important}
-.hex.elevacao{fill:#3d3a55!important}
-.hex.lama{fill:#3a2c14!important;stroke:#8a6a2a}
-.hex.perigo{fill:#5a1414!important;stroke:#c0392b}
-.hex.recortado{fill:transparent!important;stroke:rgba(255,255,255,.08);stroke-dasharray:3 4}
-.hex.mira-alcance{fill:#1e5a3a!important;stroke:#57d98d;stroke-width:2}
-.hex.mira-area{fill:#6a4a08!important;stroke:#ffd76a;stroke-width:2.4}
-.hex.mira-obstruido{fill:#5a1a1a!important;stroke:#e86a6a;stroke-dasharray:4 3}
-.hex.previa-editor{stroke:#fff;stroke-width:2.6}
-.hex-custo{fill:#cfe6ff;font-size:11px;font-weight:bold;text-anchor:middle;pointer-events:none}
-.hex-rotulo{fill:#e8dcc0;font-size:12px;text-anchor:middle;pointer-events:none}
-.hex-coord{fill:rgba(255,255,255,.45);font-size:8px;text-anchor:middle;pointer-events:none}
+.arena-layout{max-width:1380px;margin:0 auto;display:flex;gap:16px;align-items:flex-start}
+#ordem-turno{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11.2px 8.8px;box-shadow:var(--shadow);width:212px;flex-shrink:0;position:sticky;top:96px;max-height:calc(100vh - 112px);overflow-y:auto}
+#ordem-turno h3{font-size:.92rem;text-align:center;margin-bottom:10px}
+.ordem-item{background:var(--panel-2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;text-align:center;padding:7.2px 8.8px 8.8px;border-radius:14px;margin-bottom:8.8px;transition:background .2s}
+.ordem-item .retrato,.ordem-item .retrato-vazio{width:41.6px;height:41.6px;border-radius:50%;object-fit:cover;border:3px solid #dfe6f5;background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;font-weight:800;transition:width .2s,height .2s}
+.ordem-item.jogador .retrato,.ordem-item.jogador .retrato-vazio{border-color:var(--green)}
+.ordem-item.monstro .retrato,.ordem-item.monstro .retrato-vazio{border-color:var(--red)}
+.ordem-item.oculto .retrato,.ordem-item.oculto .retrato-vazio{border-color:var(--violet);border-style:dashed}
+.ordem-item.atual{background:var(--gold-soft);border-color:var(--gold)}
+.ordem-item.atual .retrato,.ordem-item.atual .retrato-vazio{width:51.2px;height:51.2px;border-color:var(--gold-bright);box-shadow:0 0 0 3px var(--gold-soft),0 0 18px 3px rgba(238,194,106,.55)}
+.ordem-item.ja-agiu{opacity:.48;filter:grayscale(.55)}
+.ordem-item .nome{font-weight:800;font-size:.9rem;line-height:1.15;margin-top:4px}
+.ordem-item .ini{font-size:.74rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.ordem-item.atual .ini{color:var(--gold)}
+.ordem-item .recursos-rapidos{font-size:.74rem;font-weight:700;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
+.arena-principal{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+.banner-turno{position:sticky;top:8px;z-index:30;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:10.4px 16px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9.6px}
+.banner-turno .vez{font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:1.1rem;color:var(--gold)}
+#banner-detalhe{color:var(--muted);font-size:.95rem}
+.mapa-caixa{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14.4px;box-shadow:var(--shadow)}
+.mapa-caixa h3{font-size:1.12rem;margin-bottom:8px}
+#mapa-ajuda{color:var(--muted);font-size:.92rem}
+#mapa-container{border-radius:12px;overflow:hidden}
+#mapa-svg{width:100%;height:auto;display:block;touch-action:none;background:#141a26}
+#mapa-svg.fundo-floresta{background:linear-gradient(160deg,#17301f,#122619)}
+#mapa-svg.fundo-deserto{background:linear-gradient(160deg,#6b5326,#5d4820)}
+#mapa-svg.fundo-gelo{background:linear-gradient(160deg,#2c4256,#1d2c3c)}
+#mapa-svg.fundo-abismo{background:linear-gradient(160deg,#11172a,#0a0e1a)}
+#mapa-svg.fundo-pedra{background:repeating-linear-gradient(45deg,#232936 0 26px,#1b212f 26px 52px)}
+.hex{fill:rgba(16,22,36,.34);stroke:rgba(230,238,255,.28);stroke-width:1.2;cursor:pointer}
+.hex.alcancavel{fill:rgba(95,212,240,.42)!important;stroke:#5fd4f0}
+.hex.selecionado{stroke:#eec26a;stroke-width:2.6}
+.hex.bloqueado{fill:rgba(24,26,34,.92)!important;stroke:rgba(88,36,32,.92)}
+.hex.obstrucao{fill:rgba(38,92,52,.72)!important}
+.hex.elevacao{fill:rgba(146,96,28,.72)!important}
+.hex.lama{fill:rgba(30,96,128,.74)!important}
+.hex.perigo{fill:rgba(168,52,16,.78)!important}
+.hex.recortado{fill:var(--panel)!important;stroke:var(--line);stroke-dasharray:3 4}
+.hex.mira-alcance{fill:rgba(229,72,60,.4)!important;stroke:#e5483c;stroke-width:2}
+.hex.mira-area{fill:rgba(238,194,106,.55)!important;stroke:#eec26a;stroke-width:2.4}
+.hex.mira-obstruido{fill:rgba(90,97,120,.55)!important;stroke:rgba(40,44,60,.8);stroke-dasharray:4 3}
+.hex.previa-editor{stroke:#eec26a;stroke-width:2.6}
+.hex-custo{fill:#eaf9ff;font-size:11px;font-weight:800;text-anchor:middle;pointer-events:none;text-shadow:0 1px 2px #000}
+.hex-rotulo{fill:#fff8e6;font-size:13px;font-weight:800;text-anchor:middle;pointer-events:none}
+.hex-coord{fill:rgba(255,248,230,.72);font-size:8px;text-anchor:middle;pointer-events:none}
 .token{cursor:pointer}
-.token circle{stroke-width:2.6}
-.token.jogador circle{stroke:#2e8b57}
-.token.monstro circle{stroke:#c0392b}
-.token.atual circle{stroke:var(--cor-destaque);stroke-width:4}
-.ferramentas{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
-.ferramentas .rotulo{font-weight:bold;color:var(--cor-destaque);font-family:'Cinzel',serif;font-size:.8rem}
-.btn.pincel-ativo{background:#fff;color:#000}
-.abas{display:flex;gap:0;margin-bottom:0;flex-wrap:wrap}
-.aba-btn{padding:9px 18px;background:#0f0a05;color:#aaa;border:2px solid var(--cor-borda-forte);border-bottom:none;border-radius:8px 8px 0 0;font-weight:bold}
-.aba-btn.ativa{color:var(--cor-destaque);background:rgba(255,255,255,.06)}
-.abas-raridade{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
-.aba-raridade{padding:4px 10px;background:#0f0a05;color:#bbb;border:1px solid var(--cor-borda-forte);border-radius:12px;font-size:.78rem;font-weight:bold}
-.aba-raridade.ativa{color:#000;background:var(--cor-destaque);border-color:#fff}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;background:rgba(0,0,0,.35);border:2px solid var(--cor-borda-forte);border-radius:0 8px 8px 8px;padding:12px}
-.card{background:var(--cor-papel);color:var(--cor-texto-principal);border:2px solid var(--cor-borda-forte);border-radius:8px;padding:12px}
-.card.monstro{border-color:var(--cor-perigo)}
-.card.atual{box-shadow:0 0 0 3px var(--cor-destaque)}
-.card .cabecalho{display:flex;gap:10px;align-items:center}
-.card .cabecalho img,.card .cabecalho .retrato-vazio{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid var(--cor-borda-forte);background:#222;color:#eee;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:bold;flex-shrink:0}
-.card h4{font-family:'Cinzel',serif;color:var(--cor-titulo);font-size:1rem}
-.barra{position:relative;height:18px;background:#333;border:1px solid #000;border-radius:10px;overflow:hidden;margin:4px 0}
-.barra .preenchimento{height:100%;transition:width .4s}
-.barra .sobrevida-seg{position:absolute;top:0;right:0;height:100%;background:repeating-linear-gradient(45deg,#ffd76a,#ffd76a 6px,#b8860b 6px,#b8860b 12px)}
-.barra .texto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:#fff;text-shadow:1px 1px 2px #000;font-weight:bold}
-.barra-hp .preenchimento{background:linear-gradient(#c0392b,#8b0000)}
-.barra-st .preenchimento{background:linear-gradient(#27ae60,#1e8449)}
-.barra-mp .preenchimento{background:linear-gradient(#5b7fd4,#483d8b)}
-.barra-psi .preenchimento{background:linear-gradient(#af7ac5,#6c3483)}
-.controles{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;align-items:center}
-.controles input[type=number]{width:64px;padding:4px}
-.campo-inline{display:flex;gap:5px;align-items:center;font-size:.85rem;font-weight:bold}
-.campo-inline input{width:58px;padding:3px}
+.token circle{stroke-width:3;stroke:#dfe6f5}
+.token.jogador circle{stroke:#43c273}
+.token.monstro circle{stroke:#e5483c}
+.token.atual circle{stroke:#eec26a;stroke-width:4}
+.ferramentas{display:flex;gap:6.4px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.ferramentas .rotulo{font-weight:800;color:var(--muted);font-size:.92rem}
+#ferramentas-mapa{border:2px solid var(--gold);background:var(--panel-2);border-radius:14px;padding:10.4px}
+#ferramentas-mapa:empty{display:none}
+.btn.pincel-ativo{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+[data-pincel]::before{content:'';width:15px;height:17px;flex-shrink:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--bar-track)}
+[data-pincel="bloqueado"]::before{background:repeating-linear-gradient(45deg,#181a22 0 4px,#582420 4px 8px)}
+[data-pincel="elevacao"]::before{background:#92601c}
+[data-pincel="obstrucao"]::before{background:#265c34}
+[data-pincel="lama"]::before{background:#1e6080}
+[data-pincel="perigo"]::before{background:#a83410}
+[data-pincel="recortar"]::before{background:transparent;border:1px dashed var(--muted)}
+.abas{display:inline-flex;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:var(--shadow);margin-bottom:12px;flex-wrap:wrap;max-width:100%}
+.aba-btn{padding:8px 16px;min-height:41.6px;background:transparent;color:var(--muted);border:none;border-radius:999px;font-weight:800;font-size:1rem}
+.aba-btn.ativa{background:var(--gold);color:var(--on-gold)}
+.aba-btn[data-aba="monstros"].ativa{background:#b3271e;color:#fff}
+.abas-raridade{display:flex;gap:3px;flex-wrap:wrap;margin:8px 0;background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:3px;width:fit-content;max-width:100%}
+.aba-raridade{padding:6px 12px;min-height:36px;background:transparent;color:var(--muted);border:none;border-radius:999px;font-size:.84rem;font-weight:800}
+.aba-raridade.ativa{background:var(--gold);color:var(--on-gold)}
+.aba-raridade[data-raridade-aba="Raro"].ativa,.aba-raridade[data-raridade-aba="Rara"].ativa{background:var(--cyan);color:#fff}
+.aba-raridade[data-raridade-aba="Epico"].ativa,.aba-raridade[data-raridade-aba="Épico"].ativa,.aba-raridade[data-raridade-aba="Epica"].ativa,.aba-raridade[data-raridade-aba="Épica"].ativa{background:var(--violet);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.card{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12.8px;box-shadow:var(--shadow)}
+.card.atual{border:2px solid var(--gold)}
+.card .cabecalho{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.card .cabecalho img,.card .cabecalho .retrato-vazio{width:64px;height:72px;border-radius:10px;object-fit:cover;object-position:top;border:2px solid var(--line);background:var(--panel-2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;font-weight:800;flex-shrink:0}
+.card h4{font-size:1.15rem;font-weight:800;line-height:1.2}
+.barra{position:relative;height:18px;background:var(--bar-track);border-radius:999px;overflow:hidden;margin:4px 0}
+.barra .preenchimento{height:100%;border-radius:999px;transition:width .35s}
+.barra .sobrevida-seg{position:absolute;top:0;right:0;height:100%;background:linear-gradient(90deg,#0e7490,#5fd4f0)}
+.barra .texto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);font-variant-numeric:tabular-nums}
+.barra-hp .preenchimento{background:linear-gradient(90deg,#2f9e5f,#43c273)}
+.barra-st .preenchimento{background:#e08a3c}
+.barra-mp .preenchimento{background:#4f7fe0}
+.barra-psi .preenchimento{background:#9a5fe0}
+.controles{display:flex;gap:6.4px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.controles input[type=number]{width:72px}
+.campo-inline{display:inline-flex;gap:5px;align-items:center;font-size:.92rem;font-weight:700}
+.campo-inline input[type=number]{width:64px}
+.campo-inline input[type=text]{width:auto}
 .condicoes{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
-.condicao{background:#3a2a08;color:#ffe9b0;border:1px solid var(--cor-destaque);border-radius:12px;padding:2px 9px;font-size:.78rem}
-.condicao button{background:none;border:none;color:#ffb3b3;font-weight:bold;margin-left:4px}
-.defesas{background:rgba(255,255,255,.45);border:1px solid var(--cor-borda-sutil);border-radius:6px;padding:7px 9px;margin:8px 0;font-size:.88rem;line-height:1.45}
-.skills{margin-top:8px;border-top:1px dashed var(--cor-borda-sutil);padding-top:8px}
-.skill{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dotted var(--cor-borda-sutil);flex-wrap:wrap}
-.skill .detalhe{font-size:.8rem;color:#5a4a33}
+.condicao{background:var(--red-soft);color:var(--red);border:1px solid var(--red);border-radius:999px;padding:2.9px 4.8px 2.9px 9.6px;font-size:.85rem;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.condicao button{background:rgba(127,127,127,.25);border:none;color:inherit;font-weight:800;width:27.2px;height:27.2px;border-radius:50%;line-height:1}
+.defesas{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0;font-size:.94rem;line-height:1.5}
+.skills{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.skill{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px dotted var(--line);flex-wrap:wrap}
+.skill .detalhe{font-size:.88rem;color:var(--muted)}
 .skill .acoes-skill{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.skill select{font-size:.85rem;padding:3px;max-width:150px}
-.previa{font-size:.85rem;background:rgba(0,0,0,.08);border-radius:4px;padding:4px 7px;margin:4px 0}
-#presencial-caixa{background:rgba(0,0,0,.55);border:2px solid var(--cor-destaque);border-radius:8px;padding:14px;margin-bottom:12px}
-#presencial-caixa h3{color:var(--cor-destaque);margin-bottom:8px}
-.presencial-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:6px;border:1px solid var(--cor-borda-forte);background:rgba(255,255,255,.04);flex-wrap:wrap}
-.presencial-item.atual{background:rgba(184,134,11,.22);border-color:var(--cor-destaque);font-size:1.12rem}
-.presencial-item.proximo{border-color:#7db3e8}
-.presencial-item.ja-agiu{opacity:.4}
-.presencial-item .numero{font-family:'Cinzel',serif;font-weight:900;font-size:1.3rem;color:var(--cor-destaque);min-width:34px;text-align:center}
-.presencial-item .estado-acao{margin-left:auto;font-family:'Cinzel',serif;font-size:.8rem;font-weight:bold}
-.progresso{height:12px;background:#222;border:1px solid var(--cor-borda-forte);border-radius:8px;overflow:hidden;margin:8px 0}
-.progresso>div{height:100%;background:var(--cor-destaque);transition:width .3s}
-#log{background:#0a0703;border:2px solid var(--cor-borda-forte);border-radius:8px;padding:10px 14px;margin-top:12px;max-height:260px;overflow-y:auto;font-size:.92rem}
-#log h3{color:var(--cor-destaque);font-size:.85rem;margin-bottom:6px}
-#log p{margin:2px 0;color:#e8dcc0}
-.oculto{display:none!important}
+.skill select{font-size:.92rem;max-width:170px}
+.previa{font-size:.92rem;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0}
+#presencial-caixa{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:14.4px;box-shadow:var(--shadow)}
+#presencial-caixa h3{font-size:1.12rem;margin-bottom:8px}
+.presencial-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;margin-bottom:8.8px;border:1px solid var(--line);background:var(--panel-2);flex-wrap:wrap}
+.presencial-item .retrato,.presencial-item .retrato-vazio{width:41.6px;height:41.6px;border-radius:50%;object-fit:cover;border:3px solid #dfe6f5;background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;font-weight:800;flex-shrink:0}
+.presencial-item.jogador .retrato,.presencial-item.jogador .retrato-vazio{border-color:var(--green)}
+.presencial-item.monstro .retrato,.presencial-item.monstro .retrato-vazio{border-color:var(--red)}
+.presencial-item.atual{background:var(--gold-soft);border-color:var(--gold);font-size:1.05rem}
+.presencial-item.proximo{border-color:var(--cyan)}
+.presencial-item.ja-agiu{opacity:.48;filter:grayscale(.55)}
+.presencial-item .numero{font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:1.3rem;color:var(--gold);min-width:38px;text-align:center}
+.presencial-item .estado-acao{margin-left:auto;font-weight:800;font-size:.88rem;color:var(--muted)}
+.presencial-item.atual .estado-acao{color:var(--gold)}
+.presencial-item small{color:var(--muted);font-variant-numeric:tabular-nums}
+.progresso{height:12.8px;background:var(--bar-track);border-radius:999px;overflow:hidden;margin:8px 0}
+.progresso>div{height:100%;background:var(--gold);border-radius:999px;transition:width .3s}
+#painel-dano-area:empty,#ferramentas-mestre:empty,#painel-arquivos:empty{display:none}
+#painel-dano-area .painel,#ferramentas-mestre .painel,#painel-arquivos .painel{margin:0!important}
 .alvos-area{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.alvos-area label{background:rgba(0,0,0,.08);border:1px solid var(--cor-borda-sutil);border-radius:14px;padding:3px 10px;font-size:.88rem;cursor:pointer}
-@media(max-width:760px){
-  .arena-layout{flex-direction:column;padding:8px}
-  #ordem-turno{width:100%;position:static;order:-1}
-  #ordem-lista{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
-  .ordem-item{min-width:76px;margin-bottom:0}
+.alvos-area label{background:var(--panel-2);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-size:.94rem;font-weight:700;cursor:pointer;opacity:.75}
+.alvos-area label:has(input:checked){border-color:var(--red);background:var(--red-soft);opacity:1}
+#log{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14.4px;box-shadow:var(--shadow)}
+#log h3{font-size:1.12rem;margin-bottom:8px}
+#log-lista{max-height:304px;overflow-y:auto;display:grid;gap:5.6px}
+#log p{font-size:.94rem;border-bottom:1px dotted var(--line);padding-bottom:5.6px}
+.oculto{display:none!important}
+@media(max-width:839px){
+  body{padding:12px 12px 32px}
+  .arena-layout{flex-direction:column}
+  #ordem-turno{width:100%;position:static;max-height:none;overflow:visible}
+  #ordem-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:8.8px}
+  .ordem-item{margin-bottom:0}
+  .ordem-item .retrato,.ordem-item .retrato-vazio{width:38.4px;height:38.4px}
+  .ordem-item.atual .retrato,.ordem-item.atual .retrato-vazio{width:48px;height:48px}
   .cards{grid-template-columns:1fr}
-  .painel{margin:12px}
+  .banner-turno{top:6px}
+}
+@media(max-width:640px){
+  .skill select,.controles select{flex:1 1 100%;max-width:none}
+  .painel .linha .btn{flex:1 1 auto}
+}
+@media(max-width:560px){
+  #ferramentas-mapa .btn{min-height:46.4px}
+  .topo h1{font-size:1.55rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
 }
 </style>
 </head>
 <body>
 <header class="topo">
-  <h1>⚔️ Arena — Grimório RPG</h1>
+  <h1>Arena <span>— Grimório RPG</span></h1>
   <div class="acoes">
     <span id="usuario-info"></span>
-    <a href="index.html" class="btn secundario pequeno" style="text-decoration:none">📜 Voltar à ficha</a>
+    <a href="index.html" class="btn secundario pequeno" style="text-decoration:none">Voltar à ficha</a>
     <button id="btn-sair" class="btn secundario pequeno oculto">Sair</button>
   </div>
 </header>
@@ -181,12 +241,12 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
 
 <section id="tela-lobby" class="painel oculto">
   <h2>Como você vai jogar?</h2>
-  <h3 style="color:var(--cor-titulo);margin-top:12px">👑 Mestre</h3>
+  <h3 style="margin-top:16px">Mestre</h3>
   <div class="linha">
     <button class="btn" id="btn-criar-sala">Criar sala online (código de convite)</button>
     <button class="btn secundario" id="btn-modo-local">Mesa local / presencial (um aparelho)</button>
   </div>
-  <h3 style="color:var(--cor-titulo);margin-top:18px">🛡️ Jogador</h3>
+  <h3 style="margin-top:20px">Jogador</h3>
   <label for="codigo-input">Código da sala</label>
   <input type="text" id="codigo-input" maxlength="8" style="text-transform:uppercase" placeholder="Ex.: K7X2P9">
   <label for="ficha-jogador-select">Seu personagem (ficha salva na nuvem)</label>
@@ -195,7 +255,7 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
     <button class="btn magia" id="btn-entrar-sala">Entrar na sala como jogador</button>
   </div>
   <p class="erro" id="lobby-erro"></p>
-  <h3 style="color:var(--cor-titulo);margin-top:18px">Suas fichas na nuvem</h3>
+  <h3 style="margin-top:20px">Suas fichas na nuvem</h3>
   <div id="lista-fichas"><p>Carregando…</p></div>
 </section>
 
@@ -209,13 +269,13 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
       <div class="banner-turno">
         <div>
           <div class="vez" id="banner-vez">Preparação</div>
-          <div id="banner-detalhe" style="font-size:.9rem"></div>
+          <div id="banner-detalhe"></div>
         </div>
         <div class="ferramentas" style="margin:0">
           <span id="sala-info"></span>
           <button class="btn pequeno" id="btn-iniciar">▶ Iniciar combate</button>
-          <button class="btn pequeno" id="btn-proximo-turno">Próximo turno ⏭</button>
-          <button class="btn secundario pequeno" id="btn-presencial">🎲 Mesa presencial (sem mapa)</button>
+          <button class="btn pequeno" id="btn-proximo-turno">Próximo turno ▸</button>
+          <button class="btn secundario pequeno" id="btn-presencial">Mesa presencial (sem mapa)</button>
           <button class="btn secundario pequeno" id="btn-alternar-mapa">Ocultar mapa</button>
         </div>
       </div>
@@ -223,11 +283,11 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
       <div id="presencial-caixa" class="oculto"></div>
 
       <div class="mapa-caixa" id="mapa-caixa">
-        <h3>🗺️ Mapa de combate (hexágonos)</h3>
+        <h3>Mapa de combate (hexágonos)</h3>
         <div class="ferramentas" id="ferramentas-mapa"></div>
         <div id="mira-info"></div>
         <div id="mapa-container"></div>
-        <p id="mapa-ajuda" style="font-size:.88rem;margin-top:6px"></p>
+        <p id="mapa-ajuda" style="margin-top:8px"></p>
       </div>
 
       <div id="area-cards"></div>
@@ -235,7 +295,7 @@ input,select,textarea{font-family:'Crimson Text',serif;font-size:1rem;padding:6p
       <div id="ferramentas-mestre"></div>
       <div id="painel-arquivos"></div>
 
-      <div id="log"><h3>📜 Registro de combate</h3><div id="log-lista"></div></div>
+      <div id="log"><h3>Registro de combate</h3><div id="log-lista"></div></div>
     </div>
   </div>
 </section>
@@ -674,7 +734,7 @@ function descansoRapido(c){
   if (!c) return false;
   c.recursos.hp = c.maximos.hp; c.recursos.st = c.maximos.st;
   c.recursos.mp = c.maximos.mp; c.recursos.psi = c.maximos.psi;
-  registrar('🌙 Descanso rápido: '+c.nome+' recuperou HP/ST/MP/PSI NO MÁXIMO ('+
+  registrar('Descanso rápido: '+c.nome+' recuperou HP/ST/MP/PSI NO MÁXIMO ('+
     fmt(c.maximos.hp)+'/'+fmt(c.maximos.st)+'/'+fmt(c.maximos.mp)+'/'+fmt(c.maximos.psi)+').');
   agendarSalvarFicha(c);
   return true;
@@ -682,7 +742,7 @@ function descansoRapido(c){
 function descansoGrupo(){
   const jogadores = Object.values(estado.combatentes).filter(c=>c.tipo==='jogador');
   jogadores.forEach(descansoRapido);
-  registrar('🌙 Descanso rápido do grupo: '+jogadores.length+' jogador(es) no máximo.');
+  registrar('Descanso rápido do grupo: '+jogadores.length+' jogador(es) no máximo.');
   sincronizar(); render();
   return jogadores.length;
 }
@@ -859,7 +919,7 @@ function iniciarCombate(){
   if (!Object.keys(estado.combatentes).length) return;
   ordenar(); estado.fase='combate'; estado.rodada=1; estado.agiram=[];
   estado.turnoAtualId = estado.ordem[0];
-  registrar('⚔️ Combate iniciado!');
+  registrar('Combate iniciado!');
   comecarTurno(estado.combatentes[estado.turnoAtualId], true);
   sincronizar(); render();
 }
@@ -898,8 +958,8 @@ function proximoTurno(){
 function definirPresencial(v){
   if (papel!=='mestre') return;
   estado.presencial = !!v;
-  registrar(estado.presencial ? '🎲 Mesa presencial: mapa oculto, ordem de ação em destaque (tabuleiro físico).'
-                               : '🗺️ Voltou ao mapa da Arena.');
+  registrar(estado.presencial ? 'Mesa presencial: mapa oculto, ordem de ação em destaque (tabuleiro físico).'
+                               : 'Voltou ao mapa da Arena.');
   sincronizar(); render();
 }
 function aplicarCondicao(c, nome, rodadas, extras){
@@ -1041,7 +1101,7 @@ function mirarSkill(c, indice){
   const s = c.skills[indice]; if (!s) return false;
   mira = { combatenteId:c.id, skillIdx:indice, alvoId:null, centroQ:null, centroR:null };
   selecionadoId = c.id;
-  registrar('🎯 '+c.nome+' mirando '+s.nome+': '+interpretarSkill(s).resumo+'. Toque num alvo/hexágono e depois em Usar.');
+  registrar(c.nome+' mirando '+s.nome+': '+interpretarSkill(s).resumo+'. Toque num alvo/hexágono e depois em Usar.');
   render(); return true;
 }
 function cancelarMira(){ mira=null; render(); }
@@ -1060,7 +1120,7 @@ function usarSkill(c, indice, opcoes){
   if ((info.categoria==='buff'||info.categoria==='escudo') && !alvo) alvo = c;
   const validacao = validarAlvoSkill(c, s, alvo, centro);
   if (!validacao.ok){
-    registrar('🚫 '+c.nome+' não conseguiu usar '+s.nome+': '+validacao.motivo+'. (custo não gasto)');
+    registrar(c.nome+' não conseguiu usar '+s.nome+': '+validacao.motivo+'. (custo não gasto)');
     sincronizar(); render(); return false;
   }
   if (num(c.recursos[recurso]) < s.custo){
@@ -1076,7 +1136,7 @@ function usarSkill(c, indice, opcoes){
     alvosArea = Object.values(estado.combatentes)
       .filter(x=>x.id!==c.id && naForma.has(chaveHex(x.q,x.r)) && visivelParaMim(x));
     if (!alvosArea.length){
-      registrar('🚫 '+c.nome+' mirou '+s.nome+', mas não há ninguém na área. (custo não gasto)');
+      registrar(c.nome+' mirou '+s.nome+', mas não há ninguém na área. (custo não gasto)');
       sincronizar(); render(); return false;
     }
   }
@@ -1096,7 +1156,7 @@ function usarSkill(c, indice, opcoes){
     if (alvosArea){
       alvosArea.forEach(x=>{
         const visao = linhaDeVisao(c.q,c.r,x.q,x.r);
-        if (!visao.livre){ registrar('🚫 '+x.nome+' escapou de '+s.nome+': '+visao.motivo+'.'); return; }
+        if (!visao.livre){ registrar(x.nome+' escapou de '+s.nome+': '+visao.motivo+'.'); return; }
         aplicarAtaqueEm(x);
       });
     } else if (alvo) aplicarAtaqueEm(alvo);
@@ -1164,13 +1224,13 @@ function aplicarDanoEmArea(opcoes){
       const dist = distanciaHex(origem.q,origem.r,alvo.q,alvo.r);
       if (alcance>0 && dist>alcance){
         recusados.push({ id, motivo:alvo.nome+' fora da área: distância '+dist+', alcance '+fmt(alcance) });
-        registrar('🚫 Dano em área não alcançou '+alvo.nome+': distância '+dist+' > alcance '+fmt(alcance)+'.');
+        registrar('Dano em área não alcançou '+alvo.nome+': distância '+dist+' > alcance '+fmt(alcance)+'.');
         return;
       }
       const visao = linhaDeVisao(origem.q,origem.r,alvo.q,alvo.r);
       if (!visao.livre){
         recusados.push({ id, motivo:alvo.nome+': '+visao.motivo });
-        registrar('🚫 Dano em área não acertou '+alvo.nome+': '+visao.motivo+'.');
+        registrar('Dano em área não acertou '+alvo.nome+': '+visao.motivo+'.');
         return;
       }
     }
@@ -1201,14 +1261,14 @@ function desfazerMapa(){
   if (!editor.historico.length) return false;
   editor.futuro.push(snapshotMapa());
   aplicarSnapshotMapa(editor.historico.pop());
-  registrar('↩️ Edição de mapa desfeita.');
+  registrar('↩ Edição de mapa desfeita.');
   sincronizar(); render(); return true;
 }
 function refazerMapa(){
   if (!editor.futuro.length) return false;
   editor.historico.push(snapshotMapa());
   aplicarSnapshotMapa(editor.futuro.pop());
-  registrar('↪️ Edição de mapa refeita.');
+  registrar('↪ Edição de mapa refeita.');
   sincronizar(); render(); return true;
 }
 function hexesPincel(q,r,tamanho){
@@ -1271,14 +1331,14 @@ function redimensionarMapa(novasCols, novasRows){
     if (q>=cols() || r>=rows()) delete estado.terreno[chave];
   });
   Object.values(estado.combatentes).forEach(c=>{ c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1); });
-  registrar('🗺️ Grade redimensionada para '+cols()+'×'+rows()+'.');
+  registrar('Grade redimensionada para '+cols()+'×'+rows()+'.');
   sincronizar(); render(); return true;
 }
 function limparTerreno(){
   if (papel!=='mestre') return false;
   registrarHistoricoMapa();
   estado.terreno = {};
-  registrar('🧹 Terreno limpo.');
+  registrar('Terreno limpo.');
   sincronizar(); render(); return true;
 }
 function aplicarModeloMapa(nome){
@@ -1326,7 +1386,7 @@ function aplicarModeloMapa(nome){
       }
     }
   });
-  registrar('🗺️ Modelo "'+nome+'" aplicado (dá para remodelar com o pincel).');
+  registrar('Modelo "'+nome+'" aplicado (dá para remodelar com o pincel).');
   sincronizar(); render(); return true;
 }
 function clicarHex(q,r){
@@ -1342,7 +1402,7 @@ function clicarHex(q,r){
     const c = estado.combatentes[selId];
     if (c && !ocupanteEm(q,r,c.id) && !(terrenoEm(q,r)&&['recortado','bloqueado'].includes(terrenoEm(q,r).tipo))){
       c.q=q; c.r=r;
-      registrar('✋ '+c.nome+' posicionado pelo mestre em '+(q+1)+','+(r+1)+' (sem gastar movimento).');
+      registrar(c.nome+' posicionado pelo mestre em '+(q+1)+','+(r+1)+' (sem gastar movimento).');
       sincronizar(); render();
     }
     return;
@@ -1441,13 +1501,13 @@ function confirmarImportacao(){
   if (importPendente.tipo==='arena'){
     estado = importPendente.dados;
     mira=null; selecionadoId = estado.turnoAtualId;
-    registrar('📥 Arena importada de arquivo .json.');
+    registrar('Arena importada de arquivo .json.');
   } else {
     registrarHistoricoMapa();
     estado.mapa = importPendente.dados.mapa;
     estado.terreno = importPendente.dados.terreno;
     Object.values(estado.combatentes).forEach(c=>{ c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1); });
-    registrar('📥 Mapa importado de arquivo .json.');
+    registrar('Mapa importado de arquivo .json.');
   }
   importPendente=null;
   sincronizar(); render(); return true;
@@ -1468,16 +1528,16 @@ function renderOrdem(){
     const atual = id===estado.turnoAtualId && estado.fase==='combate';
     const agiu = estado.agiram.includes(id);
     if (papel==='jogador' && c.oculto)
-      return '<div class="ordem-item '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'"><div class="retrato-vazio">???</div><div class="nome">'+(idx+1)+'º ???</div><div class="ini">iniciativa ?</div></div>';
+      return '<div class="ordem-item oculto '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'"><div class="retrato-vazio">???</div><div class="nome">'+(idx+1)+'º ???</div><div class="ini">iniciativa ?</div></div>';
     let recursos = '';
     if (papel==='mestre' || c.tipo==='jogador')
-      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' 🛡️'+fmt(c.recursos.sobrevida):'')+
+      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' · Sobrevida +'+fmt(c.recursos.sobrevida):'')+
         '<br>ST '+fmt(c.recursos.st)+' · MP '+fmt(c.recursos.mp)+' · PSI '+fmt(c.recursos.psi);
     else if (estado.revelarHpMonstros)
       recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp);
-    return '<div class="ordem-item '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'">'+
+    return '<div class="ordem-item '+c.tipo+' '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'">'+
       retratoHtml(c,'retrato')+
-      '<div class="nome">'+(idx+1)+'º '+escaparHtml(c.nome)+(c.oculto?' 👁️‍🗨️':'')+'</div>'+
+      '<div class="nome">'+(idx+1)+'º '+escaparHtml(c.nome)+(c.oculto?' (oculto)':'')+'</div>'+
       '<div class="ini">iniciativa '+fmt(c.iniciativa)+(atual&&!estado.presencial?' · anda '+fmt(c.movimentoRestante):'')+'</div>'+
       (recursos?'<div class="recursos-rapidos">'+recursos+'</div>':'')+'</div>';
   }).join('');
@@ -1489,7 +1549,7 @@ function renderPresencial(){
   const idxAtual = estado.ordem.indexOf(estado.turnoAtualId);
   const agiramCount = estado.ordem.filter(id=>estado.agiram.includes(id)).length;
   const total = estado.ordem.length;
-  let h = '<h3>🎲 Mesa presencial — ordem de ação (rodada '+estado.rodada+')</h3>';
+  let h = '<h3>Mesa presencial — ordem de ação (rodada '+estado.rodada+')</h3>';
   if (estado.fase==='preparacao'){
     h += '<p>Preparação: confira a iniciativa de cada um nos cards e inicie o combate.</p>';
     if (papel==='mestre') h += '<div class="ferramentas"><button class="btn grande" id="btn-iniciar-presencial">▶ Iniciar combate</button></div>';
@@ -1503,14 +1563,14 @@ function renderPresencial(){
     const proximo = estado.fase==='combate' && idx===idxAtual+1;
     const agiu = estado.agiram.includes(id);
     const estadoAcao = estado.fase!=='combate' ? 'aguardando'
-      : atual ? '🔥 AGINDO AGORA' : agiu ? '✔ já agiu' : proximo ? '⏭ próximo' : 'aguardando';
+      : atual ? 'AGINDO AGORA' : agiu ? 'já agiu' : proximo ? '▸ próximo' : 'aguardando';
     let recursos='';
     if (!(papel==='jogador' && c.oculto) && (papel==='mestre' || c.tipo==='jogador'))
-      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' 🛡️'+fmt(c.recursos.sobrevida):'')+
+      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' · Sobrevida +'+fmt(c.recursos.sobrevida):'')+
         ' · ST '+fmt(c.recursos.st)+' · MP '+fmt(c.recursos.mp)+' · PSI '+fmt(c.recursos.psi);
     else if (!(papel==='jogador' && c.oculto) && estado.revelarHpMonstros)
       recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp);
-    return '<div class="presencial-item '+(atual?'atual':'')+' '+(proximo?'proximo':'')+' '+(agiu&&!atual?'ja-agiu':'')+'">'+
+    return '<div class="presencial-item '+c.tipo+' '+(atual?'atual':'')+' '+(proximo?'proximo':'')+' '+(agiu&&!atual?'ja-agiu':'')+'">'+
       '<span class="numero">'+(idx+1)+'º</span>'+retratoHtml(c,'retrato')+
       '<span><strong>'+escaparHtml(nomeVisivel(c))+'</strong> · iniciativa '+
       ((papel==='jogador'&&c.oculto)?'?':fmt(c.iniciativa))+
@@ -1519,7 +1579,7 @@ function renderPresencial(){
       '</span><span class="estado-acao">'+estadoAcao+'</span></div>';
   }).join('') || '<p>Ninguém em combate ainda.</p>';
   if (papel==='mestre' && estado.fase==='combate')
-    h += '<div class="ferramentas"><button class="btn grande" id="btn-proximo-agir">'+rotuloProximo()+' ⏭</button></div>';
+    h += '<div class="ferramentas"><button class="btn grande" id="btn-proximo-agir">'+rotuloProximo()+' ▸</button></div>';
   caixa.innerHTML = h;
   const btnIni=$('btn-iniciar-presencial'); if (btnIni) btnIni.onclick=iniciarCombate;
   const btnProx=$('btn-proximo-agir'); if (btnProx) btnProx.onclick=proximoTurno;
@@ -1532,12 +1592,12 @@ function pontosHex(cx,cy,size){
 function renderFerramentasMapa(){
   const ferr = $('ferramentas-mapa');
   if (papel!=='mestre'){ ferr.innerHTML=''; return; }
-  const botoes = [['mover','✋ Mover'],['posicionar','📌 Posicionar personagem'],['bloqueado','🧱 Obstáculo/bloqueado'],
-    ['elevacao','⛰️ Elevação'],['obstrucao','🌿 Obstrução'],['lama','💧 Lama/água (custa 2)'],
-    ['perigo','☠️ Perigo (5 ao entrar)'],['recortar','✂️ Recortar forma'],['limpar','🧹 Apagar']];
+  const botoes = [['mover',' Mover'],['posicionar',' Posicionar personagem'],['bloqueado',' Obstáculo/bloqueado'],
+    ['elevacao',' Elevação'],['obstrucao',' Obstrução'],['lama',' Lama/água (custa 2)'],
+    ['perigo',' Perigo (5 ao entrar)'],['recortar',' Recortar forma'],['limpar',' Apagar']];
   const combatentes = Object.values(estado.combatentes);
   ferr.innerHTML =
-    '<span class="rotulo">🎨 Editar o mapa:</span>' + botoes.map(([v,t])=>
+    '<span class="rotulo">Editar o mapa:</span>' + botoes.map(([v,t])=>
       '<button class="btn secundario pequeno '+(pincel===v?'pincel-ativo':'')+'" data-pincel="'+v+'">'+t+'</button>').join('')+
     (pincel==='posicionar'
       ? '<select id="editor-combatente">'+combatentes.map(c=>'<option value="'+c.id+'"'+(c.id===selecionadoId?' selected':'')+'>'+escaparHtml(c.nome)+'</option>').join('')+'</select>'
@@ -1550,19 +1610,19 @@ function renderFerramentasMapa(){
       '<button class="btn secundario pequeno '+(editor.modoDesenho===v?'pincel-ativo':'')+'" data-desenho="'+v+'">'+t+'</button>').join('')+
     '<span class="rotulo">Pincel:</span>'+
     [1,7,19].map(n=>'<button class="btn secundario pequeno '+(editor.tamanho===n?'pincel-ativo':'')+'" data-tamanho="'+n+'">'+n+'</button>').join('')+
-    '<label class="campo-inline" style="color:var(--cor-papel)">Grade <input type="number" id="grade-cols" min="8" max="20" value="'+cols()+'"> × <input type="number" id="grade-rows" min="6" max="14" value="'+rows()+'"></label>'+
+    '<label class="campo-inline">Grade <input type="number" id="grade-cols" min="8" max="20" value="'+cols()+'"> × <input type="number" id="grade-rows" min="6" max="14" value="'+rows()+'"></label>'+
     '<button class="btn secundario pequeno" id="btn-grade">Redimensionar</button>'+
-    '<label class="campo-inline" style="color:var(--cor-papel)">Fundo <select id="mapa-fundo">'+
+    '<label class="campo-inline">Fundo <select id="mapa-fundo">'+
       FUNDOS.map(([v,t])=>'<option value="'+v+'"'+(estado.mapa.fundo===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
-    '<label class="campo-inline" style="color:var(--cor-papel)"><input type="checkbox" id="chk-coords" '+(estado.mapa.coords?'checked':'')+'> Coordenadas</label>'+
+    '<label class="campo-inline"><input type="checkbox" id="chk-coords" '+(estado.mapa.coords?'checked':'')+'> Coordenadas</label>'+
     '<span class="rotulo">Modelos:</span>'+
-    [['muralha','🧱 Muralha'],['ponte','🌉 Ponte'],['floresta','🌲 Floresta'],['ilha','🏝️ Ilha'],['fortaleza','🏰 Fortaleza']]
+    [['muralha',' Muralha'],['ponte',' Ponte'],['floresta',' Floresta'],['ilha',' Ilha'],['fortaleza',' Fortaleza']]
       .map(([v,t])=>'<button class="btn secundario pequeno" data-modelo="'+v+'">'+t+'</button>').join('')+
-    '<button class="btn secundario pequeno" id="btn-desfazer-mapa" '+(editor.historico.length?'':'disabled')+'>↩️ Desfazer</button>'+
-    '<button class="btn secundario pequeno" id="btn-refazer-mapa" '+(editor.futuro.length?'':'disabled')+'>↪️ Refazer</button>'+
+    '<button class="btn secundario pequeno" id="btn-desfazer-mapa" '+(editor.historico.length?'':'disabled')+'>↩ Desfazer</button>'+
+    '<button class="btn secundario pequeno" id="btn-refazer-mapa" '+(editor.futuro.length?'':'disabled')+'>↪ Refazer</button>'+
     '<button class="btn secundario pequeno" id="btn-limpar-terreno">Limpar terreno</button>'+
-    '<label class="campo-inline" style="color:var(--cor-papel)"><input type="checkbox" id="chk-movimento-livre" '+(movimentoLivre?'checked':'')+'> Movimento livre (mestre)</label>'+
-    '<label class="campo-inline" style="color:var(--cor-papel)"><input type="checkbox" id="chk-revelar-hp" '+(estado.revelarHpMonstros?'checked':'')+'> Revelar HP dos monstros</label>';
+    '<label class="campo-inline"><input type="checkbox" id="chk-movimento-livre" '+(movimentoLivre?'checked':'')+'> Movimento livre (mestre)</label>'+
+    '<label class="campo-inline"><input type="checkbox" id="chk-revelar-hp" '+(estado.revelarHpMonstros?'checked':'')+'> Revelar HP dos monstros</label>';
   ferr.querySelectorAll('[data-pincel]').forEach(b=>b.onclick=()=>{ pincel=b.dataset.pincel; editor.inicio=null; editor.previa=[]; render(); });
   ferr.querySelectorAll('[data-nivel]').forEach(b=>b.onclick=()=>{ editor.nivel=parseInt(b.dataset.nivel); render(); });
   ferr.querySelectorAll('[data-desenho]').forEach(b=>b.onclick=()=>{ editor.modoDesenho=b.dataset.desenho; editor.inicio=null; editor.previa=[]; render(); });
@@ -1581,7 +1641,7 @@ function renderMapa(){
   const escondido = mapaOculto || estado.presencial;
   $('mapa-caixa').classList.toggle('oculto', escondido);
   $('btn-alternar-mapa').textContent = mapaOculto ? 'Mostrar mapa' : 'Ocultar mapa';
-  $('btn-presencial').textContent = estado.presencial ? '🗺️ Voltar ao mapa' : '🎲 Mesa presencial (sem mapa)';
+  $('btn-presencial').textContent = estado.presencial ? 'Voltar ao mapa' : 'Mesa presencial (sem mapa)';
   $('btn-presencial').style.display = papel==='mestre' ? '' : 'none';
   renderFerramentasMapa();
   // Info da mira
@@ -1595,9 +1655,9 @@ function renderMapa(){
     let previa = '';
     if (alvo && info.dano>0) previa = '<div class="previa">Prévia em '+escaparHtml(alvo.nome)+': '+
       escaparHtml(calcularDano(alvo, info.dano, s.tipoDanoManual||info.tipoDanoSugerido).texto)+'</div>';
-    miraInfo.innerHTML = '<div class="previa">🎯 Mirando <strong>'+escaparHtml(s.nome)+'</strong> ('+escaparHtml(info.resumo)+'). '+
+    miraInfo.innerHTML = '<div class="previa"> Mirando <strong>'+escaparHtml(s.nome)+'</strong> ('+escaparHtml(info.resumo)+'). '+
       (alvo ? 'Alvo: <strong>'+escaparHtml(alvo.nome)+'</strong>. ' : centro ? 'Centro: '+(centro.q+1)+','+(centro.r+1)+'. ' : 'Toque num alvo ou hexágono. ')+
-      (validacao.ok ? '✅ Pode usar.' : '🚫 '+escaparHtml(validacao.motivo))+
+      (validacao.ok ? 'Pode usar.' : escaparHtml(validacao.motivo))+
       ' <button class="btn pequeno" id="btn-usar-mira" '+(validacao.ok?'':'disabled')+'>Usar skill</button>'+
       ' <button class="btn secundario pequeno" id="btn-cancelar-mira">Cancelar mira</button>'+previa+'</div>';
     $('btn-cancelar-mira').onclick=cancelarMira;
@@ -1635,11 +1695,11 @@ function renderMapa(){
       miraAlcance.has(chave)?'mira-alcance':'', miraArea.has(chave)?'mira-area':'',
       miraObstruido.has(chave)?'mira-obstruido':'', previaSet.has(chave)?'previa-editor':''].join(' ');
     svg += '<polygon class="'+classes+'" data-q="'+q+'" data-r="'+r+'" points="'+pontosHex(cx,cy,size-1.5)+'"></polygon>';
-    if (t && t.tipo==='bloqueado') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">🧱</text>';
-    if (t && t.tipo==='obstrucao') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">🌿</text>';
-    if (t && t.tipo==='lama') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">💧</text>';
-    if (t && t.tipo==='perigo') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">☠️</text>';
-    if (t && t.tipo==='elevacao') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+16)+'">⛰️'+(t.nivel||1)+'</text>';
+    if (t && t.tipo==='bloqueado') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">✕</text>';
+    if (t && t.tipo==='obstrucao') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">✦</text>';
+    if (t && t.tipo==='lama') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">~</text>';
+    if (t && t.tipo==='perigo') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">!</text>';
+    if (t && t.tipo==='elevacao') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+16)+'">▲'+(t.nivel||1)+'</text>';
     if (custo!==undefined) svg += '<text class="hex-custo" x="'+cx+'" y="'+(cy+4)+'">'+fmt(custo)+'</text>';
     if (estado.mapa.coords) svg += '<text class="hex-coord" x="'+cx+'" y="'+(cy-14)+'">'+(q+1)+','+(r+1)+'</text>';
   }
@@ -1654,7 +1714,7 @@ function renderMapa(){
         : '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="#222"></circle>'+
           '<text x="'+cx+'" y="'+(cy+5)+'" fill="#eee" font-size="12" font-weight="bold" text-anchor="middle">'+escaparHtml((c.nome||'?').slice(0,2).toUpperCase())+'</text>')+
       '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="none"></circle>'+
-      '<text x="'+cx+'" y="'+(cy+29)+'" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">'+escaparHtml(c.nome)+(c.oculto?' 👁️‍🗨️':'')+'</text></g>';
+      '<text x="'+cx+'" y="'+(cy+29)+'" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">'+escaparHtml(c.nome)+(c.oculto?' (oculto)':'')+'</text></g>';
   });
   svg += '</svg>';
   $('mapa-container').innerHTML = svg;
@@ -1688,7 +1748,7 @@ function barraHtml(rotulo, classe, atual, maximo, sobrevida){
   const pctSobre = (sobrevida && maximo>0) ? clamp(sobrevida/maximo*100,0,100) : 0;
   return '<div class="barra '+classe+'"><div class="preenchimento" style="width:'+pct+'%"></div>'+
     (pctSobre?'<div class="sobrevida-seg" style="width:'+pctSobre+'%"></div>':'')+
-    '<div class="texto">'+rotulo+' '+fmt(atual)+'/'+fmt(maximo)+(sobrevida?' + '+fmt(sobrevida)+' Sobrevida 🛡️':'')+'</div></div>';
+    '<div class="texto">'+rotulo+' '+fmt(atual)+'/'+fmt(maximo)+(sobrevida?' + '+fmt(sobrevida)+' Sobrevida':'')+'</div></div>';
 }
 function opcoesTipoDano(selecionado){
   return TIPOS_DANO.map(([v,t])=>'<option value="'+v+'"'+(v===selecionado?' selected':'')+'>'+t+'</option>').join('');
@@ -1725,7 +1785,7 @@ function skillsHtml(c, meu){
           (x.id===c.id?'Eu ('+escaparHtml(x.nome)+')':escaparHtml(x.nome))+'</option>').join('')+'</select>'+
         (info.categoria==='ataque'
           ? '<select data-skill-tipo-dano="'+i+'" aria-label="Tipo de dano">'+opcoesTipoDano(tipoDano)+'</select>' : '')+
-        '<button class="btn secundario pequeno" data-mirar="'+i+'" '+(estado.presencial?'disabled title="Sem mapa na mesa presencial"':'')+'>🎯 Mirar</button>'+
+        '<button class="btn secundario pequeno" data-mirar="'+i+'" '+(estado.presencial?'disabled title="Sem mapa na mesa presencial"':'')+'> Mirar</button>'+
         '<button class="btn pequeno" data-skill="'+i+'">Usar</button></div>';
     }
     h += '</div>';
@@ -1737,10 +1797,10 @@ function defesasHtml(c, meu){
   const arm = c.armadura || { nome:'', valor:0, equipada:false, resistencias:{} };
   const resistTxt = ['cortante','perfurante','contusao'].filter(t=>arm.resistencias && arm.resistencias[t])
     .map(t=>tipoDanoRotulo(t).toLowerCase()).join(', ');
-  let h = '<div class="defesas">🛡️ <strong>Defesa Física '+fmt(d.fisica)+'</strong> (Resistência '+fmt(d.resistencia)+
+  let h = '<div class="defesas"><strong>Defesa Física '+fmt(d.fisica)+'</strong> (Resistência '+fmt(d.resistencia)+
     ' + armadura '+fmt(d.armadura)+' + bônus '+fmt(d.bonusFisicaSemArmadura)+')<br>'+
-    '✨ <strong>Defesa Mágica '+fmt(d.magica)+'</strong> (Espírito '+fmt(d.espirito)+' + bônus '+fmt(d.bonusMagica)+') · '+
-    '🧠 <strong>Defesa Psíquica '+fmt(d.psiquica)+'</strong> (Inteligência '+fmt(d.inteligencia)+' + bônus '+fmt(d.bonusPsiquica)+')<br>'+
+    '<strong>Defesa Mágica '+fmt(d.magica)+'</strong> (Espírito '+fmt(d.espirito)+' + bônus '+fmt(d.bonusMagica)+') · '+
+    '<strong>Defesa Psíquica '+fmt(d.psiquica)+'</strong> (Inteligência '+fmt(d.inteligencia)+' + bônus '+fmt(d.bonusPsiquica)+')<br>'+
     'Armadura: '+(arm.nome?escaparHtml(arm.nome):'(nenhuma)')+' · valor '+fmt(arm.valor)+
     ' · '+(arm.equipada?'equipada':'desequipada (não conta)')+
     (resistTxt?' · resistência a '+resistTxt+' (armadura conta inteira contra esse tipo)':'');
@@ -1767,8 +1827,8 @@ function cardHtml(c){
   const meu = podeControlar(c);
   const atual = c.id===estado.turnoAtualId && estado.fase==='combate';
   let h = '<article class="card '+c.tipo+(atual?' atual':'')+'" data-card="'+c.id+'">'+
-    '<div class="cabecalho">'+retratoHtml(c,'')+'<div><h4>'+escaparHtml(c.nome)+(c.oculto?' 👁️‍🗨️ (oculto)':'')+'</h4>'+
-    '<div style="font-size:.85rem">'+(c.tipo==='jogador'?'🛡️ Jogador':'👹 Monstro')+
+    '<div class="cabecalho">'+retratoHtml(c,'')+'<div><h4>'+escaparHtml(c.nome)+(c.oculto?' (oculto)':'')+'</h4>'+
+    '<div style="font-size:.85rem">'+(c.tipo==='jogador'?'Jogador':'Monstro')+
     (c.atributos?' · For '+c.atributos.Forca+' Des '+c.atributos.Destreza+' Agi '+c.atributos.Agilidade+' Res '+c.atributos.Resistencia+' Esp '+c.atributos['Espírito']+' Car '+c.atributos.Carisma+' Int '+c.atributos.Inteligencia:'')+
     '</div></div></div>'+
     barraHtml('HP','barra-hp',c.recursos.hp,c.maximos.hp,c.recursos.sobrevida)+
@@ -1780,15 +1840,15 @@ function cardHtml(c){
       '<span class="condicao">'+escaparHtml(cond.nome)+' · '+cond.rodadas+' rodada(s)'+
       (cond.danoPorTurno?' · '+fmt(cond.danoPorTurno)+'/turno':'')+
       (cond.bonusDano?' · +'+fmt(cond.bonusDano)+' dano':'')+
-      (meu?'<button data-remover-condicao="'+escaparHtml(cond.nome)+'" title="Remover">✕</button>':'')+'</span>').join('')+'</div>';
+      (meu?'<button data-remover-condicao="'+escaparHtml(cond.nome)+'" title="Remover"></button>':'')+'</span>').join('')+'</div>';
   if (meu){
     h += '<div class="controles"><input type="number" min="0" value="5" data-valor aria-label="Valor">'+
       '<select data-tipo-dano aria-label="Tipo de dano">'+opcoesTipoDano('generico')+'</select>'+
-      '<button class="btn perigo pequeno" data-acao="dano">💥 Dano</button>'+
-      '<button class="btn pequeno" data-acao="cura">💚 Curar HP</button>'+
-      '<button class="btn secundario pequeno" data-acao="sobrevida-mais">🛡️+ Sobrevida</button>'+
-      '<button class="btn secundario pequeno" data-acao="sobrevida-menos">🛡️−</button>'+
-      '<button class="btn magia pequeno" data-acao="descanso">🌙 Descanso rápido (tudo no máximo)</button></div>'+
+      '<button class="btn perigo pequeno" data-acao="dano"> Dano</button>'+
+      '<button class="btn pequeno" data-acao="cura"> Curar HP</button>'+
+      '<button class="btn secundario pequeno" data-acao="sobrevida-mais">+ Sobrevida</button>'+
+      '<button class="btn secundario pequeno" data-acao="sobrevida-menos">−</button>'+
+      '<button class="btn magia pequeno" data-acao="descanso"> Descanso rápido (tudo no máximo)</button></div>'+
       '<div class="previa" data-previa-dano></div>'+
       '<div class="controles">'+['st','mp','psi'].map(t=>
         '<button class="btn secundario pequeno" data-acao="gastar-'+t+'">− '+t.toUpperCase()+'</button>'+
@@ -1805,8 +1865,8 @@ function cardHtml(c){
   if (papel==='mestre'){
     h += '<div class="controles">'+
       (c.tipo==='monstro'
-        ? '<button class="btn secundario pequeno" data-acao="ocultar">'+(c.oculto?'👁️ Revelar':'🙈 Ocultar')+'</button>'+
-          '<button class="btn secundario pequeno" data-acao="duplicar">👥 Duplicar</button>'
+        ? '<button class="btn secundario pequeno" data-acao="ocultar">'+(c.oculto?'Revelar':'Ocultar')+'</button>'+
+          '<button class="btn secundario pequeno" data-acao="duplicar"> Duplicar</button>'
         : '')+
       '<button class="btn perigo pequeno" data-acao="remover">Remover</button></div>';
   }
@@ -1893,7 +1953,7 @@ function renderCards(){
   const area=$('area-cards');
   if (papel==='jogador'){
     const meu = estado.combatentes[meuCombatenteId];
-    area.innerHTML = '<div class="cards" style="border-radius:8px">'+
+    area.innerHTML = '<div class="cards">'+
       (meu ? cardHtml(meu) : '<p>Seu personagem ainda não entrou na sala.</p>')+'</div>';
   } else {
     const jogadores=Object.values(estado.combatentes).filter(c=>c.tipo==='jogador');
@@ -1901,8 +1961,8 @@ function renderCards(){
     const lista = abaMestre==='jogadores' ? jogadores : monstros;
     area.innerHTML =
       '<div class="abas">'+
-      '<button class="aba-btn '+(abaMestre==='jogadores'?'ativa':'')+'" data-aba="jogadores">🛡️ Jogadores ('+jogadores.length+')</button>'+
-      '<button class="aba-btn '+(abaMestre==='monstros'?'ativa':'')+'" data-aba="monstros">👹 Monstros ('+monstros.length+')</button></div>'+
+      '<button class="aba-btn '+(abaMestre==='jogadores'?'ativa':'')+'" data-aba="jogadores"> Jogadores ('+jogadores.length+')</button>'+
+      '<button class="aba-btn '+(abaMestre==='monstros'?'ativa':'')+'" data-aba="monstros"> Monstros ('+monstros.length+')</button></div>'+
       '<div class="cards">'+(lista.length?lista.map(cardHtml).join(''):
         '<p>'+(abaMestre==='jogadores'?'Nenhum jogador ainda. Adicione abaixo ou aguarde entrarem com o código.':'Nenhum monstro ainda. Adicione abaixo.')+'</p>')+'</div>';
     area.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{ abaMestre=b.dataset.aba; render(); });
@@ -1929,15 +1989,15 @@ function renderPainelDanoArea(){
     let avisoAlvo='';
     if (origem && !estado.presencial){
       const dist=distanciaHex(origem.q,origem.r,c.q,c.r);
-      if (areaConfig.alcance>0 && dist>areaConfig.alcance) avisoAlvo=' 🚫 fora do alcance (distância '+dist+')';
-      else { const v=linhaDeVisao(origem.q,origem.r,c.q,c.r); if(!v.livre) avisoAlvo=' 🚫 '+v.motivo; }
+      if (areaConfig.alcance>0 && dist>areaConfig.alcance) avisoAlvo=' fora do alcance (distância '+dist+')';
+      else { const v=linhaDeVisao(origem.q,origem.r,c.q,c.r); if(!v.livre) avisoAlvo=' '+v.motivo; }
     }
     return '<div>'+escaparHtml(c.nome)+': '+escaparHtml(calcularDano(c, areaConfig.valor, areaConfig.tipo).texto)+escaparHtml(avisoAlvo)+'</div>';
   }).join('');
   el.innerHTML =
-   '<div class="painel" style="max-width:none;margin:12px 0"><h2>💥 Dano em área — escolha os alvos</h2>'+
+   '<div class="painel" style="max-width:none"><h2>Dano em área — escolha os alvos</h2>'+
    '<p>'+(papel==='jogador' ? 'Você marca os monstros atingidos.' : 'Você marca os jogadores atingidos (ou troque o lado).')+
-   (estado.presencial ? ' Mesa presencial: alcance/visão conferidos no tabuleiro.' : ' Com mapa, alcance e linha de visão são respeitados.')+'</p>'+
+   (estado.presencial ? 'Mesa presencial: alcance/visão conferidos no tabuleiro.' : 'Com mapa, alcance e linha de visão são respeitados.')+'</p>'+
    '<div class="controles">'+
    (papel==='mestre'
      ? '<select id="area-lado"><option value="jogador"'+((areaConfig.lado||'jogador')==='jogador'?' selected':'')+'>Alvos: jogadores</option>'+
@@ -1980,7 +2040,7 @@ function renderFerramentasMestre(){
   if (papel!=='mestre'){ el.innerHTML=''; return; }
   const monstros=Object.values(estado.combatentes).filter(c=>c.tipo==='monstro');
   el.innerHTML =
-   '<div class="painel" style="max-width:none;margin:12px 0"><h2>👑 Ferramentas do mestre</h2>'+
+   '<div class="painel" style="max-width:none"><h2>Ferramentas do mestre</h2>'+
    '<h3 style="color:var(--cor-titulo)">Adicionar monstro / peão</h3>'+
    '<div class="controles"><input type="text" id="monstro-nome" placeholder="Nome do monstro" style="flex:1;min-width:140px">'+
    '<label class="campo-inline">HP <input type="number" id="monstro-hp" value="30"></label>'+
@@ -2015,7 +2075,7 @@ function renderFerramentasMestre(){
    '<select id="skill-monstro-recurso"><option>ST</option><option>MP</option><option>PSI</option></select>'+
    '<button class="btn magia pequeno" id="btn-add-skill-monstro" '+(monstros.length?'':'disabled')+'>Adicionar skill</button></div>'+
    '<h3 style="color:var(--cor-titulo);margin-top:10px">Descanso</h3>'+
-   '<div class="controles"><button class="btn pequeno" id="btn-descanso">🌙 Descanso rápido do grupo (HP/ST/MP/PSI no máximo)</button></div></div>';
+   '<div class="controles"><button class="btn pequeno" id="btn-descanso"> Descanso rápido do grupo (HP/ST/MP/PSI no máximo)</button></div></div>';
   $('btn-add-monstro').onclick=()=>{
     const c=criarMonstro({ nome:$('monstro-nome').value, hp:$('monstro-hp').value, st:$('monstro-st').value,
       mp:$('monstro-mp').value, psi:$('monstro-psi').value, iniciativa:$('monstro-ini').value,
@@ -2047,12 +2107,12 @@ function renderPainelArquivos(){
   const el=$('painel-arquivos'); if (!el) return;
   if (papel!=='mestre'){ el.innerHTML=''; return; }
   el.innerHTML =
-   '<div class="painel" style="max-width:none;margin:12px 0"><h2>💾 Baixar / importar (.json)</h2>'+
+   '<div class="painel" style="max-width:none"><h2>Baixar / importar (.json)</h2>'+
    '<p>A arena não fica salva só no Firebase: baixe a arena completa ou só o mapa e importe quando quiser reutilizar'+
    (modo==='online'?' nesta sala online':' nesta mesa local')+'.</p>'+
    '<div class="controles"><label class="campo-inline">Nome do arquivo <input type="text" id="arquivo-nome" value="arena-grimorio" style="width:180px"></label>'+
-   '<button class="btn pequeno" id="btn-baixar-arena">⬇ Baixar arena completa</button>'+
-   '<button class="btn secundario pequeno" id="btn-baixar-mapa">⬇ Baixar só o mapa</button></div>'+
+   '<button class="btn pequeno" id="btn-baixar-arena">Baixar arena completa</button>'+
+   '<button class="btn secundario pequeno" id="btn-baixar-mapa">Baixar só o mapa</button></div>'+
    '<div class="controles"><label class="campo-inline">Importar <input type="file" id="arquivo-importar" accept=".json,application/json"></label></div>'+
    (importPendente
      ? '<div class="previa"><strong>Prévia da importação:</strong> '+escaparHtml(importPendente.resumo)+
@@ -2078,18 +2138,18 @@ function render(){
   $('tela-arena').style.display='block';
   const atual=estado.combatentes[estado.turnoAtualId];
   $('banner-vez').textContent = estado.fase==='preparacao'
-    ? '⚔️ Preparação do combate'
+    ? ' Preparação do combate'
     : 'Rodada '+estado.rodada+' — '+(atual
         ? (papel==='jogador' && atual.oculto ? 'Vez de alguém nas sombras…' : 'Vez de '+atual.nome)
         : 'sem turno');
   $('banner-detalhe').textContent =
     (papel==='mestre'?'Você é o mestre.':'Você é jogador.')+
     (modo==='online'?' Sala online sincronizada.':' Mesa local (um aparelho).')+
-    (estado.presencial?' Mesa presencial sem mapa.':'');
+    (estado.presencial?'Mesa presencial sem mapa.':'');
   $('sala-info').innerHTML = codigoSala ? 'Código da sala: <span class="codigo-sala">'+escaparHtml(codigoSala)+'</span>' : '';
   $('btn-iniciar').style.display = (papel==='mestre' && estado.fase==='preparacao') ? '' : 'none';
   $('btn-proximo-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
-  $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ⏭' : 'Próximo turno ⏭';
+  $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ▸' : 'Próximo turno ▸';
   renderOrdem(); renderPresencial(); renderMapa(); renderCards();
   renderPainelDanoArea(); renderFerramentasMestre(); renderPainelArquivos();
   $('log-lista').innerHTML = estado.log.map(l=>'<p>'+escaparHtml(l)+'</p>').join('') || '<p>Sem registros ainda.</p>';
@@ -2249,7 +2309,7 @@ function entrarModoLocal(){
 
 /* ---------- Inicialização / eventos ---------- */
 function mostrarUsuario(){
-  $('usuario-info').textContent = usuarioAtual ? ('👤 '+(usuarioAtual.email||'conectado')) : '';
+  $('usuario-info').textContent = usuarioAtual ? (' '+(usuarioAtual.email||'conectado')) : '';
   $('btn-sair').classList.toggle('oculto', !usuarioAtual);
 }
 async function aposLogin(){
