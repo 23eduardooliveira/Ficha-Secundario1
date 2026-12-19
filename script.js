@@ -67,7 +67,7 @@ const CORES_TEXTO_RARIDADE = {
 };
 
 const CUSTO_RARIDADE = { 
-    'Comum': 1, 'Incomum': 3, 'Raro': 6, 'Rarissimo': 10, 'Epico': 14, 'Lendario': 14, 'Mitico': 14 
+    'Comum': 1, 'Incomum': 3, 'Raro': 6, 'Rarissimo': 10, 'Epico': 14, 'Lendario': 18, 'Mitico': 22 
 };
 const CUSTO_BASE_SKILL_ATIVA = { 'Comum': 10, 'Incomum': 15, 'Raro': 20, 'Rarissima': 25, 'Epico': 30, 'Lendario': 35, 'Mitico': 40 };
 
