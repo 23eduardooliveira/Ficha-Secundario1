@@ -208,6 +208,106 @@ input[type=file]{font-weight:500}
   #ferramentas-mapa .btn{min-height:46.4px}
   .topo h1{font-size:1.55rem}
 }
+/* ---------- Responsividade: aproveitar a janela (PC) e o celular ----------
+   Só layout: mesma identidade, estrutura e regras. No PC o conteúdo
+   deixa de parar em 1380px e flui com a janela (teto alto só para
+   monitores ultrawide); ordem de turno fica fixa à esquerda com
+   rolagem própria e o mapa cresce até caber na altura da janela.
+   No celular tudo empilha em coluna, a ordem vira uma faixa
+   deslizável no topo e os alvos de toque crescem. */
+html{-webkit-text-size-adjust:100%}
+body{padding:clamp(10px,1.6vw,24px) clamp(10px,1.8vw,28px) 40px;overflow-x:hidden}
+.topo,.aviso,.arena-layout{width:100%;max-width:2400px}
+.arena-layout{display:grid;grid-template-columns:clamp(212px,15vw,300px) minmax(0,1fr);gap:clamp(12px,1.4vw,24px);align-items:start}
+#ordem-turno{width:auto;top:clamp(8px,1.5vh,16px);max-height:calc(100dvh - 32px)}
+.arena-principal{min-width:0}
+.card,.painel,.mapa-caixa,#presencial-caixa,#log{min-width:0}
+img,svg{max-width:100%}
+.controles>*{min-width:0}
+.cards{grid-template-columns:repeat(auto-fill,minmax(min(350px,100%),1fr))}
+#ferramentas-mestre .controles select,#ferramentas-mestre .controles input[type=text]{flex:1 1 220px}
+#log-lista{max-height:min(304px,42dvh)}
+@media(min-width:841px){
+  #mapa-svg{max-height:68dvh;min-height:340px}
+  .banner-turno{top:clamp(8px,1.5vh,16px)}
+}
+@media(min-width:1800px){
+  body{font-size:17px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr))}
+}
+@media(max-width:1180px){
+  .arena-layout{grid-template-columns:196px minmax(0,1fr)}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+}
+@media(max-width:980px) and (min-width:841px){
+  .arena-layout{grid-template-columns:176px minmax(0,1fr);gap:12px}
+  #ordem-turno{padding:10px 7px}
+  .ordem-item .nome{font-size:.84rem}
+  .banner-turno .ferramentas .btn{flex:1 1 auto}
+}
+@media(max-width:840px){
+  .arena-layout{display:flex;flex-direction:column;gap:12px}
+  #ordem-turno{width:100%;position:static;max-height:none;overflow:visible;padding:10px}
+  #ordem-turno h3{text-align:left;margin-bottom:8px}
+  #ordem-lista{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .ordem-item{flex:0 0 132px;margin-bottom:0;scroll-snap-align:start}
+  .arena-principal{width:100%;gap:12px}
+  #mapa-svg{max-height:none;min-height:0}
+}
+@media(max-width:640px){
+  body{padding:10px 8px 32px}
+  .topo{align-items:flex-start}
+  .topo h1{font-size:1.45rem}
+  .topo .acoes{width:100%}
+  .topo .acoes .btn{flex:1 1 auto;min-height:44px}
+  input,select,textarea{font-size:16px;min-height:44px}
+  .btn{min-height:44px}
+  .btn.pequeno{min-height:42px}
+  .painel,.mapa-caixa,#presencial-caixa,#log{padding:12px;border-radius:14px}
+  .mapa-caixa{padding:10px 8px}
+  .banner-turno{padding:10px;top:6px}
+  .banner-turno .vez{font-size:1rem}
+  .banner-turno .ferramentas{width:100%}
+  .banner-turno .ferramentas .btn{flex:1 1 calc(50% - 7px)}
+  #sala-info{flex:1 1 100%}
+  .ferramentas .btn{flex:1 1 calc(50% - 7px)}
+  #ferramentas-mapa .btn{flex:0 1 calc(50% - 4px);min-height:46px}
+  #ferramentas-mapa .rotulo{flex:1 1 100%}
+  .abas{display:flex;width:100%}
+  .aba-btn{flex:1 1 0;min-height:44px;padding:8px 6px}
+  .abas-raridade{width:100%}
+  .aba-raridade{flex:1 1 auto;min-height:40px}
+  .card{padding:12px}
+  .card .cabecalho img,.card .cabecalho .retrato-vazio{width:56px;height:64px}
+  .controles{gap:8px}
+  .controles .btn{flex:1 1 calc(50% - 4px)}
+  .campo-inline{flex:1 1 42%}
+  .campo-inline input[type=number],.controles input[type=number]{flex:1;width:auto;min-width:0}
+  .campo-inline input[type=text]{flex:1;min-width:0}
+  .skill{flex-direction:column;align-items:stretch}
+  .skill .acoes-skill .btn{flex:1 1 auto}
+  .condicao button{width:32px;height:32px}
+  .presencial-item{padding:8px}
+  .presencial-item .estado-acao{margin-left:0;flex:1 1 100%}
+  .ficha-item{flex-wrap:wrap}
+  .ficha-item .btn{flex:1 1 auto}
+  #log-lista{max-height:260px}
+  .alvos-area label{flex:1 1 calc(50% - 6px);padding:10px 12px}
+}
+@media(max-width:420px){
+  .ordem-item{flex-basis:118px}
+  .controles .btn{flex-basis:calc(50% - 4px)}
+  .banner-turno .ferramentas .btn{flex-basis:calc(50% - 4px)}
+  .banner-turno .ferramentas #btn-proximo-turno,.banner-turno .ferramentas #btn-iniciar{flex-basis:100%}
+}
+@media(orientation:landscape) and (max-height:540px){
+  body{padding-top:8px}
+  .topo{margin-bottom:8px}
+  .topo h1{font-size:1.3rem}
+  .banner-turno{position:static}
+  #mapa-svg{max-height:calc(100dvh - 120px);min-height:0}
+  .ordem-item{flex-basis:112px}
+}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important}
 }
@@ -235,6 +335,7 @@ input[type=file]{font-weight:500}
   <div class="linha">
     <button class="btn" id="btn-login">Entrar</button>
     <button class="btn secundario" id="btn-modo-local-sem-login">Modo local sem login (só monstros)</button>
+    <button class="btn secundario oculto" id="btn-voltar-arena">Voltar à arena</button>
   </div>
   <p class="erro" id="login-erro"></p>
 </section>
@@ -347,6 +448,9 @@ const FUNDOS = [['pedra','Pedra'],['floresta','Floresta'],['deserto','Deserto'],
 
 let usuarioAtual = null;
 let fichasNuvem = [];
+let fichasCarregando = false;
+let fichasErro = '';
+let fichaInimigoSelecionada = 0;
 let modo = null;             // 'local' | 'online'
 let papel = null;            // 'mestre' | 'jogador'
 let codigoSala = null;
@@ -393,7 +497,22 @@ function fmt(v){ const n = Math.round(num(v)*10)/10; return Number.isInteger(n) 
 function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
 function novoId(p){ return (p||'c') + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function aviso(html){ const a=$('aviso-global'); if(!html){a.classList.add('oculto');a.innerHTML='';return;} a.innerHTML=html; a.classList.remove('oculto'); }
-function registrar(msg){ estado.log.unshift('Rodada '+estado.rodada+': '+msg); estado.log = estado.log.slice(0,120); }
+const PREFIXO_LOG_MESTRE = '\u0001M\u0001';
+function ehFichaInimigo(c){ return !!(c && c.tipo==='monstro' && c.fichaInimigo); }
+function registrar(msg, somenteMestre){
+  estado.log.unshift((somenteMestre?PREFIXO_LOG_MESTRE:'')+'Rodada '+estado.rodada+': '+msg);
+  estado.log = estado.log.slice(0,120);
+}
+function logParaExibir(){
+  return estado.log
+    .filter(l=>papel==='mestre' || !String(l).startsWith(PREFIXO_LOG_MESTRE))
+    .map(l=>String(l).startsWith(PREFIXO_LOG_MESTRE) ? String(l).slice(PREFIXO_LOG_MESTRE.length) : String(l));
+}
+function previaDanoParaMim(c, valor, tipo){
+  if (papel==='jogador' && ehFichaInimigo(c))
+    return 'dano calculado sem revelar as defesas do inimigo';
+  return calcularDano(c, valor, tipo).texto;
+}
 function semAcentos(t){ return String(t==null?'':t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(); }
 function raridadeNorm(r){
   const n = semAcentos(r);
@@ -541,10 +660,30 @@ function criarMonstro(d){
     if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
   return c;
 }
+// Cópia elaborada de uma ficha salva, como inimigo controlado pelo mestre.
+// Sem uidDono/fichaDocId: o combate nunca salva de volta na ficha original.
+function inimigoDaFicha(ficha){
+  const c = combatenteDaFicha(ficha, null);
+  c.id = novoId('mon'); c.tipo = 'monstro'; c.fichaInimigo = true;
+  c.uidDono = null; c.fichaDocId = null; c.oculto = false; c.condicoes = [];
+  outer: for (let q=cols()-1;q>=0;q--) for (let r=0;r<rows();r++)
+    if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
+  return normalizarCombatente(c);
+}
+function adicionarFichaComoInimigo(ficha){
+  if (!ficha || papel!=='mestre') return null;
+  const c = inimigoDaFicha(ficha);
+  estado.combatentes[c.id] = c; ordenar();
+  registrar(c.nome+' entrou no combate como inimigo.');
+  sincronizar(); render();
+  return c;
+}
 function normalizarCombatente(c){
   c = c || {};
   c.id = String(c.id || novoId('c'));
   c.tipo = c.tipo==='monstro' ? 'monstro' : 'jogador';
+  c.fichaInimigo = c.tipo==='monstro' && !!c.fichaInimigo;
+  if (c.fichaInimigo){ c.uidDono = null; c.fichaDocId = null; }
   c.nome = String(c.nome || 'Sem Nome').slice(0,80);
   c.imagem = typeof c.imagem==='string' ? c.imagem : '';
   c.iniciativa = num(c.iniciativa);
@@ -718,7 +857,9 @@ function aplicarDanoTipado(c, bruto, tipo, fonte, opts){
   registrar(c.nome+': '+conta.texto+(fonte?' ('+fonte+')':'')+
     (escudo?' — Sobrevida absorveu '+fmt(escudo):'')+
     '. HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+' · ST '+fmt(c.recursos.st)+'/'+fmt(c.maximos.st)+
-    ' · PSI '+fmt(c.recursos.psi)+'/'+fmt(c.maximos.psi)+'.');
+    ' · PSI '+fmt(c.recursos.psi)+'/'+fmt(c.maximos.psi)+'.',
+    ehFichaInimigo(c) || !!(opts && opts.fonteSecreta));
+  if (ehFichaInimigo(c) || (opts && opts.fonteSecreta)) registrar(c.nome+' sofreu um ataque.');
   agendarSalvarFicha(c);
   return Object.assign({}, conta, { escudo });
 }
@@ -727,18 +868,19 @@ function aplicarDano(c, valor, fonte){
   let dano = Math.abs(num(valor)); if (!dano) return;
   const escudo = aplicarLiquidoHp(c, dano);
   registrar(c.nome+' sofreu '+fmt(dano)+' de dano'+(fonte?' ('+fonte+')':'')+
-    (escudo?' — Sobrevida absorveu '+fmt(escudo):'')+'. HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+'.');
+    (escudo?' — Sobrevida absorveu '+fmt(escudo):'')+'. HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+'.', ehFichaInimigo(c));
+  if (ehFichaInimigo(c)) registrar(c.nome+' sofreu um ataque.');
   agendarSalvarFicha(c);
 }
 function alterarRecursoArena(c, tipo, delta){
   if (tipo==='hp' && delta<0){ aplicarDano(c, -delta); return; }
   c.recursos[tipo] = clamp(num(c.recursos[tipo]) + delta, 0, c.maximos[tipo]);
-  registrar(c.nome+': '+tipo.toUpperCase()+' agora '+fmt(c.recursos[tipo])+'/'+fmt(c.maximos[tipo])+'.');
+  registrar(c.nome+': '+tipo.toUpperCase()+' agora '+fmt(c.recursos[tipo])+'/'+fmt(c.maximos[tipo])+'.', ehFichaInimigo(c));
   agendarSalvarFicha(c);
 }
 function alterarSobrevidaArena(c, delta){
   c.recursos.sobrevida = Math.max(0, num(c.recursos.sobrevida)+delta);
-  registrar(c.nome+': Sobrevida agora '+fmt(c.recursos.sobrevida)+'.');
+  registrar(c.nome+': Sobrevida agora '+fmt(c.recursos.sobrevida)+'.', ehFichaInimigo(c));
   agendarSalvarFicha(c);
 }
 function descansoRapido(c){
@@ -746,7 +888,7 @@ function descansoRapido(c){
   c.recursos.hp = c.maximos.hp; c.recursos.st = c.maximos.st;
   c.recursos.mp = c.maximos.mp; c.recursos.psi = c.maximos.psi;
   registrar('Descanso rápido: '+c.nome+' recuperou HP/ST/MP/PSI NO MÁXIMO ('+
-    fmt(c.maximos.hp)+'/'+fmt(c.maximos.st)+'/'+fmt(c.maximos.mp)+'/'+fmt(c.maximos.psi)+').');
+    fmt(c.maximos.hp)+'/'+fmt(c.maximos.st)+'/'+fmt(c.maximos.mp)+'/'+fmt(c.maximos.psi)+').', ehFichaInimigo(c));
   agendarSalvarFicha(c);
   return true;
 }
@@ -893,7 +1035,7 @@ function moverCombatente(c,q,r){
   if (t && t.tipo==='bloqueado' && !movimentoLivre && estado.fase!=='preparacao') return false;
   if (estado.fase==='preparacao' || movimentoLivre){
     if (t && t.tipo==='bloqueado') return false;
-    c.q=q; c.r=r; registrar(c.nome+' posicionado em '+(q+1)+','+(r+1)+' (sem gastar movimento).');
+    c.q=q; c.r=r; registrar(c.nome+' posicionado em '+(q+1)+','+(r+1)+' (sem gastar movimento).', ehFichaInimigo(c));
     sincronizar(); render(); return true;
   }
   if (estado.turnoAtualId !== c.id) return false;
@@ -904,7 +1046,8 @@ function moverCombatente(c,q,r){
   const caminho=[]; let chave=chaveHex(q,r);
   while (chave && chave!==chaveHex(c.q,c.r)){ caminho.unshift(chave); chave=anterior[chave]; }
   c.movimentoRestante -= custo; c.q=q; c.r=r;
-  registrar(c.nome+' andou '+fmt(custo)+' espaço(s); restam '+fmt(c.movimentoRestante)+'.');
+  registrar(c.nome+' andou '+fmt(custo)+' espaço(s); restam '+fmt(c.movimentoRestante)+'.', ehFichaInimigo(c));
+  if (ehFichaInimigo(c)) registrar(c.nome+' se moveu.');
   caminho.forEach(ch=>{
     const [cq,cr]=ch.split(',').map(Number), tt=terrenoEm(cq,cr);
     if (tt && tt.tipo==='perigo') aplicarDano(c, 5, 'hexágono de perigo em '+(cq+1)+','+(cr+1));
@@ -923,7 +1066,7 @@ function ordenar(){
 function definirIniciativa(id, valor){
   const c = estado.combatentes[id]; if (!c) return;
   c.iniciativa = num(valor); ordenar();
-  registrar('Iniciativa de '+c.nome+' definida para '+fmt(c.iniciativa)+'.');
+  registrar('Iniciativa de '+c.nome+' definida para '+fmt(c.iniciativa)+'.', ehFichaInimigo(c));
   sincronizar(); render();
 }
 function iniciarCombate(){
@@ -941,11 +1084,14 @@ function comecarTurno(c, primeiro){
       (/dano continuo/.test(semAcentos(cond.nome)) ? 2 : 0);
     if (dano && !primeiro) aplicarDano(c, dano, cond.nome+' (contínuo, ignora armadura)');
     cond.rodadas -= (primeiro ? 0 : 1);
-    if (cond.rodadas <= 0){ registrar(cond.nome+' em '+c.nome+' expirou.'); return false; }
+    if (cond.rodadas <= 0){ registrar(cond.nome+' em '+c.nome+' expirou.', ehFichaInimigo(c)); return false; }
     return true;
   });
   c.movimentoRestante = movimentoDoTurno(c);
-  registrar('Vez de '+c.nome+(estado.presencial?'':' (movimento: '+fmt(c.movimentoRestante)+' hexágonos)')+'.');
+  if (ehFichaInimigo(c)){
+    registrar('Vez de '+c.nome+' (movimento: '+fmt(c.movimentoRestante)+' hexágonos).', true);
+    registrar('Vez de '+c.nome+'.');
+  } else registrar('Vez de '+c.nome+(estado.presencial?'':' (movimento: '+fmt(c.movimentoRestante)+' hexágonos)')+'.');
 }
 function todosAgiram(){
   return estado.ordem.length>0 && estado.ordem.every(id=>estado.agiram.includes(id) || id===estado.turnoAtualId) &&
@@ -983,11 +1129,11 @@ function aplicarCondicao(c, nome, rodadas, extras){
   if (existente) Object.assign(existente, dados, { rodadas:Math.max(existente.rodadas, dados.rodadas) });
   else c.condicoes.push(dados);
   if (estado.turnoAtualId===c.id) c.movimentoRestante = Math.min(c.movimentoRestante, movimentoDoTurno(c));
-  registrar(c.nome+' está sob efeito de '+nome+' por '+dados.rodadas+' rodada(s).');
+  registrar(c.nome+' está sob efeito de '+nome+' por '+dados.rodadas+' rodada(s).', ehFichaInimigo(c));
 }
 function removerCondicao(c, nome){
   c.condicoes = c.condicoes.filter(x=>x.nome!==nome);
-  registrar(nome+' removido de '+c.nome+'.'); sincronizar(); render();
+  registrar(nome+' removido de '+c.nome+'.', ehFichaInimigo(c)); sincronizar(); render();
 }
 
 /* ---------- Skills pelos modificadores da ficha ---------- */
@@ -1112,7 +1258,7 @@ function mirarSkill(c, indice){
   const s = c.skills[indice]; if (!s) return false;
   mira = { combatenteId:c.id, skillIdx:indice, alvoId:null, centroQ:null, centroR:null };
   selecionadoId = c.id;
-  registrar(c.nome+' mirando '+s.nome+': '+interpretarSkill(s).resumo+'. Toque num alvo/hexágono e depois em Usar.');
+  registrar(c.nome+' mirando '+s.nome+': '+interpretarSkill(s).resumo+'. Toque num alvo/hexágono e depois em Usar.', ehFichaInimigo(c));
   render(); return true;
 }
 function cancelarMira(){ mira=null; render(); }
@@ -1131,11 +1277,11 @@ function usarSkill(c, indice, opcoes){
   if ((info.categoria==='buff'||info.categoria==='escudo') && !alvo) alvo = c;
   const validacao = validarAlvoSkill(c, s, alvo, centro);
   if (!validacao.ok){
-    registrar(c.nome+' não conseguiu usar '+s.nome+': '+validacao.motivo+'. (custo não gasto)');
+    registrar(c.nome+' não conseguiu usar '+s.nome+': '+validacao.motivo+'. (custo não gasto)', ehFichaInimigo(c));
     sincronizar(); render(); return false;
   }
   if (num(c.recursos[recurso]) < s.custo){
-    registrar(c.nome+' tentou usar '+s.nome+', mas não tem '+recurso.toUpperCase()+' suficiente ('+fmt(c.recursos[recurso])+'/'+fmt(s.custo)+').');
+    registrar(c.nome+' tentou usar '+s.nome+', mas não tem '+recurso.toUpperCase()+' suficiente ('+fmt(c.recursos[recurso])+'/'+fmt(s.custo)+').', ehFichaInimigo(c));
     sincronizar(); render(); return false;
   }
   // Área: resolve alvos antes de gastar, para não cobrar skill sem ninguém na forma
@@ -1147,7 +1293,7 @@ function usarSkill(c, indice, opcoes){
     alvosArea = Object.values(estado.combatentes)
       .filter(x=>x.id!==c.id && naForma.has(chaveHex(x.q,x.r)) && visivelParaMim(x));
     if (!alvosArea.length){
-      registrar(c.nome+' mirou '+s.nome+', mas não há ninguém na área. (custo não gasto)');
+      registrar(c.nome+' mirou '+s.nome+', mas não há ninguém na área. (custo não gasto)', ehFichaInimigo(c));
       sincronizar(); render(); return false;
     }
   }
@@ -1155,10 +1301,12 @@ function usarSkill(c, indice, opcoes){
   const tipoDano = opcoes.tipoDano || s.tipoDanoManual || info.tipoDanoSugerido;
   const bonusDanoBuff = (c.condicoes||[]).reduce((soma,x)=>soma+num(x.bonusDano),0);
   registrar(c.nome+' usou '+s.nome+' ('+s.raridade+') gastando '+fmt(s.custo)+' de '+recurso.toUpperCase()+
-    ' — '+info.resumo+(validacao.motivo?' ['+validacao.motivo+']':'')+'.');
+    ' — '+info.resumo+(validacao.motivo?' ['+validacao.motivo+']':'')+'.', ehFichaInimigo(c));
+  if (ehFichaInimigo(c)) registrar(c.nome+' agiu.');
   const aplicarAtaqueEm = (alvoFinal)=>{
     if (info.dano>0 || bonusDanoBuff>0)
-      aplicarDanoTipado(alvoFinal, info.dano+bonusDanoBuff, tipoDano, s.nome+(bonusDanoBuff?' +'+bonusDanoBuff+' de buff':''));
+      aplicarDanoTipado(alvoFinal, info.dano+bonusDanoBuff, tipoDano, s.nome+(bonusDanoBuff?' +'+bonusDanoBuff+' de buff':''),
+        { fonteSecreta: ehFichaInimigo(c) });
     info.statusNegativos.forEach(nome=>aplicarCondicao(alvoFinal, nome, info.duracaoEfetiva,
       { danoPorTurno: /dano continuo/.test(semAcentos(nome)) ? info.danoContinuo : 0 }));
     agendarSalvarFicha(alvoFinal);
@@ -1167,7 +1315,7 @@ function usarSkill(c, indice, opcoes){
     if (alvosArea){
       alvosArea.forEach(x=>{
         const visao = linhaDeVisao(c.q,c.r,x.q,x.r);
-        if (!visao.livre){ registrar(x.nome+' escapou de '+s.nome+': '+visao.motivo+'.'); return; }
+        if (!visao.livre){ registrar(x.nome+' escapou de '+s.nome+': '+visao.motivo+'.', ehFichaInimigo(c)); return; }
         aplicarAtaqueEm(x);
       });
     } else if (alvo) aplicarAtaqueEm(alvo);
@@ -1195,7 +1343,7 @@ function usarSkill(c, indice, opcoes){
     agendarSalvarFicha(destino);
   } else {
     registrar(c.nome+': '+s.nome+' sem modificadores de dano/alcance reconhecíveis — efeito resolvido na mesa'+
-      (s.descricao?': '+s.descricao:'')+'.');
+      (s.descricao?': '+s.descricao:'')+'.', ehFichaInimigo(c));
   }
   mira = null;
   agendarSalvarFicha(c); sincronizar(); render(); return true;
@@ -1217,7 +1365,7 @@ function adicionarSkillMonstro(combatenteId, dados){
     tipoDanoManual:dados.tipoDano||'', modificadores:mods });
   if (dados.custo!=null && dados.custo!=='') skill.custo = Math.max(0,num(dados.custo));
   c.skills.push(skill);
-  registrar(c.nome+' ganhou a skill '+skill.nome+' ('+interpretarSkill(skill).resumo+').');
+  registrar(c.nome+' ganhou a skill '+skill.nome+' ('+interpretarSkill(skill).resumo+').', ehFichaInimigo(c));
   sincronizar(); render(); return true;
 }
 
@@ -1413,7 +1561,7 @@ function clicarHex(q,r){
     const c = estado.combatentes[selId];
     if (c && !ocupanteEm(q,r,c.id) && !(terrenoEm(q,r)&&['recortado','bloqueado'].includes(terrenoEm(q,r).tipo))){
       c.q=q; c.r=r;
-      registrar(c.nome+' posicionado pelo mestre em '+(q+1)+','+(r+1)+' (sem gastar movimento).');
+      registrar(c.nome+' posicionado pelo mestre em '+(q+1)+','+(r+1)+' (sem gastar movimento).', ehFichaInimigo(c));
       sincronizar(); render();
     }
     return;
@@ -1455,6 +1603,7 @@ function passarHex(q,r,ev){ // prévia de linha/área e desenho arrastando
 
 /* ---------- Baixar / importar (.json) ---------- */
 function exportarArena(nome){
+  if (papel==='jogador') return null; // jogador não exporta (não vaza inimigos do mestre)
   return { tipo:'arena-grimorio', versao:1, nome:String(nome||'arena-grimorio').slice(0,80),
     exportadoEm:new Date().toISOString(), estado:JSON.parse(JSON.stringify(estado)) };
 }
@@ -1552,7 +1701,7 @@ function renderOrdem(){
     return '<div class="ordem-item '+c.tipo+' '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'">'+
       retratoHtml(c,'retrato')+
       '<div class="nome">'+(idx+1)+'º '+escaparHtml(c.nome)+(c.oculto?' (oculto)':'')+'</div>'+
-      '<div class="ini">iniciativa '+fmt(c.iniciativa)+(atual&&!estado.presencial?' · anda '+fmt(c.movimentoRestante):'')+'</div>'+
+       '<div class="ini">iniciativa '+fmt(c.iniciativa)+(atual&&!estado.presencial&&!(papel==='jogador'&&ehFichaInimigo(c))?' · anda '+fmt(c.movimentoRestante):'')+'</div>'+
       (recursos?'<div class="recursos-rapidos">'+recursos+'</div>':'')+'</div>';
   }).join('');
 }
@@ -1589,7 +1738,7 @@ function renderPresencial(){
       '<span><strong>'+escaparHtml(nomeVisivel(c))+'</strong> · iniciativa '+
       ((papel==='jogador'&&c.oculto)?'?':fmt(c.iniciativa))+
       (recursos?'<br><small>'+recursos+'</small>':'')+
-      (c.condicoes.length&&!(papel==='jogador'&&c.oculto)?'<br><small>'+c.condicoes.map(x=>escaparHtml(x.nome)+' ('+x.rodadas+')').join(', ')+'</small>':'')+
+      (c.condicoes.length&&!(papel==='jogador'&&(c.oculto||ehFichaInimigo(c)))?'<br><small>'+c.condicoes.map(x=>escaparHtml(x.nome)+' ('+x.rodadas+')').join(', ')+'</small>':'')+
       '</span><span class="estado-acao">'+estadoAcao+'</span></div>';
   }).join('') || '<p>Ninguém em combate ainda.</p>';
   if (papel==='mestre' && estado.fase==='combate')
@@ -1668,7 +1817,7 @@ function renderMapa(){
     const validacao = validarAlvoSkill(c, s, alvo, centro);
     let previa = '';
     if (alvo && info.dano>0) previa = '<div class="previa">Prévia em '+escaparHtml(alvo.nome)+': '+
-      escaparHtml(calcularDano(alvo, info.dano, s.tipoDanoManual||info.tipoDanoSugerido).texto)+'</div>';
+      escaparHtml(previaDanoParaMim(alvo, info.dano, s.tipoDanoManual||info.tipoDanoSugerido))+'</div>';
     miraInfo.innerHTML = '<div class="previa"> Mirando <strong>'+escaparHtml(s.nome)+'</strong> ('+escaparHtml(info.resumo)+'). '+
       (alvo ? 'Alvo: <strong>'+escaparHtml(alvo.nome)+'</strong>. ' : centro ? 'Centro: '+(centro.q+1)+','+(centro.r+1)+'. ' : 'Toque num alvo ou hexágono. ')+
       (validacao.ok ? 'Pode usar.' : escaparHtml(validacao.motivo))+
@@ -1842,7 +1991,7 @@ function cardHtml(c){
   const atual = c.id===estado.turnoAtualId && estado.fase==='combate';
   let h = '<article class="card '+c.tipo+(atual?' atual':'')+'" data-card="'+c.id+'">'+
     '<div class="cabecalho">'+retratoHtml(c,'')+'<div><h4>'+escaparHtml(c.nome)+(c.oculto?' (oculto)':'')+'</h4>'+
-    '<div style="font-size:.85rem">'+(c.tipo==='jogador'?'Jogador':'Monstro')+
+    '<div style="font-size:.85rem">'+(c.tipo==='jogador'?'Jogador':(ehFichaInimigo(c)&&papel==='mestre'?'Inimigo de ficha pronta (detalhes só para o mestre)':'Monstro'))+
     (c.atributos?' · For '+c.atributos.Forca+' Des '+c.atributos.Destreza+' Agi '+c.atributos.Agilidade+' Res '+c.atributos.Resistencia+' Esp '+c.atributos['Espírito']+' Car '+c.atributos.Carisma+' Int '+c.atributos.Inteligencia:'')+
     '</div></div></div>'+
     barraHtml('HP','barra-hp',c.recursos.hp,c.maximos.hp,c.recursos.sobrevida)+
@@ -1884,6 +2033,10 @@ function cardHtml(c){
         : '')+
       '<button class="btn perigo pequeno" data-acao="remover">Remover</button></div>';
   }
+  if (papel==='mestre' && ehFichaInimigo(c) && c.equipamentos && c.equipamentos.length)
+    h += '<div class="defesas"><strong>Equipamentos da ficha</strong><br>'+
+      c.equipamentos.map(eq=>escaparHtml(eq.nome)+(eq.raridade?' ('+escaparHtml(eq.raridade)+')':'')+
+        (eq.desc?' — '+escaparHtml(eq.desc):'')+(eq.extra!==''&&eq.extra!=null?' · extra '+escaparHtml(eq.extra):'')).join('<br>')+'</div>';
   h += skillsHtml(c, meu);
   return h+'</article>';
 }
@@ -1911,16 +2064,16 @@ function ligarCards(){
       else if (a.startsWith('recuperar-')) alterarRecursoArena(c,a.slice(10),valor());
       else if (a==='condicao'){ aplicarCondicao(c, card.querySelector('[data-condicao]').value,
         Math.max(1,parseInt(card.querySelector('[data-condicao-rodadas]').value)||1)); }
-      else if (a==='ocultar'){ c.oculto=!c.oculto; registrar(c.nome+(c.oculto?' ficou oculto.':' foi revelado!')); }
+      else if (a==='ocultar'){ c.oculto=!c.oculto; registrar(c.nome+(c.oculto?' ficou oculto.':' foi revelado!'), ehFichaInimigo(c)); }
       else if (a==='duplicar'){
         const copia=JSON.parse(JSON.stringify(c)); copia.id=novoId('mon');
         copia.nome=c.nome+' (cópia)'; copia.q=clamp(c.q+1,0,cols()-1); copia.condicoes=[];
-        estado.combatentes[copia.id]=normalizarCombatente(copia); ordenar(); registrar(copia.nome+' entrou no combate.');
+        estado.combatentes[copia.id]=normalizarCombatente(copia); ordenar(); registrar(copia.nome+' entrou no combate.', ehFichaInimigo(copia));
       }
       else if (a==='remover'){
         delete estado.combatentes[c.id];
         if (estado.turnoAtualId===c.id) estado.turnoAtualId=null;
-        ordenar(); registrar(c.nome+' saiu do combate.');
+        ordenar(); registrar(c.nome+' saiu do combate.', ehFichaInimigo(c));
       }
       sincronizar(); render();
     });
@@ -1941,18 +2094,18 @@ function ligarCards(){
     const mov=card.querySelector('[data-movimento]');
     if (mov) mov.onchange=()=>{ c.movimentoMax=Math.max(0,num(mov.value));
       c.movimentoRestante=Math.min(c.movimentoRestante, movimentoDoTurno(c));
-      registrar(c.nome+' anda '+fmt(c.movimentoMax)+' hexágono(s) por turno.'); sincronizar(); render(); };
+      registrar(c.nome+' anda '+fmt(c.movimentoMax)+' hexágono(s) por turno.', ehFichaInimigo(c)); sincronizar(); render(); };
     const armValor=card.querySelector('[data-armadura-valor]');
     if (armValor) armValor.onchange=()=>{ c.armadura.valor=Math.max(0,num(armValor.value));
       if (c.armadura.valor>0) c.armadura.equipada=true;
-      registrar('Armadura de '+c.nome+' ajustada para '+fmt(c.armadura.valor)+' (só na Arena).'); sincronizar(); render(); };
+      registrar('Armadura de '+c.nome+' ajustada para '+fmt(c.armadura.valor)+' (só na Arena).', ehFichaInimigo(c)); sincronizar(); render(); };
     const armEq=card.querySelector('[data-armadura-equipada]');
     if (armEq) armEq.onchange=()=>{ c.armadura.equipada=armEq.checked;
-      registrar(c.nome+(armEq.checked?' equipou':' desequipou')+' a armadura'+(armEq.checked?'.':' (não conta na defesa).'));
+      registrar(c.nome+(armEq.checked?' equipou':' desequipou')+' a armadura'+(armEq.checked?'.':' (não conta na defesa).'), ehFichaInimigo(c));
       sincronizar(); render(); };
     card.querySelectorAll('[data-armadura-resist]').forEach(chk=>chk.onchange=()=>{
       c.armadura.resistencias[chk.dataset.armaduraResist]=chk.checked;
-      registrar('Armadura de '+c.nome+': resistência a '+chk.dataset.armaduraResist+' '+(chk.checked?'ligada':'desligada')+'.');
+      registrar('Armadura de '+c.nome+': resistência a '+chk.dataset.armaduraResist+' '+(chk.checked?'ligada':'desligada')+'.', ehFichaInimigo(c));
       sincronizar(); render();
     });
     card.querySelectorAll('[data-defesa-extra]').forEach(inp=>inp.onchange=()=>{
@@ -2006,7 +2159,7 @@ function renderPainelDanoArea(){
       if (areaConfig.alcance>0 && dist>areaConfig.alcance) avisoAlvo=' fora do alcance (distância '+dist+')';
       else { const v=linhaDeVisao(origem.q,origem.r,c.q,c.r); if(!v.livre) avisoAlvo=' '+v.motivo; }
     }
-    return '<div>'+escaparHtml(c.nome)+': '+escaparHtml(calcularDano(c, areaConfig.valor, areaConfig.tipo).texto)+escaparHtml(avisoAlvo)+'</div>';
+    return '<div>'+escaparHtml(c.nome)+': '+escaparHtml(previaDanoParaMim(c, areaConfig.valor, areaConfig.tipo))+escaparHtml(avisoAlvo)+'</div>';
   }).join('');
   el.innerHTML =
    '<div class="painel" style="max-width:none"><h2>Dano em área — escolha os alvos</h2>'+
@@ -2070,6 +2223,26 @@ function renderFerramentasMestre(){
    '<label class="campo-inline">Armadura <input type="number" id="monstro-armadura" value="0"></label>'+
    ['cortante','perfurante','contusao'].map(t=>'<label class="campo-inline"><input type="checkbox" id="monstro-resist-'+t+'"> Resiste '+t+'</label>').join('')+
    '<button class="btn perigo pequeno" id="btn-add-monstro">Adicionar monstro</button></div>'+
+   '<h3 style="color:var(--cor-titulo);margin-top:10px">Adicionar ficha pronta como inimigo</h3>'+
+   '<p style="font-size:.9rem">Puxa uma ficha salva na sua conta como inimigo elaborado (atributos, recursos, defesas, equipamentos e skills). '+
+   'É uma cópia na Arena: o combate não altera a ficha original. Os detalhes ficam visíveis só para você, mestre — '+
+   'jogadores só veem o token e o nome'+(estado.revelarHpMonstros?' (e o HP, porque você ligou "Revelar HP dos monstros")':'')+'.</p>'+
+   (!usuarioAtual
+     ? '<p>Para puxar fichas prontas, entre com a conta da ficha. Sem login, os monstros manuais acima continuam funcionando.</p>'+
+       '<div class="controles"><button class="btn pequeno" id="btn-login-ficha-inimigo">Entrar com a conta</button></div>'
+     : fichasCarregando
+     ? '<p>Carregando suas fichas salvas…</p>'
+     : fichasErro
+     ? '<p class="erro">Não foi possível carregar suas fichas: '+escaparHtml(fichasErro)+'</p>'+
+       '<div class="controles"><button class="btn secundario pequeno" id="btn-atualizar-fichas-inimigo">Tentar de novo</button></div>'
+     : !fichasNuvem.length
+     ? '<p>Nenhuma ficha encontrada na sua conta. Salve uma ficha na nuvem pelo site da ficha primeiro.</p>'+
+       '<div class="controles"><button class="btn secundario pequeno" id="btn-atualizar-fichas-inimigo">Atualizar fichas</button></div>'
+     : '<div class="controles"><select id="ficha-inimigo-select" aria-label="Ficha pronta para virar inimigo">'+
+       fichasNuvem.map((f,i)=>'<option value="'+i+'"'+(i===fichaInimigoSelecionada?' selected':'')+'>'+escaparHtml(f.nome)+'</option>').join('')+'</select>'+
+       '<button class="btn perigo pequeno" id="btn-add-ficha-inimigo">Adicionar ficha como inimigo</button>'+
+       '<button class="btn secundario pequeno" id="btn-atualizar-fichas-inimigo">Atualizar fichas</button></div>'+
+       '<p style="font-size:.85rem">Pode adicionar a mesma ficha mais de uma vez: cada inimigo é uma cópia separada.</p>')+
    (modo==='local' && fichasNuvem.length
      ? '<h3 style="color:var(--cor-titulo);margin-top:10px">Adicionar jogador (suas fichas)</h3><div class="controles">'+
        '<select id="ficha-local-select">'+fichasNuvem.map((f,i)=>'<option value="'+i+'">'+escaparHtml(f.nome)+'</option>').join('')+'</select>'+
@@ -2099,6 +2272,28 @@ function renderFerramentasMestre(){
         perfurante:$('monstro-resist-perfurante').checked, contusao:$('monstro-resist-contusao').checked } });
     estado.combatentes[c.id]=c; ordenar(); registrar(c.nome+' entrou no combate.');
     sincronizar(); render();
+  };
+  const selInimigo=$('ficha-inimigo-select');
+  if (selInimigo) selInimigo.onchange=()=>{ fichaInimigoSelecionada=parseInt(selInimigo.value)||0; };
+  const btnInimigo=$('btn-add-ficha-inimigo');
+  if (btnInimigo) btnInimigo.onclick=()=>{
+    const ficha=fichasNuvem[parseInt(selInimigo.value)];
+    if (!ficha) return;
+    fichaInimigoSelecionada=parseInt(selInimigo.value)||0;
+    abaMestre='monstros';
+    adicionarFichaComoInimigo(ficha);
+  };
+  const btnAtualizar=$('btn-atualizar-fichas-inimigo');
+  if (btnAtualizar) btnAtualizar.onclick=async ()=>{
+    try { await carregarFichasNuvem(); } catch(e){ /* erro já guardado p/ a tela */ }
+    render();
+  };
+  const btnLoginInimigo=$('btn-login-ficha-inimigo');
+  if (btnLoginInimigo) btnLoginInimigo.onclick=()=>{
+    $('tela-arena').style.display='none';
+    $('tela-lobby').classList.add('oculto');
+    $('tela-login').classList.remove('oculto');
+    $('btn-voltar-arena').classList.remove('oculto');
   };
   const btnLocal=$('btn-add-jogador-local');
   if (btnLocal) btnLocal.onclick=()=>{
@@ -2166,7 +2361,7 @@ function render(){
   $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ▸' : 'Próximo turno ▸';
   renderOrdem(); renderPresencial(); renderMapa(); renderCards();
   renderPainelDanoArea(); renderFerramentasMestre(); renderPainelArquivos();
-  $('log-lista').innerHTML = estado.log.map(l=>'<p>'+escaparHtml(l)+'</p>').join('') || '<p>Sem registros ainda.</p>';
+  $('log-lista').innerHTML = logParaExibir().map(l=>'<p>'+escaparHtml(l)+'</p>').join('') || '<p>Sem registros ainda.</p>';
 }
 
 /* ---------- Firebase: fichas, salas e salvamento de volta ---------- */
@@ -2175,22 +2370,30 @@ function parseDadosFicha(bruto){
   return dados || {};
 }
 async function carregarFichasNuvem(){
-  fichasNuvem = [];
-  if (!db || !usuarioAtual) return fichasNuvem;
-  let snap;
+  fichasNuvem = []; fichasErro = '';
+  if (!usuarioAtual){ fichasCarregando=false; return fichasNuvem; }
+  if (!db){ fichasCarregando=false; fichasErro='Firebase indisponível (sem internet?).'; throw new Error(fichasErro); }
+  fichasCarregando = true;
   try {
-    snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid)
-      .orderBy('data_atualizacao','desc').get();
-  } catch(e) {
-    snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid).get();
-  }
-  snap.forEach(doc=>{
+    let snap;
     try {
-      const dados = parseDadosFicha(doc.data().dados);
-      fichasNuvem.push({ docId:doc.id, nome:dados.nome||doc.data().nome_personagem||'Sem Nome', dados });
-    } catch(e){ console.warn('Ficha ilegível ignorada:', doc.id, e); }
-  });
-  return fichasNuvem;
+      snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid)
+        .orderBy('data_atualizacao','desc').get();
+    } catch(e) {
+      snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid).get();
+    }
+    snap.forEach(doc=>{
+      try {
+        const dados = parseDadosFicha(doc.data().dados);
+        fichasNuvem.push({ docId:doc.id, nome:dados.nome||doc.data().nome_personagem||'Sem Nome', dados });
+      } catch(e){ console.warn('Ficha ilegível ignorada:', doc.id, e); }
+    });
+    if (fichaInimigoSelecionada >= fichasNuvem.length) fichaInimigoSelecionada = 0;
+    return fichasNuvem;
+  } catch(e) {
+    fichasErro = (e && e.message) || String(e);
+    throw e;
+  } finally { fichasCarregando = false; }
 }
 function renderLobby(){
   $('tela-login').classList.add('oculto');
@@ -2228,7 +2431,7 @@ async function salvarRecursosNaFicha(c){
   return true;
 }
 function agendarSalvarFicha(c){
-  if (!c || c.tipo!=='jogador' || !c.fichaDocId) return;
+  if (!c || c.tipo!=='jogador' || ehFichaInimigo(c) || !c.fichaDocId) return;
   clearTimeout(timersSalvarFicha[c.id]);
   timersSalvarFicha[c.id] = setTimeout(()=>{
     salvarRecursosNaFicha(c).catch(e=>console.warn('Não foi possível refletir recursos na ficha:', e));
@@ -2329,8 +2532,8 @@ function mostrarUsuario(){
 async function aposLogin(){
   mostrarUsuario();
   try { await carregarFichasNuvem(); }
-  catch(e){ aviso('Não foi possível listar suas fichas: '+escaparHtml(e.message||e)); }
-  if (!papel) renderLobby();
+  catch(e){ if (!papel) aviso('Não foi possível listar suas fichas: '+escaparHtml(e.message||e)); }
+  if (!papel) renderLobby(); else render();
 }
 function ligarEventos(){
   $('btn-login').onclick = async ()=>{
@@ -2338,6 +2541,7 @@ function ligarEventos(){
     try { await auth.signInWithEmailAndPassword($('email-input').value.trim(), $('senha-input').value); }
     catch(e){ $('login-erro').textContent='Erro no login: '+(e.message||e); }
   };
+  $('btn-voltar-arena').onclick = ()=>{ if (papel) render(); };
   $('btn-modo-local-sem-login').onclick = ()=>{ aviso('Modo local sem login: você controla os monstros neste aparelho. Para usar personagens da ficha, entre com sua conta.'); entrarModoLocal(); };
   $('btn-sair').onclick = async ()=>{ if (auth) await auth.signOut(); location.reload(); };
   $('btn-criar-sala').onclick = ()=>criarSalaOnline().catch(e=>{ $('lobby-erro').textContent=e.message||e; });
@@ -2371,11 +2575,15 @@ window.Arena = {
   get modo(){ return modo; }, set modo(v){ modo=v; },
   get meuCombatenteId(){ return meuCombatenteId; }, set meuCombatenteId(v){ meuCombatenteId=v; },
   get fichasNuvem(){ return fichasNuvem; },
+  get fichasCarregando(){ return fichasCarregando; },
+  get fichasErro(){ return fichasErro; },
+  get usuarioAtual(){ return usuarioAtual; },
   get mira(){ return mira; },
   get editor(){ return editor; },
   get areaConfig(){ return areaConfig; },
   get importPendente(){ return importPendente; },
   maximosDaFicha, recursosDaFicha, custoSkill, combatenteDaFicha, criarMonstro,
+  inimigoDaFicha, adicionarFichaComoInimigo, ehFichaInimigo, logParaExibir, previaDanoParaMim,
   equipamentosDaFicha, armaduraDaFicha, defesas, calcularDano, aplicarDanoTipado,
   descansoRapido, descansoGrupo,
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente,
@@ -2393,6 +2601,9 @@ window.Arena = {
   carregarFichasNuvem, salvarRecursosNaFicha, criarSalaOnline,
   entrarSalaOnline, entrarModoLocal,
   setSelecionado(id){ selecionadoId=id; },
+  setFichasNuvem(v){ fichasNuvem=v||[]; },
+  setUsuarioAtual(v){ usuarioAtual=v; },
+  setFichasEstado(carregando,erro){ fichasCarregando=!!carregando; fichasErro=erro||''; },
   setPincel(p){ pincel=p; },
   setMapaOculto(v){ mapaOculto=v; },
   setAbaMestre(a){ abaMestre=a; },
