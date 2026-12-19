@@ -6,10 +6,11 @@
     <title>Grimório RPG - Ficha</title>
     
     <link rel="stylesheet" href="stilus.css">
+    <link rel="stylesheet" href="livro.css">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
@@ -22,13 +23,28 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 </head>
-<body>
+<body class="livro-body">
 
     <div class="main-header">
         <h1>Grimório do Jogador</h1>
+        <div class="mobile-chapter-bar">
+            <button type="button" id="btn-lista-capitulos" class="btn-lista-capitulos"
+                    aria-label="Abrir lista de capítulos" aria-expanded="false" aria-controls="indice-capitulos">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="4.5" cy="6" r="1.7"></circle><rect x="9" y="4.7" width="11" height="2.6" rx="1.3"></rect>
+                    <circle cx="4.5" cy="12" r="1.7"></circle><rect x="9" y="10.7" width="11" height="2.6" rx="1.3"></rect>
+                    <circle cx="4.5" cy="18" r="1.7"></circle><rect x="9" y="16.7" width="11" height="2.6" rx="1.3"></rect>
+                </svg>
+                <span>Capítulos</span>
+            </button>
+            <div class="mobile-chapter-current" aria-live="polite">
+                <span id="mobile-chapter-label">Cap. I — Atributos</span>
+                <span id="mobile-chapter-folio" class="mobile-chapter-folio">p. 3</span>
+            </div>
+        </div>
         <div class="dropdown-menu-container">
-            <button onclick="salvarAutomaticamente(); window.open('arena.html', '_blank');" class="header-arena-btn" style="border: 1px solid var(--cor-destaque); color: var(--cor-destaque); background: transparent; font-weight: bold; padding: 5px 15px; margin-right: 10px;">
-    ⚔️ ABRIR ARENA
+            <button onclick="salvarAutomaticamente(); window.open('arena.html', '_blank');" class="header-arena-btn" aria-label="Abrir arena" style="border: 1px solid var(--cor-destaque); color: var(--cor-destaque); background: transparent; font-weight: bold; padding: 5px 15px; margin-right: 10px;">
+    <span class="arena-btn-longo">⚔️ ABRIR ARENA</span><span class="arena-btn-curto" aria-hidden="true">Arena</span>
              </button>
             <button onclick="toggleMenu()" class="menu-btn">
                 <span>📜</span> Menu
@@ -45,11 +61,49 @@
         </div>
     </div>
 
-    <div class="container">
+    <div id="indice-capitulos-backdrop" class="indice-backdrop" hidden></div>
+    <aside id="indice-capitulos" class="indice-capitulos" role="dialog" aria-modal="true"
+           aria-labelledby="indice-capitulos-titulo" hidden>
+        <div class="indice-cabecalho">
+            <div>
+                <span class="indice-kicker">Índice</span>
+                <h2 id="indice-capitulos-titulo">Capítulos do Grimório</h2>
+            </div>
+            <button type="button" id="btn-fechar-indice" class="btn-fechar-indice" aria-label="Fechar lista de capítulos">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path>
+                </svg>
+            </button>
+        </div>
+        <nav class="indice-lista" aria-label="Capítulos do grimório">
+            <button type="button" class="indice-item active" data-capitulo="atributos">
+                <span class="indice-num">I</span><span class="indice-nome">Perícias &amp; Atributos</span><span class="indice-folio">p. 3</span>
+            </button>
+            <button type="button" class="indice-item" data-capitulo="batalha">
+                <span class="indice-num">II</span><span class="indice-nome">Combate</span><span class="indice-folio">p. 5</span>
+            </button>
+            <button type="button" class="indice-item" data-capitulo="habilidades">
+                <span class="indice-num">III</span><span class="indice-nome">Habilidades</span><span class="indice-folio">p. 7</span>
+            </button>
+            <button type="button" class="indice-item" data-capitulo="inventario">
+                <span class="indice-num">IV</span><span class="indice-nome">Inventário</span><span class="indice-folio">p. 9</span>
+            </button>
+            <button type="button" class="indice-item" data-capitulo="radar">
+                <span class="indice-num">V</span><span class="indice-nome">Info &amp; Espelho</span><span class="indice-folio">p. 11</span>
+            </button>
+        </nav>
+        <p class="indice-rodape">Toque num capítulo para virar a página.</p>
+    </aside>
+
+    <div class="book-stage">
+    <div class="book" id="book">
+        <section class="page page-left" aria-label="Página do personagem">
+            <div class="page-head"><span class="page-kicker">Grimório do Jogador</span><span class="page-folio">p. 2</span></div>
+            <div class="page-scroll">
         <div class="header-split-container">
             <div class="header-avatar-box">
                 <div class="avatar-wrapper" onclick="document.getElementById('char-image-upload').click()">
-                    <img id="char-image-display" src="https://via.placeholder.com/150/000000/FFFFFF?text=Avatar" alt="Personagem">
+                    <img id="char-image-display" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='150' height='150' fill='%2326221d'/%3E%3Ctext x='75' y='95' font-size='64' text-anchor='middle' fill='%23ffb347' font-family='Georgia'%3E?%3C/text%3E%3C/svg%3E" alt="Personagem">
                     <div class="avatar-overlay">📷</div>
                 </div>
                 <input type="file" id="char-image-upload" accept="image/*" onchange="carregarImagemPersonagem(event)">
@@ -59,33 +113,16 @@
                 <div class="nome-input-group">
                     <input type="text" id="nome-personagem-input" placeholder="Nome do Personagem">
                 </div>
-                <div class="header-info-row">
-                    <div class="info-group">
-                        <label>Talento</label>
-                        <textarea id="cabecalho-talento" class="auto-resize" rows="1"></textarea>
-                    </div>
-                    <div class="info-group">
-                        <label>Ascensão</label>
-                        <textarea id="cabecalho-ascensao" class="auto-resize" rows="1"></textarea>
-                    </div>
-                    <div class="info-group">
-                        <label>Raça/Origem</label>
-                        <textarea id="cabecalho-racial" class="auto-resize" rows="1"></textarea>
-                    </div>
-                </div>
-                <div class="info-group" style="width: 100%;">
-                    <label>Informações / Lore</label>
-                    <textarea id="cabecalho-info" class="auto-resize" rows="1"></textarea>
-                </div>
             </div>
         </div>
 
         <hr>
 
+        <h2 class="recursos-titulo">Recursos</h2>
         <div class="recurso-box-container">
-            <div class="recurso-row">
+            <div class="recurso-row recurso-hp">
                 <div class="rec-header">
-                    <span>Vida (HP)</span>
+                    <span class="rec-nome">Vida <small>HP</small></span>
                     <span class="rec-values"><span id="hp-atual">0</span> / <span id="hp-max">0</span><span id="sobrevida-display" class="sobrevida-display"></span></span>
                 </div>
                 <div class="rec-bar-container"><div id="hp-bar-fill" class="rec-bar-fill hp-fill" style="width: 100%;"></div><div id="sobrevida-bar-fill" class="rec-bar-fill sobrevida-fill" style="width: 0%;"></div></div>
@@ -93,13 +130,13 @@
                     <button class="rec-btn-mini rec-btn-danger" onclick="alterarRecurso('hp', -1)" title="Dano (consome a Sobrevida primeiro)">-</button>
                     <input type="number" id="mod-hp" class="rec-input" placeholder="Qtd">
                     <button class="rec-btn-mini rec-btn-success" onclick="alterarRecurso('hp', 1)" title="Cura (so HP, ate o maximo)">+</button>
-                    <button class="rec-btn-mini sobrevida-btn" onclick="alterarSobrevida(1)" title="Adicionar Sobrevida (escudo)">🛡️+</button>
-                    <button class="rec-btn-mini sobrevida-btn" onclick="alterarSobrevida(-1)" title="Remover Sobrevida (escudo)">🛡️−</button>
+                    <button class="rec-btn-mini sobrevida-btn" onclick="alterarSobrevida(1)" title="Adicionar Sobrevida (escudo)">Sobrevida +</button>
+                    <button class="rec-btn-mini sobrevida-btn" onclick="alterarSobrevida(-1)" title="Remover Sobrevida (escudo)">Sobrevida −</button>
                 </div>
             </div>
-            <div class="recurso-row">
+            <div class="recurso-row recurso-st">
                 <div class="rec-header">
-                    <span>Stamina (ST)</span>
+                    <span class="rec-nome">Stamina <small>ST</small></span>
                     <span class="rec-values"><span id="st-atual">0</span> / <span id="st-max">0</span></span>
                 </div>
                 <div class="rec-bar-container"><div id="st-bar-fill" class="rec-bar-fill st-fill" style="width: 100%;"></div></div>
@@ -109,9 +146,9 @@
                     <button class="rec-btn-mini rec-btn-success" onclick="alterarRecurso('st', 1)">+</button>
                 </div>
             </div>
-            <div class="recurso-row">
+            <div class="recurso-row recurso-mp">
                 <div class="rec-header">
-                    <span>Mana (MP)</span>
+                    <span class="rec-nome">Mana <small>MP</small></span>
                     <span class="rec-values"><span id="mp-atual">0</span> / <span id="mp-max">0</span></span>
                 </div>
                 <div class="rec-bar-container"><div id="mp-bar-fill" class="rec-bar-fill mp-fill" style="width: 100%;"></div></div>
@@ -121,9 +158,9 @@
                     <button class="rec-btn-mini rec-btn-success" onclick="alterarRecurso('mp', 1)">+</button>
                 </div>
             </div>
-            <div class="recurso-row">
+            <div class="recurso-row recurso-psi">
                 <div class="rec-header">
-                    <span>Psy (PSI)</span>
+                    <span class="rec-nome">Psy <small>PSI</small></span>
                     <span class="rec-values"><span id="psi-atual">0</span> / <span id="psi-max">0</span></span>
                 </div>
                 <div class="rec-bar-container"><div id="psi-bar-fill" class="rec-bar-fill psi-fill" style="width: 100%;"></div></div>
@@ -136,54 +173,95 @@
         </div>
 
         <hr>
+            <div class="pagina-secao pagina-pericias">
+                <h2>Perícias</h2>
+                <div id="pericias-container">
+                    <div class="pericia-header-editavel"><input type="text" id="titulo-principal" class="pericia-titulo-input" value="Perícias Principais"><span style="font-size: 0.8rem;">Pts: <span id="pericia-principal-gastos">0</span>/<span id="pericia-principal-pts">0</span></span><button onclick="adicionarPericia('principal')" class="mod-btn compact-btn" style="border-radius: 50%;">+</button></div>
+                    <div id="pericias-principal" style="margin-bottom: 15px;"></div>
+                    <div class="pericia-header-editavel"><input type="text" id="titulo-secundaria" class="pericia-titulo-input" value="Perícias Secundárias"><span style="font-size: 0.8rem;">Pts: <span id="pericia-secundaria-gastos">0</span>/<span id="pericia-secundaria-pts">0</span></span><button onclick="adicionarPericia('secundaria')" class="mod-btn compact-btn" style="border-radius: 50%;">+</button></div>
+                    <div id="pericias-secundaria" style="margin-bottom: 15px;"></div>
+                    <div class="pericia-header-editavel"><input type="text" id="titulo-terciaria" class="pericia-titulo-input" value="Perícias Terciárias"><span style="font-size: 0.8rem;">Pts: <span id="pericia-terciaria-gastos">0</span>/<span id="pericia-terciaria-pts">0</span></span><button onclick="adicionarPericia('terciaria')" class="mod-btn compact-btn" style="border-radius: 50%;">+</button></div>
+                    <div id="pericias-terciaria" style="margin-bottom: 15px;"></div>
+                </div>
+            </div>
+            </div>
+            <div class="page-foot"><span>Personagem</span><span class="page-folio">2</span></div>
+        </section>
 
-        <div class="tabs-principal">
-            <button class="tab-principal-btn active" onclick="mudarAbaPrincipal('atributos')">Atributos & Perícias</button>
-            <button class="tab-principal-btn" onclick="mudarAbaPrincipal('batalha')">Combate & Habilidades</button>
-            <button class="tab-principal-btn" onclick="mudarAbaPrincipal('inventario')">Inventário</button>
-            <button class="tab-principal-btn" onclick="mudarAbaPrincipal('radar')">Gráfico</button>
-        </div>
+        <nav class="tabs-principal book-marcadores" aria-label="Capítulos do grimório">
+            <button class="tab-principal-btn active" data-capitulo="atributos" onclick="mudarAbaPrincipal('atributos')"><span class="marcador-num">I</span><span class="marcador-label">Atributos</span></button>
+            <button class="tab-principal-btn" data-capitulo="batalha" onclick="mudarAbaPrincipal('batalha')"><span class="marcador-num">II</span><span class="marcador-label">Combate</span></button>
+            <button class="tab-principal-btn" data-capitulo="habilidades" onclick="mudarAbaPrincipal('habilidades')"><span class="marcador-num">III</span><span class="marcador-label">Habilidades</span></button>
+            <button class="tab-principal-btn" data-capitulo="inventario" onclick="mudarAbaPrincipal('inventario')"><span class="marcador-num">IV</span><span class="marcador-label">Inventário</span></button>
+            <button class="tab-principal-btn" data-capitulo="radar" onclick="mudarAbaPrincipal('radar')"><span class="marcador-num">V</span><span class="marcador-label">Personagem</span></button>
+        </nav>
 
+        <section class="page page-right" aria-label="Capítulo atual">
+            <div class="page-head chapter-head">
+                <span class="page-kicker" id="chapter-kicker">Capítulo I</span>
+                <span class="chapter-title" id="chapter-title">Perícias &amp; Atributos</span>
+                <span class="page-folio" id="chapter-folio">p. 3</span>
+            </div>
+            <div class="page-scroll" id="chapter-scroll">
         <div id="main-content-area">
             
             <div id="view-atributos">
                 <div class="split-columns">
                     <div class="split-col">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                            <h2>Atributos</h2>
-                            <div style="text-align: right; font-size: 0.8rem; color:#666;">
-                                Nível: <span id="nivel-display" style="font-weight:bold; color:var(--cor-destaque);">0</span> (Pts: <span id="total-pontos">0</span>)
+                        <div class="atributos-fixos">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <h2>Atributos</h2>
+                                <div style="text-align: right; font-size: 0.8rem; color:#666;">
+                                    Nível: <span id="nivel-display" style="font-weight:bold; color:var(--cor-destaque);">0</span> (Pts: <span id="total-pontos">0</span>)
+                                </div>
                             </div>
-                        </div>
-                        <div id="atributos-container">
-                             <div class="atributo-row" data-nome="Forca"><label>Força</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
-                             <div class="atributo-row" data-nome="Destreza"><label>Destreza</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
-                             <div class="atributo-row" data-nome="Agilidade"><label>Agilidade</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
-                             <div class="atributo-row" data-nome="Resistencia"><label>Resistência</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
-                             <div class="atributo-row" data-nome="Espírito"><label>Espírito</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
-                             <div class="atributo-row" data-nome="Carisma"><label>Carisma</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
-                             <div class="atributo-row" data-nome="Inteligencia"><label>Inteligência</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
-                        </div>
-                    </div>
-                    <div class="split-col">
-                        <h2>Perícias</h2>
-                        <div id="pericias-container">
-                            <div class="pericia-header-editavel"><input type="text" id="titulo-principal" class="pericia-titulo-input" value="Perícias Principais"><span style="font-size: 0.8rem;">Pts: <span id="pericia-principal-gastos">0</span>/<span id="pericia-principal-pts">0</span></span><button onclick="adicionarPericia('principal')" class="mod-btn compact-btn" style="border-radius: 50%;">+</button></div>
-                            <div id="pericias-principal" style="margin-bottom: 15px;"></div>
-                            <div class="pericia-header-editavel"><input type="text" id="titulo-secundaria" class="pericia-titulo-input" value="Perícias Secundárias"><span style="font-size: 0.8rem;">Pts: <span id="pericia-secundaria-gastos">0</span>/<span id="pericia-secundaria-pts">0</span></span><button onclick="adicionarPericia('secundaria')" class="mod-btn compact-btn" style="border-radius: 50%;">+</button></div>
-                            <div id="pericias-secundaria" style="margin-bottom: 15px;"></div>
-                            <div class="pericia-header-editavel"><input type="text" id="titulo-terciaria" class="pericia-titulo-input" value="Perícias Terciárias"><span style="font-size: 0.8rem;">Pts: <span id="pericia-terciaria-gastos">0</span>/<span id="pericia-terciaria-pts">0</span></span><button onclick="adicionarPericia('terciaria')" class="mod-btn compact-btn" style="border-radius: 50%;">+</button></div>
-                            <div id="pericias-terciaria" style="margin-bottom: 15px;"></div>
+                            <div id="atributos-container">
+                                 <div class="atributo-row" data-nome="Forca"><label>Força</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
+                                 <div class="atributo-row" data-nome="Destreza"><label>Destreza</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
+                                 <div class="atributo-row" data-nome="Agilidade"><label>Agilidade</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
+                                 <div class="atributo-row" data-nome="Resistencia"><label>Resistência</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
+                                 <div class="atributo-row" data-nome="Espírito"><label>Espírito</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
+                                 <div class="atributo-row" data-nome="Carisma"><label>Carisma</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
+                                 <div class="atributo-row" data-nome="Inteligencia"><label>Inteligência</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div id="view-batalha" style="display: none;">
-                <div class="split-columns">
-                    
-                    <div class="split-col">
-                        <h2>Equipamento</h2>
+                <div class="combate-layout">
+                    <div class="combate-principal">
+                        <h2>Status</h2>
+                        <div class="battle-grid">
+                            <div class="battle-group"><label>Precisão</label><input type="text" class="batalha-input" data-id="iniciativa" placeholder="0"></div>
+                            <div class="battle-group"><label>Dano Físico</label><input type="text" class="batalha-input" data-id="dano" placeholder="0"></div>
+                            <div class="battle-group"><label>Defesa Física</label><input type="text" class="batalha-input" data-id="defesa" placeholder="0"></div>
+                            <div class="battle-group"><label>Acerto Mágico</label><input type="text" class="batalha-input" data-id="atk_fisico" placeholder="0"></div>
+                            <div class="battle-group"><label>Dano Mágico</label><input type="text" class="batalha-input" data-id="atk_magico" placeholder="0"></div>
+                            <div class="battle-group"><label>Defesa Mágica</label><input type="text" class="batalha-input" data-id="rd" placeholder="0"></div>
+                            <div class="battle-group"><label>Acerto Psíquico</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
+                            <div class="battle-group"><label>Dano Psíquico</label><input type="text" class="batalha-input" data-id="critico" placeholder="0"></div>
+                            <div class="battle-group"><label>Defesa Psíquica</label><input type="text" class="batalha-input" data-id="esquiva" placeholder="0"></div>
+                            <div class="battle-group"><label>Iniciativa</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
+                            <div class="battle-group"><label>Aparo</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
+                            <div class="battle-group"><label>Esquiva</label><input type="text" class="batalha-input" data-id="esquiva" placeholder="0"></div>
+                            <div class="battle-group"><label>Área Critica</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
+                            <div class="battle-group"><label>Defesa Real</label><input type="text" class="batalha-input" data-id="defesa_real" placeholder="0"></div>
+                            <div class="battle-group"><label>Deslocamento</label><input type="text" class="batalha-input" data-id="critico" placeholder="0"></div>
+                            <div id="grid-status-extras" style="display: contents;"></div>
+                        </div>
+                        
+                        <hr>
+                        <h3>Notas de Combate</h3>
+                        <textarea class="auto-resize" id="notas-combate" placeholder="Anotações, Buffs temporários..." style="width: 100%; min-height: 60px; margin-bottom: 20px;"></textarea>
+
+                    </div>
+                    <aside class="painel-itens" aria-label="Equipamento e itens">
+                        <h2>Equipamento &amp; Itens</h2>
+                        <section class="painel-equipamento" aria-label="Equipamento">
+
+                        <h3 class="painel-subtitulo">Equipamento</h3>
                         
                         <input type="file" id="file-slot-upload" accept="image/*" style="display: none;" onchange="processarUploadImagemSlot(event)">
 
@@ -218,68 +296,62 @@
 
                             <div class="doll-center">
                                 <div class="char-portrait-vertical" onclick="document.getElementById('upload-full-body').click()">
-                                    <img id="full-body-img" src="https://via.placeholder.com/200x450/1a1510/555555?text=Foto+Vertical" alt="Personagem">
+                                    <img id="full-body-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='150' height='150' fill='%2326221d'/%3E%3Ctext x='75' y='95' font-size='64' text-anchor='middle' fill='%23ffb347' font-family='Georgia'%3E?%3C/text%3E%3C/svg%3E" alt="Personagem">
                                     <div class="overlay-hint">Alterar Foto</div>
                                 </div>
                                 <input type="file" id="upload-full-body" accept="image/*" style="display: none;" onchange="carregarImagemCorpo(event)">
                             </div>
 
-                            <div class="doll-column">
-                                <div class="slot-wrapper">
-                                    <div class="equip-slot" id="slot-acessorio" onclick="cliqueSlot('acessorio', 'slot-acessorio')">
-                                        <span class="slot-placeholder">💍</span>
-                                        <img src="" class="slot-img">
-                                    </div>
-                                </div>
-                                <div class="slot-wrapper"><div class="equip-slot" id="slot-magico1" onclick="cliqueSlot('acessorio', 'slot-magico1')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                                <div class="slot-wrapper"><div class="equip-slot" id="slot-magico2" onclick="cliqueSlot('acessorio', 'slot-magico2')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                                <div class="slot-wrapper"><div class="equip-slot" id="slot-magico3" onclick="cliqueSlot('acessorio', 'slot-magico3')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                                <div class="slot-wrapper"><div class="equip-slot" id="slot-magico4" onclick="cliqueSlot('acessorio', 'slot-magico4')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                                <div class="slot-wrapper"><div class="equip-slot" id="slot-magico5" onclick="cliqueSlot('acessorio', 'slot-magico5')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                            </div>
                         </div>
+                        
+                        </section>
 
-                        <hr>
+                        <section class="itens-magicos" aria-label="Itens mágicos">
+                            <h3>Itens Mágicos</h3>
+                            <div class="magicos-grid">
+                            <div class="slot-wrapper">
+                                <div class="equip-slot" id="slot-acessorio" title="Acessório mágico" aria-label="Acessório mágico" onclick="cliqueSlot('acessorio', 'slot-acessorio')">
+                                    <span class="slot-placeholder">💍</span>
+                                    <img src="" class="slot-img">
+                                </div>
+                            </div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico1" title="Item mágico 1" aria-label="Item mágico 1" onclick="cliqueSlot('acessorio', 'slot-magico1')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico2" title="Item mágico 2" aria-label="Item mágico 2" onclick="cliqueSlot('acessorio', 'slot-magico2')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico3" title="Item mágico 3" aria-label="Item mágico 3" onclick="cliqueSlot('acessorio', 'slot-magico3')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico4" title="Item mágico 4" aria-label="Item mágico 4" onclick="cliqueSlot('acessorio', 'slot-magico4')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico5" title="Item mágico 5" aria-label="Item mágico 5" onclick="cliqueSlot('acessorio', 'slot-magico5')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
+                            </div>
+                        </section>
 
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
+                        <section class="consumiveis-bloco" aria-label="Consumíveis">
+                        <div class="consumiveis-cabecalho">
                             <h3>Consumíveis</h3>
                             <button onclick="adicionarNovoSlotConsumivel()" class="mod-btn compact-btn" title="Adicionar Slot" style="border-radius:50%; width:25px; height:25px; line-height:1; padding:0;">+</button>
                         </div>
                         
                         <div id="consumiveis-grid" class="consumiveis-row">
                             </div>
-                    </div>
-
-                    <div class="split-col">
-                        <h2>Status</h2>
-                        <div class="battle-grid">
-                            <div class="battle-group"><label>Precisão</label><input type="text" class="batalha-input" data-id="iniciativa" placeholder="0"></div>
-                            <div class="battle-group"><label>Dano Físico</label><input type="text" class="batalha-input" data-id="dano" placeholder="0"></div>
-                            <div class="battle-group"><label>Defesa Física</label><input type="text" class="batalha-input" data-id="defesa" placeholder="0"></div>
-                            <div class="battle-group"><label>Acerto Mágico</label><input type="text" class="batalha-input" data-id="atk_fisico" placeholder="0"></div>
-                            <div class="battle-group"><label>Dano Mágico</label><input type="text" class="batalha-input" data-id="atk_magico" placeholder="0"></div>
-                            <div class="battle-group"><label>Defesa Mágica</label><input type="text" class="batalha-input" data-id="rd" placeholder="0"></div>
-                            <div class="battle-group"><label>Acerto Psíquico</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
-                            <div class="battle-group"><label>Dano Psíquico</label><input type="text" class="batalha-input" data-id="critico" placeholder="0"></div>
-                            <div class="battle-group"><label>Defesa Psíquica</label><input type="text" class="batalha-input" data-id="esquiva" placeholder="0"></div>
-                            <div class="battle-group"><label>Iniciativa</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
-                            <div class="battle-group"><label>Aparo</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
-                            <div class="battle-group"><label>Esquiva</label><input type="text" class="batalha-input" data-id="esquiva" placeholder="0"></div>
-                            <div class="battle-group"><label>Área Critica</label><input type="text" class="batalha-input" data-id="acerto" placeholder="0"></div>
-                            <div class="battle-group"><label>Defesa Real</label><input type="text" class="batalha-input" data-id="defesa_real" placeholder="0"></div>
-                            <div class="battle-group"><label>Deslocamento</label><input type="text" class="batalha-input" data-id="critico" placeholder="0"></div>
-                            <div id="grid-status-extras" style="display: contents;"></div>
-                        </div>
+                        </section>
                         
-                        <hr>
-                        <h3>Notas de Combate</h3>
-                        <textarea class="auto-resize" id="notas-combate" placeholder="Anotações, Buffs temporários..." style="width: 100%; min-height: 60px; margin-bottom: 20px;"></textarea>
-                        <hr>
+                    </aside>
+                    <section class="habilidades-fixadas" aria-label="Habilidades fixadas">
+                        <div class="fixadas-cabecalho">
+                            <h2>Habilidades Fixadas</h2>
+                            <button type="button" class="fixadas-ir-btn" onclick="mudarAbaPrincipal('habilidades')">Todas as habilidades</button>
+                        </div>
+                        <p class="fixadas-ajuda">As principais, sempre à mão no combate. Fixe ou desafixe pelo alfinete no Capítulo III.</p>
+                        <div id="habilidades-fixadas-lista" class="fixadas-lista"></div>
+                    </section>
+                </div>
+            </div>
 
+            <div id="view-habilidades" style="display: none;">
+                    <section class="capitulo-habilidades" aria-label="Habilidades">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                            <h2>Habilidades</h2>
+                            <h2>Todas as Habilidades</h2>
                             <div><button class="sub-tab-btn active" onclick="mudarSubAba('A')">Ativas</button> | <button class="sub-tab-btn" onclick="mudarSubAba('P')">Passivas</button></div>
                         </div>
+                        <p class="habilidades-ajuda">Toque no alfinete de uma habilidade para ela aparecer fixada na página de Combate.</p>
                         <div class="skill-tabs">
                             <button id="tab-btn-ST" class="skill-tab-btn active" onclick="mudarAbaSkills('ST')">ST</button>
                             <button id="tab-btn-MP" class="skill-tab-btn" onclick="mudarAbaSkills('MP')">MP</button>
@@ -289,8 +361,7 @@
                         <button onclick="adicionarSkill()" class="mod-btn" style="background-color: var(--cor-destaque); color: #fff; width: 100%; margin-bottom: 15px;">+ Nova Habilidade</button>
                         <div id="container-visualizacao"></div>
                         <div id="skills-storage" style="display: none;"></div>
-                    </div>
-                </div>
+                    </section>
             </div>
 
             <div id="view-inventario" style="display: none;">
@@ -307,12 +378,45 @@
             </div>
 
             <div id="view-radar" style="display: none;">
-                <h2>Gráfico de Poder</h2>
-                <div style="max-width: 400px; margin: 0 auto; background: rgba(255,255,255,0.5); border-radius: 50%;">
-                    <canvas id="graficoAtributos"></canvas>
+                <section class="info-personagem" aria-label="Informações do personagem">
+                    <h2>Info do Personagem</h2>
+                    <p class="info-nome-linha">Nome: <strong id="info-nome-display">—</strong></p>
+                <div class="header-info-row">
+                    <div class="info-group">
+                        <label>Talento</label>
+                        <textarea id="cabecalho-talento" class="auto-resize" rows="1"></textarea>
+                    </div>
+                    <div class="info-group">
+                        <label>Ascensão</label>
+                        <textarea id="cabecalho-ascensao" class="auto-resize" rows="1"></textarea>
+                    </div>
+                    <div class="info-group">
+                        <label>Raça/Origem</label>
+                        <textarea id="cabecalho-racial" class="auto-resize" rows="1"></textarea>
+                    </div>
                 </div>
+                <div class="info-group" style="width: 100%;">
+                    <label>Informações / Lore</label>
+                    <textarea id="cabecalho-info" class="auto-resize" rows="1"></textarea>
+                </div>
+
+                </section>
+                <hr>
+                <section class="espelho" aria-label="Espelho do personagem">
+                    <div class="espelho-cabecalho">
+                        <h2>Espelho do Personagem</h2>
+                        <p>Resumo vivo da ficha: forma, defesas, treino e fôlego — atualiza ao editar.</p>
+                    </div>
+                    <div id="espelho-conteudo" class="espelho-grid"></div>
+                    <canvas id="graficoAtributos" hidden></canvas>
+                </section>
             </div>
         </div>
+            </div>
+            <div class="page-foot"><span id="chapter-foot-title">Perícias &amp; Atributos</span><span class="page-folio" id="chapter-foot-folio">3</span></div>
+        </section>
+        <div class="book-spine" aria-hidden="true"></div>
+    </div>
     </div>
 
     <div id="item-modal" class="modal-overlay" style="display: none;">
@@ -424,5 +528,6 @@
     </div>
 
     <script src="script.js"></script>
+    <script src="livro.js"></script>
 </body>
 </html>

@@ -2,6 +2,8 @@
    SCRIPT.JS - VERSÃO CORRIGIDA (CÁLCULO DE STATUS BLINDADO)
    ================================================================================ */
 
+// Tooltips opcionais — se o CDN não carregar, vira no-op (não quebra a ficha)
+if (typeof tippy === 'undefined') { window.tippy = function(){ return [{destroy:function(){}}]; }; }
 // --- VARIÁVEIS GLOBAIS ---
 window.recursosAtuais = null; 
 window.regra = {};             
@@ -57,11 +59,11 @@ const MAPA_STATUS_ATRIBUTO = {
 
 // --- CORES & LISTAS ---
 const CORES_TEXTO_RARIDADE = { 
-    'Comum': '#555555', 'Incomum': '#2e8b57', 'Raro': '#00008b', 
-    'Raríssima': '#800080', 'Rarissima': '#800080', 'Rarissimo': '#800080',
-    'Épico': '#b8860b', 'Epico': '#b8860b', 
-    'Lendário': '#8b0000', 'Lendario': '#8b0000', 
-    'Mítico': '#008080', 'Mitico': '#008080' 
+    'Comum': '#c9b896', 'Incomum': '#5fce8f', 'Raro': '#6ea8ff', 
+    'Raríssima': '#d38bff', 'Rarissima': '#d38bff', 'Rarissimo': '#d38bff',
+    'Épico': '#ffb347', 'Epico': '#b8860b', 
+    'Lendário': '#ff7a5c', 'Lendario': '#8b0000', 
+    'Mítico': '#4fd8c8', 'Mitico': '#008080' 
 };
 
 const CUSTO_RARIDADE = { 
@@ -101,19 +103,13 @@ function toggleMenu() { document.getElementById("menu-dropdown").classList.toggl
 window.onclick = function(event) { if (!event.target.matches('.menu-btn')) { var dropdowns = document.getElementsByClassName("dropdown-content"); for (var i = 0; i < dropdowns.length; i++) { var openDropdown = dropdowns[i]; if (openDropdown.classList.contains('show')) { openDropdown.classList.remove('show'); } } } }
 
 function mudarAbaPrincipal(aba) {
-    document.getElementById('view-atributos').style.display = 'none';
-    document.getElementById('view-batalha').style.display = 'none';
-    document.getElementById('view-inventario').style.display = 'none';
-    document.getElementById('view-radar').style.display = 'none';
-    
-    const btns = document.querySelectorAll('.tab-principal-btn');
-    btns.forEach(b => b.classList.remove('active'));
-    document.getElementById(`view-${aba}`).style.display = 'block';
-    
-    if(aba === 'atributos') btns[0].classList.add('active');
-    if(aba === 'batalha') btns[1].classList.add('active');
-    if(aba === 'inventario') btns[2].classList.add('active');
-    if(aba === 'radar') { btns[3].classList.add('active'); atualizarGrafico(); }
+    ['atributos','batalha','habilidades','inventario','radar'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.style.display = (v === aba) ? 'block' : 'none';
+    });
+    document.querySelectorAll('.tab-principal-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.capitulo === aba));
+    if(aba === 'radar') atualizarGrafico();
 }
 
 // --- UTILITÁRIO DE IMAGEM ---
@@ -136,6 +132,7 @@ function redimensionarImagem(file, maxWidth, callback) {
     reader.readAsDataURL(file);
 }
 
+
 // --- SAVE LOCAL ---
 function salvarAutomaticamente() { 
     if (carregandoFicha) return; // nao grava ficha parcial no meio do carregamento
@@ -144,7 +141,7 @@ function salvarAutomaticamente() {
     catch (e) { console.warn("Erro no Auto-Save Local:", e); }
 }
 function carregarDadosAutomaticos() { 
-    const dadosSalvos = localStorage.getItem(STORAGE_KEY); 
+    const dadosSalvos = localStorage.getItem(STORAGE_KEY);
     if (dadosSalvos) { 
         try { const dados = JSON.parse(dadosSalvos); aplicarDadosNaTela(dados); salvarAutomaticamente(); } 
         catch (e) { console.error("Erro ao carregar auto-save", e); } 
@@ -317,13 +314,13 @@ function toggleSkill(btn) { const item = btn.closest('.skill-item'); item.classL
 function criarSkillElement(dados) { 
     const item = document.createElement('div'); item.className = 'skill-item collapsed'; 
     const raridade = dados.raridade || 'Comum'; const tipo = dados.tipo || currentSkillType; const custoRecurso = dados.custoRecurso || currentSkillTab; 
-    item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; 
+    item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; item.dataset.fixada = dados.fixada ? '1' : ''; if (dados.fixada) item.classList.add('fixada'); 
     const isBuffAtivo = dados.isBuffAtivo ? 'checked' : '';
     const raridadeOptions = Object.keys(CUSTO_BASE_SKILL_ATIVA).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); 
     const buffHtml = (tipo === 'A') ? `<label style="font-size:0.7rem; margin-right:5px; display:flex; align-items:center; cursor:pointer; background:rgba(0,0,0,0.1); padding:2px 5px; border-radius:3px;"><input type="checkbox" class="chk-buff-ativo" ${isBuffAtivo} onchange="calcularStatusDerivados(); salvarAutomaticamente()" style="margin-right:4px;"> Buff</label>` : '';
-    item.innerHTML = ` <div class="skill-header-row"> <div style="display:flex; align-items:center; flex-grow:1;"> <button class="toggle-skill-btn" onclick="toggleSkill(this)">▼</button> ${buffHtml} <input type="text" class="skill-nome skill-input-text" value="${escaparHtml(dados.nome || 'Nova Skill')}" placeholder="Nome" data-tippy-content="${escaparHtml(dados.descricao || 'Sem descrição')}" oninput="this.dataset.tippyContent = this.closest('.skill-item').querySelector('.skill-descricao').value; handleSkillChange(this)"> </div> <div class="skill-header-info"> <span class="header-rarity-display" style="color:${CORES_TEXTO_RARIDADE[raridade]}">${raridade}</span> <div class="header-cost-box"> <span style="font-size:0.7rem; color:#666;">Custo:</span> <span class="header-cost-val" style="font-weight:bold; font-size:1.1rem;">0.0</span> </div> <button onclick="removerSkill(this)" class="remover-skill-btn">✕</button> </div> </div> <div class="skill-main-content"> <div class="skill-controls-row"> <div style="flex:1; margin-right:10px;"> <label>Raridade Base:</label> <select class="skill-raridade-select" onchange="handleSkillChange(this)" style="width:100%;">${raridadeOptions}</select> </div> <div class="skill-cost-detail"> <label>Limite:</label> <span class="skill-limite-display">0.0</span> <span style="margin:0 5px;">|</span> <label>Total:</label> <input type="number" class="skill-custo-input skill-input-num" value="${parseFloat(item.dataset.custo).toFixed(1)}" min="0" readonly> </div> <span class="skill-gasto-display" style="display:none;">0.0</span> </div> <textarea class="skill-descricao" placeholder="Descrição da habilidade..." oninput="handleSkillChange(this)">${escaparHtml(dados.descricao || '')}</textarea> </div> <div class="skill-modificadores-container"> <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"> <label style="font-weight:bold; font-size:0.8rem;">Modificadores:</label> <button onclick="adicionarModificador(this)" class="adicionar-mod-btn">+ Efeito</button> </div> <div class="modifier-list"></div> </div> `; 
+    item.innerHTML = ` <div class="skill-header-row"> <div style="display:flex; align-items:center; flex-grow:1;"> <button class="toggle-skill-btn" onclick="toggleSkill(this)">▼</button> ${buffHtml} <input type="text" class="skill-nome skill-input-text" value="${escaparHtml(dados.nome || 'Nova Skill')}" placeholder="Nome" data-tippy-content="${escaparHtml(dados.descricao || 'Sem descrição')}" oninput="this.dataset.tippyContent = this.closest('.skill-item').querySelector('.skill-descricao').value; handleSkillChange(this)"> </div> <div class="skill-header-info"> <span class="header-rarity-display" style="color:${CORES_TEXTO_RARIDADE[raridade]}">${raridade}</span> <div class="header-cost-box"> <span style="font-size:0.7rem; color:#666;">Custo:</span> <span class="header-cost-val" style="font-weight:bold; font-size:1.1rem;">0.0</span> </div> <button type="button" class="btn-fixar-skill" onclick="alternarFixarSkill(this)" aria-pressed="${dados.fixada ? 'true' : 'false'}" title="${dados.fixada ? 'Desafixar do Combate' : 'Fixar no Combate'}" aria-label="${dados.fixada ? 'Desafixar do Combate' : 'Fixar no Combate'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5l6 6-2.2.7-3.4 3.4.6 4.4-2 2-3.2-5.6-5.1 5.1-1.4-1.4 5.1-5.1-5.6-3.2 2-2 4.4.6 3.4-3.4.7-2.2z"/></svg></button> <button onclick="removerSkill(this)" class="remover-skill-btn">✕</button> </div> </div> <div class="skill-main-content"> <div class="skill-controls-row"> <div style="flex:1; margin-right:10px;"> <label>Raridade Base:</label> <select class="skill-raridade-select" onchange="handleSkillChange(this)" style="width:100%;">${raridadeOptions}</select> </div> <div class="skill-cost-detail"> <label>Limite:</label> <span class="skill-limite-display">0.0</span> <span style="margin:0 5px;">|</span> <label>Total:</label> <input type="number" class="skill-custo-input skill-input-num" value="${parseFloat(item.dataset.custo).toFixed(1)}" min="0" readonly> </div> <span class="skill-gasto-display" style="display:none;">0.0</span> </div> <textarea class="skill-descricao" placeholder="Descrição da habilidade..." oninput="handleSkillChange(this)">${escaparHtml(dados.descricao || '')}</textarea> </div> <div class="skill-modificadores-container"> <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"> <label style="font-weight:bold; font-size:0.8rem;">Modificadores:</label> <button onclick="adicionarModificador(this)" class="adicionar-mod-btn">+ Efeito</button> </div> <div class="modifier-list"></div> </div> `; 
     const modListContainer = item.querySelector('.modifier-list'); if (dados.modificadores) { dados.modificadores.forEach(modData => { modListContainer.appendChild(criarModificadorEntryHTML({ key: modData.categoria, nome: modData.nome, rep: modData.rep })); }); } 
-    tippy(item.querySelector('.skill-nome'), { theme: 'translucent', animation: 'scale', placement: 'top' }); 
+    if (typeof tippy !== 'undefined') tippy(item.querySelector('.skill-nome'), { theme: 'translucent', animation: 'scale', placement: 'top' }); 
     setTimeout(() => { calcularCustoSkill(item); calcularSkills(); }, 0); 
     return item; 
 }
@@ -335,7 +332,7 @@ function removerModificador(btn) { const item = btn.closest('.skill-item'); btn.
 function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.category; const nome = e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = baseCost * reps; if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limit = (tipo === 'P' ? Math.ceil(base / 2) : base) + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } }
 function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType }); container.appendChild(novaSkill); adicionarModificador(novaSkill.querySelector('.adicionar-mod-btn')); salvarAutomaticamente(); }
-function removerSkill(btn) { btn.closest('.skill-item').remove(); calcularSkills(); organizarSkillsVisualmente(); salvarAutomaticamente(); } 
+function removerSkill(btn) { btn.closest('.skill-item').remove(); calcularSkills(); organizarSkillsVisualmente(); if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas(); salvarAutomaticamente(); } 
 function calcularSkills() { let total = 0; document.querySelectorAll('.skill-item').forEach(i => total += parseFloat(i.dataset.custo) || 0); }
 
 // --- OUTROS ---
@@ -594,7 +591,7 @@ function gerarObjetoFicha() {
         const mods = []; 
         item.querySelectorAll('.modifier-entry').forEach(entry => { mods.push({ categoria: entry.dataset.category, nome: entry.dataset.modName, rep: parseInt(entry.dataset.repetitions), baseCost: parseFloat(entry.dataset.baseCost) }); }); 
         const isBuffAtivo = item.querySelector('.chk-buff-ativo') ? item.querySelector('.chk-buff-ativo').checked : false;
-        dados.skills.push({ nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao').value, modificadores: mods, isBuffAtivo: isBuffAtivo }); 
+        dados.skills.push({ nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao').value, modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1' }); 
     });
     document.querySelectorAll('.inv-item').forEach(item => { 
         dados.inventario.push({ categoria: item.dataset.categoria, raridade: item.dataset.raridade, nome: item.dataset.nome, qtd: item.dataset.qtd, desc: item.dataset.desc, extra: item.dataset.extra, imagem: item.dataset.imagem, duasMaos: item.dataset.duasmaos }); 
@@ -608,7 +605,7 @@ function aplicarDadosNaTela(dados) {
     if (dados.docId) { docIdAtual = dados.docId; } else { docIdAtual = null; }
     document.getElementById('nome-personagem-input').value = dados.nome || '';
     document.getElementById('char-image-display').src = dados.imagem || 'https://via.placeholder.com/150/000000/FFFFFF?text=Avatar';
-    document.getElementById('full-body-img').src = dados.imagemCorpo || 'https://via.placeholder.com/200x450/1a1510/555555?text=Foto+Vertical';
+    document.getElementById('full-body-img').src = dados.imagemCorpo || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E?%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E';
     if(document.getElementById('titulo-principal')) document.getElementById('titulo-principal').value = (dados.titulosPericias && dados.titulosPericias.principal) || ''; if(document.getElementById('titulo-secundaria')) document.getElementById('titulo-secundaria').value = (dados.titulosPericias && dados.titulosPericias.secundaria) || ''; if(document.getElementById('titulo-terciaria')) document.getElementById('titulo-terciaria').value = (dados.titulosPericias && dados.titulosPericias.terciaria) || '';
     { const cab = dados.cabecalho || {}; dados.cabecalho = cab; if(document.getElementById('cabecalho-talento')) document.getElementById('cabecalho-talento').value = dados.cabecalho.talento || ""; if(document.getElementById('cabecalho-ascensao')) document.getElementById('cabecalho-ascensao').value = dados.cabecalho.ascensao || ""; if(document.getElementById('cabecalho-racial')) document.getElementById('cabecalho-racial').value = dados.cabecalho.racial || ""; if(document.getElementById('cabecalho-info')) document.getElementById('cabecalho-info').value = dados.cabecalho.info || ""; document.querySelectorAll('.auto-resize').forEach(el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }); }
     if (dados.recursosAtuais) { window.recursosAtuais = dados.recursosAtuais; } else if (dados.hpAtual !== undefined) { window.recursosAtuais = { hp: parseInt(dados.hpAtual) || 0, st: parseInt(dados.stAtual) || 0, mp: parseInt(dados.mpAtual) || 0, psi: parseInt(dados.psiAtual) || 0 }; } else { window.recursosAtuais = null; }
@@ -625,6 +622,7 @@ function aplicarDadosNaTela(dados) {
     if (document.getElementById('notas-combate')) document.getElementById('notas-combate').value = dados.notasCombate || '';
     mudarAbaInventario('equipado'); 
     setTimeout(() => { atualizarSistemaCompleto(); calcularStatusDerivados(); }, 500);
+    if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas();
     } finally { carregandoFicha = false; }
 }
 
@@ -711,5 +709,5 @@ async function gerarImagemIA() {
 }
 function mostrarPreview(src) { const imgPreview = document.getElementById('modal-img-preview'); const boxPreview = document.getElementById('modal-img-preview-box'); imgPreview.src = src; boxPreview.style.display = 'flex'; }
 function finalizarBotao(btn, texto) { btn.innerText = texto; btn.disabled = false; }
-function atualizarGrafico() { const ctx = document.getElementById('graficoAtributos'); if (!ctx) return; const dados = [ getAttrValue("Forca"), getAttrValue("Destreza"), getAttrValue("Agilidade"), getAttrValue("Resistencia"), getAttrValue("Espírito"), getAttrValue("Carisma"), getAttrValue("Inteligencia") ]; if (graficoInstance) { graficoInstance.data.datasets[0].data = dados; graficoInstance.update(); return; } graficoInstance = new Chart(ctx, { type: 'radar', data: { labels: ['FOR', 'DES', 'AGI', 'RES', 'ESP', 'CAR', 'INT'], datasets: [{ label: 'Nível', data: dados, backgroundColor: 'rgba(139, 0, 0, 0.4)', borderColor: '#8B0000', borderWidth: 2, pointBackgroundColor: '#B8860B', pointBorderColor: '#2E2315' }] }, options: { scales: { r: { angleLines: { color: 'rgba(0,0,0,0.2)' }, grid: { color: 'rgba(0,0,0,0.1)' }, pointLabels: { color: '#5c0a0a', font: { size: 12, family: 'Cinzel' } }, ticks: { display: false }, suggestedMin: 0, suggestedMax: 10 } }, plugins: { legend: { display: false } } } }); }
-function gerarPDF() { const elemento = document.querySelector(".container"); const opt = { margin: [5, 5, 5, 5], filename: 'Grimorio.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#e3dcd2', useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }; html2pdf().set(opt).from(elemento).save(); }
+function atualizarGrafico() { const ctx = document.getElementById('graficoAtributos'); if (!ctx) return; const dados = [ getAttrValue("Forca"), getAttrValue("Destreza"), getAttrValue("Agilidade"), getAttrValue("Resistencia"), getAttrValue("Espírito"), getAttrValue("Carisma"), getAttrValue("Inteligencia") ]; if (graficoInstance) { graficoInstance.data.datasets[0].data = dados; graficoInstance.update(); return; } if (typeof Chart === 'undefined') return; graficoInstance = new Chart(ctx, { type: 'radar', data: { labels: ['FOR', 'DES', 'AGI', 'RES', 'ESP', 'CAR', 'INT'], datasets: [{ label: 'Nível', data: dados, backgroundColor: 'rgba(255, 122, 26, 0.28)', borderColor: '#ff7a1a', borderWidth: 2, pointBackgroundColor: '#ffb347', pointBorderColor: '#0a0a0a' }] }, options: { scales: { r: { angleLines: { color: 'rgba(243,233,220,0.25)' }, grid: { color: 'rgba(243,233,220,0.14)' }, pointLabels: { color: '#ffb347', font: { size: 13, family: 'Crimson Pro', weight: '700' } }, ticks: { display: false }, suggestedMin: 0, suggestedMax: 10 } }, plugins: { legend: { display: false } } } }); }
+function gerarPDF() { const elemento = document.querySelector(".book-stage"); const opt = { margin: [5, 5, 5, 5], filename: 'Grimorio.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#1c1a17', useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }; html2pdf().set(opt).from(elemento).save(); }

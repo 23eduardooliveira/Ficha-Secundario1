@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap');
 :root{
   --bg:#d9dce6; --panel:#f4f5f9; --panel-2:#e7eaf2; --ink:#1c2130; --muted:#5a6178;
   --line:#c3c9da; --bar-track:#ccd1e0; --shadow:0 10px 28px rgba(28,33,48,.16);
@@ -311,15 +311,245 @@ img,svg{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important}
 }
+
+/* ===== FORJA OBSIDIANA + Crimson Pro (camada de tema) ===== */
+:root{
+  --bg:#0a0a0a; --panel:#1c1a17; --panel-2:#26221d; --ink:#f3e9dc; --muted:#cbb694;
+  --line:#574433; --bar-track:#0d0b09; --shadow:0 18px 50px rgba(0,0,0,.7);
+  --gold:#ff7a1a; --gold-bright:#ffb347; --gold-soft:#3a2410; --on-gold:#140a02;
+  --red:#ff6b57; --red-soft:#3d1a12; --green:#5fce8f; --green-soft:#17301f;
+  --cyan:#5fd4f0; --cyan-soft:#12303a; --violet:#c99aff; --violet-soft:#2c1c44;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0a0a0a; --panel:#1c1a17; --panel-2:#26221d; --ink:#f3e9dc; --muted:#cbb694;
+  --line:#574433; --bar-track:#0d0b09; --gold:#ff7a1a; --gold-bright:#ffb347;
+  --gold-soft:#3a2410; --on-gold:#140a02; --red:#ff6b57; --red-soft:#3d1a12;
+  --green:#5fce8f; --green-soft:#17301f; --cyan:#5fd4f0; --cyan-soft:#12303a;
+  --violet:#c99aff; --violet-soft:#2c1c44;
+}}
+body{background:radial-gradient(1000px 500px at 50% -10%,rgba(255,122,26,.20),transparent),#0a0a0a;
+  font-family:'Crimson Pro',Georgia,serif;font-size:18px;font-weight:600;line-height:1.35}
+h1,h2,h3,.codigo-sala{font-family:'Crimson Pro',Georgia,serif;font-weight:800;letter-spacing:.03em}
+.topo h1{color:#ffb347}
+button,input,select,textarea{font-family:'Crimson Pro',Georgia,serif}
+button{font-weight:700}
+input,select,textarea{font-weight:600;border-radius:3px;background:#14110d}
+.btn,.painel,#ordem-turno,.ordem-item,.aviso,.ficha-item,.defesas,.previa,
+#presencial-caixa,.presencial-item,.card-combatente,.ferramenta{border-radius:3px}
+.btn{font-weight:800}
+.painel{box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 16px rgba(255,122,26,.15)}
+.barra{border-radius:3px;border:1px solid var(--line)}
+.condicao{border-radius:3px;font-weight:700}
+.ordem-item .nome{font-size:1rem;font-weight:800}
+.ordem-item .ini{font-size:.85rem}
+.ordem-item.atual{box-shadow:0 0 16px rgba(255,122,26,.35)}
+.topo h1 .sim-badge{display:inline-block;line-height:1.5;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#140a02;background:#ff7a1a;padding:2px 8px;border-radius:3px;vertical-align:middle;white-space:nowrap}
+@media (max-width:640px){body{font-size:17px} button,.btn{min-height:44px}}
+
+
+/* mapa no clima da forja */
+#mapa-svg.fundo-pedra{background:repeating-linear-gradient(45deg,#1a1510 0 26px,#120e0a 26px 52px)}
+#mapa-container{border-radius:3px;border:1px solid var(--line)}
+.hex{fill:rgba(38,34,29,.55);stroke:rgba(255,179,71,.30)}
+.hex.alcancavel{fill:rgba(255,122,26,.34)!important;stroke:#ff7a1a}
+.hex.selecionado{stroke:#ffb347}
+.hex-custo{fill:#ffe3b3;font-family:'Crimson Pro',Georgia,serif;font-size:13px}
+.hex-rotulo{fill:#f3e9dc;font-family:'Crimson Pro',Georgia,serif}
+</style>
+<link rel="stylesheet" href="livro.css">
+<style id="arena-capitulos-css">
+/* ===== Arena reorganizada: ordem no topo, mapa grande, abas-capítulo =====
+   Só layout/organização: regras, dados e fluxos da arena intactos. */
+body.arena-livro{padding:8px 10px 12px}
+body.arena-livro .topo{max-width:none;margin:0 auto 6px;align-items:center}
+body.arena-livro .topo h1{font-size:clamp(1.25rem,2.4vw,1.7rem)}
+body.arena-livro #tela-arena{max-width:none;padding:26px 12px 12px}
+body.arena-livro #tela-arena::before{top:6px;left:18px;font-size:.8rem}
+
+/* --- faixa de ordem de turno no topo --- */
+#ordem-turno{position:relative;z-index:30;display:flex;align-items:stretch;gap:10px;width:auto;max-height:none;overflow:visible;
+  padding:8px 10px;margin-bottom:10px;border-radius:4px;
+  background:linear-gradient(165deg,#262019,#171310);border:1px solid rgba(255,179,71,.28);
+  box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.ordem-controles{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:196px;max-width:252px}
+.ordem-controles .vez{font-family:'Crimson Pro',Georgia,serif;font-weight:800;font-size:1.06rem;line-height:1.12;color:#ffb347}
+#banner-detalhe{color:var(--muted);font-size:.83rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ordem-botoes{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.ordem-botoes .btn{min-height:36px}
+#ordem-lista{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;align-items:stretch}
+#ordem-lista .ordem-item{flex:0 0 auto;min-width:196px;max-width:238px;margin:0;padding:6px 9px;scroll-snap-align:center;cursor:pointer;
+  display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;text-align:left}
+#ordem-lista .ordem-item .retrato,#ordem-lista .ordem-item .retrato-vazio{width:42px;height:42px;grid-row:1/4}
+#ordem-lista .ordem-item .nome{margin-top:0}
+#ordem-lista .ordem-item.atual{border-color:#ff7a1a;background:linear-gradient(165deg,#3a2410,#241708);
+  box-shadow:0 0 18px rgba(255,122,26,.45)}
+#ordem-lista .ordem-item.atual .retrato,#ordem-lista .ordem-item.atual .retrato-vazio{width:52px;height:52px}
+#ordem-lista .ordem-item .nome{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:168px}
+#ordem-lista .ordem-item .ini{font-size:.8rem}
+#ordem-lista .ordem-item .recursos-rapidos{font-size:.78rem;line-height:1.25}
+.ordem-acoes{flex:0 1 auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px}
+.ordem-acoes-botoes{display:flex;gap:6px;align-items:center}
+.ordem-acoes .btn{min-height:40px;white-space:nowrap;font-size:.96rem}
+#sala-info{text-align:right;white-space:nowrap}
+#btn-lista-capitulos{display:none;align-items:center;gap:7px;justify-content:center}
+/* menu único da arena: presencial, mapa, ficha e sair fora da faixa */
+.menu-arena-wrap{position:relative}
+#btn-menu-arena{display:inline-flex;align-items:center;gap:7px;justify-content:center}
+#menu-arena{position:absolute;top:calc(100% + 8px);right:0;z-index:80;width:min(332px,calc(100vw - 24px));
+  padding:8px;border:1px solid rgba(255,179,71,.45);border-radius:4px;
+  background:linear-gradient(165deg,#2b2117,#151009);box-shadow:0 22px 55px rgba(0,0,0,.78),0 0 18px rgba(255,122,26,.16)}
+#menu-arena[hidden]{display:none}
+.menu-arena-cabecalho{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:5px 9px 8px;border-bottom:1px solid rgba(255,179,71,.22);margin-bottom:6px}
+.menu-arena-cabecalho strong{color:#ffb347;font-size:1.02rem;letter-spacing:.04em;text-transform:uppercase}
+#menu-usuario-info{color:var(--muted);font-size:.84rem;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 10px;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--ink);
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.04rem;font-weight:800;text-align:left;text-decoration:none;cursor:pointer}
+.menu-item:hover,.menu-item:focus-visible{background:#3a2410;border-color:rgba(255,122,26,.65);outline:none}
+.menu-item-texto{display:flex;flex-direction:column;line-height:1.12;min-width:0}
+.menu-item-texto small{color:var(--muted);font-size:.84rem;font-weight:600;margin-top:2px}
+.menu-selo{flex:0 0 auto;padding:2px 8px;border:1px solid rgba(203,182,148,.45);border-radius:999px;
+  color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.menu-selo.ativo{background:#ff7a1a;border-color:#ffb347;color:#140a02}
+.menu-separador{height:1px;background:rgba(255,179,71,.22);margin:6px 2px}
+.menu-item-sair{color:#ff9a8a}
+.menu-seta{color:#ffb347;font-size:1.25rem;line-height:1}
+
+/* --- corpo: mapa grande + fitas + painel --- */
+.arena-corpo{display:flex;gap:0;align-items:stretch;height:calc(100dvh - 228px);min-height:400px}
+@media (min-width:901px) and (max-height:860px){
+  /* notebook/tela baixa: cabeçalho some (o Menu fica na faixa de turno) e o mapa ganha altura */
+  body.arena-livro .topo{display:none}
+  #banner-detalhe{display:none}
+  .arena-corpo{height:calc(100dvh - 176px)}
+  body.arena-livro #painel-capitulo{flex-basis:322px}
+  body.arena-livro #abas-capitulo{flex-basis:50px}
+  #ordem-lista .ordem-item{min-width:184px}
+  #ordem-lista .ordem-item .retrato,#ordem-lista .ordem-item .retrato-vazio{width:36px;height:36px}
+  #ordem-lista .ordem-item.atual .retrato,#ordem-lista .ordem-item.atual .retrato-vazio{width:44px;height:44px}
+  #ordem-lista .ordem-item .recursos-rapidos{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:152px;font-size:.74rem}
+}
+#tela-arena.presencial .arena-corpo{height:auto;min-height:0}
+body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction:column;
+  background:none;border:none;padding:0}
+.mapa-caixa{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px;border-radius:4px}
+.mapa-cabecalho{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.mapa-cabecalho h3{font-size:1.05rem;margin:0;color:#ffb347}
+#mapa-ajuda{font-size:.86rem;margin:0;flex:1;min-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mira-info:empty{display:none}
+#mira-info .previa{margin:6px 0 2px}
+#mapa-container{flex:1;min-height:0;margin-top:6px}
+#mapa-svg{width:100%;height:100%;max-height:none;min-height:0}
+#presencial-caixa{flex:1;overflow-y:auto;border-radius:4px}
+#presencial-caixa .presencial-item{max-width:980px}
+
+/* fitas-capítulo verticais */
+#abas-capitulo{flex:0 0 56px;display:flex;flex-direction:column;gap:8px;padding:14px 0 14px 8px;z-index:5}
+.fita-capitulo{position:relative;flex:1;min-height:104px;border:1px solid rgba(255,179,71,.35);border-right:none;
+  border-radius:4px 0 0 4px;background:linear-gradient(90deg,#17110b,#2b1d11);color:#cbb694;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 2px;
+  font-family:'Crimson Pro',Georgia,serif;transition:transform .18s,background .18s,color .18s}
+.fita-capitulo .fita-num{font-weight:800;font-size:1rem;color:#ffb347}
+.fita-capitulo .fita-nome{writing-mode:vertical-rl;font-weight:800;font-size:.98rem;letter-spacing:.06em;white-space:nowrap}
+.fita-capitulo:hover{color:#f3e9dc}
+.fita-capitulo.ativa{background:linear-gradient(90deg,#3a2410,#5a3410);color:#ffe3b3;transform:translateX(-5px);
+  border-color:#ff7a1a;box-shadow:-6px 0 18px rgba(255,122,26,.35)}
+.fita-badge{position:absolute;top:6px;right:5px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+  background:#b3271e;color:#fff;font-size:.78rem;font-weight:800;display:none;align-items:center;justify-content:center}
+.fita-badge.tem{display:inline-flex}
+.fita-recolher{flex:0 0 74px;min-height:74px}
+.fita-recolher .fita-nome{font-size:.86rem}
+
+/* painel do capítulo */
+#painel-capitulo{flex:0 0 clamp(350px,27vw,440px);min-width:0;overflow-y:auto;overflow-x:hidden;
+  background:linear-gradient(165deg,#241d16,#151009);border:1px solid rgba(255,179,71,.28);border-radius:4px;
+  padding:10px 12px 16px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#painel-capitulo.recolhido{display:none}
+.painel-capitulo-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.painel-capitulo-cabecalho h2{font-size:1.12rem;color:#ffb347;margin:0}
+#btn-fechar-painel{display:none}
+.capitulos-chips{display:none}
+.capitulo-pagina{display:none}
+.capitulo-pagina.ativa{display:block}
+.capitulo-nota{color:var(--muted);font-size:.9rem;margin-top:10px}
+#painel-capitulo .cards{grid-template-columns:1fr}
+#painel-capitulo .card{padding:11px}
+#painel-capitulo .painel{box-shadow:none;margin-bottom:12px}
+#ferramentas-mapa{margin:0}
+#ferramentas-mapa .btn{flex:1 1 calc(50% - 6px);min-height:44px}
+#ferramentas-mapa .rotulo{flex:1 1 100%;margin-top:6px}
+#ferramentas-mapa select,#ferramentas-mapa input[type=number]{flex:1;min-width:0}
+#log{box-shadow:none}
+#capitulo-backdrop{display:none}
+
+@media (max-width:1180px){
+  #painel-capitulo{flex-basis:340px}
+  .ordem-controles{min-width:150px}
+}
+@media (max-width:900px){
+  body.arena-livro #tela-arena{padding:24px 8px 10px}
+  .arena-corpo{height:auto;min-height:0;display:block}
+  .mapa-caixa{height:auto;min-height:0}
+  #mapa-container{aspect-ratio:680/420;flex:none}
+  body.arena-livro{padding:6px 6px 10px}
+  body.arena-livro #tela-arena{padding:24px 6px 8px}
+  .mapa-caixa{padding:7px 6px}
+  body.arena-livro .topo{flex-wrap:nowrap;align-items:center}
+  body.arena-livro .topo h1{font-size:1.12rem;flex:1;min-width:0}
+  body.arena-livro .topo h1 .sim-badge{display:none}
+  body.arena-livro .topo .acoes{flex-wrap:nowrap;width:auto}
+  body.arena-livro .topo .acoes .btn{min-height:40px;padding:4px 9px;flex:none;font-size:.9rem}
+  #usuario-info{display:none}
+  #abas-capitulo{display:none}
+  #btn-lista-capitulos{display:inline-flex;min-height:44px}
+  #btn-fechar-painel{display:inline-flex;min-height:44px;min-width:44px}
+  /* painel vira gaveta sobreposta */
+  #painel-capitulo{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(92vw,420px);flex:none;
+    transform:translateX(105%);transition:transform .25s ease;border-radius:0;overflow-y:auto;
+    padding-top:calc(10px + env(safe-area-inset-top))}
+  #painel-capitulo.aberto{transform:none;box-shadow:-18px 0 50px rgba(0,0,0,.75)}
+  #painel-capitulo.recolhido{display:block}
+  #capitulo-backdrop{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.62);
+    opacity:0;pointer-events:none;transition:opacity .25s}
+  #capitulo-backdrop.aberto{opacity:1;pointer-events:auto}
+  .capitulos-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .capitulos-chips button{flex:1 1 calc(50% - 6px);min-height:46px;border:1px solid rgba(255,179,71,.4);
+    background:#1c1a17;color:#cbb694;border-radius:3px;font-family:'Crimson Pro',Georgia,serif;
+    font-weight:800;font-size:1rem;cursor:pointer}
+  .capitulos-chips button.ativa{background:#3a2410;color:#ffe3b3;border-color:#ff7a1a}
+  /* faixa de turno compacta */
+  #ordem-turno{flex-wrap:wrap;padding:7px 8px;gap:6px}
+  .ordem-controles{flex:1 1 100%;min-width:0;max-width:none;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 10px}
+  .ordem-controles .vez{font-size:1.02rem}
+  #banner-detalhe{flex:1;min-width:120px}
+  .ordem-botoes{margin:0;width:100%}
+  .ordem-botoes .btn{flex:1;min-height:44px}
+  #ordem-lista{flex:1 1 100%;order:2}
+  #ordem-lista .ordem-item{min-width:198px;max-width:220px;padding:5px 7px}
+  #ordem-lista .ordem-item .retrato,#ordem-lista .ordem-item .retrato-vazio{width:36px;height:36px}
+  #ordem-lista .ordem-item.atual .retrato,#ordem-lista .ordem-item.atual .retrato-vazio{width:46px;height:46px}
+  .ordem-acoes{position:relative;flex:1 1 100%;order:3;align-items:stretch;max-width:none}
+  .ordem-acoes-botoes{width:100%}
+  .ordem-acoes-botoes>*{flex:1 1 0;min-width:0}
+  .ordem-acoes .btn{width:100%;min-height:44px}
+  .menu-arena-wrap{position:static}
+  #menu-arena{top:calc(100% + 7px);right:0;width:min(340px,calc(100vw - 28px))}
+  .menu-item{min-height:56px}
+  #sala-info{flex:1 1 100%}
+  #presencial-caixa{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){
+  #painel-capitulo,#capitulo-backdrop,.fita-capitulo{transition:none}
+}
 </style>
 </head>
-<body>
+<body class="arena-livro">
 <header class="topo">
   <h1>Arena <span>— Grimório RPG</span></h1>
   <div class="acoes">
     <span id="usuario-info"></span>
-    <a href="index.html" class="btn secundario pequeno" style="text-decoration:none">Voltar à ficha</a>
-    <button id="btn-sair" class="btn secundario pequeno oculto">Sair</button>
   </div>
 </header>
 
@@ -361,43 +591,107 @@ img,svg{max-width:100%}
 </section>
 
 <section id="tela-arena">
-  <div class="arena-layout">
-    <aside id="ordem-turno">
-      <h3>Ordem de turno</h3>
-      <div id="ordem-lista"></div>
-    </aside>
-    <div class="arena-principal">
-      <div class="banner-turno">
-        <div>
-          <div class="vez" id="banner-vez">Preparação</div>
-          <div id="banner-detalhe"></div>
-        </div>
-        <div class="ferramentas" style="margin:0">
-          <span id="sala-info"></span>
-          <button class="btn pequeno" id="btn-iniciar">▶ Iniciar combate</button>
-          <button class="btn pequeno" id="btn-proximo-turno">Próximo turno ▸</button>
-          <button class="btn secundario pequeno" id="btn-presencial">Mesa presencial (sem mapa)</button>
-          <button class="btn secundario pequeno" id="btn-alternar-mapa">Ocultar mapa</button>
-        </div>
+  <!-- Ordem de turno: faixa horizontal no topo (estilo BG3) -->
+  <div id="ordem-turno">
+    <div class="ordem-controles">
+      <div class="vez" id="banner-vez">Preparação</div>
+      <div id="banner-detalhe"></div>
+      <div class="ordem-botoes">
+        <button class="btn secundario pequeno" id="btn-voltar-turno" title="Voltar um turno">◂ Voltar</button>
+        <button class="btn pequeno" id="btn-iniciar">▶ Iniciar combate</button>
+        <button class="btn pequeno" id="btn-proximo-turno">Próximo turno ▸</button>
       </div>
+    </div>
+    <div id="ordem-lista" aria-label="Ordem de turno"></div>
+    <div class="ordem-acoes">
+      <span id="sala-info"></span>
+      <div class="ordem-acoes-botoes">
+        <div class="menu-arena-wrap">
+          <button class="btn secundario pequeno" id="btn-menu-arena" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-arena">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Menu</button>
+          <div id="menu-arena" role="menu" aria-label="Menu da arena" hidden>
+            <div class="menu-arena-cabecalho">
+              <strong>Menu da arena</strong>
+              <span id="menu-usuario-info"></span>
+            </div>
+            <button class="menu-item" id="btn-presencial" role="menuitemcheckbox" aria-checked="false">
+              <span class="menu-item-texto"><span>Mesa presencial</span><small>Sem mapa · tabuleiro físico</small></span>
+              <span class="menu-selo" id="menu-presencial-selo">Desligado</span>
+            </button>
+            <button class="menu-item" id="btn-alternar-mapa" role="menuitemcheckbox" aria-checked="false">
+              <span class="menu-item-texto"><span id="menu-mapa-rotulo">Ocultar mapa</span><small id="menu-mapa-detalhe">Preferência deste aparelho</small></span>
+              <span class="menu-selo" id="menu-mapa-selo">Visível</span>
+            </button>
+            <div class="menu-separador" role="separator"></div>
+            <a class="menu-item" id="menu-voltar-ficha" href="index.html" role="menuitem">
+              <span class="menu-item-texto"><span>Voltar para a ficha</span><small>Retornar ao Grimório</small></span>
+              <span class="menu-seta" aria-hidden="true">›</span>
+            </a>
+            <button class="menu-item menu-item-sair oculto" id="btn-sair" role="menuitem">
+              <span class="menu-item-texto"><span>Sair</span><small>Encerrar a sessão neste aparelho</small></span>
+              <span class="menu-seta" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+        <button class="btn pequeno" id="btn-lista-capitulos" aria-haspopup="true" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Capítulos</button>
+      </div>
+    </div>
+  </div>
 
+  <div class="arena-corpo">
+    <div class="arena-principal">
       <div id="presencial-caixa" class="oculto"></div>
-
       <div class="mapa-caixa" id="mapa-caixa">
-        <h3>Mapa de combate (hexágonos)</h3>
-        <div class="ferramentas" id="ferramentas-mapa"></div>
+        <div class="mapa-cabecalho">
+          <h3>Mapa de combate</h3>
+          <p id="mapa-ajuda"></p>
+        </div>
         <div id="mira-info"></div>
         <div id="mapa-container"></div>
-        <p id="mapa-ajuda" style="margin-top:8px"></p>
       </div>
-
-      <div id="area-cards"></div>
-      <div id="painel-dano-area"></div>
-      <div id="ferramentas-mestre"></div>
-      <div id="painel-arquivos"></div>
-
-      <div id="log"><h3>Registro de combate</h3><div id="log-lista"></div></div>
     </div>
+
+    <!-- Abas-capítulo: fitas laterais (desktop) / gaveta com lista (celular) -->
+    <nav id="abas-capitulo" aria-label="Capítulos da arena">
+      <button class="fita-capitulo" data-cap="acao"><span class="fita-num">I</span><span class="fita-nome">Ação / Alvo</span></button>
+      <button class="fita-capitulo" data-cap="monstros"><span class="fita-num">II</span><span class="fita-nome">Monstros</span><span class="fita-badge" id="badge-monstros"></span></button>
+      <button class="fita-capitulo" data-cap="mapa"><span class="fita-num">III</span><span class="fita-nome">Mapa</span></button>
+      <button class="fita-capitulo" data-cap="mesa"><span class="fita-num">IV</span><span class="fita-nome" id="fita-mesa-nome">Mesa / Registro</span></button>
+      <button class="fita-capitulo fita-recolher" id="btn-recolher-painel" title="Recolher/abrir o painel (mapa em tela cheia)"><span class="fita-nome" id="recolher-rotulo">Recolher</span></button>
+    </nav>
+
+    <div id="capitulo-backdrop"></div>
+    <aside id="painel-capitulo" aria-label="Painel do capítulo">
+      <div class="painel-capitulo-cabecalho">
+        <h2 id="capitulo-titulo">Capítulo I — Ação / Alvo</h2>
+        <button class="btn secundario pequeno" id="btn-fechar-painel" aria-label="Fechar painel">✕</button>
+      </div>
+      <nav class="capitulos-chips" aria-label="Capítulos da arena">
+        <button data-cap="acao">I · Ação</button>
+        <button data-cap="monstros">II · Monstros</button>
+        <button data-cap="mapa">III · Mapa</button>
+        <button data-cap="mesa">IV · Mesa</button>
+      </nav>
+      <div class="capitulo-pagina" data-pagina="acao">
+        <div id="area-cards"></div>
+        <div id="painel-dano-area"></div>
+      </div>
+      <div class="capitulo-pagina" data-pagina="monstros">
+        <div id="ferramentas-mestre"></div>
+      </div>
+      <div class="capitulo-pagina" data-pagina="mapa">
+        <div class="ferramentas" id="ferramentas-mapa"></div>
+        <p class="capitulo-nota">Escolha um pincel e pinte direto no mapa: toque ou arraste com o botão pressionado. Tocar de novo no mesmo hexágono tira o terreno.</p>
+      </div>
+      <div class="capitulo-pagina" data-pagina="mesa">
+        <div id="ferramentas-mesa"></div>
+        <div id="painel-arquivos"></div>
+        <div id="log"><h3>Registro de combate</h3><div id="log-lista"></div></div>
+      </div>
+    </aside>
   </div>
 </section>
 
@@ -456,6 +750,26 @@ let papel = null;            // 'mestre' | 'jogador'
 let codigoSala = null;
 let meuCombatenteId = null;
 let abaMestre = 'jogadores';
+/* Abas-capítulo da arena (organização visual): ação|monstros|mapa|mesa.
+   Aba ativa lembrada na sessão; ?capitulo= e ?painel=fechado têm prioridade. */
+const CAPITULOS_ARENA = {
+  acao:     { num:'I',   titulo:'Ação / Alvo' },
+  monstros: { num:'II',  titulo:'Monstros' },
+  mapa:     { num:'III', titulo:'Mapa' },
+  mesa:     { num:'IV',  titulo:'Mesa / Registro' }
+};
+let abaCapitulo = 'acao';
+let painelCapituloAberto = true;   // desktop: painel lateral visível
+let gavetaCapituloAberta = false;  // celular: gaveta sobreposta
+let menuArenaAberto = false;       // menu único: presencial/mapa/ficha/sair
+try {
+  const paramsCap = new URLSearchParams(location.search);
+  const salvoCap = sessionStorage.getItem('arena-capitulo');
+  if (salvoCap && CAPITULOS_ARENA[salvoCap]) abaCapitulo = salvoCap;
+  if (CAPITULOS_ARENA[paramsCap.get('capitulo')]) abaCapitulo = paramsCap.get('capitulo');
+  if (paramsCap.get('painel') === 'fechado') painelCapituloAberto = false;
+} catch(e) { /* sem sessionStorage/URL: usa o padrão */ }
+let ultimoTurnoRolado = null;
 let selecionadoId = null;
 let pincel = 'mover';        // mover|posicionar|bloqueado|elevacao|obstrucao|lama|perigo|recortar|limpar
 let movimentoLivre = false;
@@ -1112,6 +1426,23 @@ function proximoTurno(){
   comecarTurno(estado.combatentes[estado.turnoAtualId], false);
   sincronizar(); render();
 }
+function voltarTurno(){
+  if (papel!=='mestre' || estado.fase!=='combate' || !estado.ordem.length) return;
+  let idx = estado.ordem.indexOf(estado.turnoAtualId) - 1;
+  if (idx < 0){
+    if (estado.rodada <= 1) return;
+    estado.rodada--; idx = estado.ordem.length - 1;
+    estado.agiram = estado.ordem.slice(0, idx);
+    registrar('— Rodada '+estado.rodada+' —');
+  }
+  estado.turnoAtualId = estado.ordem[idx];
+  estado.agiram = estado.agiram.filter(id=>id!==estado.turnoAtualId);
+  selecionadoId = estado.turnoAtualId;
+  const c = estado.combatentes[estado.turnoAtualId];
+  if (c) c.movimentoRestante = movimentoDoTurno(c); // sem reaplicar condições/dano contínuo
+  registrar('Turno voltou para '+(c?c.nome:'?')+'.', !!(c && ehFichaInimigo(c)));
+  sincronizar(); render();
+}
 function definirPresencial(v){
   if (papel!=='mestre') return;
   estado.presencial = !!v;
@@ -1259,6 +1590,7 @@ function mirarSkill(c, indice){
   mira = { combatenteId:c.id, skillIdx:indice, alvoId:null, centroQ:null, centroR:null };
   selecionadoId = c.id;
   registrar(c.nome+' mirando '+s.nome+': '+interpretarSkill(s).resumo+'. Toque num alvo/hexágono e depois em Usar.', ehFichaInimigo(c));
+  gavetaCapituloAberta = false; // no celular, fecha a gaveta para mirar no mapa
   render(); return true;
 }
 function cancelarMira(){ mira=null; render(); }
@@ -1694,16 +2026,26 @@ function renderOrdem(){
       return '<div class="ordem-item oculto '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'"><div class="retrato-vazio">???</div><div class="nome">'+(idx+1)+'º ???</div><div class="ini">iniciativa ?</div></div>';
     let recursos = '';
     if (papel==='mestre' || c.tipo==='jogador')
-      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' · Sobrevida +'+fmt(c.recursos.sobrevida):'')+
-        '<br>ST '+fmt(c.recursos.st)+' · MP '+fmt(c.recursos.mp)+' · PSI '+fmt(c.recursos.psi);
+      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' +'+fmt(c.recursos.sobrevida)+' Sobrevida':'')+
+        ' · ST '+fmt(c.recursos.st)+' · MP '+fmt(c.recursos.mp)+' · PSI '+fmt(c.recursos.psi);
     else if (estado.revelarHpMonstros)
       recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp);
-    return '<div class="ordem-item '+c.tipo+' '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'">'+
+    return '<div class="ordem-item '+c.tipo+' '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'" data-ordem-id="'+c.id+'" title="'+escaparHtml(c.nome)+'">'+
       retratoHtml(c,'retrato')+
       '<div class="nome">'+(idx+1)+'º '+escaparHtml(c.nome)+(c.oculto?' (oculto)':'')+'</div>'+
        '<div class="ini">iniciativa '+fmt(c.iniciativa)+(atual&&!estado.presencial&&!(papel==='jogador'&&ehFichaInimigo(c))?' · anda '+fmt(c.movimentoRestante):'')+'</div>'+
       (recursos?'<div class="recursos-rapidos">'+recursos+'</div>':'')+'</div>';
   }).join('');
+  lista.querySelectorAll('[data-ordem-id]').forEach(el=>el.onclick=()=>{
+    const c = estado.combatentes[el.dataset.ordemId];
+    if (c && podeControlar(c)){ selecionadoId = c.id; abrirCapitulo('acao'); }
+  });
+  // mantém quem está agindo visível na faixa quando o turno muda
+  if (estado.fase==='combate' && estado.turnoAtualId && estado.turnoAtualId!==ultimoTurnoRolado){
+    ultimoTurnoRolado = estado.turnoAtualId;
+    const elAtual = lista.querySelector('.ordem-item.atual');
+    if (elAtual && elAtual.scrollIntoView) elAtual.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
+  }
 }
 function renderPresencial(){
   const caixa = $('presencial-caixa');
@@ -1784,8 +2126,7 @@ function renderFerramentasMapa(){
     '<button class="btn secundario pequeno" id="btn-desfazer-mapa" '+(editor.historico.length?'':'disabled')+'>↩ Desfazer</button>'+
     '<button class="btn secundario pequeno" id="btn-refazer-mapa" '+(editor.futuro.length?'':'disabled')+'>↪ Refazer</button>'+
     '<button class="btn secundario pequeno" id="btn-limpar-terreno">Limpar terreno</button>'+
-    '<label class="campo-inline"><input type="checkbox" id="chk-movimento-livre" '+(movimentoLivre?'checked':'')+'> Movimento livre (mestre)</label>'+
-    '<label class="campo-inline"><input type="checkbox" id="chk-revelar-hp" '+(estado.revelarHpMonstros?'checked':'')+'> Revelar HP dos monstros</label>';
+    '<label class="campo-inline"><input type="checkbox" id="chk-movimento-livre" '+(movimentoLivre?'checked':'')+'> Movimento livre (mestre)</label>';
   ferr.querySelectorAll('[data-pincel]').forEach(b=>b.onclick=()=>{ pincel=b.dataset.pincel; editor.inicio=null; editor.previa=[]; render(); });
   ferr.querySelectorAll('[data-nivel]').forEach(b=>b.onclick=()=>{ editor.nivel=parseInt(b.dataset.nivel); render(); });
   ferr.querySelectorAll('[data-desenho]').forEach(b=>b.onclick=()=>{ editor.modoDesenho=b.dataset.desenho; editor.inicio=null; editor.previa=[]; render(); });
@@ -1798,14 +2139,17 @@ function renderFerramentasMapa(){
   $('btn-refazer-mapa').onclick=refazerMapa;
   $('btn-limpar-terreno').onclick=limparTerreno;
   $('chk-movimento-livre').onchange=e=>{ movimentoLivre=e.target.checked; render(); };
-  $('chk-revelar-hp').onchange=e=>{ estado.revelarHpMonstros=e.target.checked; sincronizar(); render(); };
+  // pincel de edição no celular: fecha a gaveta para pintar vendo o mapa
+  ferr.querySelectorAll('[data-pincel]').forEach(b=>b.addEventListener('click', ()=>{
+    if (b.dataset.pincel!=='mover' && window.matchMedia('(max-width:900px)').matches){
+      gavetaCapituloAberta = false; renderCapitulos();
+    }
+  }));
 }
 function renderMapa(){
   const escondido = mapaOculto || estado.presencial;
   $('mapa-caixa').classList.toggle('oculto', escondido);
-  $('btn-alternar-mapa').textContent = mapaOculto ? 'Mostrar mapa' : 'Ocultar mapa';
-  $('btn-presencial').textContent = estado.presencial ? 'Voltar ao mapa' : 'Mesa presencial (sem mapa)';
-  $('btn-presencial').style.display = papel==='mestre' ? '' : 'none';
+  atualizarMenuArena();
   renderFerramentasMapa();
   // Info da mira
   const miraInfo = $('mira-info');
@@ -2207,7 +2551,7 @@ function renderFerramentasMestre(){
   if (papel!=='mestre'){ el.innerHTML=''; return; }
   const monstros=Object.values(estado.combatentes).filter(c=>c.tipo==='monstro');
   el.innerHTML =
-   '<div class="painel" style="max-width:none"><h2>Ferramentas do mestre</h2>'+
+   '<div class="painel" style="max-width:none"><h2>Adicionar à arena</h2>'+
    '<h3 style="color:var(--cor-titulo)">Adicionar monstro / peão</h3>'+
    '<div class="controles"><input type="text" id="monstro-nome" placeholder="Nome do monstro" style="flex:1;min-width:140px">'+
    '<label class="campo-inline">HP <input type="number" id="monstro-hp" value="30"></label>'+
@@ -2260,9 +2604,7 @@ function renderFerramentasMestre(){
    '<label class="campo-inline">UPs <input type="number" id="skill-monstro-ups" value="1" min="1"></label>'+
    '<label class="campo-inline">Custo <input type="number" id="skill-monstro-custo" value="3"></label>'+
    '<select id="skill-monstro-recurso"><option>ST</option><option>MP</option><option>PSI</option></select>'+
-   '<button class="btn magia pequeno" id="btn-add-skill-monstro" '+(monstros.length?'':'disabled')+'>Adicionar skill</button></div>'+
-   '<h3 style="color:var(--cor-titulo);margin-top:10px">Descanso</h3>'+
-   '<div class="controles"><button class="btn pequeno" id="btn-descanso"> Descanso rápido do grupo (HP/ST/MP/PSI no máximo)</button></div></div>';
+   '<button class="btn magia pequeno" id="btn-add-skill-monstro" '+(monstros.length?'':'disabled')+'>Adicionar skill</button></div></div>';
   $('btn-add-monstro').onclick=()=>{
     const c=criarMonstro({ nome:$('monstro-nome').value, hp:$('monstro-hp').value, st:$('monstro-st').value,
       mp:$('monstro-mp').value, psi:$('monstro-psi').value, iniciativa:$('monstro-ini').value,
@@ -2310,7 +2652,20 @@ function renderFerramentasMestre(){
     tipoDano:$('skill-monstro-tipo-dano').value, alcanceTipo:$('skill-monstro-alcance').value,
     alcanceUps:$('skill-monstro-ups').value, custo:$('skill-monstro-custo').value,
     custoRecurso:$('skill-monstro-recurso').value });
+}
+/* Capítulo IV — Mesa: descanso, revelar HP e afins (só mestre) */
+function renderFerramentasMesa(){
+  const el=$('ferramentas-mesa'); if (!el) return;
+  if (papel!=='mestre'){ el.innerHTML=''; return; }
+  el.innerHTML =
+   '<div class="painel" style="max-width:none"><h2>Ferramentas da mesa</h2>'+
+   '<div class="controles"><button class="btn pequeno" id="btn-descanso">Descanso rápido do grupo (HP/ST/MP/PSI no máximo)</button></div>'+
+   '<div class="controles"><label class="campo-inline"><input type="checkbox" id="chk-revelar-hp" '+
+     (estado.revelarHpMonstros?'checked':'')+'> Revelar HP dos monstros para os jogadores</label></div>'+
+   '<p style="font-size:.9rem">Detalhes de inimigos de ficha pronta continuam visíveis só para você, mestre — '+
+   'jogadores veem token, nome e iniciativa'+(estado.revelarHpMonstros?', além do HP (revelado acima)':'')+'.</p></div>';
   $('btn-descanso').onclick=descansoGrupo;
+  $('chk-revelar-hp').onchange=e=>{ estado.revelarHpMonstros=e.target.checked; sincronizar(); render(); };
 }
 function renderPainelArquivos(){
   const el=$('painel-arquivos'); if (!el) return;
@@ -2340,6 +2695,85 @@ function renderPainelArquivos(){
   const btnConf=$('btn-confirmar-importar'); if (btnConf) btnConf.onclick=confirmarImportacao;
   const btnCanc=$('btn-cancelar-importar'); if (btnCanc) btnCanc.onclick=cancelarImportacao;
 }
+/* ---------- Menu único da arena ---------- */
+function atualizarMenuArena(){
+  const menu = $('menu-arena'), botao = $('btn-menu-arena');
+  if (!menu || !botao) return;
+  menu.hidden = !menuArenaAberto;
+  botao.setAttribute('aria-expanded', menuArenaAberto ? 'true' : 'false');
+  const presencial = $('btn-presencial');
+  presencial.style.display = papel==='mestre' ? '' : 'none';
+  presencial.setAttribute('aria-checked', estado.presencial ? 'true' : 'false');
+  const seloPresencial = $('menu-presencial-selo');
+  seloPresencial.textContent = estado.presencial ? 'Ativo' : 'Desligado';
+  seloPresencial.classList.toggle('ativo', !!estado.presencial);
+  const alternarMapa = $('btn-alternar-mapa');
+  alternarMapa.setAttribute('aria-checked', mapaOculto ? 'true' : 'false');
+  $('menu-mapa-rotulo').textContent = mapaOculto ? 'Mostrar mapa' : 'Ocultar mapa';
+  $('menu-mapa-detalhe').textContent = estado.presencial
+    ? 'A mesa presencial já está sem mapa' : 'Preferência deste aparelho';
+  const seloMapa = $('menu-mapa-selo');
+  seloMapa.textContent = mapaOculto ? 'Oculto' : 'Visível';
+  seloMapa.classList.toggle('ativo', !!mapaOculto);
+}
+function definirMenuArena(aberto, focarPrimeiro){
+  menuArenaAberto = !!aberto;
+  if (menuArenaAberto && gavetaCapituloAberta){
+    gavetaCapituloAberta = false;
+    renderCapitulos();
+  }
+  atualizarMenuArena();
+  if (menuArenaAberto && focarPrimeiro){
+    const primeiro = document.querySelector('#menu-arena .menu-item:not(.oculto)');
+    if (primeiro && primeiro.style.display!=='none') primeiro.focus();
+    else $('btn-alternar-mapa').focus();
+  }
+}
+function fecharMenuArena(devolverFoco){
+  if (!menuArenaAberto) return;
+  definirMenuArena(false);
+  if (devolverFoco) $('btn-menu-arena').focus();
+}
+
+/* ---------- Abas-capítulo: abrir, recolher, gaveta do celular ---------- */
+function capitulosPermitidos(){
+  return papel==='jogador' ? ['acao','mesa'] : ['acao','monstros','mapa','mesa'];
+}
+function abrirCapitulo(cap){
+  fecharMenuArena(false);
+  if (!CAPITULOS_ARENA[cap] || !capitulosPermitidos().includes(cap)) cap = 'acao';
+  abaCapitulo = cap;
+  painelCapituloAberto = true;
+  if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) gavetaCapituloAberta = true;
+  try { sessionStorage.setItem('arena-capitulo', cap); } catch(e) {}
+  renderCapitulos();
+}
+function renderCapitulos(){
+  const permitidos = capitulosPermitidos();
+  if (!permitidos.includes(abaCapitulo)) abaCapitulo = 'acao';
+  const cap = CAPITULOS_ARENA[abaCapitulo];
+  const titulo = (papel==='jogador' && abaCapitulo==='mesa') ? 'Registro'
+    : (papel==='jogador' && abaCapitulo==='acao') ? 'Minha ficha / Ação' : cap.titulo;
+  $('capitulo-titulo').textContent = 'Capítulo '+cap.num+' — '+titulo;
+  $('fita-mesa-nome').textContent = papel==='jogador' ? 'Registro' : 'Mesa / Registro';
+  document.querySelectorAll('[data-cap]').forEach(b=>{
+    b.style.display = permitidos.includes(b.dataset.cap) ? '' : 'none';
+    b.classList.toggle('ativa', b.dataset.cap===abaCapitulo);
+    b.setAttribute('aria-pressed', b.dataset.cap===abaCapitulo ? 'true' : 'false');
+  });
+  document.querySelectorAll('.capitulo-pagina').forEach(p=>
+    p.classList.toggle('ativa', p.dataset.pagina===abaCapitulo));
+  const painel = $('painel-capitulo');
+  painel.classList.toggle('recolhido', !painelCapituloAberto);
+  painel.classList.toggle('aberto', gavetaCapituloAberta);
+  $('capitulo-backdrop').classList.toggle('aberto', gavetaCapituloAberta);
+  $('btn-lista-capitulos').setAttribute('aria-expanded', gavetaCapituloAberta ? 'true' : 'false');
+  $('recolher-rotulo').textContent = painelCapituloAberto ? 'Recolher' : 'Abrir painel';
+  const nMonstros = Object.values(estado.combatentes).filter(c=>c.tipo==='monstro').length;
+  const badge = $('badge-monstros');
+  badge.textContent = nMonstros; badge.classList.toggle('tem', papel==='mestre' && nMonstros>0);
+  $('tela-arena').classList.toggle('presencial', !!estado.presencial);
+}
 function render(){
   if (!papel) return;
   $('tela-login').classList.add('oculto');
@@ -2359,8 +2793,11 @@ function render(){
   $('btn-iniciar').style.display = (papel==='mestre' && estado.fase==='preparacao') ? '' : 'none';
   $('btn-proximo-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
   $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ▸' : 'Próximo turno ▸';
+  $('btn-voltar-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
+  $('btn-voltar-turno').disabled = estado.rodada<=1 && estado.ordem.indexOf(estado.turnoAtualId)<=0;
   renderOrdem(); renderPresencial(); renderMapa(); renderCards();
-  renderPainelDanoArea(); renderFerramentasMestre(); renderPainelArquivos();
+  renderPainelDanoArea(); renderFerramentasMestre(); renderFerramentasMesa(); renderPainelArquivos();
+  renderCapitulos();
   $('log-lista').innerHTML = logParaExibir().map(l=>'<p>'+escaparHtml(l)+'</p>').join('') || '<p>Sem registros ainda.</p>';
 }
 
@@ -2527,7 +2964,9 @@ function entrarModoLocal(){
 /* ---------- Inicialização / eventos ---------- */
 function mostrarUsuario(){
   $('usuario-info').textContent = usuarioAtual ? (' '+(usuarioAtual.email||'conectado')) : '';
+  $('menu-usuario-info').textContent = usuarioAtual ? (usuarioAtual.email||'conectado') : 'mesa local';
   $('btn-sair').classList.toggle('oculto', !usuarioAtual);
+  atualizarMenuArena();
 }
 async function aposLogin(){
   mostrarUsuario();
@@ -2543,7 +2982,7 @@ function ligarEventos(){
   };
   $('btn-voltar-arena').onclick = ()=>{ if (papel) render(); };
   $('btn-modo-local-sem-login').onclick = ()=>{ aviso('Modo local sem login: você controla os monstros neste aparelho. Para usar personagens da ficha, entre com sua conta.'); entrarModoLocal(); };
-  $('btn-sair').onclick = async ()=>{ if (auth) await auth.signOut(); location.reload(); };
+  $('btn-sair').onclick = async ()=>{ fecharMenuArena(false); if (auth) await auth.signOut(); location.reload(); };
   $('btn-criar-sala').onclick = ()=>criarSalaOnline().catch(e=>{ $('lobby-erro').textContent=e.message||e; });
   $('btn-modo-local').onclick = entrarModoLocal;
   $('btn-entrar-sala').onclick = async ()=>{
@@ -2558,8 +2997,41 @@ function ligarEventos(){
   };
   $('btn-iniciar').onclick = iniciarCombate;
   $('btn-proximo-turno').onclick = proximoTurno;
-  $('btn-alternar-mapa').onclick = ()=>{ mapaOculto=!mapaOculto; render(); };
-  $('btn-presencial').onclick = ()=>definirPresencial(!estado.presencial);
+  $('btn-voltar-turno').onclick = voltarTurno;
+  $('btn-menu-arena').onclick = e=>definirMenuArena(!menuArenaAberto, e.detail===0);
+  $('menu-voltar-ficha').addEventListener('click', ()=>fecharMenuArena(false));
+  $('btn-alternar-mapa').onclick = ()=>{
+    fecharMenuArena(false);
+    mapaOculto=!mapaOculto; render(); $('btn-menu-arena').focus();
+  };
+  $('btn-presencial').onclick = ()=>{
+    fecharMenuArena(false);
+    definirPresencial(!estado.presencial); $('btn-menu-arena').focus();
+  };
+  document.addEventListener('click', e=>{
+    if (menuArenaAberto && !e.target.closest('.menu-arena-wrap')) fecharMenuArena(false);
+  });
+  document.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>abrirCapitulo(b.dataset.cap));
+  $('btn-recolher-painel').onclick = ()=>{ painelCapituloAberto=!painelCapituloAberto; renderCapitulos(); };
+  $('btn-lista-capitulos').onclick = ()=>{
+    fecharMenuArena(false);
+    gavetaCapituloAberta=!gavetaCapituloAberta; renderCapitulos();
+  };
+  $('btn-fechar-painel').onclick = ()=>{ gavetaCapituloAberta=false; renderCapitulos(); };
+  $('capitulo-backdrop').onclick = ()=>{ gavetaCapituloAberta=false; renderCapitulos(); };
+  document.addEventListener('keydown', e=>{
+    if (e.key==='Escape' && menuArenaAberto){ fecharMenuArena(true); return; }
+    if (e.key==='Escape' && gavetaCapituloAberta){ gavetaCapituloAberta=false; renderCapitulos(); }
+    if ((e.key==='ArrowDown' || e.key==='ArrowUp') && menuArenaAberto &&
+        e.target.closest && e.target.closest('#menu-arena')){
+      e.preventDefault();
+      const itens = [...document.querySelectorAll('#menu-arena .menu-item')]
+        .filter(el=>!el.classList.contains('oculto') && el.style.display!=='none');
+      const i = itens.indexOf(document.activeElement);
+      const proximo = itens[(i + (e.key==='ArrowDown' ? 1 : -1) + itens.length) % itens.length];
+      if (proximo) proximo.focus();
+    }
+  });
 }
 ligarEventos();
 if (auth) auth.onAuthStateChanged(user=>{
@@ -2567,6 +3039,8 @@ if (auth) auth.onAuthStateChanged(user=>{
   if (user) aposLogin(); else mostrarUsuario();
 });
 else aviso('Firebase não carregou (sem internet?). Você ainda pode usar o modo local sem login.');
+
+
 
 // API exposta para testes automatizados
 window.Arena = {
@@ -2588,7 +3062,15 @@ window.Arena = {
   descansoRapido, descansoGrupo,
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente,
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
-  ordenar, definirIniciativa, iniciarCombate, proximoTurno, rotuloProximo, todosAgiram,
+  ordenar, definirIniciativa, iniciarCombate, proximoTurno, voltarTurno, rotuloProximo, todosAgiram,
+  abrirCapitulo, renderCapitulos,
+  get abaCapitulo(){ return abaCapitulo; },
+  get painelCapituloAberto(){ return painelCapituloAberto; },
+  set painelCapituloAberto(v){ painelCapituloAberto=!!v; },
+  get gavetaCapituloAberta(){ return gavetaCapituloAberta; },
+  get menuArenaAberto(){ return menuArenaAberto; },
+  get mapaOculto(){ return mapaOculto; },
+  definirMenuArena, atualizarMenuArena,
   definirPresencial,
   aplicarDano, alterarRecursoArena, alterarSobrevidaArena, usarSkill, mirarSkill, cancelarMira,
   interpretarSkill, alcanceMaximo, raioDaArea, validarAlvoSkill, hexesFormaSkill,
