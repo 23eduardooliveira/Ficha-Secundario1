@@ -365,16 +365,28 @@
             </div>
 
             <div id="view-inventario" style="display: none;">
-                <h2>Inventário</h2>
-                <div class="inv-tabs">
-                    <button id="tab-inv-equipado" class="inv-tab-btn active" onclick="mudarAbaInventario('equipado')">Equipados</button>
-                    <button id="tab-inv-arma" class="inv-tab-btn" onclick="mudarAbaInventario('arma')">Armas</button>
-                    <button id="tab-inv-armadura" class="inv-tab-btn" onclick="mudarAbaInventario('armadura')">Armaduras</button>
-                    <button id="tab-inv-acessorio" class="inv-tab-btn" onclick="mudarAbaInventario('acessorio')">Acessórios</button>
-                    <button id="tab-inv-consumivel" class="inv-tab-btn" onclick="mudarAbaInventario('consumivel')">Consumíveis</button>
+                <div class="inv-cabecalho">
+                    <h2>Inventário</h2>
+                    <span id="inventario-resumo" class="inventario-resumo" aria-live="polite"></span>
                 </div>
-                <button onclick="abrirModalItem()" class="mod-btn adicionar-inv-btn" style="width: 100%; margin-bottom: 15px; background: rgba(0,0,0,0.1); border: 2px dashed var(--cor-destaque);">📦 Adicionar Novo Item</button>
-                <div id="inventario-container" style="min-height: 200px;"></div>
+                <div class="inv-toolbar">
+                    <div class="inv-tabs" role="tablist" aria-label="Categorias do inventário">
+                        <button id="tab-inv-equipado" class="inv-tab-btn active" onclick="mudarAbaInventario('equipado')">Equipados</button>
+                        <button id="tab-inv-arma" class="inv-tab-btn" onclick="mudarAbaInventario('arma')">Armas</button>
+                        <button id="tab-inv-armadura" class="inv-tab-btn" onclick="mudarAbaInventario('armadura')">Armaduras</button>
+                        <button id="tab-inv-acessorio" class="inv-tab-btn" onclick="mudarAbaInventario('acessorio')">Acessórios</button>
+                        <button id="tab-inv-consumivel" class="inv-tab-btn" onclick="mudarAbaInventario('consumivel')">Consumíveis</button>
+                    </div>
+                    <button type="button" id="btn-adicionar-item" onclick="abrirModalItem(this)" class="adicionar-inv-btn">
+                        <span class="adicionar-inv-mais" aria-hidden="true">+</span>
+                        <span>Adicionar item</span>
+                    </button>
+                </div>
+                <div id="inventario-container"></div>
+                <div id="inventario-vazio" class="inventario-vazio" hidden>
+                    <p id="inventario-vazio-texto">Nada por aqui ainda.</p>
+                    <button type="button" class="inventario-vazio-btn" onclick="abrirModalItem(this)">+ Adicionar o primeiro item</button>
+                </div>
             </div>
 
             <div id="view-radar" style="display: none;">
@@ -419,68 +431,75 @@
     </div>
     </div>
 
-    <div id="item-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-content">
-            <h3>Adicionar ao Inventário</h3>
-            <div style="text-align: left; display: flex; flex-direction: column; gap: 10px;">
-                <label>Tipo:</label>
-                <select id="modal-inv-categoria" style="width: 100%;" onchange="handleModalCategoryChange()">
-                    <option value="arma">Arma</option>
-                    <option value="armadura">Armadura</option>
-                    <option value="acessorio">Acessório Mágico</option>
-                    <option value="consumivel">Consumível</option>
-                </select>
-
-                <label>Nome:</label>
-                <input type="text" id="modal-inv-nome" placeholder="Ex: Machado de Guerra" style="width: 100%;">
-
-                <div style="display: flex; gap: 10px;">
-                    <div style="flex: 1;"><label>Qtd:</label><input type="number" id="modal-inv-qtd" value="1" style="width: 100%;"></div>
-                    <div style="flex: 1;">
-                        <label>Raridade:</label>
-                        <select id="modal-inv-raridade" style="width: 100%;">
+    <div id="item-modal" class="modal-overlay item-modal" style="display: none;">
+        <div class="modal-content item-modal-content" role="dialog" aria-modal="true" aria-labelledby="item-modal-titulo">
+            <div class="item-modal-topo">
+                <div>
+                    <h3 id="item-modal-titulo">Adicionar ao Inventário</h3>
+                    <p class="item-modal-sub">Preencha o essencial; imagem e descrição são opcionais.</p>
+                </div>
+                <button type="button" class="item-modal-fechar" onclick="fecharModalItem()" aria-label="Fechar">×</button>
+            </div>
+            <div class="item-modal-campos">
+                <div class="item-campo item-campo-nome">
+                    <label for="modal-inv-nome">Nome do item <span aria-hidden="true">*</span></label>
+                    <input type="text" id="modal-inv-nome" placeholder="Ex: Machado de Guerra" autocomplete="off">
+                </div>
+                <div class="item-modal-grade">
+                    <div class="item-campo">
+                        <label for="modal-inv-categoria">Tipo</label>
+                        <select id="modal-inv-categoria" onchange="handleModalCategoryChange()">
+                            <option value="arma">Arma</option>
+                            <option value="armadura">Armadura</option>
+                            <option value="acessorio">Acessório Mágico</option>
+                            <option value="consumivel">Consumível</option>
+                        </select>
+                    </div>
+                    <div class="item-campo">
+                        <label for="modal-inv-raridade">Raridade</label>
+                        <select id="modal-inv-raridade">
                             <option value="Comum">Comum</option>
                             <option value="Incomum">Incomum</option>
                             <option value="Raro">Raro</option>
-                            <option value="Rarissimo">Rarissimo</option>
-                            <option value="Epico">Epico</option>
-                            <option value="Lendario">Lendario</option>
-                            <option value="Mitico">Mitico</option>
+                            <option value="Rarissimo">Raríssimo</option>
+                            <option value="Epico">Épico</option>
+                            <option value="Lendario">Lendário</option>
+                            <option value="Mitico">Mítico</option>
                         </select>
                     </div>
+                    <div class="item-campo item-campo-qtd">
+                        <label for="modal-inv-qtd">Quantidade</label>
+                        <input type="number" id="modal-inv-qtd" value="1" min="1" step="1" inputmode="numeric">
+                    </div>
                 </div>
-
                 <div id="modal-inv-extra-container"></div>
-                
-                <label>Descrição:</label>
-                <textarea id="modal-inv-desc" rows="2" style="width: 100%;" placeholder="Descrição..."></textarea>
-                
-                <hr style="margin: 5px 0; border-color: #ccc;">
-
-                <div style="border: 1px dashed #aaa; padding: 8px; border-radius: 4px; background: rgba(0,0,0,0.02);">
-                    <label style="color: var(--cor-magia); font-weight: bold;">Prompt IA (Opcional):</label>
-                    <textarea id="modal-img-prompt" rows="2" style="width: 100%; font-size: 0.9rem; border: 1px solid var(--cor-magia);" placeholder="Ex: Machado gigante com lâmina dupla..."></textarea>
-                    
-                    <div style="display:flex; gap:5px; margin-top:8px; align-items: center;">
-                        <button onclick="gerarImagemIA()" id="btn-gerar-ia" class="mod-btn compact-btn" style="background: #6a5acd; color: white; flex-grow: 1;">✨ Gerar IA</button>
-                        <span style="font-size: 0.8rem;">ou</span>
-                        <button onclick="document.getElementById('modal-img-upload').click()" class="mod-btn compact-btn">📁 Importar</button>
-                    </div>
-                    
-                    <input type="file" id="modal-img-upload" accept="image/*" style="display:none;" onchange="previewItemImage(event)">
-                    <div id="modal-img-preview-box" style="margin-top:5px; display:none; justify-content:center; flex-direction: column; align-items: center;">
-                        <img id="modal-img-preview" src="" style="max-width: 100px; max-height: 100px; border:1px solid #333; box-shadow: 2px 2px 5px rgba(0,0,0,0.3);">
-                    </div>
+                <div class="item-campo">
+                    <label for="modal-inv-desc">Descrição <span class="item-opcional">(opcional)</span></label>
+                    <textarea id="modal-inv-desc" rows="2" placeholder="Descrição, efeito, origem..."></textarea>
                 </div>
+                <details class="item-imagem-box">
+                    <summary>Imagem do item <span class="item-opcional">(opcional)</span></summary>
+                    <label for="modal-img-prompt">Prompt IA</label>
+                    <textarea id="modal-img-prompt" rows="2" placeholder="Ex: Machado gigante com lâmina dupla..."></textarea>
+                    <div class="item-imagem-acoes">
+                        <button type="button" onclick="gerarImagemIA()" id="btn-gerar-ia" class="item-imagem-btn item-imagem-ia">Gerar IA</button>
+                        <span aria-hidden="true">ou</span>
+                        <button type="button" onclick="document.getElementById('modal-img-upload').click()" class="item-imagem-btn">Importar imagem</button>
+                    </div>
+                    <input type="file" id="modal-img-upload" accept="image/*" style="display:none;" onchange="previewItemImage(event)">
+                    <div id="modal-img-preview-box" style="display:none;">
+                        <img id="modal-img-preview" src="" alt="Prévia da imagem do item">
+                    </div>
+                </details>
+                <p id="modal-inv-erro" class="item-modal-erro" role="alert" hidden></p>
             </div>
-            
-            <div class="modal-buttons" style="margin-top: 15px;">
-                <button onclick="document.getElementById('item-modal').style.display='none'" class="mod-btn" style="border-color: var(--cor-perigo);">Cancelar</button>
-                <button onclick="adicionarItemInventario()" class="mod-btn" style="border-color: var(--cor-sucesso);">Salvar Item</button>
+            <div class="modal-buttons item-modal-botoes">
+                <button type="button" onclick="fecharModalItem()" class="item-btn-cancelar">Cancelar</button>
+                <button type="button" onclick="adicionarItemInventario()" class="item-btn-salvar">Salvar item</button>
             </div>
         </div>
     </div>
-    
+
     <div id="modal-selecao-equip" class="modal-overlay" style="display: none;">
         <div class="modal-content">
             <h3>Selecionar Equipamento</h3>

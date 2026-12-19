@@ -342,19 +342,59 @@ function carregarImagemPersonagem(event) { const file = event.target.files[0]; i
 function carregarImagemCorpo(event) { const file = event.target.files[0]; if (file) { redimensionarImagem(file, 1024, (base64) => { const img = document.getElementById('full-body-img'); if(img) { img.src = base64; salvarAutomaticamente(); } }); } }
 
 // --- INVENTÁRIO ---
+const ROTULOS_INV = { equipado: 'equipados', arma: 'armas', armadura: 'armaduras', acessorio: 'acessórios', consumivel: 'consumíveis' };
 function mudarAbaInventario(aba) {
     currentInvTab = aba;
     document.querySelectorAll('.inv-tab-btn').forEach(btn => { if (btn.id === `tab-inv-${aba}`) btn.classList.add('active'); else btn.classList.remove('active'); });
     const itens = document.querySelectorAll('.inv-item');
-    itens.forEach(item => { const categoriaItem = item.dataset.categoria; let isEquipado = false; const nome = item.dataset.nome; if(nome) { isEquipado = Object.values(slotAssignments).includes(nome); } if (aba === 'equipado') { item.style.display = isEquipado ? 'block' : 'none'; } else { item.style.display = (categoriaItem === aba) ? 'block' : 'none'; } });
+    let visiveis = 0;
+    itens.forEach(item => { const categoriaItem = item.dataset.categoria; let isEquipado = false; const nome = item.dataset.nome; if(nome) { isEquipado = Object.values(slotAssignments).includes(nome); } const mostrar = (aba === 'equipado') ? isEquipado : (categoriaItem === aba); item.style.display = mostrar ? 'block' : 'none'; if (mostrar) visiveis++; });
+    const vazio = document.getElementById('inventario-vazio');
+    if (vazio) {
+        vazio.hidden = visiveis > 0;
+        const texto = document.getElementById('inventario-vazio-texto');
+        if (texto) texto.textContent = aba === 'equipado'
+            ? 'Nenhum item equipado ainda. Adicione um item e equipe nos slots do Combate.'
+            : `Nenhum item em ${ROTULOS_INV[aba] || aba} ainda.`;
+    }
+    const resumo = document.getElementById('inventario-resumo');
+    if (resumo) resumo.textContent = visiveis === 1 ? '1 item nesta aba' : `${visiveis} itens nesta aba`;
 }
 
-function abrirModalItem() {
+let ultimoFocoModalItem = null;
+function mostrarErroModalItem(msg, campoId) {
+    const erro = document.getElementById('modal-inv-erro');
+    if (erro) { erro.textContent = msg; erro.hidden = !msg; }
+    ['modal-inv-nome','modal-inv-qtd'].forEach(id => { const el = document.getElementById(id); if (el) el.removeAttribute('aria-invalid'); });
+    if (msg && campoId) { const campo = document.getElementById(campoId); if (campo) { campo.setAttribute('aria-invalid','true'); campo.focus(); campo.select && campo.select(); } }
+}
+function abrirModalItem(origem) {
+    ultimoFocoModalItem = origem || document.getElementById('btn-adicionar-item');
     document.getElementById('modal-inv-nome').value = ''; document.getElementById('modal-inv-qtd').value = 1; document.getElementById('modal-inv-desc').value = '';
     if(document.getElementById('modal-img-prompt')) document.getElementById('modal-img-prompt').value = '';
-    document.getElementById('modal-inv-categoria').value = 'arma'; document.getElementById('modal-img-preview').src = ''; document.getElementById('modal-img-preview-box').style.display = 'none'; document.getElementById('modal-img-upload').value = '';
+    // Categoria nasce na aba atual (Equipados não é categoria: cai para Arma)
+    document.getElementById('modal-inv-categoria').value = ['arma','armadura','acessorio','consumivel'].includes(currentInvTab) ? currentInvTab : 'arma';
+    document.getElementById('modal-inv-raridade').value = 'Comum';
+    document.getElementById('modal-img-preview').src = ''; document.getElementById('modal-img-preview-box').style.display = 'none'; document.getElementById('modal-img-upload').value = '';
+    mostrarErroModalItem('');
     tempItemImage = null; handleModalCategoryChange(); document.getElementById('item-modal').style.display = 'flex';
+    setTimeout(() => document.getElementById('modal-inv-nome').focus(), 30);
 }
+function fecharModalItem() {
+    document.getElementById('item-modal').style.display = 'none';
+    if (ultimoFocoModalItem && document.contains(ultimoFocoModalItem)) ultimoFocoModalItem.focus();
+}
+(function ligarModalItem(){
+    const modal = document.getElementById('item-modal');
+    if (!modal) return;
+    modal.addEventListener('click', e => { if (e.target === modal) fecharModalItem(); });
+    document.addEventListener('keydown', e => {
+        if (modal.style.display === 'none') return;
+        if (e.key === 'Escape') { e.preventDefault(); fecharModalItem(); }
+        else if (e.key === 'Enter' && e.target.matches('#modal-inv-nome,#modal-inv-qtd,#modal-inv-dano')) { e.preventDefault(); adicionarItemInventario(); }
+    });
+    ['modal-inv-nome','modal-inv-qtd'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', () => mostrarErroModalItem('')); });
+})();
 
 function handleModalCategoryChange() {
     const categoria = document.getElementById('modal-inv-categoria').value; 
@@ -363,21 +403,21 @@ function handleModalCategoryChange() {
     
     if (categoria === 'arma') { 
         html = ` 
-        <div style="display:flex; gap:10px; align-items:center;"> 
-            <div style="flex:1;"><label>Dano:</label><input type="text" id="modal-inv-dano" placeholder="Ex: 1d8" style="width:100%;"></div> 
-            <div style="display:flex; align-items:center; gap:5px; margin-top:15px;"> <input type="checkbox" id="modal-inv-duas-maos"> <label for="modal-inv-duas-maos" style="margin:0; cursor:pointer; font-size:0.8rem;">Duas Mãos?</label> </div> 
+        <div class="item-modal-grade item-modal-grade-arma">
+            <div class="item-campo"><label for="modal-inv-dano">Dano</label><input type="text" id="modal-inv-dano" placeholder="Ex: 1d8"></div>
+            <label class="item-duas-maos" for="modal-inv-duas-maos"><input type="checkbox" id="modal-inv-duas-maos"> <span>Duas mãos</span></label>
         </div>`; 
     }
     else if (categoria === 'armadura' || categoria === 'acessorio') { 
         html = `
-        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px;">
-            <div><label>D. Física:</label><input type="number" id="modal-inv-def-fis" placeholder="0" style="width:100%;"></div>
-            <div><label>D. Mágica:</label><input type="number" id="modal-inv-def-mag" placeholder="0" style="width:100%;"></div>
-            <div><label>D. Psíq:</label><input type="number" id="modal-inv-def-psi" placeholder="0" style="width:100%;"></div>
+        <div class="item-modal-grade item-modal-grade-defesas">
+            <div class="item-campo"><label for="modal-inv-def-fis">Def. Física</label><input type="number" id="modal-inv-def-fis" placeholder="0" inputmode="numeric"></div>
+            <div class="item-campo"><label for="modal-inv-def-mag">Def. Mágica</label><input type="number" id="modal-inv-def-mag" placeholder="0" inputmode="numeric"></div>
+            <div class="item-campo"><label for="modal-inv-def-psi">Def. Psíquica</label><input type="number" id="modal-inv-def-psi" placeholder="0" inputmode="numeric"></div>
         </div>`;
     }
     else if (categoria === 'consumivel') { 
-        html = `<span style="font-size:0.8rem;color:#666;">Será criado com contador +/-</span>`;
+        html = `<p class="item-modal-dica">Consumível entra com contador +/− para usar e repor.</p>`;
     }
     container.innerHTML = html;
 }
@@ -388,10 +428,12 @@ function adicionarItemInventario() {
     const categoria = document.getElementById('modal-inv-categoria').value; 
     const raridade = document.getElementById('modal-inv-raridade').value; 
     const nome = document.getElementById('modal-inv-nome').value.trim(); 
-    const qtd = parseInt(document.getElementById('modal-inv-qtd').value) || 1; 
-    let desc = document.getElementById('modal-inv-desc').value; 
-    
-    if (!nome) { alert("Nome é obrigatório!"); return; } 
+    const qtd = parseInt(document.getElementById('modal-inv-qtd').value, 10);
+    let desc = document.getElementById('modal-inv-desc').value;
+
+    if (!nome) { mostrarErroModalItem('Dê um nome ao item para salvar.', 'modal-inv-nome'); return; }
+    if (!Number.isFinite(qtd) || qtd < 1) { mostrarErroModalItem('Quantidade precisa ser 1 ou mais.', 'modal-inv-qtd'); return; }
+    mostrarErroModalItem('');
     
     let extraVal = ''; 
     let isDuasMaos = false;
@@ -425,9 +467,15 @@ function adicionarItemInventario() {
     const itensExistentes = Array.from(container.querySelectorAll('.inv-item')); 
     const itemDuplicado = itensExistentes.find(item => item.dataset.nome.toLowerCase() === nome.toLowerCase() && item.dataset.raridade === raridade); 
     
-    if (itemDuplicado) { if (desc) itemDuplicado.dataset.desc = desc; if (extraVal !== '') itemDuplicado.dataset.extra = extraVal; if (tempItemImage) itemDuplicado.dataset.imagem = tempItemImage; alterarQtdInventario(itemDuplicado, qtd); const cont = document.getElementById('inventario-container'); const dadosItem = { categoria: itemDuplicado.dataset.categoria, raridade: itemDuplicado.dataset.raridade, nome: itemDuplicado.dataset.nome, qtd: itemDuplicado.dataset.qtd, desc: itemDuplicado.dataset.desc, extra: itemDuplicado.dataset.extra, imagem: itemDuplicado.dataset.imagem, duasMaos: itemDuplicado.dataset.duasmaos }; const novoItem = criarElementoItem(cont, dadosItem); cont.replaceChild(novoItem, itemDuplicado); mudarAbaInventario(currentInvTab); } 
-    else { criarElementoItem(container, { categoria, raridade, nome, qtd, desc, extra: extraVal, duasMaos: isDuasMaos, imagem: tempItemImage }); mudarAbaInventario(currentInvTab); } 
-    document.getElementById('item-modal').style.display = 'none'; salvarAutomaticamente(); 
+    let itemResultante;
+    if (itemDuplicado) { if (desc) itemDuplicado.dataset.desc = desc; if (extraVal !== '') itemDuplicado.dataset.extra = extraVal; if (tempItemImage) itemDuplicado.dataset.imagem = tempItemImage; alterarQtdInventario(itemDuplicado, qtd); const cont = document.getElementById('inventario-container'); const dadosItem = { categoria: itemDuplicado.dataset.categoria, raridade: itemDuplicado.dataset.raridade, nome: itemDuplicado.dataset.nome, qtd: itemDuplicado.dataset.qtd, desc: itemDuplicado.dataset.desc, extra: itemDuplicado.dataset.extra, imagem: itemDuplicado.dataset.imagem, duasMaos: itemDuplicado.dataset.duasmaos }; itemResultante = criarElementoItem(cont, dadosItem); cont.replaceChild(itemResultante, itemDuplicado); }
+    else { itemResultante = criarElementoItem(container, { categoria, raridade, nome, qtd, desc, extra: extraVal, duasMaos: isDuasMaos, imagem: tempItemImage }); }
+    // Mostra o item onde ele mora (aba da categoria dele) e destaca por instantes
+    mudarAbaInventario(itemResultante.dataset.categoria || categoria);
+    fecharModalItem(); salvarAutomaticamente();
+    itemResultante.classList.add('inv-item-novo');
+    if (itemResultante.scrollIntoView) itemResultante.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setTimeout(() => itemResultante.classList.remove('inv-item-novo'), 2600);
 }
 
 function criarElementoItem(container, dados) { 

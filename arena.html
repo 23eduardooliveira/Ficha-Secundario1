@@ -544,6 +544,95 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
   #painel-capitulo,#capitulo-backdrop,.fita-capitulo{transition:none}
 }
 </style>
+<style id="arena-registro-css">
+/* ===== Registro de combate: painel fixo à esquerda do mapa =====
+   Saiu da aba Mesa (capítulo IV, agora só Mesa) para ficar sempre
+   visível durante o combate. Recolhível no desktop (vira trilho
+   estreito e devolve largura ao mapa); no celular vira gaveta pela
+   esquerda, aberta pelo botão Registro na faixa de turno. */
+#registro-lateral{flex:0 0 284px;margin-right:10px;min-width:0;display:flex;align-self:stretch}
+#registro-lateral #log{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;
+  padding:10px 12px 12px;border-radius:4px;
+  background:linear-gradient(165deg,#241d16,#151009);border:1px solid rgba(255,179,71,.28);
+  box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.registro-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:8px;border-bottom:1px solid rgba(255,179,71,.22);margin-bottom:6px}
+.registro-cabecalho h3{font-size:1.08rem;color:#ffb347;margin:0;letter-spacing:.03em}
+#btn-recolher-registro,#btn-fechar-registro{flex:0 0 auto;min-width:40px;min-height:40px;
+  display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;
+  background:#1c1a17;color:#ffb347;border:1px solid rgba(255,179,71,.45);border-radius:3px;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.05rem;font-weight:800;cursor:pointer}
+#btn-recolher-registro:hover,#btn-fechar-registro:hover{background:#3a2410;border-color:#ff7a1a}
+#btn-fechar-registro{display:none}
+#registro-lateral #log-lista{flex:1;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;
+  display:block;padding-right:4px;scrollbar-width:thin;scrollbar-color:#574433 transparent}
+#registro-lateral #log-lista::-webkit-scrollbar{width:8px}
+#registro-lateral #log-lista::-webkit-scrollbar-thumb{background:#574433;border-radius:4px}
+#registro-lateral #log p{font-size:.97rem;line-height:1.32;padding:5px 7px;margin:0;
+  border-bottom:1px dotted rgba(203,182,148,.28);overflow-wrap:break-word}
+#registro-lateral #log p.log-ultima{background:rgba(255,122,26,.14);
+  border-left:3px solid #ff7a1a;padding-left:6px;color:#ffe3b3}
+#btn-registro-novas{margin-top:8px;min-height:40px;width:100%;
+  background:#3a2410;color:#ffb347;border:1px solid #ff7a1a;border-radius:3px;
+  font-family:'Crimson Pro',Georgia,serif;font-size:.98rem;font-weight:800;cursor:pointer}
+#btn-registro-novas:hover{background:#5a3410;color:#ffe3b3}
+/* trilho quando recolhido (desktop) */
+.registro-trilho{display:none;position:relative;flex:1;min-width:0;cursor:pointer;
+  border:1px solid rgba(255,179,71,.35);border-radius:4px;color:#cbb694;
+  background:linear-gradient(90deg,#2b1d11,#17110b);
+  font-family:'Crimson Pro',Georgia,serif;align-items:center;justify-content:center;gap:10px;
+  flex-direction:column;padding:14px 2px}
+.registro-trilho:hover{color:#ffe3b3;border-color:#ff7a1a}
+.registro-trilho .trilho-nome{writing-mode:vertical-rl;font-weight:800;font-size:1rem;letter-spacing:.08em}
+.registro-trilho .trilho-seta{color:#ffb347;font-size:1.1rem;font-weight:800}
+#badge-registro-trilho{position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#b3271e;color:#fff;
+  font-size:.78rem;font-weight:800;display:none;align-items:center;justify-content:center}
+#badge-registro-trilho.tem{display:inline-flex}
+#registro-lateral.recolhido{flex-basis:46px}
+#registro-lateral.recolhido #log{display:none}
+#registro-lateral.recolhido .registro-trilho{display:flex}
+#btn-registro-celular{display:none;align-items:center;gap:7px;justify-content:center}
+#badge-registro-celular{min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+  background:#b3271e;color:#fff;font-size:.78rem;font-weight:800;display:none;
+  align-items:center;justify-content:center}
+#badge-registro-celular.tem{display:inline-flex}
+#registro-backdrop{display:none}
+/* mesa presencial / mapa oculto: registro continua ao lado; no presencial
+   o corpo cresce com a lista, então o registro fica fixo (sticky) com a
+   altura da área útil em vez de esticar junto */
+#tela-arena.presencial #registro-lateral{position:sticky;top:10px;align-self:flex-start;
+  height:calc(100dvh - 228px);min-height:320px}
+@media (max-width:1400px){
+  #registro-lateral{flex-basis:248px}
+}
+@media (min-width:901px) and (max-height:860px){
+  #registro-lateral{flex-basis:232px}
+  #registro-lateral #log p{font-size:.92rem;padding:4px 6px}
+  #tela-arena.presencial #registro-lateral{height:calc(100dvh - 176px)}
+}
+@media (max-width:900px){
+  #btn-registro-celular{display:inline-flex;min-height:44px}
+  #registro-lateral{position:fixed;top:0;left:0;bottom:0;z-index:66;margin:0;
+    width:min(88vw,360px);flex:none;transform:translateX(-105%);
+    transition:transform .25s ease}
+  #registro-lateral.aberto{transform:none;box-shadow:18px 0 50px rgba(0,0,0,.75)}
+  #registro-lateral #log{border-radius:0;padding-top:calc(10px + env(safe-area-inset-top))}
+  #registro-lateral.recolhido{flex-basis:auto}
+  #registro-lateral.recolhido #log{display:flex}
+  #registro-lateral.recolhido .registro-trilho{display:none}
+  #btn-recolher-registro{display:none}
+  #btn-fechar-registro{display:inline-flex;min-width:44px;min-height:44px}
+  #btn-registro-novas{min-height:44px}
+  #registro-backdrop{display:block;position:fixed;inset:0;z-index:63;background:rgba(0,0,0,.62);
+    opacity:0;pointer-events:none;transition:opacity .25s}
+  #registro-backdrop.aberto{opacity:1;pointer-events:auto}
+  #tela-arena.presencial #registro-lateral{position:fixed;top:0;height:auto;min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  #registro-lateral,#registro-backdrop{transition:none}
+}
+</style>
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -634,6 +723,9 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
             </button>
           </div>
         </div>
+        <button class="btn secundario pequeno" id="btn-registro-celular" aria-haspopup="true" aria-expanded="false" aria-controls="registro-lateral">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h10M3 6h10M3 9.5h7M3 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Registro<span id="badge-registro-celular"></span></button>
         <button class="btn pequeno" id="btn-lista-capitulos" aria-haspopup="true" aria-expanded="false">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           Capítulos</button>
@@ -642,6 +734,25 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
   </div>
 
   <div class="arena-corpo">
+    <!-- Registro de combate: painel fixo à esquerda do mapa (gaveta no celular) -->
+    <aside id="registro-lateral" aria-label="Registro de combate">
+      <button class="registro-trilho" id="btn-expandir-registro" title="Abrir o registro de combate" aria-expanded="false">
+        <span id="badge-registro-trilho"></span>
+        <span class="trilho-seta" aria-hidden="true">›</span>
+        <span class="trilho-nome">Registro</span>
+      </button>
+      <div id="log">
+        <div class="registro-cabecalho">
+          <h3>Registro de combate</h3>
+          <button id="btn-recolher-registro" title="Recolher o registro (mapa maior)" aria-label="Recolher o registro" aria-expanded="true">‹</button>
+          <button id="btn-fechar-registro" aria-label="Fechar o registro">✕</button>
+        </div>
+        <div id="log-lista" role="log" aria-label="Entradas do registro de combate" tabindex="0"></div>
+        <button id="btn-registro-novas" class="oculto"></button>
+      </div>
+    </aside>
+    <div id="registro-backdrop"></div>
+
     <div class="arena-principal">
       <div id="presencial-caixa" class="oculto"></div>
       <div class="mapa-caixa" id="mapa-caixa">
@@ -659,7 +770,7 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
       <button class="fita-capitulo" data-cap="acao"><span class="fita-num">I</span><span class="fita-nome">Ação / Alvo</span></button>
       <button class="fita-capitulo" data-cap="monstros"><span class="fita-num">II</span><span class="fita-nome">Monstros</span><span class="fita-badge" id="badge-monstros"></span></button>
       <button class="fita-capitulo" data-cap="mapa"><span class="fita-num">III</span><span class="fita-nome">Mapa</span></button>
-      <button class="fita-capitulo" data-cap="mesa"><span class="fita-num">IV</span><span class="fita-nome" id="fita-mesa-nome">Mesa / Registro</span></button>
+      <button class="fita-capitulo" data-cap="mesa"><span class="fita-num">IV</span><span class="fita-nome">Mesa</span></button>
       <button class="fita-capitulo fita-recolher" id="btn-recolher-painel" title="Recolher/abrir o painel (mapa em tela cheia)"><span class="fita-nome" id="recolher-rotulo">Recolher</span></button>
     </nav>
 
@@ -689,7 +800,6 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
       <div class="capitulo-pagina" data-pagina="mesa">
         <div id="ferramentas-mesa"></div>
         <div id="painel-arquivos"></div>
-        <div id="log"><h3>Registro de combate</h3><div id="log-lista"></div></div>
       </div>
     </aside>
   </div>
@@ -756,18 +866,28 @@ const CAPITULOS_ARENA = {
   acao:     { num:'I',   titulo:'Ação / Alvo' },
   monstros: { num:'II',  titulo:'Monstros' },
   mapa:     { num:'III', titulo:'Mapa' },
-  mesa:     { num:'IV',  titulo:'Mesa / Registro' }
+  mesa:     { num:'IV',  titulo:'Mesa' }
 };
 let abaCapitulo = 'acao';
 let painelCapituloAberto = true;   // desktop: painel lateral visível
 let gavetaCapituloAberta = false;  // celular: gaveta sobreposta
 let menuArenaAberto = false;       // menu único: presencial/mapa/ficha/sair
+/* Registro à esquerda do mapa: recolhido lembrado na sessão (desktop);
+   no celular é gaveta aberta pelo botão Registro. */
+let registroRecolhido = false;
+let gavetaRegistroAberta = false;
+let registroNovasPendentes = 0;    // entradas novas enquanto lê o histórico
+let ultimaEntradaLogExibida = null;
+let papelUltimoLog = null;
 try {
   const paramsCap = new URLSearchParams(location.search);
   const salvoCap = sessionStorage.getItem('arena-capitulo');
   if (salvoCap && CAPITULOS_ARENA[salvoCap]) abaCapitulo = salvoCap;
   if (CAPITULOS_ARENA[paramsCap.get('capitulo')]) abaCapitulo = paramsCap.get('capitulo');
   if (paramsCap.get('painel') === 'fechado') painelCapituloAberto = false;
+  if (sessionStorage.getItem('arena-registro') === 'recolhido') registroRecolhido = true;
+  if (paramsCap.get('registro') === 'recolhido') registroRecolhido = true;
+  if (paramsCap.get('registro') === 'aberto') registroRecolhido = false;
 } catch(e) { /* sem sessionStorage/URL: usa o padrão */ }
 let ultimoTurnoRolado = null;
 let selecionadoId = null;
@@ -2149,7 +2269,6 @@ function renderFerramentasMapa(){
 function renderMapa(){
   const escondido = mapaOculto || estado.presencial;
   $('mapa-caixa').classList.toggle('oculto', escondido);
-  atualizarMenuArena();
   renderFerramentasMapa();
   // Info da mira
   const miraInfo = $('mira-info');
@@ -2722,6 +2841,10 @@ function definirMenuArena(aberto, focarPrimeiro){
     gavetaCapituloAberta = false;
     renderCapitulos();
   }
+  if (menuArenaAberto && gavetaRegistroAberta){
+    gavetaRegistroAberta = false;
+    atualizarRegistroUI();
+  }
   atualizarMenuArena();
   if (menuArenaAberto && focarPrimeiro){
     const primeiro = document.querySelector('#menu-arena .menu-item:not(.oculto)');
@@ -2737,10 +2860,12 @@ function fecharMenuArena(devolverFoco){
 
 /* ---------- Abas-capítulo: abrir, recolher, gaveta do celular ---------- */
 function capitulosPermitidos(){
-  return papel==='jogador' ? ['acao','mesa'] : ['acao','monstros','mapa','mesa'];
+  /* jogador: só a própria ficha/ação — o registro mora à esquerda do mapa */
+  return papel==='jogador' ? ['acao'] : ['acao','monstros','mapa','mesa'];
 }
 function abrirCapitulo(cap){
   fecharMenuArena(false);
+  gavetaRegistroAberta = false;
   if (!CAPITULOS_ARENA[cap] || !capitulosPermitidos().includes(cap)) cap = 'acao';
   abaCapitulo = cap;
   painelCapituloAberto = true;
@@ -2752,10 +2877,8 @@ function renderCapitulos(){
   const permitidos = capitulosPermitidos();
   if (!permitidos.includes(abaCapitulo)) abaCapitulo = 'acao';
   const cap = CAPITULOS_ARENA[abaCapitulo];
-  const titulo = (papel==='jogador' && abaCapitulo==='mesa') ? 'Registro'
-    : (papel==='jogador' && abaCapitulo==='acao') ? 'Minha ficha / Ação' : cap.titulo;
+  const titulo = (papel==='jogador' && abaCapitulo==='acao') ? 'Minha ficha / Ação' : cap.titulo;
   $('capitulo-titulo').textContent = 'Capítulo '+cap.num+' — '+titulo;
-  $('fita-mesa-nome').textContent = papel==='jogador' ? 'Registro' : 'Mesa / Registro';
   document.querySelectorAll('[data-cap]').forEach(b=>{
     b.style.display = permitidos.includes(b.dataset.cap) ? '' : 'none';
     b.classList.toggle('ativa', b.dataset.cap===abaCapitulo);
@@ -2773,6 +2896,84 @@ function renderCapitulos(){
   const badge = $('badge-monstros');
   badge.textContent = nMonstros; badge.classList.toggle('tem', papel==='mestre' && nMonstros>0);
   $('tela-arena').classList.toggle('presencial', !!estado.presencial);
+}
+/* ---------- Registro de combate à esquerda do mapa ----------
+   Entradas em ordem cronológica (a mais recente embaixo, destacada).
+   Se a pessoa está no fim da lista, entrada nova rola junto; se está
+   lendo o histórico, a rolagem fica onde está e um botão avisa das
+   novas. O filtro de sigilo continua sendo logParaExibir(). */
+function atualizarRegistroUI(){
+  const lateral = $('registro-lateral');
+  if (!lateral) return;
+  lateral.classList.toggle('recolhido', registroRecolhido);
+  lateral.classList.toggle('aberto', gavetaRegistroAberta);
+  $('registro-backdrop').classList.toggle('aberto', gavetaRegistroAberta);
+  $('btn-registro-celular').setAttribute('aria-expanded', gavetaRegistroAberta ? 'true' : 'false');
+  $('btn-recolher-registro').setAttribute('aria-expanded', registroRecolhido ? 'false' : 'true');
+  $('btn-expandir-registro').setAttribute('aria-expanded', registroRecolhido ? 'false' : 'true');
+  const btnNovas = $('btn-registro-novas');
+  btnNovas.classList.toggle('oculto', registroNovasPendentes<=0);
+  btnNovas.textContent = registroNovasPendentes===1
+    ? '1 nova entrada — ir para o fim ↓'
+    : registroNovasPendentes+' novas entradas — ir para o fim ↓';
+  [$('badge-registro-trilho'), $('badge-registro-celular')].forEach(b=>{
+    if (!b) return;
+    b.textContent = registroNovasPendentes>99 ? '99+' : registroNovasPendentes;
+    b.classList.toggle('tem', registroNovasPendentes>0);
+  });
+}
+function renderRegistro(){
+  const lista = $('log-lista');
+  if (!lista) return;
+  const entradas = logParaExibir().slice().reverse();
+  const ultima = entradas.length ? entradas[entradas.length-1] : null;
+  const primeira = ultimaEntradaLogExibida===null || papelUltimoLog!==papel;
+  let novas = 0;
+  if (!primeira && ultima!==null && ultima!==ultimaEntradaLogExibida){
+    const pos = entradas.lastIndexOf(ultimaEntradaLogExibida);
+    novas = pos>=0 ? (entradas.length-1-pos) : 1;
+  }
+  const pertoDoFim = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 60;
+  const rolagemAntes = lista.scrollTop;
+  lista.innerHTML = entradas.map((l,i)=>
+    '<p'+(i===entradas.length-1?' class="log-ultima"':'')+'>'+escaparHtml(l)+'</p>').join('')
+    || '<p>Sem registros ainda.</p>';
+  if (primeira || pertoDoFim){
+    lista.scrollTop = lista.scrollHeight;
+    registroNovasPendentes = 0;
+  } else {
+    lista.scrollTop = rolagemAntes;
+    if (novas>0) registroNovasPendentes += novas;
+  }
+  ultimaEntradaLogExibida = ultima;
+  papelUltimoLog = papel;
+  atualizarRegistroUI();
+}
+function definirRegistroRecolhido(recolhido){
+  registroRecolhido = !!recolhido;
+  try { sessionStorage.setItem('arena-registro', registroRecolhido ? 'recolhido' : 'aberto'); } catch(e) {}
+  atualizarRegistroUI();
+  if (!registroRecolhido){
+    const lista = $('log-lista');
+    if (lista) lista.scrollTop = lista.scrollHeight;
+    registroNovasPendentes = 0;
+    atualizarRegistroUI();
+  }
+}
+function definirGavetaRegistro(aberta){
+  gavetaRegistroAberta = !!aberta;
+  if (gavetaRegistroAberta){
+    fecharMenuArena(false);
+    gavetaCapituloAberta = false;
+    renderCapitulos();
+  }
+  atualizarRegistroUI();
+  if (gavetaRegistroAberta){
+    const lista = $('log-lista');
+    if (lista) lista.scrollTop = lista.scrollHeight;
+    registroNovasPendentes = 0;
+    atualizarRegistroUI();
+  }
 }
 function render(){
   if (!papel) return;
@@ -2798,7 +2999,7 @@ function render(){
   renderOrdem(); renderPresencial(); renderMapa(); renderCards();
   renderPainelDanoArea(); renderFerramentasMestre(); renderFerramentasMesa(); renderPainelArquivos();
   renderCapitulos();
-  $('log-lista').innerHTML = logParaExibir().map(l=>'<p>'+escaparHtml(l)+'</p>').join('') || '<p>Sem registros ainda.</p>';
+  renderRegistro();
 }
 
 /* ---------- Firebase: fichas, salas e salvamento de volta ---------- */
@@ -3015,12 +3216,34 @@ function ligarEventos(){
   $('btn-recolher-painel').onclick = ()=>{ painelCapituloAberto=!painelCapituloAberto; renderCapitulos(); };
   $('btn-lista-capitulos').onclick = ()=>{
     fecharMenuArena(false);
+    gavetaRegistroAberta=false; atualizarRegistroUI();
     gavetaCapituloAberta=!gavetaCapituloAberta; renderCapitulos();
   };
   $('btn-fechar-painel').onclick = ()=>{ gavetaCapituloAberta=false; renderCapitulos(); };
   $('capitulo-backdrop').onclick = ()=>{ gavetaCapituloAberta=false; renderCapitulos(); };
+  /* registro à esquerda: recolher/expandir (desktop) e gaveta (celular) */
+  $('btn-recolher-registro').onclick = ()=>definirRegistroRecolhido(true);
+  $('btn-expandir-registro').onclick = ()=>definirRegistroRecolhido(false);
+  $('btn-registro-celular').onclick = ()=>definirGavetaRegistro(!gavetaRegistroAberta);
+  $('btn-fechar-registro').onclick = ()=>{ definirGavetaRegistro(false); $('btn-registro-celular').focus(); };
+  $('registro-backdrop').onclick = ()=>definirGavetaRegistro(false);
+  $('btn-registro-novas').onclick = ()=>{
+    const lista=$('log-lista');
+    lista.scrollTop = lista.scrollHeight;
+    registroNovasPendentes = 0;
+    atualizarRegistroUI();
+  };
+  $('log-lista').addEventListener('scroll', ()=>{
+    const lista=$('log-lista');
+    if (registroNovasPendentes>0 &&
+        lista.scrollHeight - lista.scrollTop - lista.clientHeight < 60){
+      registroNovasPendentes = 0;
+      atualizarRegistroUI();
+    }
+  });
   document.addEventListener('keydown', e=>{
     if (e.key==='Escape' && menuArenaAberto){ fecharMenuArena(true); return; }
+    if (e.key==='Escape' && gavetaRegistroAberta){ definirGavetaRegistro(false); return; }
     if (e.key==='Escape' && gavetaCapituloAberta){ gavetaCapituloAberta=false; renderCapitulos(); }
     if ((e.key==='ArrowDown' || e.key==='ArrowUp') && menuArenaAberto &&
         e.target.closest && e.target.closest('#menu-arena')){
@@ -3063,7 +3286,10 @@ window.Arena = {
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente,
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
   ordenar, definirIniciativa, iniciarCombate, proximoTurno, voltarTurno, rotuloProximo, todosAgiram,
-  abrirCapitulo, renderCapitulos,
+  abrirCapitulo, renderCapitulos, renderRegistro, definirRegistroRecolhido, definirGavetaRegistro,
+  get registroRecolhido(){ return registroRecolhido; },
+  get gavetaRegistroAberta(){ return gavetaRegistroAberta; },
+  get registroNovasPendentes(){ return registroNovasPendentes; },
   get abaCapitulo(){ return abaCapitulo; },
   get painelCapituloAberto(){ return painelCapituloAberto; },
   set painelCapituloAberto(v){ painelCapituloAberto=!!v; },
