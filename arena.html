@@ -381,6 +381,15 @@ body.arena-livro #tela-arena::before{top:6px;left:18px;font-size:.8rem}
 #banner-detalhe{color:var(--muted);font-size:.83rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ordem-botoes{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
 .ordem-botoes .btn{min-height:36px}
+/* Jogador encerra o próprio turno sem depender do mestre avançar. */
+#btn-finalizar-turno{flex:1 1 100%;min-height:52px;padding:9px 14px;border-radius:3px;
+  font-size:1.08rem;font-weight:800;letter-spacing:.02em;line-height:1.12;white-space:normal;
+  background:linear-gradient(165deg,#3a2410,#241708);color:#cbb694;
+  border:1px solid rgba(203,182,148,.45);box-shadow:none}
+#btn-finalizar-turno.ativo{background:linear-gradient(165deg,#ff8a2a,#d95d08);color:#1d0d00;
+  border-color:#ffb347;box-shadow:0 0 18px rgba(255,122,26,.45)}
+#btn-finalizar-turno.ativo:hover{filter:brightness(1.08)}
+#btn-finalizar-turno:disabled{opacity:.72;cursor:not-allowed;filter:none}
 #ordem-lista{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;
   scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;align-items:stretch}
 #ordem-lista .ordem-item{flex:0 0 auto;min-width:196px;max-width:238px;margin:0;padding:6px 9px;scroll-snap-align:center;cursor:pointer;
@@ -830,6 +839,67 @@ button{white-space:normal;overflow-wrap:anywhere}
 input,select,textarea{min-width:0;max-width:100%}
 [class*="registro"] li,[class*="log"] li{overflow-wrap:anywhere}
 </style>
+
+<style id="arena-abas-baixo-css">
+/* ===== Abas do mestre embaixo, abrindo para baixo (2026-12-20) =====
+   Só a visão do mestre muda: registro continua à esquerda, o mapa ganha
+   a largura do antigo painel lateral e as abas viram barra inferior.
+   O conteúdo aberto fica abaixo da barra, sem cobrir o mapa.
+   A visão do jogador mantém o painel/gaveta de ação como aprovado. */
+.ordem-controles{flex:0 1 252px;width:252px;max-width:252px;min-width:196px}
+.ordem-botoes{width:100%;min-width:0}
+#banner-detalhe{max-width:100%}
+#btn-finalizar-turno{width:100%;max-width:100%;min-width:0;flex:1 1 auto}
+
+body.papel-mestre .arena-corpo{flex-wrap:wrap;height:auto;min-height:0;align-content:flex-start}
+body.papel-mestre #registro-lateral{order:1;height:calc(100dvh - 302px);min-height:380px}
+body.papel-mestre .arena-principal{order:2;height:calc(100dvh - 302px);min-height:380px}
+body.papel-mestre #abas-capitulo{order:3;flex:1 1 100%;width:100%;display:flex;flex-direction:row;
+  gap:8px;padding:10px 0 0}
+body.papel-mestre .fita-capitulo{flex:1 1 0;min-width:0;min-height:56px;flex-direction:row;
+  justify-content:center;gap:9px;padding:8px 12px;border:1px solid rgba(255,179,71,.35);
+  border-radius:4px;transform:none}
+body.papel-mestre .fita-capitulo .fita-nome{writing-mode:horizontal-tb;white-space:normal;
+  overflow-wrap:anywhere;line-height:1.1;text-align:center}
+body.papel-mestre .fita-capitulo.ativa{transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(255,122,26,.28)}
+body.papel-mestre .fita-recolher{flex:0 0 154px;min-height:56px}
+body.papel-mestre #painel-capitulo{order:4;flex:1 1 100%;width:100%;max-width:none;
+  height:min(64dvh,760px);max-height:min(64dvh,760px);margin-top:8px;overflow-y:auto;overflow-x:hidden}
+body.papel-mestre #painel-capitulo.recolhido{display:none}
+body.papel-mestre #btn-fechar-painel{display:inline-flex;min-height:44px;min-width:44px;
+  align-items:center;justify-content:center}
+body.papel-mestre #painel-capitulo .cards{
+  grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+body.papel-mestre #ferramentas-mapa .btn{flex:1 1 calc(25% - 6px)}
+body.papel-mestre #capitulo-backdrop{display:none!important}
+body.papel-mestre #tela-arena.presencial .arena-corpo{height:auto;min-height:0}
+body.papel-mestre #tela-arena.presencial .arena-principal{height:auto;min-height:0}
+body.papel-mestre #tela-arena.presencial #registro-lateral{height:calc(100dvh - 302px)}
+
+@media (min-width:901px) and (max-height:860px){
+  body.papel-mestre #registro-lateral,
+  body.papel-mestre .arena-principal{height:calc(100dvh - 250px);min-height:340px}
+  body.papel-mestre #tela-arena.presencial #registro-lateral{height:calc(100dvh - 250px)}
+  body.papel-mestre #painel-capitulo{height:min(68dvh,680px);max-height:min(68dvh,680px)}
+}
+@media (max-width:900px){
+  .ordem-controles{flex:1 1 100%;width:100%;max-width:none;min-width:0}
+  body.papel-mestre .arena-corpo{display:flex;flex-direction:column;height:auto;min-height:0}
+  body.papel-mestre #registro-lateral{order:0;height:auto;min-height:0}
+  body.papel-mestre .arena-principal{order:1;width:100%;height:auto;min-height:0}
+  body.papel-mestre #abas-capitulo{order:2;display:flex;flex-direction:row;flex-wrap:wrap;
+    width:100%;gap:6px;padding:8px 0 0}
+  body.papel-mestre .fita-capitulo{flex:1 1 calc(50% - 6px);min-height:54px;padding:7px 8px}
+  body.papel-mestre .fita-recolher{flex:1 1 100%;min-height:50px}
+  body.papel-mestre #painel-capitulo{order:3;position:static;transform:none;width:100%;
+    height:min(72dvh,700px);max-height:min(72dvh,700px);margin-top:8px;border-radius:4px;
+    padding-top:10px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  body.papel-mestre #painel-capitulo.recolhido{display:none}
+  body.papel-mestre .capitulos-chips{display:none}
+  body.papel-mestre #ferramentas-mapa .btn{flex:1 1 calc(50% - 6px)}
+}
+</style>
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -886,6 +956,7 @@ input,select,textarea{min-width:0;max-width:100%}
         <button class="btn secundario pequeno" id="btn-voltar-turno" title="Voltar um turno">◂ Voltar</button>
         <button class="btn pequeno" id="btn-iniciar">▶ Iniciar combate</button>
         <button class="btn pequeno" id="btn-proximo-turno">Próximo turno ▸</button>
+        <button class="btn" id="btn-finalizar-turno" type="button" style="display:none">Finalizar turno</button>
       </div>
     </div>
     <div id="ordem-lista" aria-label="Ordem de turno"></div>
@@ -1102,6 +1173,7 @@ try {
   if (paramsCap.get('registro') === 'aberto') registroRecolhido = false;
 } catch(e) { /* sem sessionStorage/URL: usa o padrão */ }
 let ultimoTurnoRolado = null;
+let finalizandoTurno = false; // trava anti clique duplo do jogador
 let selecionadoId = null;
 let pincel = 'mover';        // mover|posicionar|bloqueado|elevacao|obstrucao|lama|perigo|recortar|limpar
 let movimentoLivre = false;
@@ -1920,16 +1992,35 @@ function rotuloProximo(){
   if (estado.fase!=='combate') return 'Próximo a agir';
   return todosAgiram() ? 'Próximo turno' : 'Próximo a agir';
 }
-function proximoTurno(){
-  if (papel!=='mestre' || estado.fase!=='combate') return;
+function avancarTurno(){
+  if (estado.fase!=='combate' || !estado.ordem.length) return false;
   const idx = estado.ordem.indexOf(estado.turnoAtualId);
   if (idx>=0 && !estado.agiram.includes(estado.turnoAtualId)) estado.agiram.push(estado.turnoAtualId);
   let prox = idx+1;
   if (prox >= estado.ordem.length){ prox=0; estado.rodada++; estado.agiram=[]; registrar('Rodada '+estado.rodada+'.'); }
   estado.turnoAtualId = estado.ordem[prox];
-  selecionadoId = estado.turnoAtualId;
+  // O mestre acompanha quem vai agir; o jogador continua na própria ficha.
+  selecionadoId = papel==='jogador' ? meuCombatenteId : estado.turnoAtualId;
   comecarTurno(estado.combatentes[estado.turnoAtualId], false);
   sincronizar(); render();
+  return true;
+}
+function proximoTurno(){
+  if (papel!=='mestre') return false;
+  return avancarTurno();
+}
+function finalizarTurnoJogador(){
+  const meu = estado.combatentes[meuCombatenteId];
+  if (finalizandoTurno || papel!=='jogador' || estado.fase!=='combate' ||
+      !meu || estado.turnoAtualId!==meu.id || !estado.ordem.includes(meu.id)) return false;
+  finalizandoTurno = true;
+  mira = null;
+  registrar(meu.nome+' finalizou o turno.');
+  const avancou = avancarTurno();
+  // Mesmo se a ordem voltar para o mesmo jogador (combatente único ou
+  // virada imediata), um clique duplo não encerra dois turnos.
+  setTimeout(()=>{ finalizandoTurno=false; render(); }, 800);
+  return avancou;
 }
 function voltarTurno(){
   if (papel!=='mestre' || estado.fase!=='combate' || !estado.ordem.length) return;
@@ -3832,15 +3923,30 @@ function capitulosPermitidos(){
   /* jogador: só a própria ficha/ação — o registro mora à esquerda do mapa */
   return papel==='jogador' ? ['acao'] : ['acao','monstros','mapa','mesa'];
 }
-function abrirCapitulo(cap){
+function abrirCapitulo(cap, alternar){
   fecharMenuArena(false);
   gavetaRegistroAberta = false;
   if (!CAPITULOS_ARENA[cap] || !capitulosPermitidos().includes(cap)) cap = 'acao';
+  if (alternar && cap===abaCapitulo && painelCapituloAberto &&
+      (papel==='mestre' || gavetaCapituloAberta)){
+    painelCapituloAberto = false;
+    gavetaCapituloAberta = false;
+    renderCapitulos();
+    return;
+  }
   abaCapitulo = cap;
   painelCapituloAberto = true;
-  if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) gavetaCapituloAberta = true;
+  // Mestre: abas embaixo abrem para baixo (sem gaveta sobre o mapa).
+  // Jogador no celular mantém a gaveta da própria ficha/ação.
+  gavetaCapituloAberta = papel!=='mestre' &&
+    !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
   try { sessionStorage.setItem('arena-capitulo', cap); } catch(e) {}
   renderCapitulos();
+  if (papel==='mestre'){
+    const barra = $('abas-capitulo');
+    if (barra && barra.scrollIntoView)
+      barra.scrollIntoView({ block:'start', behavior:'smooth' });
+  }
 }
 function renderCapitulos(){
   const permitidos = capitulosPermitidos();
@@ -3859,8 +3965,14 @@ function renderCapitulos(){
   painel.classList.toggle('recolhido', !painelCapituloAberto);
   painel.classList.toggle('aberto', gavetaCapituloAberta);
   $('capitulo-backdrop').classList.toggle('aberto', gavetaCapituloAberta);
-  $('btn-lista-capitulos').setAttribute('aria-expanded', gavetaCapituloAberta ? 'true' : 'false');
-  $('recolher-rotulo').textContent = painelCapituloAberto ? 'Recolher' : 'Abrir painel';
+  $('btn-lista-capitulos').setAttribute('aria-expanded',
+    (papel==='mestre' ? painelCapituloAberto : gavetaCapituloAberta) ? 'true' : 'false');
+  $('recolher-rotulo').textContent = painelCapituloAberto
+    ? (papel==='mestre' ? 'Fechar abas' : 'Recolher')
+    : (papel==='mestre' ? 'Abrir aba' : 'Abrir painel');
+  $('btn-recolher-painel').title = papel==='mestre'
+    ? (painelCapituloAberto ? 'Fechar as abas (fica só a barra embaixo)' : 'Abrir a aba selecionada para baixo')
+    : 'Recolher/abrir o painel (mapa em tela cheia)';
   const nMonstros = Object.values(estado.combatentes).filter(c=>c.tipo==='monstro').length;
   const badge = $('badge-monstros');
   badge.textContent = nMonstros; badge.classList.toggle('tem', papel==='mestre' && nMonstros>0);
@@ -3966,6 +4078,8 @@ function definirGavetaRegistro(aberta){
 }
 function render(){
   if (!papel) return;
+  document.body.classList.toggle('papel-mestre', papel==='mestre');
+  document.body.classList.toggle('papel-jogador', papel==='jogador');
   if (papel!=='mestre' && modalMonstro) fecharModalMonstro(false);
   $('tela-login').classList.add('oculto');
   $('tela-lobby').classList.add('oculto');
@@ -3977,6 +4091,8 @@ function render(){
         ? (papel==='jogador' && atual.oculto ? 'Vez de alguém nas sombras…' : 'Vez de '+atual.nome)
         : 'sem turno');
   $('banner-detalhe').textContent =
+    (papel==='jogador' && estado.fase==='combate' && atual && atual.id===meuCombatenteId
+      ? 'É o seu turno. ' : '')+
     (papel==='mestre'?'Você é o mestre.':'Você é jogador.')+
     (modo==='online'?' Sala online sincronizada.':' Mesa local (um aparelho).')+
     (estado.presencial?'Mesa presencial sem mapa.':'');
@@ -3986,6 +4102,20 @@ function render(){
   $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ▸' : 'Próximo turno ▸';
   $('btn-voltar-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
   $('btn-voltar-turno').disabled = estado.rodada<=1 && estado.ordem.indexOf(estado.turnoAtualId)<=0;
+  const btnFinalizar = $('btn-finalizar-turno');
+  const meuTurno = papel==='jogador' && estado.fase==='combate' &&
+    !!atual && atual.id===meuCombatenteId;
+  btnFinalizar.style.display = papel==='jogador' ? '' : 'none';
+  btnFinalizar.disabled = !meuTurno || finalizandoTurno;
+  btnFinalizar.classList.toggle('ativo', meuTurno && !finalizandoTurno);
+  btnFinalizar.textContent = meuTurno ? 'Finalizar turno'
+    : estado.fase!=='combate' ? 'Aguardando início do combate'
+    : atual ? 'Aguardando · vez de '+(atual.oculto ? 'alguém nas sombras' : atual.nome)
+    : 'Aguardando sua vez';
+  btnFinalizar.title = meuTurno
+    ? 'Encerrar seu turno e passar para o próximo combatente'
+    : 'Disponível quando for o turno do seu personagem';
+  btnFinalizar.setAttribute('aria-label', btnFinalizar.textContent);
   renderOrdem(); renderPresencial(); renderMapa(); renderCards();
   renderPainelDanoArea(); renderFerramentasMestre(); renderFerramentasMesa(); renderPainelArquivos();
   renderCapitulos();
@@ -4187,6 +4317,7 @@ function ligarEventos(){
   };
   $('btn-iniciar').onclick = iniciarCombate;
   $('btn-proximo-turno').onclick = proximoTurno;
+  $('btn-finalizar-turno').onclick = finalizarTurnoJogador;
   $('btn-voltar-turno').onclick = voltarTurno;
   $('btn-menu-arena').onclick = e=>definirMenuArena(!menuArenaAberto, e.detail===0);
   $('menu-voltar-ficha').addEventListener('click', ()=>fecharMenuArena(false));
@@ -4201,14 +4332,27 @@ function ligarEventos(){
   document.addEventListener('click', e=>{
     if (menuArenaAberto && !e.target.closest('.menu-arena-wrap')) fecharMenuArena(false);
   });
-  document.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>abrirCapitulo(b.dataset.cap));
+  document.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>abrirCapitulo(b.dataset.cap, true));
   $('btn-recolher-painel').onclick = ()=>{ painelCapituloAberto=!painelCapituloAberto; renderCapitulos(); };
   $('btn-lista-capitulos').onclick = ()=>{
     fecharMenuArena(false);
     gavetaRegistroAberta=false; atualizarRegistroUI();
+    if (papel==='mestre'){
+      painelCapituloAberto = true;
+      gavetaCapituloAberta = false;
+      renderCapitulos();
+      const barra = $('abas-capitulo');
+      if (barra && barra.scrollIntoView)
+        barra.scrollIntoView({ block:'start', behavior:'smooth' });
+      return;
+    }
     gavetaCapituloAberta=!gavetaCapituloAberta; renderCapitulos();
   };
-  $('btn-fechar-painel').onclick = ()=>{ gavetaCapituloAberta=false; renderCapitulos(); };
+  $('btn-fechar-painel').onclick = ()=>{
+    gavetaCapituloAberta=false;
+    if (papel==='mestre') painelCapituloAberto=false;
+    renderCapitulos();
+  };
   $('capitulo-backdrop').onclick = ()=>{ gavetaCapituloAberta=false; renderCapitulos(); };
   /* registro à esquerda: recolher/expandir (desktop) e gaveta (celular) */
   $('btn-recolher-registro').onclick = ()=>definirRegistroRecolhido(true);
@@ -4235,6 +4379,10 @@ function ligarEventos(){
     if (e.key==='Escape' && menuArenaAberto){ fecharMenuArena(true); return; }
     if (e.key==='Escape' && gavetaRegistroAberta){ definirGavetaRegistro(false); return; }
     if (e.key==='Escape' && gavetaCapituloAberta){ gavetaCapituloAberta=false; renderCapitulos(); }
+    else if (e.key==='Escape' && papel==='mestre' && painelCapituloAberto &&
+             !modalMonstro){
+      painelCapituloAberto=false; renderCapitulos();
+    }
     if ((e.key==='ArrowDown' || e.key==='ArrowUp') && menuArenaAberto &&
         e.target.closest && e.target.closest('#menu-arena')){
       e.preventDefault();
@@ -4275,7 +4423,7 @@ window.Arena = {
   descansoRapido, descansoGrupo,
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente,
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
-  ordenar, definirIniciativa, iniciarCombate, comecarTurno, proximoTurno, voltarTurno, rotuloProximo, todosAgiram,
+  ordenar, definirIniciativa, iniciarCombate, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
   abrirCapitulo, renderCapitulos, renderRegistro, definirRegistroRecolhido, definirGavetaRegistro,
   get registroRecolhido(){ return registroRecolhido; },
   get gavetaRegistroAberta(){ return gavetaRegistroAberta; },
