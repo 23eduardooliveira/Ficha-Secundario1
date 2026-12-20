@@ -498,15 +498,17 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-medieval-v2'; // Mudei para v2 para atualizar
+const CACHE_NAME = 'grimorio-obsidiana-v3'; // v3: icones novos da ficha e da arena
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './stilus.css',
     './script.js',
     './manifest.json',
-    './icon-192.png', // Ícone solicitado
-    './icon-512.png', // Ícone solicitado
+    './icon-192.png', // Ícone da ficha
+    './icon-512.png', // Ícone da ficha
+    './icon-ficha.svg', // Ícone da ficha
+    './icon-arena.svg', // Ícone da arena
     
     // Bibliotecas Externas (CDN)
     'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css',

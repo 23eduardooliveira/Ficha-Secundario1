@@ -1,0 +1,46 @@
+{
+  "background_color": "#0a0a0a",
+  "description": "Ficha de RPG do sistema Secundário, com arena de combate por turnos.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon-ficha.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "Grimório RPG",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Grimório",
+  "shortcuts": [
+    {
+      "description": "Abrir a arena de combate",
+      "icons": [
+        {
+          "src": "icon-arena.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "name": "Arena",
+      "short_name": "Arena",
+      "url": "./arena.html"
+    }
+  ],
+  "start_url": "./index.html",
+  "theme_color": "#0a0a0a"
+}
