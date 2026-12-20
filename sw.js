@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v3'; // v3: icones novos da ficha e da arena
+const CACHE_NAME = 'grimorio-obsidiana-v4'; // v4: icones PNG da ficha e da arena ligados
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -509,6 +509,17 @@ const ASSETS_TO_CACHE = [
     './icon-512.png', // Ícone da ficha
     './icon-ficha.svg', // Ícone da ficha
     './icon-arena.svg', // Ícone da arena
+    './arena-icon-192.png', // Ícone PNG da arena
+    './arena-icon-512.png', // Ícone PNG da arena
+    './apple-touch-icon.png', // Ícone da ficha (tela inicial)
+    './apple-touch-icon-arena.png', // Ícone da arena (tela inicial)
+    './favicon.ico',
+    './favicon-ficha-16.png',
+    './favicon-ficha-32.png',
+    './favicon-ficha-48.png',
+    './favicon-arena-16.png',
+    './favicon-arena-32.png',
+    './favicon-arena-48.png',
     
     // Bibliotecas Externas (CDN)
     'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css',

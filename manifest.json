@@ -4,22 +4,22 @@
   "display": "standalone",
   "icons": [
     {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "icon-ficha.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "purpose": "any",
-      "sizes": "192x192",
-      "src": "icon-192.png",
-      "type": "image/png"
-    },
-    {
-      "purpose": "any",
-      "sizes": "512x512",
-      "src": "icon-512.png",
-      "type": "image/png"
     }
   ],
   "name": "Grimório RPG",
@@ -31,9 +31,22 @@
       "description": "Abrir a arena de combate",
       "icons": [
         {
+          "src": "arena-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        },
+        {
+          "src": "arena-icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png",
+          "purpose": "any"
+        },
+        {
           "src": "icon-arena.svg",
           "sizes": "any",
-          "type": "image/svg+xml"
+          "type": "image/svg+xml",
+          "purpose": "any"
         }
       ],
       "name": "Arena",
