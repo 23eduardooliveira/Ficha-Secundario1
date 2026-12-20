@@ -438,6 +438,8 @@
     if (window.mudarSubAba) mudarSubAba(item.dataset.tipo || 'A');
     mudarAbaPrincipal('habilidades');
     item.classList.remove('collapsed');
+    item.classList.add('skill-destaque');
+    setTimeout(function () { item.classList.remove('skill-destaque'); }, 2600);
     setTimeout(function () { item.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
   };
 

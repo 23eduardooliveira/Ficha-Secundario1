@@ -71,35 +71,1595 @@ const CUSTO_RARIDADE = {
 };
 const CUSTO_BASE_SKILL_ATIVA = { 'Comum': 10, 'Incomum': 15, 'Raro': 20, 'Rarissima': 25, 'Epico': 30, 'Lendario': 35, 'Mitico': 40 };
 
-// LISTA DE MODIFICADORES
-const SKILL_MODIFIERS = {
-    'Bônus de Status (Stats)': [
-        { nome: 'Precisão', custo: 1 }, { nome: 'Dano Físico', custo: 1 }, { nome: 'Defesa Física', custo: 1 },
-        { nome: 'Acerto Mágico', custo: 1 }, { nome: 'Dano Mágico', custo: 1 }, { nome: 'Defesa Mágica', custo: 1 },
-        { nome: 'Acerto Psíquico', custo: 1 }, { nome: 'Dano Psíquico', custo: 1 }, { nome: 'Defesa Psíquica', custo: 1 },
-        { nome: 'Iniciativa', custo: 1 }, { nome: 'Deslocamento', custo: 3 }, { nome: 'Esquiva', custo: 1 },
-        { nome: 'Aparo', custo: 1 }, { nome: 'Área Crítica (Crítico Aprimorado)', custo: 5 },
-        { nome: 'Resistir Mágia', custo: 1 }, { nome: 'Defesa real', custo: 1 },
-    ],
-    'Alcances Básicos': [ { nome: 'Toque', custo: 0 }, { nome: 'Projétil', custo: 0.5 }, { nome: 'Feitiço', custo: 1 }, { nome: 'Raio', custo: 3 }, { nome: 'Cone', custo: 1 } ],
-    'Modificadores Gerais': [ { nome: 'Ataques Extras', custo: 7 }, { nome: 'Efeito Sustentado', custo: 0 }, { nome: 'Redução de custo', custo: 2 } ],
-    'Efeitos Imediatos': [ { nome: 'Dano (Genérico)', custo: 1 }, { nome: 'Saque Rápido', custo: 2 }, { nome: 'Avançar', custo: 2 }, { nome: 'Investida', custo: 1 }, { nome: 'Teleporte', custo: 3 }, { nome: 'Empurrar', custo: 2 }, { nome: 'Puxar', custo: 2 }, { nome: 'Manobrar', custo: 3 }, { nome: 'Decoy', custo: 1 }, { nome: 'Nexus', custo: 5 }, { nome: 'Terminus', custo: 5 }, { nome: 'Panaceia', custo: 3 }, { nome: 'Ilusão Visual', custo: 1 }, { nome: 'Ilusão Auditiva', custo: 1 }, { nome: 'Ilusão Olfativa', custo: 1 }, { nome: 'Ilusão Tátil', custo: 1 }, { nome: 'Desarmar', custo: 3 }, { nome: 'Derrubar', custo: 3 }, { nome: 'Brutalidade', custo: 5 }, { nome: 'Absorver Marcas', custo: 3 } ],
-    'Buff/Debuff': [ { nome: 'Proteção', custo: 1 }, { nome: 'Dano (Buff)', custo: 1 }, { nome: 'Duração de Buff/Debuff', custo: 3 }, { nome: 'Raridade de Arma', custo: 5 }, { nome: 'Raridade de Armadura', custo: 5 }, { nome: 'Sobrevida', custo: 0.5 }, { nome: 'Duração', custo: 1 } ],
-    'Status Positivos': [ { nome: 'Arma Encantada', custo: 3 }, { nome: 'Aparo Desarmado', custo: 3 }, { nome: 'Aparo Aprimorado', custo: 3 }, { nome: 'Desengajar', custo: 3 }, { nome: 'Esmaecer', custo: 3 }, { nome: 'Regeneração I', custo: 3 }, { nome: 'Liberdade', custo: 3 }, { nome: 'Triagem', custo: 3 }, { nome: 'Força do Gigante', custo: 3 }, { nome: 'Reflexo Felino', custo: 3 }, { nome: 'Olho de Águia', custo: 3 }, { nome: 'Couro de Elefante', custo: 3 }, { nome: 'Aura do Unicórnio', custo: 3 }, { nome: 'Astúcia da Raposa', custo: 3 }, { nome: 'Persuasão Feérica', custo: 3 }, { nome: 'Refletir Dano I', custo: 3 }, { nome: 'Aparo Místico', custo: 5 }, { nome: 'Defletir', custo: 5 }, { nome: 'Contra-ataque', custo: 5 }, { nome: 'Adrenalina', custo: 5 }, { nome: 'Erudição', custo: 5 }, { nome: 'Foco', custo: 5 }, { nome: 'Regeneração II', custo: 5 }, { nome: 'Assepsia', custo: 5 }, { nome: 'Autonomia', custo: 5 }, { nome: 'Solidez', custo: 5 }, { nome: 'Refletir Dano II', custo: 5 }, { nome: 'Invisibilidade', custo: 7 }, { nome: 'Regeneração III', custo: 7 }, { nome: 'Prevenção', custo: 7 }, { nome: 'Refletir Dano III', custo: 10 } ],
-    'Barreiras': [ { nome: 'Barreira Mística: Espaços Ocupados', custo: 1 }, { nome: 'Barreira Mística: Altura da Barreira', custo: 1 }, { nome: 'Barreira Mística: Duração da Barreira', custo: 1 }, { nome: 'Barreira Mística: Proteção Bônus', custo: 1 }, { nome: 'Barreira Cinética: Espaços Ocupados', custo: 1 }, { nome: 'Barreira Cinética: Altura da Barreira', custo: 1 }, { nome: 'Barreira Cinética: Resistência da Barreira', custo: 1 } ],
-    'Status Negativos': [ { nome: 'Dano Contínuo I', custo: 3 }, { nome: 'Derreter', custo: 3 }, { nome: 'Congelado', custo: 3 }, { nome: 'Peso', custo: 3 }, { nome: 'Exaustão', custo: 3 }, { nome: 'Mana Burn', custo: 3 }, { nome: 'Desconexão', custo: 3 }, { nome: 'Pasmar', custo: 3 }, { nome: 'Bloqueio Psíquico', custo: 3 }, { nome: 'Imobilização', custo: 3 }, { nome: 'Distração', custo: 3 }, { nome: 'Atraso', custo: 3 }, { nome: 'Sufocamento', custo: 3 }, { nome: 'Inflamação', custo: 3 }, { nome: 'Afugentado', custo: 3 }, { nome: 'Dissociação', custo: 3 }, { nome: 'Confusão', custo: 3 }, { nome: 'Vertigem', custo: 3 }, { nome: 'Dano Contínuo II', custo: 5 }, { nome: 'Lentidão', custo: 5 }, { nome: 'Estupidez', custo: 5 }, { nome: 'Ruído', custo: 5 }, { nome: 'Expurgo', custo: 5 }, { nome: 'Selo Físico', custo: 5 }, { nome: 'Selo Mágico', custo: 5 }, { nome: 'Selo Psíquico', custo: 5 }, { nome: 'Sugestão', custo: 5 }, { nome: 'Charm', custo: 5 }, { nome: 'Infecção', custo: 5 }, { nome: 'Medo', custo: 5 }, { nome: 'Cegueira', custo: 5 }, { nome: 'Berserk', custo: 5 }, { nome: 'Quebra Estância', custo: 5 }, { nome: 'Quebra Encanto', custo: 5 }, { nome: 'Quebra Influência', custo: 5 }, { nome: 'Quebra de Armadura', custo: 5 }, { nome: 'Quebra Arcana', custo: 5 }, { nome: 'Quebra Psíquica', custo: 5 }, { nome: 'Dano Contínuo III', custo: 7 }, { nome: 'Atordoamento', custo: 7 }, { nome: 'Comando', custo: 7 }, { nome: 'Decadência', custo: 7 }, { nome: 'Terror', custo: 7 }, { nome: 'Controle', custo: 10 } ],
-    'Invocações': [ { nome: 'Invocar ilusões', custo: 1 }, { nome: 'Invocar Simulacros', custo: 10 }, { nome: 'Invocar Criatura', custo: 10 } ],
-    'Habilidades Passivas (Base)': [ { nome: 'Recuperação de Stamina', custo: 2 }, { nome: 'Recuperação de Mana', custo: 2 }, { nome: 'Recuperação de Psy', custo: 2 }, { nome: 'Passiva Reativa', custo: 3 }, { nome: 'Resistir Magia', custo: 1 }, { nome: 'Defesa Mágica', custo: 1 } ]
-};
-const SKILL_NERFS = [
-    { nome: 'Custo de Hp', custo: 1 }, { nome: 'Restrição de Alcance de Arma', custo: 1 }, { nome: 'Restrição de Tipo de Arma', custo: 1 }, { nome: 'Restrição de Material de Arma', custo: 1 }, { nome: 'Restrição de Condição da Arma', custo: 1 }, { nome: 'Restrição de Peso de Armadura', custo: 1 }, { nome: 'Restrição de Tipo de Armadura', custo: 1 }, { nome: 'Restrição de Material da Armadura', custo: 1 }, { nome: 'Acima de 50% Hp do alvo', custo: 1 }, { nome: 'Abaixo de 50% Hp do alvo', custo: 1 }, { nome: 'Acima de 25% do Recurso', custo: 1 }, { nome: 'Restrição de Alvo (Status Negativo)', custo: 1 }, { nome: 'Restrição de Alvo (Status Positivo)', custo: 1 }, { nome: 'Deficit de Marcas', custo: 1 }, { nome: 'Aumento de Custo', custo: 2 }, { nome: 'Tempo de Resfriamento', custo: 2 }, { nome: 'Restrição de Alvo (Espécie)', custo: 2 }, { nome: 'Acima de 50% Hp do usuário', custo: 3 }, { nome: 'Abaixo de 50% Hp do usuário', custo: 3 }, { nome: '100% Hp do alvo', custo: 3 }, { nome: 'Abaixo de 25% Hp do alvo', custo: 3 }, { nome: 'Egoísmo', custo: 3 }, { nome: 'Abdicação', custo: 3 }, { nome: 'Acima de 50% do Recurso', custo: 3 }, { nome: 'Restrição de Alvo (Múltiplos Status Negativos)', custo: 3 }, { nome: 'Restrição de Alvo (Múltiplos Status Positivos)', custo: 3 }, { nome: 'Restrição de Alvo (Tipo de Status)', custo: 3 }, { nome: 'Restrição de Alvo (Sequência)', custo: 3 }, { nome: 'Efeito Quebradiço', custo: 3 }, { nome: 'Restrição a sem Arma', custo: 3 }, { nome: 'Espelhar Dano', custo: 5 }, { nome: 'Espelhar Status', custo: 5 }, { nome: 'Espelhar Debuff', custo: 5 }, { nome: 'Tempo de Carregamento', custo: 5 }, { nome: 'Atraso', custo: 5 }, { nome: 'Corrente Mental', custo: 5 }, { nome: 'Quebra-Canal', custo: 5 }, { nome: 'Restrição a Arma Única', custo: 5 }, { nome: 'Restrição a Armadura Única', custo: 5 }, { nome: 'Restrição a sem Armadura', custo: 5 }, { nome: '100% Hp do Usuário', custo: 5 }, { nome: 'Abaixo de 25% Hp do usuário', custo: 5 }, { nome: 'Seletividade Mental', custo: 5 }, { nome: 'Abaixo de 10% Hp do alvo', custo: 5 }, { nome: '100% do Recurso', custo: 5 }, { nome: 'Ao Executar um Alvo', custo: 5 }, { nome: 'Eixo Mental', custo: 7 }, { nome: 'Abaixo de 10% Hp do usuário', custo: 7 }, { nome: 'Após executar um alvo', custo: 7 }, { nome: 'Restrição a Sem Equipamento', custo: 7 }, { nome: 'Ao Morrer', custo: 10 }
+function fmtCustoMod(c){ return String(c).replace('.',','); }
+// Catálogo de modificadores — lista de regras do Dudu (2026-12-20), fonte de verdade.
+const MOD_CATALOGO = [
+ {
+  "categoria": "Alcances Básicos",
+  "ajuda": "Toda habilidade tem alcance base de 1 espaço; os bônus somam sobre ele. Sem alcance = Toque.",
+  "itens": [
+   {
+    "nome": "Toque",
+    "custo": 0,
+    "unidade": "adjacente",
+    "ajuda": "Tocar alvo adjacente para aplicar os efeitos. Sem alcance é Toque. Acerto com Destreza.",
+    "fixo": true
+   },
+   {
+    "nome": "Projétil",
+    "custo": 1,
+    "unidade": "UP = +2 espaços",
+    "ajuda": "Linha de tiro desobstruída, considera cobertura. Acerto com Destreza. Repetições = UPs: 1 UP = alcance 3 (base 1 + 2), 2 UPs = 5."
+   },
+   {
+    "nome": "Feitiço",
+    "custo": 1,
+    "unidade": "espaço de alcance",
+    "ajuda": "Basta confirmar o espaço do alvo: sem linha de tiro, ignora cobertura. Acerto com Espírito. Base 1 + repetições."
+   },
+   {
+    "nome": "Raio",
+    "custo": 1,
+    "unidade": "UP de área",
+    "ajuda": "Área ao redor de um alvo específico (centro). 3 UPs = raio 1, 7 = raio 2, 12 = raio 3. Usuário escolhe se entra; quem esquiva recebe metade do dano. Acerto pelo recurso (ST Destreza, MP Espírito, PSI Inteligência). Repetições = UPs totais.",
+    "especial": true
+   },
+   {
+    "nome": "Cone",
+    "custo": 2,
+    "unidade": "espaço extra",
+    "ajuda": "Área de 120° do próprio alcance (um terço do Raio). Primeiro espaço grátis; repetições = espaços extras. Considera cobertura; quem esquiva recebe metade do dano. Acerto pelo recurso.",
+    "especial": true
+   },
+   {
+    "nome": "Canal Mental",
+    "custo": null,
+    "unidade": "Leia",
+    "ajuda": "Ação secundária: teste de Inteligência contra alvo visível abre canal mental enquanto houver contato visual. Necessário para telepatia e efeitos psíquicos.",
+    "especial": true
+   }
+  ]
+ },
+ {
+  "categoria": "Alcances Avançados",
+  "ajuda": "Alcances que complicam a habilidade ou modificam os alcances básicos.",
+  "itens": [
+   {
+    "nome": "Composto",
+    "custo": null,
+    "unidade": "Leia",
+    "ajuda": "Mais de um tipo de alcance na mesma habilidade, definindo ordem e condições. Ex.: projétil que provoca efeito em Raio ao colidir.",
+    "especial": true
+   },
+   {
+    "nome": "Proj. Guiado",
+    "custo": 1,
+    "unidade": "espaço de deslocamento",
+    "ajuda": "O projétil se desloca como combatente nos turnos do usuário; não ataca o mesmo alvo mais de uma vez.",
+    "especial": true
+   },
+   {
+    "nome": "Zona",
+    "custo": null,
+    "unidade": "1/espaço + 1/duração",
+    "ajuda": "Só em espaços desocupados, adjacentes ao nexus; marcados pela duração, afetam quem ocupar, sem testes. Conta de dois fatores.",
+    "especial": true
+   },
+   {
+    "nome": "Rastro",
+    "custo": 2,
+    "unidade": "duração",
+    "ajuda": "Pela duração, espaços que o alvo deixar viram zona com os efeitos da habilidade. Objetos criados também podem deixar rastro.",
+    "especial": true
+   },
+   {
+    "nome": "Atravessar",
+    "custo": 3,
+    "unidade": "alvo atravessado",
+    "ajuda": "Projéteis e ataques físicos seguem após colidir com alvo ou cobertura. Corpo-a-corpo ou projétil."
+   },
+   {
+    "nome": "Atropelar",
+    "custo": 2,
+    "unidade": "atropelamento",
+    "ajuda": "Nos deslocamentos da habilidade, ignora obstrução de combatentes, incluindo-os na área de efeito."
+   },
+   {
+    "nome": "Ricochete",
+    "custo": 2,
+    "unidade": "ricochete",
+    "ajuda": "Só projétil: ricocheteia em alvos/obstáculos pelo ângulo de colisão, acertando vários alvos."
+   },
+   {
+    "nome": "Curva",
+    "custo": 3,
+    "unidade": "curva",
+    "ajuda": "Só projétil: em qualquer ponto da trajetória, vira 60° numa direção escolhida no início do ataque."
+   },
+   {
+    "nome": "Contágio",
+    "custo": 2,
+    "unidade": "turno de propagação",
+    "ajuda": "Efeitos se espalham para adjacentes entre turnos, com marcador; ciclo até acabar a propagação. Outros efeitos persistem.",
+    "especial": true
+   },
+   {
+    "nome": "Salto",
+    "custo": 2,
+    "unidade": "espaço de distância de salto",
+    "ajuda": "Efeitos saltam de alvo em alvo dentro da distância; cada alvo testa defesa; para no primeiro que se defender."
+   }
+  ]
+ },
+ {
+  "categoria": "Modificadores",
+  "ajuda": "Efeitos particulares, que exigem atenção especial.",
+  "itens": [
+   {
+    "nome": "Ataques Extras",
+    "custo": 12,
+    "unidade": "fixo",
+    "ajuda": "Vários ataques normais: máximo de 2 extras + o básico, distribuíveis entre alvos; pode se mover entre ataques se tiver deslocamento.",
+    "fixo": true
+   },
+   {
+    "nome": "Efeito Sustentado",
+    "custo": null,
+    "unidade": "Leia — custo final ÷ 3/turno",
+    "ajuda": "Prolonga efeitos duradouros: paga custo final ÷ 3 por turno sacrificando uma reação. Ignora efeitos imediatos; dano concentrado ou outro feitiço interrompe.",
+    "especial": true
+   },
+   {
+    "nome": "Redução de custo",
+    "custo": 2,
+    "unidade": "ponto de recurso",
+    "ajuda": "Reduz o custo de recurso final por uso. Ocupa 2 UPs no limite e subtrai 1 do custo final por repetição."
+   }
+  ]
+ },
+ {
+  "categoria": "Efeitos Imediatos",
+  "ajuda": "Efeitos que se limitam ao momento da conjuração.",
+  "itens": [
+   {
+    "nome": "Dano",
+    "custo": 1,
+    "unidade": "dano",
+    "ajuda": "Causa dano ao alvo; em Stamina, dano bônus vira dados. Escolher Dano Real ou Resistido. É o dano do golpe — Dano em Buff/Debuff é bônus temporário."
+   },
+   {
+    "nome": "Dano Real",
+    "custo": null,
+    "unidade": "tipo do Dano",
+    "ajuda": "Ignora totalmente as defesas e não considera atributos, bônus ou equipamentos do usuário.",
+    "especial": true
+   },
+   {
+    "nome": "Dano Resistido",
+    "custo": null,
+    "unidade": "tipo do Dano",
+    "ajuda": "Considera atributos, bônus e equipamentos do usuário e do alvo.",
+    "especial": true
+   },
+   {
+    "nome": "Crítico Aprimorado",
+    "custo": 10,
+    "unidade": "fixo, não cumulativo",
+    "ajuda": "Resultados naturais 19 também são críticos. Não cumulativo.",
+    "fixo": true
+   },
+   {
+    "nome": "Brutalidade",
+    "custo": 10,
+    "unidade": "fixo",
+    "ajuda": "Todos os dados rolados pela skill têm resultado máximo. Não afeta arma nem efeitos externos.",
+    "fixo": true
+   },
+   {
+    "nome": "Deslocamento",
+    "custo": 3,
+    "unidade": "espaço",
+    "ajuda": "Deslocar-se como parte de um ataque. Diferente do Deslocamento de Buff/Debuff, que altera temporariamente o deslocamento do alvo."
+   },
+   {
+    "nome": "Avançar",
+    "custo": 2,
+    "unidade": "espaço",
+    "ajuda": "Mover-se em linha reta como parte de um ataque."
+   },
+   {
+    "nome": "Investida",
+    "custo": 1,
+    "unidade": "espaço",
+    "ajuda": "Deslocamento forçado numa direção ao usar; colidir com parede causa 1d6 de dano real por espaço não percorrido."
+   },
+   {
+    "nome": "Teleporte",
+    "custo": 3,
+    "unidade": "pessoa",
+    "ajuda": "Teleporta a si ou alvos no alcance 1 para espaço vazio no alcance 2."
+   },
+   {
+    "nome": "Trocar de Lugar",
+    "custo": 3,
+    "unidade": "fixo",
+    "ajuda": "Teleportar para espaço preenchido, trocando de lugar com o ocupante.",
+    "fixo": true
+   },
+   {
+    "nome": "Empurrar",
+    "custo": 2,
+    "unidade": "espaço",
+    "ajuda": "Afasta o alvo em linha reta."
+   },
+   {
+    "nome": "Puxar",
+    "custo": 2,
+    "unidade": "espaço",
+    "ajuda": "Aproxima o alvo em linha reta."
+   },
+   {
+    "nome": "Manobrar",
+    "custo": 3,
+    "unidade": "espaço",
+    "ajuda": "Desloca o alvo como quiser pelo campo."
+   },
+   {
+    "nome": "Nexus",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Ponto inicial de conjuração num espaço do alcance; pode ser atrelado a objetos que se movem como combatentes."
+   },
+   {
+    "nome": "Panaceia",
+    "custo": 3,
+    "unidade": "status",
+    "ajuda": "Cura status negativos do alvo, à escolha do usuário."
+   },
+   {
+    "nome": "Desarmar",
+    "custo": 3,
+    "unidade": "fixo",
+    "ajuda": "Alvo larga o item/equipamento de uma das mãos, escolhido pelo usuário.",
+    "fixo": true
+   },
+   {
+    "nome": "Derrubar",
+    "custo": 3,
+    "unidade": "fixo",
+    "ajuda": "Alvo caído: gasta ação de movimento para levantar; caído tem −5 em testes de d20.",
+    "fixo": true
+   },
+   {
+    "nome": "Grapple",
+    "custo": 5,
+    "unidade": "fixo",
+    "ajuda": "O acerto inclui início de grapple bem-sucedido, sem ação de grapple imediata.",
+    "fixo": true
+   },
+   {
+    "nome": "Absorver Marcas",
+    "custo": 3,
+    "unidade": "fixo",
+    "ajuda": "Absorve todas as marcas na área de efeito, passando-as ao usuário.",
+    "fixo": true
+   },
+   {
+    "nome": "Saque Rápido",
+    "custo": 2,
+    "unidade": "fixo",
+    "ajuda": "Sacar ou trocar de equipamento como parte do ataque.",
+    "fixo": true
+   },
+   {
+    "nome": "Quebra Estância",
+    "custo": 5,
+    "unidade": "fixo",
+    "ajuda": "Desativa buffs de Stamina do alvo.",
+    "fixo": true
+   },
+   {
+    "nome": "Dispel",
+    "custo": 5,
+    "unidade": "fixo",
+    "ajuda": "Desativa buffs de Mana do alvo.",
+    "fixo": true
+   },
+   {
+    "nome": "Quebra Influência",
+    "custo": 5,
+    "unidade": "fixo",
+    "ajuda": "Desativa buffs de Psy do alvo.",
+    "fixo": true
+   },
+   {
+    "nome": "Ilusão Visual",
+    "custo": 1,
+    "unidade": "espaço ocupado",
+    "ajuda": "Imagem indistinguível da realidade, sem interagir com ela. Abrange Obstruir Visão. Ilusões também subtraem informação."
+   },
+   {
+    "nome": "Ilusão Auditiva",
+    "custo": 1,
+    "unidade": "5m de raio do som",
+    "ajuda": "Som ilusório indistinguível; volume decai até inaudível no fim do alcance."
+   },
+   {
+    "nome": "Ilusão Olfativa",
+    "custo": 1,
+    "unidade": "espaço de raio do cheiro",
+    "ajuda": "Cheiro ilusório indistinguível; intensidade decai até nula no fim do alcance."
+   },
+   {
+    "nome": "Ilusão Tátil",
+    "custo": 1,
+    "unidade": "espaço afetado",
+    "ajuda": "Impressão de textura/pressão que detém quem acreditar, sem interagir com a realidade."
+   },
+   {
+    "nome": "Omni-Ataque",
+    "custo": 2,
+    "unidade": "alvo",
+    "ajuda": "Ataque normal contra cada alvo marcado no alcance; ao final remove todas as marcas dos afetados.",
+    "especial": true
+   }
+  ]
+ },
+ {
+  "categoria": "Buff/Debuff — Aprimoramento",
+  "ajuda": "Efeitos duradouros que aprimoram ou reduzem as capacidades básicas do alvo.",
+  "itens": [
+   {
+    "nome": "Duração de Aprimoramento",
+    "custo": null,
+    "unidade": "3 UPs/3 turnos, depois 3/turno",
+    "ajuda": "Determina a duração de todos os aprimoramentos desta divisão. Conta por fórmula, não custo×repetições simples.",
+    "especial": true
+   },
+   {
+    "nome": "Precisão",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para acertar a habilidade. Duração mínima de 1 turno. Também existe em Habilidades Passivas."
+   },
+   {
+    "nome": "Influência",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para acertar feitiços. Duração mínima de 1 turno. Também existe em Habilidades Passivas."
+   },
+   {
+    "nome": "Esquiva",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para esquivar de ataques. Duração mínima de 1 turno. Também existe em Habilidades Passivas."
+   },
+   {
+    "nome": "Aparo",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para aparar ataques. Duração mínima de 1 turno. Aparo Desarmado/Aprimorado/Místico são status nomeados."
+   },
+   {
+    "nome": "Proteção",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para resistir aos efeitos de feitiços. Duração mínima de 1 turno. Não é escudo nem Sobrevida."
+   },
+   {
+    "nome": "Defesa",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Aumenta/diminui temporariamente as defesas; tipo física, mágica ou psíquica escolhido na criação. Também existe em Habilidades Passivas."
+   },
+   {
+    "nome": "Dano",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Aumenta/diminui temporariamente o dano causado; tipo físico, mágico ou psíquico escolhido na criação. Não é o dano do golpe (Efeitos Imediatos)."
+   },
+   {
+    "nome": "Deslocamento",
+    "custo": 3,
+    "unidade": "espaço",
+    "ajuda": "Aumenta/diminui temporariamente o deslocamento do alvo. Diferente do Deslocamento imediato, que move como parte do ataque."
+   },
+   {
+    "nome": "Aumentar/Reduzir Classe de Tamanho",
+    "custo": 2,
+    "unidade": "tamanho",
+    "ajuda": "Muda o tamanho do alvo; aumentar ou diminuir é decidido na criação."
+   },
+   {
+    "nome": "Cópias Ilusórias",
+    "custo": 3,
+    "unidade": "cópia",
+    "ajuda": "Cópias indistinguíveis em espaços desocupados, agem junto do usuário, somem ao serem atacadas ou no fim da duração. Numeradas; ficha do verdadeiro revelada ao mestre no fim.",
+    "especial": true
+   }
+  ]
+ },
+ {
+  "categoria": "Buff/Debuff — Arma Mágica",
+  "ajuda": "Constructo em forma de arma; outros efeitos do buff vêm da arma e afetam quem a empunhar.",
+  "itens": [
+   {
+    "nome": "Arma Mágica",
+    "custo": 3,
+    "unidade": "arma",
+    "ajuda": "Arma corpo-a-corpo Comum (d6), alcance 1, Força no dano, Destreza no acerto, tipo físico escolhido na criação. Múltiplas armas pagam tudo por arma; reusar desmaterializa e rematerializa.",
+    "especial": true
+   },
+   {
+    "nome": "Arma Mágica: Alcance",
+    "custo": 2,
+    "unidade": "espaço (máx. 3)",
+    "ajuda": "Aumenta o alcance da arma criada, até 3."
+   },
+   {
+    "nome": "Arma Mágica: Raridade",
+    "custo": 3,
+    "unidade": "raridade",
+    "ajuda": "Dano base pela tabela de ataque desarmado de cada raridade."
+   },
+   {
+    "nome": "Arma Mágica: dano com destreza",
+    "custo": 2,
+    "unidade": "fixo",
+    "ajuda": "A arma passa a causar dano com Destreza.",
+    "fixo": true
+   },
+   {
+    "nome": "Arma Mágica: acertar com espírito/inteligência",
+    "custo": 3,
+    "unidade": "fixo",
+    "ajuda": "Acerto da arma com Espírito ou Inteligência.",
+    "fixo": true
+   },
+   {
+    "nome": "Arma Mágica: aparo de projéteis",
+    "custo": 3,
+    "unidade": "fixo",
+    "ajuda": "Permite aparar projéteis com a arma.",
+    "fixo": true
+   },
+   {
+    "nome": "Arma Mágica: uso com combate desarmado",
+    "custo": 3,
+    "unidade": "fixo",
+    "ajuda": "Uso compatível com combate desarmado.",
+    "fixo": true
+   },
+   {
+    "nome": "Arma Mágica: dano com espírito/inteligência",
+    "custo": 5,
+    "unidade": "fixo",
+    "ajuda": "Dano da arma com Espírito ou Inteligência.",
+    "fixo": true
+   },
+   {
+    "nome": "Arma Mágica: exigir duas mãos (nerf)",
+    "custo": null,
+    "unidade": "+3 UPs, piso 5",
+    "ajuda": "Nerf específico: devolve 3 UPs, sem reduzir o efeito Arma Mágica abaixo de 5 UPs. Conta especial.",
+    "especial": true
+   },
+   {
+    "nome": "Arma Mágica: limite de usos (nerf)",
+    "custo": null,
+    "unidade": "+5 UPs, piso 5",
+    "ajuda": "Nerf específico: arma golpeia/apara no máximo a duração do buff; devolve 5 UPs, piso de 5 no efeito. Conta especial.",
+    "especial": true
+   }
+  ]
+ },
+ {
+  "categoria": "Buff/Debuff — Proteção e Barreiras",
+  "ajuda": "Proteger alvos, Sobrevida e barreiras em campo.",
+  "itens": [
+   {
+    "nome": "Interceptar",
+    "custo": 2,
+    "unidade": "espaço entre usuário e alvo",
+    "ajuda": "Marca alvos no alcance como protegidos; ao serem engajados, usuário se move para adjacente e intercepta, havendo caminho.",
+    "especial": true
+   },
+   {
+    "nome": "Sobrevida",
+    "custo": 2,
+    "unidade": "1 PV",
+    "ajuda": "Vida temporária: dano consome a Sobrevida antes do HP. Dura enquanto houver Sobrevida. Repetições = PVs concedidos."
+   },
+   {
+    "nome": "Barreira de Teste",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Ataques contra o alvo testam contra o atributo de conjuração do usuário; se falhar, o alvo sofre o ataque.",
+    "especial": true
+   },
+   {
+    "nome": "Barreira Cinética",
+    "custo": null,
+    "unidade": "componentes",
+    "ajuda": "Obstáculo sólido: impede movimentação, linha de tiro e ataque. Montar pelos componentes abaixo. Dano acima do HP da barreira passa como dano real.",
+    "especial": true
+   },
+   {
+    "nome": "Barreira Cinética: Espaços Ocupados",
+    "custo": 1,
+    "unidade": "espaço ocupado",
+    "ajuda": "Espaços que a barreira ocupa em campo."
+   },
+   {
+    "nome": "Barreira Cinética: Altura da Barreira",
+    "custo": 2,
+    "unidade": "espaço adicional",
+    "ajuda": "Altura extra; a barreira já tem 2 espaços de altura sem custo."
+   },
+   {
+    "nome": "Barreira Cinética: Vida da Barreira",
+    "custo": 0.5,
+    "unidade": "PV (1 UP/2 PV)",
+    "ajuda": "Vida do obstáculo; dura até ser destruído. Repetições = PVs."
+   }
+  ]
+ },
+ {
+  "categoria": "Status Especiais",
+  "ajuda": "Marcas e provocação.",
+  "itens": [
+   {
+    "nome": "Marca",
+    "custo": 1,
+    "unidade": "marca",
+    "ajuda": "Marcas não fazem nada sozinhas: ficam até o fim da duração ou serem exploradas. Em inimigos, aliados, usuário, equipamentos ou espaços; aplicar custa UPs iguais à duração de cada marca.",
+    "especial": true
+   },
+   {
+    "nome": "Duração da Marca",
+    "custo": null,
+    "unidade": "1/turno até o 3º, depois 3/turno",
+    "ajuda": "Duração do conjunto de marcas; qualquer adição reseta. Conta por fórmula.",
+    "especial": true
+   },
+   {
+    "nome": "Provocar",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Inimigos que possam atacar o alvo são forçados a fazê-lo; testado no início do turno de cada um. Pode ir em objetos/projéteis combatentes."
+   }
+  ]
+ },
+ {
+  "categoria": "Status Positivos",
+  "ajuda": "Condições boas nomeadas. Custo por turno: repetições = turnos de duração.",
+  "itens": [
+   {
+    "nome": "Regeneração I",
+    "custo": 1,
+    "unidade": "turno",
+    "ajuda": "Recupera 6 HP por turno."
+   },
+   {
+    "nome": "Manto de Mana",
+    "custo": 1,
+    "unidade": "turno",
+    "ajuda": "Recebe dano pós-defesa no Mana em vez do HP."
+   },
+   {
+    "nome": "Canalizado",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Aumenta regeneração de recurso em 25% (não HP)."
+   },
+   {
+    "nome": "Regeneração II",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Recupera 8 HP por turno."
+   },
+   {
+    "nome": "Aparo Desarmado",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Aparar armados sem arma ou desarmados com arma."
+   },
+   {
+    "nome": "Aparo Aprimorado",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Aparar armas físicas, projéteis e desarmados, armado ou não."
+   },
+   {
+    "nome": "Desengajar",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Ignora áreas de engajamento no mesmo deslocamento."
+   },
+   {
+    "nome": "Esmaecer",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Inimigos não atacam o alvo se houver outro disponível; testado no início do turno."
+   },
+   {
+    "nome": "Liberdade",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Protege de status que anulam as ações do alvo."
+   },
+   {
+    "nome": "Triagem",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Cura extra igual à porcentagem de vida perdida."
+   },
+   {
+    "nome": "Força do Gigante",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Usa 20% da Força em testes de Perícia do atributo."
+   },
+   {
+    "nome": "Reflexo Felino",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Usa 20% da Agilidade em testes de Perícia do atributo."
+   },
+   {
+    "nome": "Olho de Águia",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Usa 20% da Destreza em testes de Perícia do atributo."
+   },
+   {
+    "nome": "Couro de Elefante",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Usa 20% da Resistência em testes de Perícia do atributo."
+   },
+   {
+    "nome": "Aura do Unicórnio",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Usa 20% do Espírito em testes de Perícia do atributo."
+   },
+   {
+    "nome": "Astúcia da Raposa",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Usa 20% da Inteligência em testes de Perícia do atributo."
+   },
+   {
+    "nome": "Persuasão Feérica",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Usa 20% do Carisma em testes de Perícia do atributo."
+   },
+   {
+    "nome": "Refletir Dano I",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Devolve 50% do dano causado, pós-defesa, como dano real."
+   },
+   {
+    "nome": "Âncora",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Impede o alvo de ser movido contra a própria vontade."
+   },
+   {
+    "nome": "Aparo Místico",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Aparar projéteis de natureza mágica."
+   },
+   {
+    "nome": "Defletir",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Rebater projéteis aparados para alvo à escolha."
+   },
+   {
+    "nome": "Contra-ataque",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Ao esquivar/aparar, ataque de oportunidade em atacante no alcance da arma."
+   },
+   {
+    "nome": "Adrenalina",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "+1d10 em precisão e esquiva; o d10 não gera crítico."
+   },
+   {
+    "nome": "Erudição",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "+1d10 para conjurar e resistir magia; sem crítico pelo d10."
+   },
+   {
+    "nome": "Foco",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "+1d10 para controlar e resistir controle psíquico; sem crítico pelo d10."
+   },
+   {
+    "nome": "Vantagem",
+    "custo": 5,
+    "unidade": "fixo",
+    "ajuda": "Testes de d20 rolados duas vezes, usa o maior.",
+    "fixo": true
+   },
+   {
+    "nome": "Assepsia",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "+50% de cura ao ser alvo de cura."
+   },
+   {
+    "nome": "Autonomia",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Protege contra efeitos que controlam as ações."
+   },
+   {
+    "nome": "Solidez",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Cortante, perfurante e contusão contam como dano genérico."
+   },
+   {
+    "nome": "Refletir Dano II",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Devolve 100% do dano causado, pós-defesa, como dano real."
+   },
+   {
+    "nome": "Regeneração III",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Recupera 10 HP por turno."
+   },
+   {
+    "nome": "Prevenção",
+    "custo": 7,
+    "unidade": "turno",
+    "ajuda": "Imune a qualquer tipo de status."
+   },
+   {
+    "nome": "Refletir Dano III",
+    "custo": 7,
+    "unidade": "turno",
+    "ajuda": "Devolve 100% do dano que seria causado como dano real; usuário ainda recebe metade."
+   },
+   {
+    "nome": "Invisibilidade",
+    "custo": 7,
+    "unidade": "turno",
+    "ajuda": "Não pode ser atacado exceto em área; furtivo enquanto não atacar."
+   }
+  ]
+ },
+ {
+  "categoria": "Status Negativos",
+  "ajuda": "Condições ruins aplicadas no alvo. Custo por turno: repetições = turnos, salvo stacks.",
+  "itens": [
+   {
+    "nome": "Sufocamento",
+    "custo": 2,
+    "unidade": "turno",
+    "ajuda": "Stamina máxima −20% temporariamente; restaura no fim."
+   },
+   {
+    "nome": "Queimadura",
+    "custo": 2,
+    "unidade": "turno",
+    "ajuda": "Xd6 de dano real no fim do turno, X = stacks acumulados. Remove com ação inteira, ajuda adjacente ou narrativamente.",
+    "especial": true
+   },
+   {
+    "nome": "Dano Contínuo I",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "7 de dano real por turno."
+   },
+   {
+    "nome": "Dano Contínuo II",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "10 de dano real por turno."
+   },
+   {
+    "nome": "Dano Contínuo III",
+    "custo": 7,
+    "unidade": "turno",
+    "ajuda": "15 de dano real por turno."
+   },
+   {
+    "nome": "Derreter",
+    "custo": 3,
+    "unidade": "stack",
+    "ajuda": "Xd6 de dano real no fim do turno, X = stacks acumulados.",
+    "especial": true
+   },
+   {
+    "nome": "Peso",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Custos de Stamina dobrados."
+   },
+   {
+    "nome": "Mana Burn",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Gasto de Mana causa dano igual a 50% do valor gasto."
+   },
+   {
+    "nome": "Congelado",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Não usa consumíveis nem acessa o inventário."
+   },
+   {
+    "nome": "Exaustão",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Não recupera Stamina."
+   },
+   {
+    "nome": "Desconexão",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Não recupera Mana."
+   },
+   {
+    "nome": "Pasmar",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Não drena Psy por canais mentais."
+   },
+   {
+    "nome": "Bloqueio Psíquico",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Não afeta alvos em corrente por canais mentais."
+   },
+   {
+    "nome": "Dissociação",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Não reconhece aliados: resiste a suporte e não ordena minions/invocações."
+   },
+   {
+    "nome": "Selo Físico",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Não usa habilidades de Stamina."
+   },
+   {
+    "nome": "Selo Mágico",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Não usa habilidades de Mana."
+   },
+   {
+    "nome": "Selo Psíquico",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Não usa habilidades de Psy."
+   },
+   {
+    "nome": "Atraso",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Turno do alvo adiado para o fim da iniciativa. Diferente do Atraso nerf, que atrasa o efeito da própria skill."
+   },
+   {
+    "nome": "Distração",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Sem reações além das básicas."
+   },
+   {
+    "nome": "Imobilização",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Sem ação de movimento."
+   },
+   {
+    "nome": "Atordoamento",
+    "custo": 7,
+    "unidade": "turno",
+    "ajuda": "Sem ação principal."
+   },
+   {
+    "nome": "Inflamação",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Cura recebida reduzida em 50%."
+   },
+   {
+    "nome": "Infecção",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Não recebe cura de nenhuma fonte."
+   },
+   {
+    "nome": "Decadência",
+    "custo": 7,
+    "unidade": "turno",
+    "ajuda": "Cura e regeneração ferem em vez de curar."
+   },
+   {
+    "nome": "Lentidão",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Precisão e esquiva com d10 em vez de d20; sem crítico nem falha crítica."
+   },
+   {
+    "nome": "Estupidez",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Conjurar e resistir magia com d10; sem crítico nem falha crítica."
+   },
+   {
+    "nome": "Ruído",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Controlar e resistir controle psíquico com d10; sem crítico nem falha crítica."
+   },
+   {
+    "nome": "Expurgo",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Perde buffs e bônus passivos."
+   },
+   {
+    "nome": "Cegueira",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Sem linha de visão; rolamentos de Destreza com metade do atributo."
+   },
+   {
+    "nome": "Quebra de Armadura",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Defesa bônus ignorada; não afeta a Resistência."
+   },
+   {
+    "nome": "Quebra Arcana",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Defesa mágica total reduzida pela metade."
+   },
+   {
+    "nome": "Quebra Psíquica",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Defesa psíquica total reduzida pela metade."
+   },
+   {
+    "nome": "Confusão",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "d4 define a ação principal: mover, ataque básico, skill ou item; detalhes à escolha do alvo."
+   },
+   {
+    "nome": "Vertigem",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Ao se mover, direção aleatória a cada passo."
+   },
+   {
+    "nome": "Controle I",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Usuário gasta ação principal para forçar uma ordem; alvo age normal no próprio turno."
+   },
+   {
+    "nome": "Controle II",
+    "custo": 7,
+    "unidade": "turno",
+    "ajuda": "Usuário executa um turno completo do alvo sem gastar ação; alvo age normal no próprio turno."
+   },
+   {
+    "nome": "Controle III",
+    "custo": 10,
+    "unidade": "turno",
+    "ajuda": "Usuário executa o turno completo do alvo, que não age no próprio, só tenta se libertar."
+   },
+   {
+    "nome": "Charm",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Alvo considera o usuário aliado e dá suporte/defesa/auxílio."
+   },
+   {
+    "nome": "Medo I",
+    "custo": 3,
+    "unidade": "turno",
+    "ajuda": "Não pode reduzir a distância da fonte do medo."
+   },
+   {
+    "nome": "Medo II",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Obrigado a gastar o deslocamento inteiro se afastando da fonte, sem se expor a risco."
+   },
+   {
+    "nome": "Medo III",
+    "custo": 7,
+    "unidade": "turno",
+    "ajuda": "Obrigado a disparar com o deslocamento inteiro para longe da fonte."
+   },
+   {
+    "nome": "Berserk",
+    "custo": 5,
+    "unidade": "turno",
+    "ajuda": "Gasta o turno para se deslocar e atacar o combatente mais próximo com ataque normal."
+   }
+  ]
+ },
+ {
+  "categoria": "Invocações",
+  "ajuda": "Criam combatentes extras; ficha da invocação preparada antes da sessão.",
+  "itens": [
+   {
+    "nome": "Criatura Ilusória",
+    "custo": 1,
+    "unidade": "raridade, por ilusão",
+    "ajuda": "Criaturas ilusórias convincentes com ficha, sem efeito prático; perdem credibilidade ao quebrar regras/ambiente. Repetições = raridade × ilusões.",
+    "especial": true
+   },
+   {
+    "nome": "Invocar Simulacros",
+    "custo": null,
+    "unidade": "10 + 5/raridade acima de Comum",
+    "ajuda": "Até 3 criaturas com ficha, agem após o usuário, somem com qualquer dano, cada uma conta 1/3 de invocação. Reusar repõe as destruídas.",
+    "especial": true
+   },
+   {
+    "nome": "Invocar Criatura",
+    "custo": null,
+    "unidade": "10 + 5/raridade acima de Comum",
+    "ajuda": "Criatura com ficha, atordoada 1 rodada ao invocar; some com recurso a 0 e bloqueia a skill por 24h. Reusar com ela em campo só realoca.",
+    "especial": true
+   }
+  ]
+ },
+ {
+  "categoria": "Transformações",
+  "ajuda": "Mudam as características do usuário; ficha preparada antes da sessão.",
+  "itens": [
+   {
+    "nome": "Duração de Transformação",
+    "custo": null,
+    "unidade": "1/turno até 5, depois 3/turno",
+    "ajuda": "Duração da transformação, por fórmula.",
+    "especial": true
+   },
+   {
+    "nome": "Transformação",
+    "custo": 1,
+    "unidade": "nível",
+    "ajuda": "Transforma-se em criatura com ficha completa, sem ascensão; some com recurso a 0 e bloqueia a skill por 24h.",
+    "especial": true
+   },
+   {
+    "nome": "Ascensões",
+    "custo": 5,
+    "unidade": "ascensão",
+    "ajuda": "Adiciona ascensões à transformação; limite 1 no nível 1.5 e 2 no nível 2.5.",
+    "especial": true
+   }
+  ]
+ },
+ {
+  "categoria": "Habilidades Passivas",
+  "ajuda": "Qualquer habilidade pode ser passiva, com metade dos UPs normais da raridade.",
+  "itens": [
+   {
+    "nome": "Precisão",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para acertar, em base passiva. Também existe em Buff/Debuff — Aprimoramento."
+   },
+   {
+    "nome": "Influência",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para acertar feitiços, em base passiva. Também existe em Aprimoramento."
+   },
+   {
+    "nome": "Esquiva",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para esquivar, em base passiva. Também existe em Aprimoramento."
+   },
+   {
+    "nome": "Aparo",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para aparar, em base passiva. Também existe em Aprimoramento."
+   },
+   {
+    "nome": "Proteção",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Bônus/penalidade em d20 para resistir a feitiços, em base passiva. Não é escudo."
+   },
+   {
+    "nome": "Defesa",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Defesas temporárias/permanentes da passiva; tipo escolhido na criação."
+   },
+   {
+    "nome": "Dano",
+    "custo": 1,
+    "unidade": "ponto",
+    "ajuda": "Dano causado alterado pela passiva; tipo escolhido na criação."
+   },
+   {
+    "nome": "Recuperação de Stamina",
+    "custo": 2,
+    "unidade": "ponto",
+    "ajuda": "Mais Stamina ao gastar um turno Descansando em batalha."
+   },
+   {
+    "nome": "Recuperação de Mana",
+    "custo": 2,
+    "unidade": "ponto",
+    "ajuda": "Mais Mana recuperada por turno."
+   },
+   {
+    "nome": "Recuperação de Psy",
+    "custo": 2,
+    "unidade": "ponto",
+    "ajuda": "Recuperação de Psy por turno (a lista diz Mana; conferir com o mestre)."
+   },
+   {
+    "nome": "Passiva Reativa",
+    "custo": 3,
+    "unidade": "fixo",
+    "ajuda": "Gatilho de ação/reação/interação executa os outros efeitos; um gatilho por passiva. Pode ter efeitos de ativa.",
+    "fixo": true
+   }
+  ]
+ },
+ {
+  "categoria": "Mecânicas Complexas",
+  "ajuda": "Exigem compreensão detalhada; não recomendadas para iniciantes.",
+  "itens": [
+   {
+    "nome": "Ativação de Marcas",
+    "custo": null,
+    "unidade": "fórmula",
+    "ajuda": "Consome marcas: efeito de custo X não custa UPs; paga-se o máximo de repetições; marcas ÷ X = repetições do efeito. Cada marca vale 1 UP.",
+    "especial": true
+   },
+   {
+    "nome": "Efeitos Adversos (regra dos Nerfs)",
+    "custo": null,
+    "unidade": "teto 50%",
+    "ajuda": "Nerf devolve UPs iguais ao custo, no máximo 50% dos UPs normais da skill; precisa ser relevante, a critério do mestre. Dá para pagar o nerf ao evoluir.",
+    "especial": true
+   },
+   {
+    "nome": "Posturas",
+    "custo": null,
+    "unidade": "mecânica",
+    "ajuda": "Sem custo de conjuração/duração/ação; entra/sai como ação livre, paga nível por turno ativo, só Stamina, nerfada em 100% dos UPs positivos.",
+    "especial": true
+   },
+   {
+    "nome": "Blocos Condicionais",
+    "custo": 2,
+    "unidade": "bloco",
+    "ajuda": "Caminhos condicionais com UPs iguais entre si, no máximo 50% da skill; tantos blocos quanto o mestre permitir.",
+    "especial": true
+   }
+  ]
+ },
+ {
+  "categoria": "Efeitos Adversos (Nerfs)",
+  "ajuda": "Limitações que devolvem UPs: aumentam o limite sem somar no custo final. Teto de 50% dos UPs normais da raridade.",
+  "itens": [
+   {
+    "nome": "Custo de Hp",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "por ponto de Hp gasto; não é dano. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alcance de Arma",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "arma corpo-a-corpo ou distância, na criação. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Tipo de Arma",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "tipo específico, na criação. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Material de Arma",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "material incomum específico. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Condição da Arma",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "condição incomum específica. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Peso de Armadura",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "nenhuma, leve ou pesada. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Tipo de Armadura",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "tipo específico de armadura. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Material da Armadura",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "material incomum específico. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Acima de 50% Hp do alvo",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "só contra alvo acima de 50% do Hp. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Abaixo de 50% Hp do alvo",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "só contra alvo abaixo de 50% do Hp. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Acima de 25% do Recurso",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "só com mais de 25% do recurso. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alvo (Status Negativo)",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "só afeta quem tem status negativo. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alvo (Status Positivo)",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "só afeta quem tem status positivo. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Déficit de Marcas",
+    "custo": 1,
+    "unidade": "nerf",
+    "ajuda": "efeitos de Marcas reduzidos em 1. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Aumento de Custo",
+    "custo": 2,
+    "unidade": "nerf",
+    "ajuda": "por ponto de recurso a mais. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Tempo de Resfriamento",
+    "custo": 2,
+    "unidade": "nerf",
+    "ajuda": "por turno sem poder reusar. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alvo (Espécie)",
+    "custo": 2,
+    "unidade": "nerf",
+    "ajuda": "não afeta uma espécie; pode repetir para outras. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Acima de 50% Hp do usuário",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só com mais de 50% do Hp. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Abaixo de 50% Hp do usuário",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só com menos de 50% do Hp. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "100% Hp do alvo",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só contra alvo com Hp cheio. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Abaixo de 25% Hp do alvo",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só contra alvo abaixo de 25% do Hp. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Egoísmo",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só centrada em si mesmo. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Abdicação",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só em outros; usuário não recebe os positivos. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Acima de 50% do Recurso",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só com mais de 50% do recurso. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alvo (Múltiplos Status Negativos)",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só quem tem 2+ status negativos. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alvo (Múltiplos Status Positivos)",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só quem tem 2+ status positivos. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alvo (Tipo de Status)",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só quem tem um tipo específico de status. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alvo (Sequência)",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "alvo atingido por skill específica no turno anterior. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição de Alvo (Tamanho)",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "por categoria de tamanho acima/abaixo de 0. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Efeito Quebradiço",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "efeitos duradouros interrompidos ao receber dano. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição a sem Arma",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "só sem arma equipada. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Destrói Equipamento",
+    "custo": 3,
+    "unidade": "nerf",
+    "ajuda": "por raridade do equipamento destruído ao usar. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Espelhar Dano",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "dano ao alvo também é dano real no usuário. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Espelhar Status",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "status negativos do alvo também no usuário. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Espelhar Debuff",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "debuffs do alvo também no usuário. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Tempo de Carregamento",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "por turno carregando antes de executar. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Atraso",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "por turno de atraso do efeito; área telegrafada. Diferente do Atraso status, que adia o turno do alvo. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Corrente Mental",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "por canal mental após o primeiro. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Quebra-Canal",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "quebra os canais até o alvo afetado. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição a Arma Única",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "uma arma específica e só ela. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição a Armadura Única",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "uma armadura específica e só ela. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição a sem Armadura",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "só sem armadura equipada. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "100% Hp do Usuário",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "só com Hp cheio. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Abaixo de 25% Hp do usuário",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "só com menos de 25% do Hp. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Seletividade Mental",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "um único alvo, quantos canais houver. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Abaixo de 10% Hp do alvo",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "só contra alvo abaixo de 10% do Hp. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "100% do Recurso",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "só com recurso cheio. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Ao Executar um Alvo",
+    "custo": 5,
+    "unidade": "nerf",
+    "ajuda": "só imediatamente ao executar um alvo. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Eixo Mental",
+    "custo": 7,
+    "unidade": "nerf",
+    "ajuda": "por canal mental após o primeiro ligado ao alvo. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Abaixo de 10% Hp do usuário",
+    "custo": 7,
+    "unidade": "nerf",
+    "ajuda": "só com menos de 10% do Hp. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Após executar um alvo",
+    "custo": 7,
+    "unidade": "nerf",
+    "ajuda": "só no turno da execução ou no seguinte. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Restrição a Sem Equipamento",
+    "custo": 7,
+    "unidade": "nerf",
+    "ajuda": "só sem nenhum equipamento. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Ao Morrer",
+    "custo": 10,
+    "unidade": "nerf",
+    "ajuda": "executa ao ser declarado morto. Nerf: aumenta o limite, não soma no custo final."
+   },
+   {
+    "nome": "Custo de Essência",
+    "custo": 10,
+    "unidade": "nerf",
+    "ajuda": "consome uma essência mágica ao conjurar. Nerf: aumenta o limite, não soma no custo final."
+   }
+  ]
+ }
 ];
 
-function getAllModifierCategories() { const categories = Object.keys(SKILL_MODIFIERS); categories.push('Efeitos Adversos (Nerfs)'); return categories; }
-function getEffectsForCategory(categoryName) { if (categoryName === 'Efeitos Adversos (Nerfs)') return SKILL_NERFS; return SKILL_MODIFIERS[categoryName] || []; }
+// Sinônimos antigos -> nome da lista (skills salvas continuam abrindo)
+const MOD_SINONIMOS_LEGADO = {
+  'Bônus de Status (Stats)|Precisão':['Buff/Debuff — Aprimoramento','Precisão'],
+  'Bônus de Status (Stats)|Esquiva':['Buff/Debuff — Aprimoramento','Esquiva'],
+  'Bônus de Status (Stats)|Aparo':['Buff/Debuff — Aprimoramento','Aparo'],
+  'Bônus de Status (Stats)|Deslocamento':['Buff/Debuff — Aprimoramento','Deslocamento'],
+  'Bônus de Status (Stats)|Acerto Mágico':['Buff/Debuff — Aprimoramento','Influência'],
+  'Bônus de Status (Stats)|Área Crítica (Crítico Aprimorado)':['Efeitos Imediatos','Crítico Aprimorado'],
+  'Bônus de Status (Stats)|Dano Físico':['Buff/Debuff — Aprimoramento','Dano'],
+  'Bônus de Status (Stats)|Dano Mágico':['Buff/Debuff — Aprimoramento','Dano'],
+  'Bônus de Status (Stats)|Dano Psíquico':['Buff/Debuff — Aprimoramento','Dano'],
+  'Bônus de Status (Stats)|Defesa Física':['Buff/Debuff — Aprimoramento','Defesa'],
+  'Bônus de Status (Stats)|Defesa Mágica':['Buff/Debuff — Aprimoramento','Defesa'],
+  'Bônus de Status (Stats)|Defesa Psíquica':['Buff/Debuff — Aprimoramento','Defesa'],
+  'Modificadores Gerais|Ataques Extras':['Modificadores','Ataques Extras'],
+  'Modificadores Gerais|Efeito Sustentado':['Modificadores','Efeito Sustentado'],
+  'Modificadores Gerais|Redução de custo':['Modificadores','Redução de custo'],
+  'Efeitos Imediatos|Dano (Genérico)':['Efeitos Imediatos','Dano'],
+  'Buff/Debuff|Proteção':['Buff/Debuff — Aprimoramento','Proteção'],
+  'Buff/Debuff|Dano (Buff)':['Buff/Debuff — Aprimoramento','Dano'],
+  'Buff/Debuff|Sobrevida':['Buff/Debuff — Proteção e Barreiras','Sobrevida'],
+  'Buff/Debuff|Raridade de Arma':['Buff/Debuff — Arma Mágica','Arma Mágica: Raridade'],
+  'Barreiras|Barreira Cinética: Espaços Ocupados':['Buff/Debuff — Proteção e Barreiras','Barreira Cinética: Espaços Ocupados'],
+  'Barreiras|Barreira Cinética: Altura da Barreira':['Buff/Debuff — Proteção e Barreiras','Barreira Cinética: Altura da Barreira'],
+  'Barreiras|Barreira Cinética: Resistência da Barreira':['Buff/Debuff — Proteção e Barreiras','Barreira Cinética: Vida da Barreira'],
+  'Status Negativos|Quebra Encanto':['Efeitos Imediatos','Dispel'],
+  'Status Negativos|Quebra Estância':['Efeitos Imediatos','Quebra Estância'],
+  'Status Negativos|Quebra Influência':['Efeitos Imediatos','Quebra Influência'],
+  'Status Negativos|Afugentado':['Status Negativos','Medo I'],
+  'Status Negativos|Medo':['Status Negativos','Medo II'],
+  'Status Negativos|Terror':['Status Negativos','Medo III'],
+  'Status Negativos|Comando':['Status Negativos','Controle II'],
+  'Status Negativos|Controle':['Status Negativos','Controle III'],
+  'Invocações|Invocar ilusões':['Invocações','Criatura Ilusória'],
+  'Habilidades Passivas (Base)|Recuperação de Stamina':['Habilidades Passivas','Recuperação de Stamina'],
+  'Habilidades Passivas (Base)|Recuperação de Mana':['Habilidades Passivas','Recuperação de Mana'],
+  'Habilidades Passivas (Base)|Recuperação de Psy':['Habilidades Passivas','Recuperação de Psy'],
+  'Habilidades Passivas (Base)|Passiva Reativa':['Habilidades Passivas','Passiva Reativa'],
+  'Habilidades Passivas (Base)|Defesa Mágica':['Habilidades Passivas','Defesa'],
+  'Efeitos Adversos (Nerfs)|Deficit de Marcas':['Efeitos Adversos (Nerfs)','Déficit de Marcas'],
+};
+function modAcharItem(categoria, nome){
+  const sec = MOD_CATALOGO.find(c => c.categoria === categoria);
+  return sec ? (sec.itens.find(i => i.nome === nome) || null) : null;
+}
+function resolverModificador(categoria, nome, baseCostSalvo){
+  let item = modAcharItem(categoria, nome);
+  if (item) return { categoria, nome, item, legado:false, sinonimo:false };
+  const sin = MOD_SINONIMOS_LEGADO[categoria + '|' + nome];
+  if (sin) { item = modAcharItem(sin[0], sin[1]); if (item) return { categoria:sin[0], nome:sin[1], item, legado:false, sinonimo:true }; }
+  // mesmo nome em outra divisão da lista (ex.: categoria antiga renomeada)
+  for (const sec of MOD_CATALOGO) { const achado = sec.itens.find(i => i.nome === nome); if (achado) return { categoria:sec.categoria, nome, item:achado, legado:false, sinonimo:true }; }
+  return { categoria, nome, item:null, legado:true, sinonimo:false,
+           custoSalvo: (baseCostSalvo === null || baseCostSalvo === undefined || isNaN(parseFloat(baseCostSalvo))) ? 0 : parseFloat(baseCostSalvo) };
+}
+function getAllModifierCategories() { return MOD_CATALOGO.map(c => c.categoria); }
+function getEffectsForCategory(categoryName) { const sec = MOD_CATALOGO.find(c => c.categoria === categoryName); return sec ? sec.itens : []; }
+function modCustoLabel(item){
+  if (!item) return 'legado';
+  if (item.custo === null) return 'mecânica especial';
+  if (item.custo === 0) return 'sem custo';
+  return fmtCustoMod(item.custo) + ' UP/' + item.unidade;
+}
 
 // --- UI HELPERS ---
-function toggleMenu() { document.getElementById("menu-dropdown").classList.toggle("show"); }
+function toggleMenu() { const menu = document.getElementById('menu-dropdown'); const aberto = menu.classList.toggle('show'); const btn = document.getElementById('btn-menu-ficha'); if (btn) btn.setAttribute('aria-expanded', aberto ? 'true' : 'false'); }
 window.onclick = function(event) { if (!event.target.matches('.menu-btn')) { var dropdowns = document.getElementsByClassName("dropdown-content"); for (var i = 0; i < dropdowns.length; i++) { var openDropdown = dropdowns[i]; if (openDropdown.classList.contains('show')) { openDropdown.classList.remove('show'); } } } }
 
 function mudarAbaPrincipal(aba) {
@@ -131,6 +1691,7 @@ function redimensionarImagem(file, maxWidth, callback) {
     };
     reader.readAsDataURL(file);
 }
+
 
 
 // --- SAVE LOCAL ---
@@ -308,38 +1869,308 @@ function removerPericia(btn) { btn.closest('.pericia-item').remove(); calcularPe
 function mudarAbaSkills(aba) { currentSkillTab = aba; document.querySelectorAll('.skill-tab-btn').forEach(btn => { if(btn.id === `tab-btn-${aba}`) btn.classList.add('active'); else btn.classList.remove('active'); }); organizarSkillsVisualmente(); }
 function mudarSubAba(tipo) { currentSkillType = tipo; document.querySelectorAll('.sub-tab-btn').forEach(btn => { if((tipo === 'A' && btn.innerText === 'Ativas') || (tipo === 'P' && btn.innerText === 'Passivas')) { btn.classList.add('active'); } else { btn.classList.remove('active'); } }); organizarSkillsVisualmente(); }
 function organizarSkillsVisualmente() { const containerVisualizacao = document.getElementById('container-visualizacao'); const containerStorage = document.getElementById('skills-storage'); const todasSkills = document.querySelectorAll('.skill-item'); const displayCounter = document.getElementById('skill-rarity-counters'); let raridadeCount = {}; todasSkills.forEach(item => { const recurso = item.dataset.recurso; const tipo = item.dataset.tipo; const raridade = item.dataset.raridade || 'Comum'; if (recurso === currentSkillTab) { if (!raridadeCount[raridade]) raridadeCount[raridade] = 0; raridadeCount[raridade]++; } const pertenceAba = (recurso === currentSkillTab); const pertenceTipo = (tipo === currentSkillType); if (pertenceAba && pertenceTipo) containerVisualizacao.appendChild(item); else containerStorage.appendChild(item); }); displayCounter.innerHTML = ''; const raridadesEncontradas = Object.keys(raridadeCount); if(raridadesEncontradas.length === 0) displayCounter.innerHTML = '<span style="color:#666;">Nenhuma habilidade neste recurso.</span>'; else raridadesEncontradas.forEach(rar => { displayCounter.innerHTML += `<span class="rarity-tag" style="background-color:${CORES_TEXTO_RARIDADE[rar]}; color:#fff; padding:2px 5px; border-radius:3px; margin-right:5px;">${rar}: ${raridadeCount[rar]}</span>`; }); }
-function toggleSkill(btn) { const item = btn.closest('.skill-item'); item.classList.toggle('collapsed'); }
+function toggleSkill(btn) { editarSkill(btn); }
 
-// SKILL ELEMENT (COM CHECKBOX BUFF)
-function criarSkillElement(dados) { 
-    const item = document.createElement('div'); item.className = 'skill-item collapsed'; 
-    const raridade = dados.raridade || 'Comum'; const tipo = dados.tipo || currentSkillType; const custoRecurso = dados.custoRecurso || currentSkillTab; 
-    item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; item.dataset.fixada = dados.fixada ? '1' : ''; if (dados.fixada) item.classList.add('fixada'); 
+// SKILL ELEMENT — caixa compacta (pronta) + painel didático só ao criar/editar
+function criarSkillElement(dados) {
+    const item = document.createElement('div'); item.className = 'skill-item';
+    const raridade = ({ 'Raríssima':'Rarissima', 'Rarissimo':'Rarissima', 'Épico':'Epico', 'Lendário':'Lendario', 'Mítico':'Mitico' })[dados.raridade] || dados.raridade || 'Comum'; const tipo = dados.tipo || currentSkillType; const custoRecurso = dados.custoRecurso || currentSkillTab;
+    item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; item.dataset.fixada = dados.fixada ? '1' : ''; if (dados.fixada) item.classList.add('fixada');
     const isBuffAtivo = dados.isBuffAtivo ? 'checked' : '';
-    const raridadeOptions = Object.keys(CUSTO_BASE_SKILL_ATIVA).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); 
-    const buffHtml = (tipo === 'A') ? `<label style="font-size:0.7rem; margin-right:5px; display:flex; align-items:center; cursor:pointer; background:rgba(0,0,0,0.1); padding:2px 5px; border-radius:3px;"><input type="checkbox" class="chk-buff-ativo" ${isBuffAtivo} onchange="calcularStatusDerivados(); salvarAutomaticamente()" style="margin-right:4px;"> Buff</label>` : '';
-    item.innerHTML = ` <div class="skill-header-row"> <div style="display:flex; align-items:center; flex-grow:1;"> <button class="toggle-skill-btn" onclick="toggleSkill(this)">▼</button> ${buffHtml} <input type="text" class="skill-nome skill-input-text" value="${escaparHtml(dados.nome || 'Nova Skill')}" placeholder="Nome" data-tippy-content="${escaparHtml(dados.descricao || 'Sem descrição')}" oninput="this.dataset.tippyContent = this.closest('.skill-item').querySelector('.skill-descricao').value; handleSkillChange(this)"> </div> <div class="skill-header-info"> <span class="header-rarity-display" style="color:${CORES_TEXTO_RARIDADE[raridade]}">${raridade}</span> <div class="header-cost-box"> <span style="font-size:0.7rem; color:#666;">Custo:</span> <span class="header-cost-val" style="font-weight:bold; font-size:1.1rem;">0.0</span> </div> <button type="button" class="btn-fixar-skill" onclick="alternarFixarSkill(this)" aria-pressed="${dados.fixada ? 'true' : 'false'}" title="${dados.fixada ? 'Desafixar do Combate' : 'Fixar no Combate'}" aria-label="${dados.fixada ? 'Desafixar do Combate' : 'Fixar no Combate'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5l6 6-2.2.7-3.4 3.4.6 4.4-2 2-3.2-5.6-5.1 5.1-1.4-1.4 5.1-5.1-5.6-3.2 2-2 4.4.6 3.4-3.4.7-2.2z"/></svg></button> <button onclick="removerSkill(this)" class="remover-skill-btn">✕</button> </div> </div> <div class="skill-main-content"> <div class="skill-controls-row"> <div style="flex:1; margin-right:10px;"> <label>Raridade Base:</label> <select class="skill-raridade-select" onchange="handleSkillChange(this)" style="width:100%;">${raridadeOptions}</select> </div> <div class="skill-cost-detail"> <label>Limite:</label> <span class="skill-limite-display">0.0</span> <span style="margin:0 5px;">|</span> <label>Total:</label> <input type="number" class="skill-custo-input skill-input-num" value="${parseFloat(item.dataset.custo).toFixed(1)}" min="0" readonly> </div> <span class="skill-gasto-display" style="display:none;">0.0</span> </div> <textarea class="skill-descricao" placeholder="Descrição da habilidade..." oninput="handleSkillChange(this)">${escaparHtml(dados.descricao || '')}</textarea> </div> <div class="skill-modificadores-container"> <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"> <label style="font-weight:bold; font-size:0.8rem;">Modificadores:</label> <button onclick="adicionarModificador(this)" class="adicionar-mod-btn">+ Efeito</button> </div> <div class="modifier-list"></div> </div> `; 
-    const modListContainer = item.querySelector('.modifier-list'); if (dados.modificadores) { dados.modificadores.forEach(modData => { modListContainer.appendChild(criarModificadorEntryHTML({ key: modData.categoria, nome: modData.nome, rep: modData.rep })); }); } 
-    if (typeof tippy !== 'undefined') tippy(item.querySelector('.skill-nome'), { theme: 'translucent', animation: 'scale', placement: 'top' }); 
-    setTimeout(() => { calcularCustoSkill(item); calcularSkills(); }, 0); 
-    return item; 
+    const raridadeOptions = Object.keys(CUSTO_BASE_SKILL_ATIVA).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r} — ${CUSTO_BASE_SKILL_ATIVA[r]} UPs</option>`).join('');
+    const buffHtml = (tipo === 'A') ? `<label class="skill-buff-label" title="Buff ativo: os bônus desta skill somam nas defesas"><input type="checkbox" class="chk-buff-ativo" ${isBuffAtivo} disabled onchange="calcularStatusDerivados(); salvarAutomaticamente()"> Buff</label>` : '';
+    const tipoTexto = tipo === 'P' ? 'Passiva' : 'Ativa';
+    item.innerHTML = `
+    <div class="skill-header-row">
+      <div class="skill-nome-wrap">${buffHtml}
+        <input type="text" class="skill-nome skill-input-text" value="${escaparHtml(dados.nome || 'Nova Skill')}" placeholder="Nome da habilidade" readonly
+          data-tippy-content="${escaparHtml(dados.descricao || 'Sem descrição')}"
+          oninput="this.dataset.tippyContent = this.closest('.skill-item').querySelector('.skill-descricao').value; handleSkillChange(this)">
+      </div>
+      <div class="skill-header-info">
+        <span class="header-rarity-display" style="color:${CORES_TEXTO_RARIDADE[raridade]}">${raridade}</span>
+        <span class="skill-tipo-chip">${tipoTexto} · ${custoRecurso}</span>
+        <div class="header-cost-box"><span class="header-cost-label">Custo:</span> <span class="header-cost-val">0.0</span></div>
+        <button type="button" class="btn-editar-skill" onclick="editarSkill(this)">Editar</button>
+        <button type="button" class="btn-fixar-skill" onclick="alternarFixarSkill(this)" aria-pressed="${dados.fixada ? 'true' : 'false'}" title="${dados.fixada ? 'Desafixar do Combate' : 'Fixar no Combate'}" aria-label="${dados.fixada ? 'Desafixar do Combate' : 'Fixar no Combate'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5l6 6-2.2.7-3.4 3.4.6 4.4-2 2-3.2-5.6-5.1 5.1-1.4-1.4 5.1-5.1-5.6-3.2 2-2 4.4.6 3.4-3.4.7-2.2z"/></svg></button>
+        <button type="button" onclick="removerSkill(this)" class="remover-skill-btn" aria-label="Remover habilidade">✕</button>
+      </div>
+    </div>
+    <div class="skill-resumo"></div>
+    <div class="skill-edicao" hidden>
+      <div class="skill-edicao-topo">
+        <strong class="skill-edicao-titulo">Editando habilidade</strong>
+        <span class="skill-edicao-dica">Monte nos passos abaixo e toque em Feito para voltar à caixa.</span>
+      </div>
+      <section class="skill-passo">
+        <h4><span class="skill-passo-num">1</span> Nome, raridade e tipo</h4>
+        <p class="skill-passo-ajuda">O nome fica no topo da caixa. A raridade define quantos UPs você tem para distribuir: <strong>Comum 10 · Incomum 15 · Raro 20 · Rarissima 25 · Epico 30 · Lendario 35 · Mitico 40</strong>${tipo === 'P' ? ' (passiva: metade, arredondando para cima)' : ''}. O saldo aparece no passo 2. Tipo e recurso vêm da aba onde a skill foi criada: <strong>${tipoTexto} · ${custoRecurso}</strong>.</p>
+        <div class="skill-main-content">
+          <div class="skill-controls-row">
+            <div style="flex:1; margin-right:10px;"><label>Raridade e saldo de UPs — raridade (UPs que ela dá):</label>
+              <select class="skill-raridade-select" onchange="handleSkillChange(this)" style="width:100%;">${raridadeOptions}</select>
+            </div>
+            <div class="skill-cost-detail"><label>Limite:</label> <span class="skill-limite-display">0.0</span> <span style="margin:0 5px;">|</span> <label>Total:</label>
+              <input type="number" class="skill-custo-input skill-input-num" value="${parseFloat(item.dataset.custo).toFixed(1)}" min="0" readonly>
+            </div>
+            <span class="skill-gasto-display" style="display:none;">0.0</span>
+          </div>
+        </div>
+      </section>
+      <section class="skill-passo">
+        <h4><span class="skill-passo-num">2</span> Modificadores — distribua os UPs</h4>
+        <p class="skill-passo-ajuda">Toque em <strong>+ Efeito</strong> e escolha nas divisões. O <strong>?</strong> explica por que um item está naquela categoria e a diferença para o igual em outra divisão. Toda habilidade tem <strong>alcance base de 1 espaço</strong>. Nerfs não somam no custo: aumentam o limite, até <strong>50% dos UPs normais</strong> da raridade. Itens marcados <strong>mecânica especial</strong> não entram na conta automática — conferir com o mestre.</p>
+        <div class="skill-medidor" aria-live="polite"></div>
+        <div class="skill-modificadores-container">
+          <div class="skill-mods-cabecalho"><label>Modificadores escolhidos:</label>
+            <button type="button" onclick="adicionarModificador(this)" class="adicionar-mod-btn">+ Efeito</button>
+          </div>
+          <div class="modifier-list"></div>
+          <p class="skill-mods-vazio">Nenhum modificador ainda. Toque em + Efeito para começar.</p>
+        </div>
+      </section>
+      <section class="skill-passo">
+        <h4><span class="skill-passo-num">3</span> Descrição</h4>
+        <textarea class="skill-descricao" placeholder="Descreva o que a habilidade faz..." oninput="handleSkillChange(this)">${escaparHtml(dados.descricao || '')}</textarea>
+      </section>
+      <div class="skill-edicao-rodape">
+        <p class="skill-feito-aviso" hidden></p>
+        <button type="button" class="btn-feito-skill" onclick="fecharEdicaoSkill(this)">Feito</button>
+      </div>
+    </div>`;
+    const modListContainer = item.querySelector('.modifier-list');
+    if (dados.modificadores) { dados.modificadores.forEach(modData => { modListContainer.appendChild(criarModificadorEntryHTML({ key: modData.categoria, nome: modData.nome, rep: modData.rep, baseCost: modData.baseCost })); }); }
+    if (typeof tippy !== 'undefined') tippy(item.querySelector('.skill-nome'), { theme: 'translucent', animation: 'scale', placement: 'top' });
+    setTimeout(() => { calcularCustoSkill(item); calcularSkills(); }, 0);
+    return item;
 }
-function criarModificadorEntryHTML(modEntryData = {}) { const defaultCategory = 'Bônus de Status (Stats)'; const effectsList = getEffectsForCategory(defaultCategory); const modKey = modEntryData.key || defaultCategory; const modNome = modEntryData.nome || effectsList[0]?.nome || ''; const rep = modEntryData.rep || 1; const categoryOptions = getAllModifierCategories().map(cat => `<option value="${cat}" ${cat === modKey ? 'selected' : ''}>${cat}</option>`).join(''); const effects = getEffectsForCategory(modKey); const effectOptions = effects.map(mod => `<option value="${mod.nome}" ${mod.nome === modNome ? 'selected' : ''}>${mod.nome} (${mod.custo})</option>`).join(''); const baseMod = effects.find(m => m.nome === modNome); const baseCost = baseMod ? baseMod.custo : 0; const entry = document.createElement('div'); entry.className = 'modifier-entry'; entry.dataset.category = modKey; entry.dataset.modName = modNome; entry.dataset.repetitions = rep; entry.dataset.baseCost = baseCost; entry.innerHTML = ` <select class="skill-select mod-category-select" onchange="handleModifierCategoryChange(this)">${categoryOptions}</select> <select class="skill-select mod-name-select" onchange="handleModifierChange(this)">${effectOptions}</select> <div class="skill-mod-group"><label>x</label><input type="number" class="skill-input-num mod-repetitions-input" value="${rep}" min="1" oninput="handleModifierChange(this)"></div> <div class="skill-mod-group" style="min-width: 50px;"><label>UPs:</label><span class="skill-input-num mod-total-cost" style="text-align:right;">${(baseCost * rep).toFixed(1)}</span></div> <button onclick="removerModificador(this)" class="remover-modificador-btn">X</button> `; return entry; }
-function handleModifierCategoryChange(select) { const entry = select.closest('.modifier-entry'); const category = select.value; const nameSelect = entry.querySelector('.mod-name-select'); const effects = getEffectsForCategory(category); nameSelect.innerHTML = effects.map(mod => `<option value="${mod.nome}">${mod.nome} (${mod.custo})</option>`).join(''); handleModifierChange(nameSelect); }
-function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); const category = entry.querySelector('.mod-category-select').value; const modName = entry.querySelector('.mod-name-select').value; let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const effects = getEffectsForCategory(category); const baseMod = effects.find(m => m.nome === modName); const baseCost = baseMod ? baseMod.custo : 0; entry.dataset.category = category; entry.dataset.modName = modName; entry.dataset.repetitions = rep; entry.dataset.baseCost = baseCost; entry.querySelector('.mod-total-cost').innerText = (baseCost * rep).toFixed(1); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
-function adicionarModificador(btn) { btn.closest('.skill-modificadores-container').querySelector('.modifier-list').appendChild(criarModificadorEntryHTML({})); calcularCustoSkill(btn.closest('.skill-item')); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+// Resumo legível da caixa pronta (sem seletor aberto)
+function atualizarResumoSkill(item, upsOcupados, limit, finalCost) {
+    const resumo = item.querySelector('.skill-resumo'); if (!resumo) return;
+    if (upsOcupados === undefined) { upsOcupados = parseFloat(item.dataset.upsOcupados) || 0; limit = parseFloat(item.dataset.limite) || 0; finalCost = parseFloat(item.dataset.custo) || 0; }
+    const desc = item.querySelector('.skill-descricao')?.value || '';
+    const mods = [...item.querySelectorAll('.modifier-entry')];
+    const chips = mods.map(e => {
+        const nome = e.dataset.modName, rep = parseInt(e.dataset.repetitions) || 1;
+        const especial = e.dataset.baseCost === '';
+        const base = especial ? 0 : (parseFloat(e.dataset.baseCost) || 0);
+        const nerf = e.dataset.category === 'Efeitos Adversos (Nerfs)';
+        const rotulo = especial ? 'mecânica especial' : nerf ? `+${fmtCustoMod(base * rep)} no limite` : `${fmtCustoMod(nome === 'Redução de custo' ? 2 * rep : base * rep)} UP`;
+        const etiqueta = e.dataset.legado === '1' ? ' <span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : '';
+        return `<span class="skill-resumo-chip${nerf ? ' chip-nerf' : ''}${especial ? ' chip-especial' : ''}" title="${escaparHtml(e.dataset.category)}">${escaparHtml(nome)}${rep > 1 ? ' x' + rep : ''} <em>${rotulo}</em>${etiqueta}</span>`;
+    }).join('');
+    const acima = upsOcupados > limit;
+    const bonusNerfs = parseFloat(item.dataset.bonusNerfs) || 0;
+    const tetoNerfs = parseFloat(item.dataset.tetoNerfs);
+    const nerfAcima = !isNaN(tetoNerfs) && bonusNerfs > tetoNerfs;
+    resumo.innerHTML = `
+      ${desc ? `<p class="skill-resumo-desc">${escaparHtml(desc)}</p>` : ''}
+      <div class="skill-resumo-mods">${chips || '<span class="skill-resumo-sem">Sem modificadores — toque em Editar para montar.</span>'}</div>
+      <div class="skill-resumo-meta">${escaparHtml(item.querySelector('.skill-raridade-select')?.value || '')} dá <strong>${fmtCustoMod(CUSTO_BASE_SKILL_ATIVA[item.querySelector('.skill-raridade-select')?.value] || 0)} UPs</strong> · Usados <strong>${fmtCustoMod(upsOcupados)}/${fmtCustoMod(limit)}</strong> · ${limit - upsOcupados < 0 ? `<span class="skill-resumo-alerta">Saldo: excesso de ${fmtCustoMod(upsOcupados - limit)} UPs</span>` : `Saldo: restam <strong>${fmtCustoMod(limit - upsOcupados)} UPs</strong>`} · Custo final <strong>${fmtCustoMod(finalCost)} ${escaparHtml(item.dataset.recurso || '')}</strong>
+      ${acima ? `<span class="skill-resumo-alerta">Acima do limite em ${fmtCustoMod(upsOcupados - limit)} UP</span>` : ''}
+      ${nerfAcima ? `<span class="skill-resumo-alerta">Nerfs acima do teto de 50% (${fmtCustoMod(bonusNerfs)}/${fmtCustoMod(tetoNerfs)})</span>` : ''}</div>`;
+    const vazio = item.querySelector('.skill-mods-vazio'); if (vazio) vazio.hidden = mods.length > 0;
+}
+function atualizarMedidorSkill(item, upsOcupados, limit, finalCost, limiteBase, bonusNerfs) {
+    const medidor = item.querySelector('.skill-medidor'); if (!medidor) return;
+    const restantes = limit - upsOcupados;
+    const pct = limit > 0 ? Math.min(100, (upsOcupados / limit) * 100) : (upsOcupados > 0 ? 100 : 0);
+    const raridade = item.querySelector('.skill-raridade-select')?.value || '';
+    const tetoNerfs = limiteBase / 2;
+    const cabeNerf = Math.max(0, tetoNerfs - bonusNerfs);
+    const nerfAcima = bonusNerfs > tetoNerfs;
+    const baseRaridade = CUSTO_BASE_SKILL_ATIVA[raridade] || 0;
+    medidor.innerHTML = `
+      <div class="skill-medidor-titulo">Raridade e saldo de UPs</div>
+      <div class="skill-medidor-conta"><strong>${escaparHtml(raridade)} dá ${fmtCustoMod(baseRaridade)} UPs</strong>${item.dataset.tipo === 'P' ? ` · passiva: metade de ${fmtCustoMod(baseRaridade)} arredondando para cima = <strong>${fmtCustoMod(limiteBase)} UPs</strong>` : ''}${bonusNerfs ? ` + ${fmtCustoMod(bonusNerfs)} de nerfs` : ''} = limite de <strong>${fmtCustoMod(limit)} UPs</strong></div>
+      <div class="skill-medidor-numeros">
+        <span>Usados <strong>${fmtCustoMod(upsOcupados)} UPs</strong></span>
+        <span class="${restantes < 0 ? 'medidor-estourou' : 'medidor-resta'}">${restantes < 0 ? 'Saldo: excesso de ' + fmtCustoMod(-restantes) + ' UPs' : restantes === 0 ? 'Saldo: 0 UPs (no limite)' : 'Saldo: restam ' + fmtCustoMod(restantes) + ' UPs'}</span>
+        <span>Custo final <strong>${fmtCustoMod(finalCost)} ${escaparHtml(item.dataset.recurso || '')}</strong></span>
+      </div>
+      <div class="skill-medidor-barra"><span class="${restantes < 0 ? 'barra-estourou' : ''}" style="width:${pct}%"></span></div>
+      <p class="skill-medidor-nerfs ${nerfAcima ? 'medidor-estourou' : ''}">Nerfs: <strong>${fmtCustoMod(bonusNerfs)}/${fmtCustoMod(tetoNerfs)} UPs</strong> (teto de 50% dos UPs normais)${nerfAcima ? ' — acima do teto em ' + fmtCustoMod(bonusNerfs - tetoNerfs) + ' UP, nada foi apagado' : ' — ainda cabem ' + fmtCustoMod(cabeNerf) + ' UPs de nerf'}.</p>`;
+}
+function editarSkill(btn) {
+    const item = btn.closest('.skill-item'); if (!item) return;
+    document.querySelectorAll('.skill-item.editando-skill').forEach(outra => { if (outra !== item) fecharEdicaoSkill(outra, true); });
+    item.classList.add('editando-skill'); item.classList.remove('collapsed');
+    item.querySelector('.skill-edicao').hidden = false;
+    item.querySelector('.skill-edicao-titulo').textContent = item._criandoSkill ? 'Criando habilidade' : 'Editando habilidade';
+    item.querySelector('.skill-nome').readOnly = false;
+    const buff = item.querySelector('.chk-buff-ativo'); if (buff) buff.disabled = false;
+    calcularCustoSkill(item);
+    item.scrollIntoView({ block: 'nearest' });
+    const nome = item.querySelector('.skill-nome');
+    if (window.innerWidth > 820) { nome.focus(); if (item._criandoSkill) nome.select(); }
+}
+function fecharEdicaoSkill(btn, silencioso) {
+    const item = btn.closest ? btn.closest('.skill-item') : btn; if (!item) return;
+    const upsOcupados = parseFloat(item.dataset.upsOcupados) || 0;
+    const limit = parseFloat(item.dataset.limite) || 0;
+    const aviso = item.querySelector('.skill-feito-aviso');
+    const bonusNerfs = parseFloat(item.dataset.bonusNerfs) || 0;
+    const tetoNerfs = parseFloat(item.dataset.tetoNerfs);
+    const problemas = [];
+    if (upsOcupados > limit) problemas.push(`está ${fmtCustoMod(upsOcupados - limit)} UP acima do limite (${fmtCustoMod(upsOcupados)}/${fmtCustoMod(limit)})`);
+    if (!isNaN(tetoNerfs) && bonusNerfs > tetoNerfs) problemas.push(`tem nerfs acima do teto de 50% (${fmtCustoMod(bonusNerfs)}/${fmtCustoMod(tetoNerfs)})`);
+    if (!silencioso && problemas.length && item.dataset.confirmarFeito !== '1') {
+        item.dataset.confirmarFeito = '1';
+        if (aviso) { aviso.hidden = false; aviso.textContent = `Esta skill ${problemas.join(' e ')}. Nada foi apagado: ajuste os modificadores ou toque em Feito de novo para fechar assim mesmo.`; }
+        return;
+    }
+    item.dataset.confirmarFeito = '';
+    if (aviso) aviso.hidden = true;
+    item._criandoSkill = false;
+    item.classList.remove('editando-skill');
+    item.querySelector('.skill-edicao').hidden = true;
+    const seletor = item.querySelector('.mod-seletor'); if (seletor) seletor.hidden = true;
+    item.querySelector('.skill-nome').readOnly = true;
+    const buff = item.querySelector('.chk-buff-ativo'); if (buff) buff.disabled = true;
+    calcularCustoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente();
+    if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas();
+    if (!silencioso) { const editar = item.querySelector('.btn-editar-skill'); if (editar) editar.focus(); }
+}
+// --- Organização dos modificadores: divisões e explicações da lista de regras ---
+function modTituloCategoria(categoria){ return categoria; }
+function modAjudaItem(categoria, nome){
+  const item = modAcharItem(categoria, nome);
+  if (!item) return 'Modificador legado, fora da lista atual de regras. Continua valendo pelo custo salvo; para trocar, use Trocar e escolha um item da lista.';
+  let texto = item.ajuda;
+  const outras = MOD_CATALOGO.filter(c => c.categoria !== categoria && c.itens.some(i => i.nome === nome)).map(c => c.categoria);
+  if (outras.length) texto += ` Também existe em: ${outras.join(', ')} — aqui está em ${categoria} pelo papel descrito acima.`;
+  if (item.especial) texto += ' Mecânica especial — conferir com o mestre.';
+  if (item.custo === null) texto += ' Sem custo automático na conta de UPs.';
+  return texto;
+}
+function criarModificadorEntryHTML(modEntryData = {}) {
+  const resolvido = resolverModificador(modEntryData.key || 'Alcances Básicos', modEntryData.nome || 'Toque', modEntryData.baseCost);
+  const modKey = resolvido.categoria, modNome = resolvido.nome, item = resolvido.item;
+  let rep = parseInt(modEntryData.rep) || 1;
+  if (item && item.fixo) rep = 1;
+  const especial = !!(item && item.custo === null);
+  const baseCost = item ? item.custo : resolvido.custoSalvo;
+  const entry = document.createElement('div'); entry.className = 'modifier-entry';
+  entry.dataset.category = modKey; entry.dataset.modName = modNome; entry.dataset.repetitions = rep;
+  entry.dataset.baseCost = especial ? '' : baseCost;
+  entry.dataset.legado = resolvido.legado ? '1' : '';
+  entry.dataset.especial = (item && item.especial) ? '1' : '';
+  const custoLabel = resolvido.legado ? fmtCustoMod(baseCost) + ' UP/rep (salvo)' : modCustoLabel(item);
+  const etiquetas = (resolvido.legado ? '<span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : '')
+    + ((item && item.especial) ? '<span class="mod-etiqueta etiqueta-especial">mecânica especial — conferir com mestre</span>' : '');
+  const totalLabel = especial ? 'especial' : (baseCost * rep).toFixed(1);
+  entry.innerHTML = `
+    <span class="mod-entry-info"><span class="mod-entry-categoria">${escaparHtml(modKey)}</span>
+    <span class="mod-entry-nome">${escaparHtml(modNome)} <span class="mod-entry-custo">${escaparHtml(custoLabel)}</span></span>${etiquetas}</span>
+    <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(modNome)} está nesta categoria?" onclick="alternarAjudaModificador(this)">?</button>
+    <button type="button" class="mod-trocar-btn" onclick="abrirSeletorModificadores(this,true)">Trocar</button>
+    <div class="skill-mod-group"><label>x</label><input type="number" class="skill-input-num mod-repetitions-input" value="${rep}" min="1" ${item && item.fixo ? 'max="1"' : ''} oninput="handleModifierChange(this)" aria-label="Repetições"></div>
+    <div class="skill-mod-group mod-ups-group"><label>UPs:</label><span class="skill-input-num mod-total-cost">${totalLabel}</span></div>
+    <button type="button" onclick="removerModificador(this)" class="remover-modificador-btn" aria-label="Remover modificador">X</button>
+    <p class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(modKey, modNome))}</p>`;
+  return entry;
+}
+function alternarAjudaModificador(btn){
+  const alvo = btn.parentElement.querySelector(':scope > .mod-ajuda-texto') || btn.closest('.mod-secao')?.querySelector('.mod-ajuda-texto');
+  if(!alvo) return;
+  alvo.hidden = !alvo.hidden;
+  btn.setAttribute('aria-expanded', String(!alvo.hidden));
+}
+function abrirSeletorModificadores(btn, substituir){
+  const container = btn.closest('.skill-modificadores-container');
+  const entryAlvo = substituir ? btn.closest('.modifier-entry') : null;
+  let painel = container.querySelector('.mod-seletor');
+  if(painel && painel.dataset.alvo === (entryAlvo ? 'trocar' : 'novo') && !painel.hidden){ painel.hidden = true; return; }
+  if(!painel){ painel = document.createElement('div'); painel.className = 'mod-seletor'; container.appendChild(painel); }
+  painel.dataset.alvo = entryAlvo ? 'trocar' : 'novo';
+  painel._entryAlvo = entryAlvo;
+  const secoes = MOD_CATALOGO.map((sec, idx) => {
+    const itens = sec.itens.map(mod => `<span class="mod-item-linha" data-busca="${escaparHtml((mod.nome+' '+sec.categoria).toLowerCase())}">
+        <button type="button" class="mod-item-btn" data-categoria="${escaparHtml(sec.categoria)}" data-nome="${escaparHtml(mod.nome)}" onclick="escolherModificador(this)"><span>${escaparHtml(mod.nome)}${mod.especial ? ' <span class="mod-etiqueta etiqueta-especial">especial</span>' : ''}</span><span class="mod-item-custo">${escaparHtml(modCustoLabel(mod))}</span></button>
+        <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(mod.nome)} está em ${escaparHtml(sec.categoria)}?" onclick="alternarAjudaItem(this)">?</button><span class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(sec.categoria, mod.nome))}</span>
+      </span>`).join('');
+    return `<section class="mod-secao" data-categoria="${escaparHtml(sec.categoria)}">
+      <div class="mod-secao-cabecalho">
+        <button type="button" class="mod-secao-toggle" aria-expanded="${idx===0}" onclick="alternarSecaoModificadores(this)"><span>${escaparHtml(sec.categoria)}</span><span class="mod-secao-original">${sec.itens.length} itens</span></button>
+        <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="O que entra em ${escaparHtml(sec.categoria)}?" onclick="alternarAjudaModificador(this)">?</button>
+      </div>
+      <p class="mod-ajuda-texto" hidden>${escaparHtml(sec.ajuda)}</p>
+      <div class="mod-secao-itens" ${idx===0?'':'hidden'}>${itens}</div>
+    </section>`;
+  }).join('');
+  painel.innerHTML = `
+    <div class="mod-seletor-topo">
+      <strong>${entryAlvo ? 'Trocar modificador' : 'Adicionar modificador'}</strong>
+      <button type="button" class="mod-seletor-fechar" aria-label="Fechar seletor" onclick="this.closest('.mod-seletor').hidden=true">X</button>
+    </div>
+    <input type="search" class="mod-busca" placeholder="Buscar modificador..." aria-label="Buscar modificador" oninput="filtrarModificadores(this)">
+    <p class="mod-seletor-dica">Divisões, custos e unidades da lista de regras atual. Alcance base de toda habilidade: 1 espaço. O ? explica cada categoria e item; <strong>especial</strong> = mecânica especial, conferir com o mestre.</p>
+    ${secoes}`;
+  painel.hidden = false;
+  const busca = painel.querySelector('.mod-busca');
+  if(busca && window.innerWidth > 820) busca.focus();
+  painel.scrollIntoView({block:'nearest'});
+}
+function alternarSecaoModificadores(btn){
+  const itens = btn.closest('.mod-secao').querySelector('.mod-secao-itens');
+  itens.hidden = !itens.hidden;
+  btn.setAttribute('aria-expanded', String(!itens.hidden));
+}
+function alternarAjudaItem(btn){
+  const alvo = btn.parentElement.querySelector(':scope > .mod-ajuda-texto');
+  if(!alvo) return;
+  alvo.hidden = !alvo.hidden;
+  btn.setAttribute('aria-expanded', String(!alvo.hidden));
+}
+function filtrarModificadores(input){
+  const termo = input.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  input.closest('.mod-seletor').querySelectorAll('.mod-secao').forEach(secao => {
+    let visiveis = 0;
+    secao.querySelectorAll('.mod-item-linha').forEach(linha => {
+      const texto = linha.dataset.busca.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      const mostrar = !termo || texto.includes(termo);
+      linha.hidden = !mostrar;
+      if(mostrar) visiveis++;
+    });
+    secao.hidden = visiveis === 0;
+    if(termo && visiveis) secao.querySelector('.mod-secao-itens').hidden = false;
+  });
+}
+function escolherModificador(btn){
+  const painel = btn.closest('.mod-seletor');
+  const container = btn.closest('.skill-modificadores-container');
+  const skillItem = btn.closest('.skill-item');
+  const categoria = btn.dataset.categoria, nome = btn.dataset.nome;
+  let entry;
+  if(painel._entryAlvo && document.contains(painel._entryAlvo)){
+    const rep = parseInt(painel._entryAlvo.dataset.repetitions) || 1;
+    entry = criarModificadorEntryHTML({ key: categoria, nome, rep });
+    painel._entryAlvo.replaceWith(entry);
+  } else {
+    entry = criarModificadorEntryHTML({ key: categoria, nome, rep: 1 });
+    container.querySelector('.modifier-list').appendChild(entry);
+  }
+  painel.hidden = true;
+  calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente();
+  entry.classList.add('mod-entry-novo');
+  setTimeout(()=>entry.classList.remove('mod-entry-novo'), 2600);
+  const repInput = entry.querySelector('.mod-repetitions-input');
+  if(repInput) repInput.focus();
+}
+function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.category, entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === ''; const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : (baseCost * rep).toFixed(1); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+function adicionarModificador(btn) { abrirSeletorModificadores(btn, false); }
 function removerModificador(btn) { const item = btn.closest('.skill-item'); btn.closest('.modifier-entry').remove(); calcularCustoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
-function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
-function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.category; const nome = e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = baseCost * reps; if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limit = (tipo === 'P' ? Math.ceil(base / 2) : base) + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } }
-function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType }); container.appendChild(novaSkill); adicionarModificador(novaSkill.querySelector('.adicionar-mod-btn')); salvarAutomaticamente(); }
+function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.category; const nome = e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = baseCost * reps; if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limiteBase = (tipo === 'P' ? Math.ceil(base / 2) : base); const limit = limiteBase + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); item.dataset.upsOcupados = upsOcupados; item.dataset.limite = limit; item.dataset.bonusNerfs = bonusLimiteNerfs; item.dataset.tetoNerfs = limiteBase / 2; item.dataset.limiteBase = limiteBase; item.dataset.confirmarFeito = ''; const aviso = item.querySelector('.skill-feito-aviso'); if (aviso) aviso.hidden = true; const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } atualizarMedidorSkill(item, upsOcupados, limit, finalCost, limiteBase, bonusLimiteNerfs); atualizarResumoSkill(item, upsOcupados, limit, finalCost); }
+function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType }); novaSkill._criandoSkill = true; container.appendChild(novaSkill); calcularCustoSkill(novaSkill); salvarAutomaticamente(); editarSkill(novaSkill.querySelector('.btn-editar-skill')); }
 function removerSkill(btn) { btn.closest('.skill-item').remove(); calcularSkills(); organizarSkillsVisualmente(); if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas(); salvarAutomaticamente(); } 
 function calcularSkills() { let total = 0; document.querySelectorAll('.skill-item').forEach(i => total += parseFloat(i.dataset.custo) || 0); }
 
 // --- OUTROS ---
 let currentInvTab = 'equipado'; 
 let cropperInstance = null;
-function carregarImagemPersonagem(event) { const file = event.target.files[0]; if (file) { redimensionarImagem(file, 300, (base64) => { document.getElementById('char-image-display').src = base64; salvarAutomaticamente(); }); } }
-function carregarImagemCorpo(event) { const file = event.target.files[0]; if (file) { redimensionarImagem(file, 1024, (base64) => { const img = document.getElementById('full-body-img'); if(img) { img.src = base64; salvarAutomaticamente(); } }); } }
+function carregarImagemPersonagem(event) { const file = event.target.files[0]; event.target.value = ''; if (file) { redimensionarImagem(file, 900, (base64) => abrirRecorteImagem(base64, 'char-image-display', document.querySelector('.avatar-wrapper'))); } }
+function carregarImagemCorpo(event) { const file = event.target.files[0]; event.target.value = ''; if (file) { redimensionarImagem(file, 1200, (base64) => abrirRecorteImagem(base64, 'full-body-img', document.querySelector('.char-portrait-vertical'))); } }
 
 // --- INVENTÁRIO ---
 const ROTULOS_INV = { equipado: 'equipados', arma: 'armas', armadura: 'armaduras', acessorio: 'acessórios', consumivel: 'consumíveis' };
@@ -474,7 +2305,7 @@ function adicionarItemInventario() {
     mudarAbaInventario(itemResultante.dataset.categoria || categoria);
     fecharModalItem(); salvarAutomaticamente();
     itemResultante.classList.add('inv-item-novo');
-    if (itemResultante.scrollIntoView) itemResultante.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    itemResultante.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     setTimeout(() => itemResultante.classList.remove('inv-item-novo'), 2600);
 }
 
@@ -488,7 +2319,7 @@ function criarElementoItem(container, dados) {
     else displayStats = dados.categoria.charAt(0).toUpperCase() + dados.categoria.slice(1);
     
     const colorRaridade = CORES_TEXTO_RARIDADE[dados.raridade] || '#333'; let imgHtml = ''; if (dados.imagem) { imgHtml = `<img src="${escaparHtml(dados.imagem)}" class="inv-item-real-img">`; } else { imgHtml = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#777;">S/ IMG</div>`; }
-    div.innerHTML = ` <div class="inv-main-row"> <div class="inv-img-wrapper" onclick="this.querySelector('input[type=file]').click()" title="Alterar Imagem"> ${imgHtml} <div class="inv-img-upload-icon">📷</div> <input type="file" accept="image/*" style="display:none;" onchange="uploadImagemItemInventario(event, this)"> </div> <div class="inv-info-col"> <div class="inv-nome-linha"> ${escaparHtml(dados.nome)} <span style="color:#aaa;">|</span> <span class="inv-raridade-text" style="color:${colorRaridade};">${dados.raridade}</span> </div> <div class="inv-stats-text">${escaparHtml(displayStats)}</div> </div> <div class="inv-contador-absolute"> <button onclick="alterarQtdInventario(this.closest('.inv-item'), 1)" class="btn-qtd-mini">+</button> <span class="inv-qtd-display">x${dados.qtd}</span> <button onclick="alterarQtdInventario(this.closest('.inv-item'), -1)" class="btn-qtd-mini">-</button> </div> </div> <div class="inv-desc-display">${escaparHtml(dados.desc || '')}</div> <div class="inv-footer"> <button onclick="if(confirm('Deletar este item?')) { this.closest('.inv-item').remove(); salvarAutomaticamente(); }" class="btn-remover-mini">Remover Item</button> </div> `; 
+    div.innerHTML = ` <div class="inv-main-row"> <div class="inv-img-wrapper" onclick="this.querySelector('input[type=file]').click()" title="Alterar Imagem"> ${imgHtml} <div class="inv-img-upload-icon">Trocar</div> <input type="file" accept="image/*" style="display:none;" onchange="uploadImagemItemInventario(event, this)"> </div> <div class="inv-info-col"> <div class="inv-nome-linha"> ${escaparHtml(dados.nome)} <span style="color:#aaa;">|</span> <span class="inv-raridade-text" style="color:${colorRaridade};">${dados.raridade}</span> </div> <div class="inv-stats-text">${escaparHtml(displayStats)}</div> </div> <div class="inv-contador-absolute"> <button onclick="alterarQtdInventario(this.closest('.inv-item'), 1)" class="btn-qtd-mini">+</button> <span class="inv-qtd-display">x${dados.qtd}</span> <button onclick="alterarQtdInventario(this.closest('.inv-item'), -1)" class="btn-qtd-mini">-</button> </div> </div> <div class="inv-desc-display">${escaparHtml(dados.desc || '')}</div> <div class="inv-footer"> <button type="button" onclick="removerItemInventario(this)" class="btn-remover-mini">Remover item</button> </div> `; 
     container.appendChild(div); return div;
 }
 
@@ -505,21 +2336,57 @@ function uploadImagemItemInventario(event, inputEl) {
     }
 }
 
-function alterarQtdInventario(itemDiv, valor) { 
-    let qtdAtual = parseInt(itemDiv.dataset.qtd) || 0; qtdAtual += valor; 
-    if (qtdAtual <= 0) { 
-        if(confirm("Quantidade zerada. Remover item?")) { const nome = itemDiv.dataset.nome; for(let slot in slotAssignments) { if(slotAssignments[slot] === nome) { slotAssignments[slot] = ''; renderizarSlot(slot, ''); } } itemDiv.remove(); salvarAutomaticamente(); return; } 
-        else { qtdAtual = 0; } 
-    } 
-    itemDiv.dataset.qtd = qtdAtual; itemDiv.querySelector('.inv-qtd-display').innerText = `x${qtdAtual}`; 
-    for(let slot in slotAssignments) { if(slotAssignments[slot] === itemDiv.dataset.nome) { renderizarSlot(slot, itemDiv.dataset.nome); } }
-    salvarAutomaticamente(); 
+function removerItemInventario(btn) {
+    const itemDiv = btn.closest('.inv-item');
+    if (!itemDiv) return;
+    const nome = itemDiv.dataset.nome || 'este item';
+    mostrarPopUpGrimorio({
+        titulo: 'Remover item',
+        mensagemHtml: `<p>Remover <strong>${escaparHtml(nome)}</strong> do inventário?</p><p>Ele também sai dos slots onde estiver equipado.</p>`,
+        origem: btn,
+        botoes: [
+            { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Remover item', classe: 'grim-btn-perigo', acao: () => {
+                for (let slot in slotAssignments) { if (slotAssignments[slot] === nome) { slotAssignments[slot] = ''; renderizarSlot(slot, ''); } }
+                itemDiv.remove(); salvarAutomaticamente(); mudarAbaInventario(currentInvTab);
+            } }
+        ]
+    });
+}
+function alterarQtdInventario(itemDiv, valor) {
+    let qtdAtual = (parseInt(itemDiv.dataset.qtd) || 0) + valor;
+    if (qtdAtual <= 0) {
+        const nome = itemDiv.dataset.nome || 'este item';
+        mostrarPopUpGrimorio({
+            titulo: 'Quantidade zerada',
+            mensagemHtml: `<p><strong>${escaparHtml(nome)}</strong> chegou a zero. Remover do inventário?</p>`,
+            origem: itemDiv.querySelector('.btn-qtd-mini'),
+            botoes: [
+                { rotulo: 'Manter com 1', classe: 'grim-btn-secundario', cancelar: true, acao: () => {
+                    itemDiv.dataset.qtd = 1;
+                    const disp = itemDiv.querySelector('.inv-qtd-display'); if (disp) disp.innerText = 'x1';
+                    for (let slot in slotAssignments) { if (slotAssignments[slot] === nome) renderizarSlot(slot, nome); }
+                    salvarAutomaticamente();
+                } },
+                { rotulo: 'Remover item', classe: 'grim-btn-perigo', acao: () => {
+                    for (let slot in slotAssignments) { if (slotAssignments[slot] === nome) { slotAssignments[slot] = ''; renderizarSlot(slot, ''); } }
+                    itemDiv.remove(); salvarAutomaticamente(); mudarAbaInventario(currentInvTab);
+                } }
+            ]
+        });
+        return;
+    }
+    itemDiv.dataset.qtd = qtdAtual;
+    itemDiv.querySelector('.inv-qtd-display').innerText = `x${qtdAtual}`;
+    for (let slot in slotAssignments) { if (slotAssignments[slot] === itemDiv.dataset.nome) renderizarSlot(slot, itemDiv.dataset.nome); }
+    salvarAutomaticamente();
 }
 
 // --- SLOTS E CONSUMÍVEIS ---
 function gerarSlotConsumivelHTML(idSlot) {
     const div = document.createElement('div'); div.className = 'consumivel-compacto'; div.id = idSlot.replace('slot-cons', 'con-slot-');
-    div.innerHTML = ` <div class="slot-wrapper-relative"> <button class="btn-fechar-slot" onclick="removerSlotConsumivel('${idSlot}')" title="Remover">x</button> <div class="equip-slot" onclick="cliqueSlot('consumivel', '${idSlot}')" id="${idSlot}"> <img src="" class="slot-img"> <span class="slot-placeholder">🧪</span> <span class="cons-qtd-badge" id="${idSlot.replace('slot-', 'qtd-')}">0</span> </div> </div> <button class="mod-btn btn-usar-mini" onclick="usarConsumivel('${idSlot}')">Usar</button> `;
+    const numeroCons = (idSlot.match(/\d+/) || [''])[0];
+    div.innerHTML = ` <div class="slot-wrapper-relative"> <button class="btn-fechar-slot" onclick="removerSlotConsumivel('${idSlot}', this)" title="Remover">x</button> <div class="equip-slot" onclick="cliqueSlot('consumivel', '${idSlot}')" id="${idSlot}"> <img src="" class="slot-img" alt=""> <span class="slot-placeholder" aria-hidden="true"></span> <span class="cons-qtd-badge" id="${idSlot.replace('slot-', 'qtd-')}">0</span> </div> </div> <span class="slot-caption"><span class="slot-label">Consumível ${numeroCons}</span><span class="slot-name-display" id="${idSlot.replace('slot-', 'name-')}">-</span></span> <button class="mod-btn btn-usar-mini" onclick="usarConsumivel('${idSlot}')">Usar</button> `;
     return div;
 }
 
@@ -529,7 +2396,22 @@ function adicionarNovoSlotConsumivel() {
     const container = document.getElementById('consumiveis-grid'); container.appendChild(gerarSlotConsumivelHTML(newId)); salvarAutomaticamente();
 }
 
-function removerSlotConsumivel(idSlot) { if(confirm("Deseja remover este slot de atalho?")) { delete slotAssignments[idSlot]; const wrapper = document.getElementById(idSlot.replace('slot-cons', 'con-slot-')); if(wrapper) wrapper.remove(); salvarAutomaticamente(); } }
+function removerSlotConsumivel(idSlot, origem) {
+    mostrarPopUpGrimorio({
+        titulo: 'Remover atalho',
+        mensagemHtml: '<p>Remover este slot de atalho de consumível?</p><p>O item continua no inventário.</p>',
+        origem: origem || document.activeElement,
+        botoes: [
+            { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Remover atalho', classe: 'grim-btn-perigo', acao: () => {
+                delete slotAssignments[idSlot];
+                const wrapper = document.getElementById(idSlot.replace('slot-cons', 'con-slot-'));
+                if (wrapper) wrapper.remove();
+                salvarAutomaticamente();
+            } }
+        ]
+    });
+}
 
 function renderizarSlotsConsumiveisIniciais() {
     const container = document.getElementById('consumiveis-grid'); if(!container) return; container.innerHTML = '';
@@ -541,18 +2423,61 @@ function renderizarSlotsConsumiveisIniciais() {
 function cliqueSlot(tipo, idSlot) { abrirSelecaoSlot(tipo, idSlot); }
 function abrirSelecaoSlot(tipoFiltro, idSlot) {
     slotAtualParaSelecao = idSlot; const listaDiv = document.getElementById('lista-selecao-itens'); listaDiv.innerHTML = '';
-    const btnDesequipar = document.createElement('div'); btnDesequipar.className = 'item-selecao-row'; btnDesequipar.innerHTML = `<span>🚫 (Remover Item)</span>`; btnDesequipar.onclick = () => confirmarSelecaoSlot(''); listaDiv.appendChild(btnDesequipar);
+    const btnDesequipar = document.createElement('button'); btnDesequipar.type = 'button'; btnDesequipar.className = 'item-selecao-row'; btnDesequipar.innerHTML = `<span><strong>Remover item do slot</strong></span>`; btnDesequipar.onclick = () => confirmarSelecaoSlot(''); listaDiv.appendChild(btnDesequipar);
     const todosItens = document.querySelectorAll('.inv-item'); let encontrou = false;
     todosItens.forEach(divItem => {
         const cat = divItem.dataset.categoria;
         if (cat === tipoFiltro || (tipoFiltro === 'arma' && cat === 'arma') || (tipoFiltro === 'consumivel' && cat === 'consumivel') || (tipoFiltro === 'acessorio' && (cat === 'acessorio' || cat === 'acessorio'))) {
             const nome = divItem.dataset.nome; const img = divItem.dataset.imagem; const qtd = divItem.dataset.qtd;
-            const row = document.createElement('div'); row.className = 'item-selecao-row'; let imgTag = img ? `<img src="${escaparHtml(img)}" class="item-selecao-img">` : `<div class="item-selecao-img" style="background:#ccc;"></div>`;
+            const row = document.createElement('button'); row.type = 'button'; row.className = 'item-selecao-row'; let imgTag = img ? `<img src="${escaparHtml(img)}" class="item-selecao-img" alt="">` : `<span class="item-selecao-img" aria-hidden="true"></span>`;
             row.innerHTML = `${imgTag} <div><strong>${escaparHtml(nome)}</strong> <span style="font-size:0.8rem;">(x${qtd})</span></div>`; row.onclick = () => confirmarSelecaoSlot(nome); listaDiv.appendChild(row); encontrou = true;
         }
     });
-    if (!encontrou) { listaDiv.innerHTML += `<div style="padding:10px; text-align:center;">Nenhum item disponível.</div>`; }
+    if (!encontrou) { const vazio = document.createElement('div'); vazio.className = 'selecao-vazia'; vazio.textContent = 'Nenhum item deste tipo no inventário ainda.'; listaDiv.appendChild(vazio); }
+    ultimoFocoModal = document.activeElement;
     document.getElementById('modal-selecao-equip').style.display = 'flex';
+    setTimeout(() => { const primeiro = listaDiv.querySelector('button'); if (primeiro) primeiro.focus(); }, 30);
+}
+
+function fecharSelecaoSlot(semDevolverFoco) {
+    const modal = document.getElementById('modal-selecao-equip');
+    if (!modal || modal.style.display === 'none') return;
+    modal.style.display = 'none';
+    if (!semDevolverFoco && ultimoFocoModal && document.contains(ultimoFocoModal)) ultimoFocoModal.focus();
+}
+// Recorte de imagem (retrato/corpo): usa Cropper.js quando o CDN carrega;
+// sem ele, aplica a imagem redimensionada direto, sem travar o fluxo.
+let recortePendente = null;
+function abrirRecorteImagem(dataUrl, destinoId, origem) {
+    recortePendente = { destinoId };
+    ultimoFocoModal = origem || document.activeElement;
+    const img = document.getElementById('image-to-crop');
+    img.src = dataUrl;
+    document.getElementById('cropper-modal').style.display = 'flex';
+    if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+    if (typeof Cropper !== 'undefined') {
+        cropperInstance = new Cropper(img, { aspectRatio: destinoId === 'char-image-display' ? 1 : NaN, viewMode: 1, autoCropArea: 0.9 });
+    }
+    setTimeout(() => { const b = document.querySelector('#cropper-modal .grim-btn-primario'); if (b) b.focus(); }, 30);
+}
+function fecharRecorte() {
+    if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+    recortePendente = null;
+    document.getElementById('cropper-modal').style.display = 'none';
+    if (ultimoFocoModal && document.contains(ultimoFocoModal) && typeof ultimoFocoModal.focus === 'function') ultimoFocoModal.focus();
+}
+function cancelarRecorte() { fecharRecorte(); }
+function confirmarRecorte() {
+    if (!recortePendente) { fecharRecorte(); return; }
+    const destino = document.getElementById(recortePendente.destinoId);
+    if (cropperInstance && destino) {
+        const canvas = cropperInstance.getCroppedCanvas({ maxWidth: 900, maxHeight: 900 });
+        if (canvas) destino.src = canvas.toDataURL('image/jpeg', 0.85);
+    } else if (destino) {
+        destino.src = document.getElementById('image-to-crop').src;
+    }
+    fecharRecorte();
+    salvarAutomaticamente();
 }
 
 function confirmarSelecaoSlot(nomeItem) {
@@ -560,15 +2485,25 @@ function confirmarSelecaoSlot(nomeItem) {
     if (slotAtualParaSelecao === 'slot-arma1') {
         const itemInv = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === nomeItem);
         if (itemInv && itemInv.dataset.duasmaos === "true") {
-            if (slotAssignments['slot-arma2'] && slotAssignments['slot-arma2'] !== 'BLOQUEADO (2 Mãos)') { alert("Desequipe a Mão Esquerda antes!"); return; }
+            if (slotAssignments['slot-arma2'] && slotAssignments['slot-arma2'] !== 'BLOQUEADO (2 Mãos)') { avisoGrimorio('Mão esquerda ocupada', '<p>Desequipe a <strong>Mão Esquerda</strong> antes de usar uma arma de duas mãos.</p>'); return; }
             slotAssignments['slot-arma1'] = nomeItem; slotAssignments['slot-arma2'] = 'BLOQUEADO (2 Mãos)';
             renderizarSlot('slot-arma1', nomeItem); renderizarSlot('slot-arma2', 'BLOQUEADO (2 Mãos)');
-            document.getElementById('modal-selecao-equip').style.display = 'none'; salvarAutomaticamente(); return;
+            fecharSelecaoSlot(true); salvarAutomaticamente(); return;
         } 
         if (slotAssignments['slot-arma2'] === 'BLOQUEADO (2 Mãos)') { slotAssignments['slot-arma2'] = ''; renderizarSlot('slot-arma2', ''); }
     }
-    if (slotAtualParaSelecao === 'slot-arma2') { if (slotAssignments['slot-arma1']) { const arma1 = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === slotAssignments['slot-arma1']); if (arma1 && arma1.dataset.duasmaos === "true") { alert("Mão direita ocupada por arma de 2 mãos!"); return; } } }
-    slotAssignments[slotAtualParaSelecao] = nomeItem; renderizarSlot(slotAtualParaSelecao, nomeItem); document.getElementById('modal-selecao-equip').style.display = 'none'; salvarAutomaticamente();
+    if (slotAtualParaSelecao === 'slot-arma2') { if (slotAssignments['slot-arma1']) { const arma1 = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === slotAssignments['slot-arma1']); if (arma1 && arma1.dataset.duasmaos === "true") { avisoGrimorio('Arma de duas mãos', '<p>A <strong>Mão Direita</strong> está com uma arma de duas mãos, então a esquerda fica bloqueada.</p>'); return; } } }
+    slotAssignments[slotAtualParaSelecao] = nomeItem; renderizarSlot(slotAtualParaSelecao, nomeItem); fecharSelecaoSlot(true); salvarAutomaticamente();
+}
+
+function rotuloDoSlot(idSlot) {
+    if (idSlot === 'slot-arma1') return 'Mão D.';
+    if (idSlot === 'slot-arma2') return 'Mão E.';
+    if (idSlot === 'slot-armadura') return 'Traje';
+    if (idSlot === 'slot-acessorio') return 'Acessório';
+    const mag = idSlot.match(/slot-magico(\d+)/); if (mag) return 'Mágico ' + mag[1];
+    const cons = idSlot.match(/slot-cons(\d+)/); if (cons) return 'Consumível ' + cons[1];
+    return 'Slot';
 }
 
 function renderizarSlot(idSlot, nomeItem) {
@@ -576,24 +2511,26 @@ function renderizarSlot(idSlot, nomeItem) {
     const imgEl = slotEl.querySelector('.slot-img'); const placeholderEl = slotEl.querySelector('.slot-placeholder');
     const nameDisplay = document.getElementById(idSlot.replace('slot-', 'name-')); const qtdDisplay = document.getElementById(idSlot.replace('slot-', 'qtd-'));
     if (slotEl._tippy) { slotEl._tippy.destroy(); }
-    if (nomeItem === 'BLOQUEADO (2 Mãos)') { imgEl.style.display = 'none'; placeholderEl.innerText = "🔒"; placeholderEl.style.display = 'block'; if(nameDisplay) nameDisplay.innerText = "(2 Mãos)"; slotEl.style.backgroundColor = "#331111"; tippy(slotEl, { content: "Slot bloqueado pela arma de duas mãos", theme: 'translucent' }); return; } else { slotEl.style.backgroundColor = ""; }
-    if (!nomeItem) { imgEl.style.display = 'none'; placeholderEl.style.display = 'block'; if(idSlot.includes('arma')) placeholderEl.innerText = idSlot.includes('1') ? '⚔️' : '🛡️'; if(idSlot.includes('armadura')) placeholderEl.innerText = '👕'; if(idSlot.includes('acessorio') || idSlot.includes('magico')) placeholderEl.innerText = '💍'; if(idSlot.includes('cons')) placeholderEl.innerText = '🧪'; if(nameDisplay) nameDisplay.innerText = '-'; if(qtdDisplay) qtdDisplay.innerText = '0'; return; }
+    if (nomeItem === 'BLOQUEADO (2 Mãos)') { imgEl.style.display = 'none'; placeholderEl.textContent = ''; placeholderEl.style.display = 'block'; slotEl.classList.add('slot-bloqueado'); slotEl.classList.remove('slot-vazio','slot-sem-imagem'); slotEl.title = 'Slot bloqueado pela arma de duas mãos'; slotEl.setAttribute('aria-label', slotEl.title); if(nameDisplay) { nameDisplay.innerText = "(2 Mãos)"; nameDisplay.title = 'Slot bloqueado pela arma de duas mãos'; } slotEl.style.backgroundColor = "#331111"; tippy(slotEl, { content: "Slot bloqueado pela arma de duas mãos", theme: 'translucent' }); return; } else { slotEl.style.backgroundColor = ""; slotEl.classList.remove('slot-bloqueado'); }
+    if (!nomeItem) { imgEl.style.display = 'none'; imgEl.removeAttribute('src'); placeholderEl.textContent = ''; placeholderEl.style.display = 'block'; slotEl.classList.add('slot-vazio'); slotEl.classList.remove('slot-sem-imagem'); slotEl.title = rotuloDoSlot(idSlot) + ' (vazio)'; slotEl.setAttribute('aria-label', slotEl.title); if(nameDisplay) { nameDisplay.innerText = '-'; nameDisplay.title = ''; } if(qtdDisplay) qtdDisplay.innerText = '0'; return; }
     const itemInv = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === nomeItem);
     if (itemInv) {
         const imgSrc = itemInv.dataset.imagem; const qtd = itemInv.dataset.qtd; const desc = itemInv.dataset.desc || "Sem descrição"; const raridade = itemInv.dataset.raridade || "Comum"; const extra = itemInv.dataset.extra ? `(${itemInv.dataset.extra})` : ""; const corRaridade = CORES_TEXTO_RARIDADE[raridade] || '#fff';
-        if (imgSrc) { imgEl.src = imgSrc; imgEl.style.display = 'block'; placeholderEl.style.display = 'none'; } else { imgEl.style.display = 'none'; placeholderEl.style.display = 'block'; placeholderEl.innerText = "📦"; }
-        if(nameDisplay) nameDisplay.innerText = nomeItem; if(qtdDisplay) qtdDisplay.innerText = qtd;
+        placeholderEl.textContent = ''; placeholderEl.removeAttribute('title');
+        if (imgSrc) { imgEl.src = imgSrc; imgEl.alt = nomeItem; imgEl.style.display = 'block'; placeholderEl.style.display = 'none'; slotEl.classList.remove('slot-vazio','slot-sem-imagem'); } else { imgEl.style.display = 'none'; imgEl.removeAttribute('src'); placeholderEl.style.display = 'block'; slotEl.classList.add('slot-sem-imagem'); slotEl.classList.remove('slot-vazio'); }
+        slotEl.title = nomeItem; slotEl.setAttribute('aria-label', nomeItem);
+        if(nameDisplay) { nameDisplay.innerText = nomeItem; nameDisplay.title = nomeItem; } if(qtdDisplay) { qtdDisplay.innerText = qtd; qtdDisplay.title = 'Quantidade: ' + qtd; }
         const htmlTooltip = ` <div style="text-align: center; min-width: 200px; max-width: 300px;"> <strong style="color: var(--cor-destaque); font-size: 1rem; display:block; margin-bottom:2px;">${escaparHtml(nomeItem)}</strong> <span style="font-size: 0.8rem; color: #ccc;">${escaparHtml(extra)}</span> <div style="font-size: 0.75rem; color: ${corRaridade}; margin-bottom: 5px; font-weight: bold;">${raridade}</div> <hr style="border-color: #555; margin: 4px 0;"> <div style="font-size: 0.85rem; text-align: left; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; color: #e0e0e0;">${escaparHtml(desc)}</div> </div> `;
         tippy(slotEl, { content: htmlTooltip, allowHTML: true, theme: 'translucent', animation: 'scale', placement: 'top', maxWidth: 350 });
-    } else { if(nameDisplay) nameDisplay.innerText = `${nomeItem} (?)`; tippy(slotEl, { content: "Item não encontrado no inventário", theme: 'translucent' }); }
+    } else { imgEl.style.display = 'none'; imgEl.removeAttribute('src'); placeholderEl.textContent = ''; placeholderEl.removeAttribute('title'); placeholderEl.style.display = 'block'; slotEl.classList.add('slot-sem-imagem'); slotEl.classList.remove('slot-vazio'); slotEl.title = nomeItem; slotEl.setAttribute('aria-label', nomeItem); if(nameDisplay) { nameDisplay.innerText = `${nomeItem} (?)`; nameDisplay.title = nomeItem; } tippy(slotEl, { content: "Item não encontrado no inventário", theme: 'translucent' }); }
     
     calcularStatusDerivados(); // GATILHO AUTOMÁTICO
 }
 
 function usarConsumivel(idSlot) {
-    const nomeItem = slotAssignments[idSlot]; if (!nomeItem) { alert("Vazio!"); return; }
+    const nomeItem = slotAssignments[idSlot]; if (!nomeItem) { avisoGrimorio('Slot vazio', '<p>Este atalho ainda não tem item. Toque no slot para escolher um consumível.</p>'); return; }
     const itemInv = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === nomeItem);
-    if (itemInv) { alterarQtdInventario(itemInv, -1); setTimeout(() => renderizarSlot(idSlot, nomeItem), 100); } else { alert("Item não encontrado!"); }
+    if (itemInv) { alterarQtdInventario(itemInv, -1); setTimeout(() => renderizarSlot(idSlot, nomeItem), 100); } else { avisoGrimorio('Item não encontrado', '<p>Este consumível não está mais no inventário.</p>'); }
 }
 
 // --- GERAR E APLICAR DADOS ---
@@ -637,7 +2574,7 @@ function gerarObjetoFicha() {
     ['principal', 'secundaria', 'terciaria'].forEach(cat => { document.getElementById(`pericias-${cat}`).querySelectorAll('.pericia-item').forEach(item => { dados.pericias[cat].push({ nome: item.querySelector('.pericia-nome').value, raridade: item.querySelector('.pericia-raridade').value, custo: item.dataset.custo }); }); });
     document.querySelectorAll('.skill-item').forEach(item => { 
         const mods = []; 
-        item.querySelectorAll('.modifier-entry').forEach(entry => { mods.push({ categoria: entry.dataset.category, nome: entry.dataset.modName, rep: parseInt(entry.dataset.repetitions), baseCost: parseFloat(entry.dataset.baseCost) }); }); 
+        item.querySelectorAll('.modifier-entry').forEach(entry => { mods.push({ categoria: entry.dataset.category, nome: entry.dataset.modName, rep: parseInt(entry.dataset.repetitions), baseCost: entry.dataset.baseCost === '' ? null : parseFloat(entry.dataset.baseCost) }); }); 
         const isBuffAtivo = item.querySelector('.chk-buff-ativo') ? item.querySelector('.chk-buff-ativo').checked : false;
         dados.skills.push({ nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao').value, modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1' }); 
     });
@@ -648,6 +2585,7 @@ function gerarObjetoFicha() {
 }
 
 function aplicarDadosNaTela(dados) {
+    assinaturaUltimaSalvaNuvem = null; // quem abre da nuvem/salva marca a assinatura depois
     carregandoFicha = true;
     try {
     if (dados.docId) { docIdAtual = dados.docId; } else { docIdAtual = null; }
@@ -670,92 +2608,571 @@ function aplicarDadosNaTela(dados) {
     if (document.getElementById('notas-combate')) document.getElementById('notas-combate').value = dados.notasCombate || '';
     mudarAbaInventario('equipado'); 
     setTimeout(() => { atualizarSistemaCompleto(); calcularStatusDerivados(); }, 500);
-    if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas();
     } finally { carregandoFicha = false; }
 }
 
-// --- FIREBASE ---
+// --- FIREBASE (conta e nuvem reais) ---
+// Salvar atualiza o mesmo documento (mesmo id), sem duplicar; criar ficha
+// nova nunca sobrescreve as salvas. Sem login, nada finge ter ido à nuvem.
 const firebaseConfig = { apiKey: "AIzaSyB4tfFp463ZwSHTW22uiyV35GwdlCEgk8k", authDomain: "ficha-rpg-3112e.firebaseapp.com", projectId: "ficha-rpg-3112e", storageBucket: "ficha-rpg-3112e.firebasestorage.app", messagingSenderId: "1009323913618", appId: "1:1009323913618:web:202ed84838549bf990514b" };
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
-const auth = firebase.auth(); const db = firebase.firestore(); let usuarioAtual = null;
+let usuarioAtual = null;
+let auth = null; let db = null;
+if (typeof firebase !== 'undefined') {
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+    auth = firebase.auth(); db = firebase.firestore();
+    auth.onAuthStateChanged((user) => { if (user) { usuarioAtual = user; document.getElementById('login-modal').style.display = 'none'; } else { usuarioAtual = null; document.getElementById('login-modal').style.display = 'flex'; } });
+} else {
+    console.warn('Firebase não carregou (CDN indisponível): a ficha funciona neste aparelho, sem nuvem.');
+}
+let ultimoFocoModal = null;
+let listaNuvemCache = []; // fichas da conta: [{ id, nome, atualizadoEm, dados }]
+let assinaturaUltimaSalvaNuvem = null; // assinatura da ficha como está salva na nuvem
 
-auth.onAuthStateChanged((user) => { if (user) { usuarioAtual = user; document.getElementById('login-modal').style.display = 'none'; } else { usuarioAtual = null; document.getElementById('login-modal').style.display = 'flex'; } });
+function fecharMenuFicha() {
+    const menu = document.getElementById('menu-dropdown');
+    if (menu) menu.classList.remove('show');
+    const btn = document.getElementById('btn-menu-ficha');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => {
+    const menu = document.getElementById('menu-dropdown');
+    if (!menu || !menu.classList.contains('show')) return;
+    if (!e.target.closest('.dropdown-menu-container')) fecharMenuFicha();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenuFicha(); });
+
+// ---------- Pop-up genérico do tema (substitui alert/confirm/prompt) ----------
+let grimModalEstado = null;
+function mostrarPopUpGrimorio(opcoes) {
+    const overlay = document.getElementById('grim-modal');
+    if (!overlay) return;
+    ultimoFocoModal = opcoes.origem || document.activeElement;
+    document.getElementById('grim-modal-titulo').textContent = opcoes.titulo || 'Aviso';
+    const sub = document.getElementById('grim-modal-sub');
+    sub.textContent = opcoes.subtitulo || '';
+    sub.hidden = !opcoes.subtitulo;
+    document.getElementById('grim-modal-corpo').innerHTML = opcoes.mensagemHtml || '';
+    const campoWrap = document.getElementById('grim-modal-campo-wrap');
+    const campo = document.getElementById('grim-modal-campo');
+    const campoErro = document.getElementById('grim-modal-campo-erro');
+    campoErro.hidden = true; campo.removeAttribute('aria-invalid');
+    if (opcoes.campo) {
+        campoWrap.hidden = false;
+        document.getElementById('grim-modal-campo-rotulo').textContent = opcoes.campo.rotulo || 'Nome';
+        campo.value = opcoes.campo.valor || '';
+        campo.placeholder = opcoes.campo.placeholder || '';
+    } else {
+        campoWrap.hidden = true; campo.value = '';
+    }
+    const botoesDiv = document.getElementById('grim-modal-botoes');
+    botoesDiv.innerHTML = '';
+    const botoes = (opcoes.botoes && opcoes.botoes.length) ? opcoes.botoes : [{ rotulo: 'Entendi', classe: 'grim-btn-primario' }];
+    grimModalEstado = { botoes, campoObrigatorio: !!(opcoes.campo && opcoes.campo.obrigatorio) };
+    botoes.forEach((b, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'grim-btn ' + (b.classe || 'grim-btn-secundario');
+        btn.textContent = b.rotulo;
+        btn.dataset.grimBotao = String(i);
+        btn.addEventListener('click', () => acionarBotaoPopUp(i));
+        botoesDiv.appendChild(btn);
+    });
+    document.getElementById('grim-modal-fechar').onclick = () => acionarBotaoPopUp(indiceCancelarPopUp());
+    overlay.style.display = 'flex';
+    setTimeout(() => {
+        if (opcoes.campo) { campo.focus(); campo.select(); }
+        else {
+            const primario = botoesDiv.querySelector('.grim-btn-primario') || botoesDiv.querySelector('button');
+            if (primario) primario.focus();
+        }
+    }, 30);
+}
+function indiceCancelarPopUp() {
+    if (!grimModalEstado) return -1;
+    const i = grimModalEstado.botoes.findIndex(b => b.cancelar);
+    return i >= 0 ? i : grimModalEstado.botoes.length - 1;
+}
+function fecharPopUpGrimorio() {
+    const overlay = document.getElementById('grim-modal');
+    if (overlay) overlay.style.display = 'none';
+    grimModalEstado = null;
+    if (ultimoFocoModal && document.contains(ultimoFocoModal) && typeof ultimoFocoModal.focus === 'function') ultimoFocoModal.focus();
+}
+function acionarBotaoPopUp(indice) {
+    if (!grimModalEstado || indice < 0) { fecharPopUpGrimorio(); return; }
+    const botao = grimModalEstado.botoes[indice];
+    const campo = document.getElementById('grim-modal-campo');
+    const valorCampo = campo ? campo.value.trim() : '';
+    if (botao.exigeCampo && grimModalEstado.campoObrigatorio && !valorCampo) {
+        const erro = document.getElementById('grim-modal-campo-erro');
+        erro.textContent = 'Preencha este campo para continuar.';
+        erro.hidden = false;
+        campo.setAttribute('aria-invalid', 'true');
+        campo.focus();
+        return;
+    }
+    const acao = botao.acao;
+    fecharPopUpGrimorio();
+    if (typeof acao === 'function') acao(valorCampo);
+}
+(function ligarPopUpGenerico() {
+    const overlay = document.getElementById('grim-modal');
+    if (!overlay) return;
+    overlay.addEventListener('mousedown', e => { if (e.target === overlay) acionarBotaoPopUp(indiceCancelarPopUp()); });
+    document.addEventListener('keydown', e => {
+        if (overlay.style.display === 'none') return;
+        if (e.key === 'Escape') { e.preventDefault(); acionarBotaoPopUp(indiceCancelarPopUp()); }
+        else if (e.key === 'Enter' && e.target.id === 'grim-modal-campo') {
+            e.preventDefault();
+            const i = grimModalEstado ? grimModalEstado.botoes.findIndex(b => b.exigeCampo) : -1;
+            acionarBotaoPopUp(i >= 0 ? i : 0);
+        }
+    });
+})();
+function avisoGrimorio(titulo, mensagemHtml, origem) {
+    mostrarPopUpGrimorio({ titulo, mensagemHtml, origem, botoes: [{ rotulo: 'Entendi', classe: 'grim-btn-primario', cancelar: true }] });
+}
+
+// ---------- Fichas salvas na nuvem (Firestore) ----------
+function assinaturaFicha(dados) {
+    const copia = Object.assign({}, dados);
+    delete copia.docId;
+    // displays derivados recalculam ao abrir; não contam como alteração
+    ['hpAtual','maxHP','mpAtual','maxMP','stAtual','maxST','psiAtual','maxPSI'].forEach(k => delete copia[k]);
+    return JSON.stringify(copia);
+}
+function fichaAtualEstaLimpa() {
+    const nome = (document.getElementById('nome-personagem-input').value || '').trim();
+    const temConteudo = nome ||
+        document.querySelectorAll('.skill-item').length > 0 ||
+        document.querySelectorAll('.inv-item').length > 0 ||
+        document.querySelectorAll('.pericia-item').length > 0;
+    return !temConteudo;
+}
+function fichaAtualTemAlteracoesNaoSalvas() {
+    if (fichaAtualEstaLimpa()) return false;
+    if (!docIdAtual) return true;
+    if (!assinaturaUltimaSalvaNuvem) return true;
+    return assinaturaFicha(gerarObjetoFicha()) !== assinaturaUltimaSalvaNuvem;
+}
+function nomeFichaAtual() {
+    return (document.getElementById('nome-personagem-input').value || '').trim();
+}
+function popupPrecisaLogin(origem, acaoTexto) {
+    mostrarPopUpGrimorio({
+        titulo: 'Entrar para usar a nuvem',
+        mensagemHtml: `<p>Para ${acaoTexto} é preciso estar logado na sua conta.</p><p>A ficha da tela continua guardada neste aparelho pelo salvamento automático, mas <strong>não foi para a nuvem</strong>.</p>`,
+        origem,
+        botoes: [
+            { rotulo: 'Agora não', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Salvar arquivo (.json)', classe: 'grim-btn-secundario', acao: () => baixarFicha() },
+            { rotulo: 'Entrar na conta', classe: 'grim-btn-primario', acao: () => abrirModalLogin(origem) }
+        ]
+    });
+}
+
+function salvarFichaAtual(origem, depois) {
+    fecharMenuFicha();
+    const nome = nomeFichaAtual();
+    if (!nome) {
+        mostrarPopUpGrimorio({
+            titulo: 'Salvar ficha',
+            subtitulo: 'Dê um nome ao personagem para guardar esta ficha.',
+            campo: { rotulo: 'Nome do personagem', placeholder: 'Nome do personagem', obrigatorio: true },
+            origem,
+            botoes: [
+                { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+                { rotulo: 'Salvar ficha', classe: 'grim-btn-primario', exigeCampo: true, acao: valor => {
+                    document.getElementById('nome-personagem-input').value = valor;
+                    salvarFichaAtual(origem, depois);
+                } }
+            ]
+        });
+        return;
+    }
+    if (!usuarioAtual || !db) { popupPrecisaLogin(origem, 'salvar esta ficha na nuvem'); return; }
+    const dados = gerarObjetoFicha();
+    dados.docId = docIdAtual;
+    const tamanhoFicha = new Blob([JSON.stringify(dados)]).size;
+    if (tamanhoFicha > 950000) {
+        avisoGrimorio('Ficha grande demais para a nuvem',
+            `<p>A ficha está com ${(tamanhoFicha/1024).toFixed(0)} KB e o limite da nuvem é de cerca de 1 MB. Provavelmente são as imagens (retrato, corpo inteiro ou itens).</p><p>Troque por imagens menores e tente de novo. Nada foi apagado: a ficha continua na tela e neste aparelho.</p>`, origem);
+        return;
+    }
+    const jaExistia = !!docIdAtual;
+    const btn = (origem && origem.tagName === 'BUTTON') ? origem : null;
+    const textoBtn = btn ? btn.innerText : '';
+    if (btn) { btn.disabled = true; btn.innerText = 'Salvando...'; }
+    const payload = { nome_personagem: nome, dados: JSON.stringify(dados), data_atualizacao: firebase.firestore.FieldValue.serverTimestamp() };
+    const promessa = jaExistia
+        ? db.collection('fichas').doc(docIdAtual).update(payload).then(() => docIdAtual)
+        : db.collection('fichas').add(Object.assign({ uid_dono: usuarioAtual.uid }, payload)).then(docRef => docRef.id);
+    promessa.then(id => {
+        docIdAtual = id;
+        assinaturaUltimaSalvaNuvem = assinaturaFicha(gerarObjetoFicha());
+        salvarAutomaticamente();
+        const registro = { id, nome, atualizadoEm: new Date(), dados: JSON.stringify(gerarObjetoFicha()) };
+        const indice = listaNuvemCache.findIndex(f => f.id === id);
+        if (indice >= 0) listaNuvemCache[indice] = registro; else listaNuvemCache.unshift(registro);
+        renderizarListaNuvem();
+        if (typeof depois === 'function') { depois(registro); return; }
+        mostrarPopUpGrimorio({
+            titulo: 'Ficha salva na nuvem',
+            mensagemHtml: `<p><strong>${escaparHtml(nome)}</strong> ${jaExistia ? 'foi atualizada' : 'foi salva'} na sua conta.</p><p>Salvar de novo atualiza esta mesma ficha, sem criar cópia.</p>`,
+            origem,
+            botoes: [
+                { rotulo: 'Ver fichas salvas', classe: 'grim-btn-secundario', acao: () => abrirModalNuvem(origem) },
+                { rotulo: 'Continuar', classe: 'grim-btn-primario', cancelar: true }
+            ]
+        });
+    }).catch(error => {
+        avisoGrimorio('Não deu para salvar na nuvem',
+            `<p>${escaparHtml(error && error.message ? error.message : 'Erro inesperado ao salvar.')}</p><p>Nada foi apagado: a ficha continua na tela e guardada neste aparelho.</p>`, origem);
+    }).finally(() => { if (btn) { btn.disabled = false; btn.innerText = textoBtn; } });
+}
+function salvarNovaFichaNuvem(origem) { salvarFichaAtual(origem || document.getElementById('btn-salvar-ficha-nuvem')); }
+
+function fichaEmBranco() {
+    const atributo = () => ({ valor: 1, uso: 0 });
+    return {
+        docId: null,
+        nome: '',
+        cabecalho: { talento: '', ascensao: '', racial: '', info: '' },
+        imagem: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect width=%22150%22 height=%22150%22 fill=%22%2326221d%22/%3E%3Ctext x=%2275%22 y=%2298%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E%3F%3C/text%3E%3C/svg%3E',
+        imagemCorpo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E%3F%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E',
+        titulosPericias: { principal: 'Perícias Principais', secundaria: 'Perícias Secundárias', terciaria: 'Perícias Terciárias' },
+        recursosAtuais: null,
+        iniciativa: '',
+        atributos: { Forca: atributo(), Destreza: atributo(), Agilidade: atributo(), Resistencia: atributo(), 'Espírito': atributo(), Carisma: atributo(), Inteligencia: atributo() },
+        pericias: { principal: [], secundaria: [], terciaria: [] },
+        skills: [],
+        inventario: [],
+        slotAssignments: {},
+        batalha: {}, batalhaExtras: [], notasCombate: ''
+    };
+}
+function aplicarFichaNova() {
+    fecharModalNuvem(true);
+    aplicarDadosNaTela(fichaEmBranco());
+    atualizarSistemaCompleto();
+    salvarAutomaticamente();
+    const nome = document.getElementById('nome-personagem-input');
+    if (nome) { nome.focus(); }
+    avisoGrimorio('Ficha nova criada', '<p>Ficha limpa, do zero: nome, retrato, atributos, perícias, skills, inventário e slots zerados.</p><p>As fichas já salvas na nuvem continuam guardadas em <strong>Fichas salvas na nuvem</strong>.</p>', document.getElementById('btn-criar-ficha-topo'));
+}
+function criarNovaFicha(origem) {
+    fecharMenuFicha();
+    if (!fichaAtualTemAlteracoesNaoSalvas()) {
+        mostrarPopUpGrimorio({
+            titulo: 'Criar ficha nova',
+            mensagemHtml: '<p>Começar uma ficha do zero? A ficha atual sai da tela e entra uma limpa.</p><p>As fichas já salvas na nuvem não são apagadas nem sobrescritas.</p>',
+            origem,
+            botoes: [
+                { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+                { rotulo: 'Criar ficha nova', classe: 'grim-btn-primario', acao: aplicarFichaNova }
+            ]
+        });
+        return;
+    }
+    const nome = nomeFichaAtual() || 'a ficha atual';
+    mostrarPopUpGrimorio({
+        titulo: 'Criar ficha nova',
+        mensagemHtml: `<p><strong>${escaparHtml(nome)}</strong> tem alterações que ainda não foram salvas na nuvem.</p><p>Salve antes para não perder nada, ou crie a nova mesmo assim.</p>`,
+        origem,
+        botoes: [
+            { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Criar mesmo assim', classe: 'grim-btn-perigo', acao: aplicarFichaNova },
+            { rotulo: 'Salvar antes e criar', classe: 'grim-btn-primario', acao: () => salvarFichaAtual(origem, aplicarFichaNova) }
+        ]
+    });
+}
+
+function abrirModalNuvem(origem) {
+    fecharMenuFicha();
+    if (!usuarioAtual || !db) { popupPrecisaLogin(origem, 'ver as fichas salvas na nuvem'); return; }
+    ultimoFocoModal = origem || document.getElementById('btn-salvar-ficha-topo');
+    document.getElementById('nuvem-modal').style.display = 'flex';
+    listarFichasNuvem();
+    setTimeout(() => { const b = document.getElementById('btn-salvar-ficha-nuvem'); if (b) b.focus(); }, 30);
+}
+function fecharModalNuvem(semDevolverFoco) {
+    const modal = document.getElementById('nuvem-modal');
+    if (!modal || modal.style.display === 'none') return;
+    modal.style.display = 'none';
+    if (!semDevolverFoco && ultimoFocoModal && document.contains(ultimoFocoModal)) ultimoFocoModal.focus();
+}
+function listarFichasNuvem() {
+    if (!usuarioAtual || !db) return;
+    const listaDiv = document.getElementById('lista-fichas-nuvem');
+    if (listaDiv) listaDiv.innerHTML = '<div class="nuvem-vazia">Carregando suas fichas...</div>';
+    const guardar = (querySnapshot) => {
+        listaNuvemCache = [];
+        querySnapshot.forEach((doc) => {
+            const ficha = doc.data() || {};
+            let atualizadoEm = null;
+            if (ficha.data_atualizacao && ficha.data_atualizacao.toDate) atualizadoEm = ficha.data_atualizacao.toDate();
+            listaNuvemCache.push({ id: doc.id, nome: ficha.nome_personagem || 'Sem nome', atualizadoEm, dados: ficha.dados });
+        });
+        renderizarListaNuvem();
+    };
+    db.collection('fichas').where('uid_dono', '==', usuarioAtual.uid).orderBy('data_atualizacao', 'desc').get()
+        .then(guardar)
+        .catch((error) => {
+            console.warn('Falha na ordenação, tentando sem ordem...', error);
+            db.collection('fichas').where('uid_dono', '==', usuarioAtual.uid).get()
+                .then(guardar)
+                .catch((e2) => { if (listaDiv) listaDiv.innerHTML = '<div class="nuvem-vazia">Erro ao listar: ' + escaparHtml(e2.message) + '</div>'; });
+        });
+}
+function renderizarListaNuvem() {
+    const listaDiv = document.getElementById('lista-fichas-nuvem');
+    if (!listaDiv) return;
+    const info = document.getElementById('nuvem-atual-info');
+    if (info) {
+        const nome = nomeFichaAtual();
+        info.innerHTML = nome
+            ? `Na tela agora: <strong>${escaparHtml(nome)}</strong>${fichaAtualTemAlteracoesNaoSalvas() ? ' · alterações ainda não salvas na nuvem' : ' · salva na nuvem'}`
+            : 'Na tela agora: ficha nova, ainda sem nome.';
+    }
+    listaDiv.innerHTML = '';
+    if (!listaNuvemCache.length) {
+        listaDiv.innerHTML = '<div class="nuvem-vazia">Nenhuma ficha salva ainda.<br>Use <strong>Salvar ficha atual</strong> para guardar a primeira.</div>';
+        return;
+    }
+    listaNuvemCache.forEach(registro => {
+        const item = document.createElement('div');
+        item.className = 'nuvem-item' + (registro.id === docIdAtual ? ' atual' : '');
+        const data = registro.atualizadoEm ? new Date(registro.atualizadoEm).toLocaleString('pt-BR') : 'sem data';
+        item.innerHTML = `
+            <div class="nuvem-item-info">
+                <span class="nuvem-item-nome">${escaparHtml(registro.nome || 'Sem nome')}${registro.id === docIdAtual ? '<span class="nuvem-selo-atual">Atual</span>' : ''}</span>
+                <span class="nuvem-item-data">Salva em ${escaparHtml(data)}</span>
+            </div>
+            <div class="nuvem-item-acoes">
+                <button type="button" class="grim-btn grim-btn-primario" data-abrir-ficha="${escaparHtml(registro.id)}">Abrir</button>
+                <button type="button" class="grim-btn grim-btn-perigo" data-excluir-ficha="${escaparHtml(registro.id)}" aria-label="Excluir ${escaparHtml(registro.nome || 'ficha')}">Excluir</button>
+            </div>`;
+        listaDiv.appendChild(item);
+    });
+    listaDiv.querySelectorAll('[data-abrir-ficha]').forEach(btn => btn.addEventListener('click', () => carregarDaNuvem(btn.dataset.abrirFicha, btn)));
+    listaDiv.querySelectorAll('[data-excluir-ficha]').forEach(btn => btn.addEventListener('click', () => deletarDaNuvem(btn.dataset.excluirFicha, btn)));
+}
+function abrirFichaSalva(registro) {
+    let dados;
+    try {
+        dados = (typeof registro.dados === 'string') ? JSON.parse(registro.dados) : JSON.parse(JSON.stringify(registro.dados));
+    } catch (e) {
+        avisoGrimorio('Não deu para abrir', `<p>Erro ao ler os dados desta ficha: ${escaparHtml(e.message)}</p>`, document.getElementById('btn-salvar-ficha-topo'));
+        return;
+    }
+    dados.docId = registro.id;
+    fecharModalNuvem(true);
+    aplicarDadosNaTela(dados);
+    atualizarSistemaCompleto();
+    assinaturaUltimaSalvaNuvem = assinaturaFicha(gerarObjetoFicha());
+    salvarAutomaticamente();
+    avisoGrimorio('Ficha aberta', `<p><strong>${escaparHtml(registro.nome || 'Ficha')}</strong> está na tela.</p>`, document.getElementById('btn-salvar-ficha-topo'));
+}
+function tentarAbrirFichaSalva(registro, origem) {
+    if (registro.id === docIdAtual && !fichaAtualTemAlteracoesNaoSalvas()) { fecharModalNuvem(); return; }
+    if (!fichaAtualTemAlteracoesNaoSalvas()) { abrirFichaSalva(registro); return; }
+    const nome = nomeFichaAtual() || 'a ficha atual';
+    mostrarPopUpGrimorio({
+        titulo: 'Abrir ficha salva',
+        mensagemHtml: `<p><strong>${escaparHtml(nome)}</strong> tem alterações ainda não salvas na nuvem.</p><p>Abrir <strong>${escaparHtml(registro.nome || 'a ficha salva')}</strong> troca o que está na tela.</p>`,
+        origem,
+        botoes: [
+            { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Abrir mesmo assim', classe: 'grim-btn-perigo', acao: () => abrirFichaSalva(registro) },
+            { rotulo: 'Salvar antes e abrir', classe: 'grim-btn-primario', acao: () => salvarFichaAtual(origem, () => abrirFichaSalva(registro)) }
+        ]
+    });
+}
+function carregarDaNuvem(id, origem) {
+    const registro = listaNuvemCache.find(f => f.id === id);
+    if (registro) { tentarAbrirFichaSalva(registro, origem); return; }
+    if (!db) { avisoGrimorio('Ficha não encontrada', '<p>Essa ficha não está mais na lista de salvas.</p>', origem); return; }
+    db.collection('fichas').doc(id).get().then((doc) => {
+        if (!doc.exists) { avisoGrimorio('Ficha não encontrada', '<p>Essa ficha não está mais na nuvem.</p>', origem); listarFichasNuvem(); return; }
+        const ficha = doc.data() || {};
+        tentarAbrirFichaSalva({ id: doc.id, nome: ficha.nome_personagem || 'Sem nome', dados: ficha.dados }, origem);
+    }).catch(e => avisoGrimorio('Erro de conexão', `<p>${escaparHtml(e.message)}</p>`, origem));
+}
+function deletarDaNuvem(id, origem) {
+    const registro = listaNuvemCache.find(f => f.id === id);
+    mostrarPopUpGrimorio({
+        titulo: 'Excluir ficha salva',
+        mensagemHtml: `<p>Excluir <strong>${escaparHtml(registro ? registro.nome : 'esta ficha')}</strong> da nuvem?</p><p>${id === docIdAtual ? 'Ela continua aberta na tela; salvar de novo guarda uma nova cópia.' : 'Isso não mexe na ficha que está na tela.'}</p>`,
+        origem,
+        botoes: [
+            { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Excluir ficha', classe: 'grim-btn-perigo', acao: () => {
+                db.collection('fichas').doc(id).delete().then(() => {
+                    listaNuvemCache = listaNuvemCache.filter(f => f.id !== id);
+                    if (docIdAtual === id) { docIdAtual = null; assinaturaUltimaSalvaNuvem = null; salvarAutomaticamente(); }
+                    renderizarListaNuvem();
+                }).catch(e => avisoGrimorio('Não deu para excluir', `<p>${escaparHtml(e.message)}</p>`, origem));
+            } }
+        ]
+    });
+}
+
+// ---------- Login (Firebase Auth) ----------
+function abrirModalLogin(origem) {
+    fecharMenuFicha();
+    ultimoFocoModal = origem || document.getElementById('btn-menu-ficha');
+    const erro = document.getElementById('msg-erro');
+    if (erro) erro.hidden = true;
+    document.getElementById('login-modal').style.display = 'flex';
+    setTimeout(() => { const e = document.getElementById('email-input'); if (e) e.focus(); }, 30);
+}
+function fecharModalLogin() {
+    const modal = document.getElementById('login-modal');
+    if (!modal || modal.style.display === 'none') return;
+    modal.style.display = 'none';
+    if (ultimoFocoModal && document.contains(ultimoFocoModal)) ultimoFocoModal.focus();
+}
+function mostrarErroLogin(texto) {
+    const erro = document.getElementById('msg-erro');
+    if (erro) { erro.textContent = texto; erro.hidden = false; }
+}
+function fazerLogin() {
+    if (!auth) { mostrarErroLogin('O login não carregou (sem internet, o Firebase não vem). Você pode continuar offline neste aparelho.'); return; }
+    const email = document.getElementById('email-input').value.trim();
+    const pass = document.getElementById('senha-input').value.trim();
+    if (!email || !pass) { mostrarErroLogin('Por favor, preencha E-mail e Senha.'); return; }
+    auth.signInWithEmailAndPassword(email, pass)
+        .then(() => { document.getElementById('senha-input').value = ''; fecharModalLogin(); })
+        .catch((error) => { mostrarErroLogin('Erro no login: ' + error.message); });
+}
+function criarConta() {
+    if (!auth) { mostrarErroLogin('O login não carregou (sem internet, o Firebase não vem). Você pode continuar offline neste aparelho.'); return; }
+    const email = document.getElementById('email-input').value.trim();
+    const pass = document.getElementById('senha-input').value.trim();
+    if (!email || !pass) { mostrarErroLogin('Preencha E-mail e Senha.'); return; }
+    auth.createUserWithEmailAndPassword(email, pass)
+        .then(() => { document.getElementById('senha-input').value = ''; fecharModalLogin(); })
+        .catch((error) => { mostrarErroLogin('Erro ao criar: ' + error.message); });
+}
+function fazerLogout(origem) {
+    fecharMenuFicha();
+    if (!usuarioAtual || !auth) {
+        mostrarPopUpGrimorio({
+            titulo: 'Sair da conta',
+            mensagemHtml: '<p>Você não está logado agora. A ficha da tela continua guardada neste aparelho.</p>',
+            origem,
+            botoes: [
+                { rotulo: 'Voltar', classe: 'grim-btn-secundario', cancelar: true },
+                { rotulo: 'Entrar na conta', classe: 'grim-btn-primario', acao: () => abrirModalLogin(origem) }
+            ]
+        });
+        return;
+    }
+    auth.signOut().then(() => {
+        listaNuvemCache = [];
+        avisoGrimorio('Desconectado', '<p>Você saiu da conta. A ficha da tela continua guardada neste aparelho; para salvar na nuvem, entre de novo.</p>', origem);
+    }).catch(e => avisoGrimorio('Não deu para sair', `<p>${escaparHtml(e.message)}</p>`, origem));
+}
+
+// Esc / clique fora nos modais da ficha (o de item já tinha o seu)
+(function ligarModaisFicha() {
+    const mapa = [
+        ['nuvem-modal', () => fecharModalNuvem()],
+        ['login-modal', () => fecharModalLogin()],
+        ['modal-selecao-equip', () => fecharSelecaoSlot()],
+        ['cropper-modal', () => cancelarRecorte()]
+    ];
+    mapa.forEach(([id, fechar]) => {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.addEventListener('mousedown', e => { if (e.target === modal) fechar(); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && modal.style.display !== 'none') { e.preventDefault(); fechar(); }
+        });
+    });
+})();
+
 window.addEventListener('DOMContentLoaded', () => { carregarDadosAutomaticos(); document.querySelectorAll('input, textarea, select').forEach(el => { el.addEventListener('input', salvarAutomaticamente); el.addEventListener('change', salvarAutomaticamente); }); document.querySelectorAll('.auto-resize').forEach(textarea => { textarea.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; }); }); organizarSkillsVisualmente(); atualizarSistemaCompleto(); });
 
-function fazerLogin() { const email = document.getElementById('email-input').value.trim(); const pass = document.getElementById('senha-input').value.trim(); const msg = document.getElementById('msg-erro'); if (!email || !pass) { msg.innerText = "Por favor, preencha E-mail e Senha."; return; } auth.signInWithEmailAndPassword(email, pass).catch((error) => { msg.innerText = "Erro no login: " + error.message; }); }
-function criarConta() { const email = document.getElementById('email-input').value.trim(); const pass = document.getElementById('senha-input').value.trim(); const msg = document.getElementById('msg-erro'); if (!email || !pass) { msg.innerText = "Preencha E-mail e Senha."; return; } auth.createUserWithEmailAndPassword(email, pass).catch((error) => { msg.innerText = "Erro ao criar: " + error.message; }); }
-function fazerLogout() { auth.signOut(); alert("Desconectado."); }
-function abrirModalLogin() { document.getElementById('login-modal').style.display = 'flex'; }
-function abrirModalNuvem() { if (!usuarioAtual) { alert("Você precisa estar logado!"); return; } document.getElementById('nuvem-modal').style.display = 'flex'; listarFichasNuvem(); }
-function fecharModalNuvem() { document.getElementById('nuvem-modal').style.display = 'none'; }
-
-function salvarNovaFichaNuvem() { 
-    if (!usuarioAtual) return; 
-    const btn = document.querySelector('#nuvem-modal button'); const txt = btn?btn.innerText:"Salvar"; if(btn) btn.innerText="Processando...";
-    const dadosFicha = gerarObjetoFicha(); 
-    const tamanhoFicha = new Blob([JSON.stringify(dadosFicha)]).size;
-    if (tamanhoFicha > 950000) { alert(`A ficha esta com ${(tamanhoFicha/1024).toFixed(0)} KB e o limite da nuvem e de cerca de 1 MB. Provavelmente sao as imagens (retrato, corpo inteiro ou itens). Troque por imagens menores e tente de novo.`); if(btn) btn.innerText = txt; return; }
-    if (docIdAtual) {
-        if (confirm(`Já existe uma versão salva desta ficha na nuvem.\n\nClique OK para SOBREPOR (Atualizar o arquivo existente).\nClique CANCELAR para criar uma NOVA cópia.`)) {
-            db.collection("fichas").doc(docIdAtual).update({ nome_personagem: dadosFicha.nome || "Sem Nome", dados: JSON.stringify(dadosFicha), data_atualizacao: firebase.firestore.FieldValue.serverTimestamp() })
-            .then(() => { alert("Atualizado!"); salvarAutomaticamente(); listarFichasNuvem(); })
-            .catch((error) => { alert("Erro ao atualizar: " + error.message); })
-            .finally(() => { if(btn) btn.innerText = txt; });
+// --- EXPORTAR / IMPORTAR / D20 ---
+function baixarFicha() {
+    fecharMenuFicha();
+    const dados = gerarObjetoFicha();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+    a.download = (dados.nome || 'Ficha') + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    avisoGrimorio('Arquivo gerado', `<p>O arquivo <strong>${escaparHtml(a.download)}</strong> foi gerado para download.</p><p>Ele guarda a ficha inteira e pode ser carregado de volta pelo Menu.</p>`, document.getElementById('btn-menu-ficha'));
+}
+function aplicarFichaCarregada(dados) {
+    aplicarDadosNaTela(dados);
+    atualizarSistemaCompleto();
+    salvarAutomaticamente();
+    avisoGrimorio('Ficha carregada', `<p><strong>${escaparHtml(dados.nome || 'Ficha')}</strong> foi carregada do arquivo e está na tela.</p><p>Para guardar na nuvem, use <strong>Salvar ficha</strong>.</p>`, document.getElementById('btn-menu-ficha'));
+}
+function carregarFicha(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    fecharMenuFicha();
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        let dados;
+        try { dados = JSON.parse(e.target.result); }
+        catch (err) {
+            avisoGrimorio('Arquivo não reconhecido', `<p>Não deu para ler este arquivo como ficha.</p><p>${escaparHtml(err.message)}</p>`, document.getElementById('btn-menu-ficha'));
             return;
         }
-    }
-    dadosFicha.docId = null; 
-    db.collection("fichas").add({ uid_dono: usuarioAtual.uid, nome_personagem: dadosFicha.nome || "Sem Nome", dados: JSON.stringify(dadosFicha), data_atualizacao: firebase.firestore.FieldValue.serverTimestamp() })
-    .then((docRef) => { docIdAtual = docRef.id; alert("Salvo na nuvem!"); salvarAutomaticamente(); listarFichasNuvem(); })
-    .catch((error) => { alert("Erro ao salvar: " + error.message); })
-    .finally(()=>{ if(btn) btn.innerText=txt; }); 
+        if (!fichaAtualTemAlteracoesNaoSalvas()) { aplicarFichaCarregada(dados); return; }
+        const nome = nomeFichaAtual() || 'a ficha atual';
+        mostrarPopUpGrimorio({
+            titulo: 'Carregar arquivo',
+            mensagemHtml: `<p><strong>${escaparHtml(nome)}</strong> tem alterações ainda não salvas.</p><p>Carregar <strong>${escaparHtml(dados.nome || 'a ficha do arquivo')}</strong> troca o que está na tela.</p>`,
+            origem: document.getElementById('btn-menu-ficha'),
+            botoes: [
+                { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+                { rotulo: 'Carregar mesmo assim', classe: 'grim-btn-perigo', acao: () => aplicarFichaCarregada(dados) },
+                { rotulo: 'Salvar antes e carregar', classe: 'grim-btn-primario', acao: () => salvarFichaAtual(document.getElementById('btn-menu-ficha'), () => aplicarFichaCarregada(dados)) }
+            ]
+        });
+    };
+    reader.readAsText(file);
 }
-
-function listarFichasNuvem() { 
-    const listaDiv = document.getElementById('lista-fichas-nuvem'); listaDiv.innerHTML = "Carregando..."; 
-    db.collection("fichas").where("uid_dono", "==", usuarioAtual.uid).orderBy("data_atualizacao", "desc").get()
-    .then((querySnapshot) => { renderizarListaNuvem(querySnapshot); })
-    .catch((error) => { 
-        console.warn("Falha na ordenação, tentando sem ordem...", error);
-        db.collection("fichas").where("uid_dono", "==", usuarioAtual.uid).get()
-        .then((q2) => { renderizarListaNuvem(q2); }).catch((e2) => { listaDiv.innerHTML = "Erro ao listar: " + e2.message; });
-    }); 
+function rolarD20(origem) {
+    const resultado = Math.floor(Math.random() * 20) + 1;
+    let extra = '';
+    if (resultado === 20) extra = '<p><strong>Crítico!</strong></p>';
+    else if (resultado === 1) extra = '<p><strong>Falha!</strong></p>';
+    mostrarPopUpGrimorio({
+        titulo: 'Rolagem de d20',
+        mensagemHtml: `<div class="grim-modal-resultado">${resultado}</div>${extra}`,
+        origem: origem || document.querySelector('.dice-btn'),
+        botoes: [
+            { rotulo: 'Fechar', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Rolar de novo', classe: 'grim-btn-primario', acao: () => rolarD20(origem) }
+        ]
+    });
 }
-
-function renderizarListaNuvem(querySnapshot) {
-    const listaDiv = document.getElementById('lista-fichas-nuvem'); listaDiv.innerHTML = ""; 
-    if (querySnapshot.empty) { listaDiv.innerHTML = "<p>Nenhuma ficha salva.</p>"; return; } 
-    querySnapshot.forEach((doc) => { 
-        const ficha = doc.data(); const idDoc = doc.id; 
-        let dataStr = "S/ Data"; if (ficha.data_atualizacao && ficha.data_atualizacao.toDate) { dataStr = ficha.data_atualizacao.toDate().toLocaleString('pt-BR'); } 
-        const item = document.createElement('div'); item.style.cssText = "border-bottom:1px solid #aaa; padding:10px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.2); margin-bottom:5px;";
-        item.innerHTML = ` <div><strong style="color:var(--cor-destaque); display:block;">${escaparHtml(ficha.nome_personagem)}</strong><span style="font-size:0.75rem;">${dataStr}</span></div> <div> <button class="mod-btn compact-btn" onclick="carregarDaNuvem('${idDoc}')" style="color:green; border-color:green;">Abrir</button> <button class="mod-btn compact-btn" onclick="deletarDaNuvem('${idDoc}')" style="color:red; border-color:red;">X</button> </div> `; 
-        listaDiv.appendChild(item); 
-    }); 
-}
-
-function carregarDaNuvem(idDoc) { 
-    if(!confirm("Substituir ficha atual?")) return;
-    db.collection("fichas").doc(idDoc).get().then((doc) => { 
-        if (doc.exists) { 
-            try { 
-                const bruto = doc.data().dados; const dados = (typeof bruto === 'string') ? JSON.parse(bruto) : bruto; dados.docId = idDoc; aplicarDadosNaTela(dados); salvarAutomaticamente(); fecharModalNuvem(); alert("Carregado!"); 
-            } catch(e) { alert("Erro ao ler dados: " + e.message); }
-        } 
-    }).catch(e => alert("Erro conexão: " + e.message)); 
-}
-function deletarDaNuvem(idDoc) { if(confirm("Apagar da nuvem?")) { db.collection("fichas").doc(idDoc).delete().then(() => { if (idDoc === docIdAtual) { docIdAtual = null; salvarAutomaticamente(); } listarFichasNuvem(); }); } }
-
-// --- EXPORTAR / IMPORTAR / D20 ---
-function baixarFicha() { const dados = gerarObjetoFicha(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" })); a.download = (dados.nome || "Ficha") + ".json"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
-function carregarFicha(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { try { const dados = JSON.parse(e.target.result); aplicarDadosNaTela(dados); salvarAutomaticamente(); alert("Ficha carregada com sucesso!"); } catch (err) { console.error(err); alert("Erro ao ler o arquivo JSON: " + err.message); } }; reader.readAsText(file); }
-function rolarD20() { const resultado = Math.floor(Math.random() * 20) + 1; let msg = ""; if (resultado === 20) msg = " (CRÍTICO!)"; else if (resultado === 1) msg = " (FALHA!)"; alert(`🎲 Resultado D20: ${resultado}${msg}`); }
 async function gerarImagemIA() {
     const nome = document.getElementById('modal-inv-nome').value; const descGeral = document.getElementById('modal-inv-desc').value; const descVisual = document.getElementById('modal-img-prompt') ? document.getElementById('modal-img-prompt').value : ""; const tipo = document.getElementById('modal-inv-categoria').value; const btn = document.getElementById('btn-gerar-ia');
-    if (!nome) { alert("Digite o Nome do item primeiro!"); return; } const textoOriginal = btn.innerText; btn.innerText = "⏳ Criando..."; btn.disabled = true; let textoParaIA = ""; if (descVisual && descVisual.trim() !== "") { textoParaIA = descVisual; } else { textoParaIA = `${nome}, ${descGeral}`; } const promptBase = `RPG item icon, ${tipo}, ${textoParaIA}, white background, fantasy art style, high quality, 2d game asset, no text, centered, full color`; const promptEncoded = encodeURIComponent(promptBase); const seed = Math.floor(Math.random() * 999999); const url = `https://image.pollinations.ai/prompt/${promptEncoded}?width=256&height=256&seed=${seed}&model=nanobanana-pro&nologo=true`;
+    if (!nome) { mostrarErroModalItem('Digite o nome do item primeiro para gerar a imagem.', 'modal-inv-nome'); return; } const textoOriginal = btn.innerText; btn.innerText = "Criando imagem..."; btn.disabled = true; let textoParaIA = ""; if (descVisual && descVisual.trim() !== "") { textoParaIA = descVisual; } else { textoParaIA = `${nome}, ${descGeral}`; } const promptBase = `RPG item icon, ${tipo}, ${textoParaIA}, white background, fantasy art style, high quality, 2d game asset, no text, centered, full color`; const promptEncoded = encodeURIComponent(promptBase); const seed = Math.floor(Math.random() * 999999); const url = `https://image.pollinations.ai/prompt/${promptEncoded}?width=256&height=256&seed=${seed}&model=nanobanana-pro&nologo=true`;
     try { const response = await fetch(url); if (!response.ok) throw new Error("Erro na API"); const blob = await response.blob(); const reader = new FileReader(); reader.onloadend = function() { redimensionarImagem(new File([blob], "ia.jpg"), 150, (base64) => { tempItemImage = base64; mostrarPreview(tempItemImage); finalizarBotao(btn, textoOriginal); }); }; reader.readAsDataURL(blob); } catch (error) { tempItemImage = url; mostrarPreview(url); finalizarBotao(btn, textoOriginal); }
 }
 function mostrarPreview(src) { const imgPreview = document.getElementById('modal-img-preview'); const boxPreview = document.getElementById('modal-img-preview-box'); imgPreview.src = src; boxPreview.style.display = 'flex'; }
 function finalizarBotao(btn, texto) { btn.innerText = texto; btn.disabled = false; }
 function atualizarGrafico() { const ctx = document.getElementById('graficoAtributos'); if (!ctx) return; const dados = [ getAttrValue("Forca"), getAttrValue("Destreza"), getAttrValue("Agilidade"), getAttrValue("Resistencia"), getAttrValue("Espírito"), getAttrValue("Carisma"), getAttrValue("Inteligencia") ]; if (graficoInstance) { graficoInstance.data.datasets[0].data = dados; graficoInstance.update(); return; } if (typeof Chart === 'undefined') return; graficoInstance = new Chart(ctx, { type: 'radar', data: { labels: ['FOR', 'DES', 'AGI', 'RES', 'ESP', 'CAR', 'INT'], datasets: [{ label: 'Nível', data: dados, backgroundColor: 'rgba(255, 122, 26, 0.28)', borderColor: '#ff7a1a', borderWidth: 2, pointBackgroundColor: '#ffb347', pointBorderColor: '#0a0a0a' }] }, options: { scales: { r: { angleLines: { color: 'rgba(243,233,220,0.25)' }, grid: { color: 'rgba(243,233,220,0.14)' }, pointLabels: { color: '#ffb347', font: { size: 13, family: 'Crimson Pro', weight: '700' } }, ticks: { display: false }, suggestedMin: 0, suggestedMax: 10 } }, plugins: { legend: { display: false } } } }); }
-function gerarPDF() { const elemento = document.querySelector(".book-stage"); const opt = { margin: [5, 5, 5, 5], filename: 'Grimorio.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#1c1a17', useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }; html2pdf().set(opt).from(elemento).save(); }
+function gerarPDF() {
+    fecharMenuFicha();
+    const elemento = document.querySelector('.book') || document.body;
+    if (typeof html2pdf === 'undefined') {
+        avisoGrimorio('PDF indisponível agora', '<p>A biblioteca de PDF não carregou (sem internet, ela não vem).</p><p>A ficha continua salva neste aparelho; tente de novo com internet.</p>', document.getElementById('btn-menu-ficha'));
+        return;
+    }
+    const nome = nomeFichaAtual() || 'Grimorio';
+    avisoGrimorio('Gerando PDF', `<p>Preparando o PDF de <strong>${escaparHtml(nome)}</strong>. O download começa em instantes.</p>`, document.getElementById('btn-menu-ficha'));
+    const opt = { margin: [5, 5, 5, 5], filename: nome + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#14100c', useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } };
+    html2pdf().set(opt).from(elemento).save().catch(err => {
+        avisoGrimorio('Não deu para gerar o PDF', `<p>${escaparHtml(err && err.message ? err.message : 'Erro inesperado ao gerar o PDF.')}</p>`, document.getElementById('btn-menu-ficha'));
+    });
+}

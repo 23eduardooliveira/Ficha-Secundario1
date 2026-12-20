@@ -42,21 +42,29 @@
                 <span id="mobile-chapter-folio" class="mobile-chapter-folio">p. 3</span>
             </div>
         </div>
-        <div class="dropdown-menu-container">
-            <button onclick="salvarAutomaticamente(); window.open('arena.html', '_blank');" class="header-arena-btn" aria-label="Abrir arena" style="border: 1px solid var(--cor-destaque); color: var(--cor-destaque); background: transparent; font-weight: bold; padding: 5px 15px; margin-right: 10px;">
-    <span class="arena-btn-longo">⚔️ ABRIR ARENA</span><span class="arena-btn-curto" aria-hidden="true">Arena</span>
-             </button>
-            <button onclick="toggleMenu()" class="menu-btn">
-                <span>📜</span> Menu
+        <div class="dropdown-menu-container header-acoes">
+            <button type="button" id="btn-salvar-ficha-topo" onclick="salvarFichaAtual(this)" class="header-acao-btn header-salvar-btn" aria-label="Salvar a ficha atual">
+                <span class="acao-longo">Salvar ficha</span><span class="acao-curto" aria-hidden="true">Salvar</span>
             </button>
-            <div id="menu-dropdown" class="dropdown-content">
-                <a href="#" onclick="baixarFicha()">💾 Salvar Arquivo</a>
-                <label for="file-upload" class="menu-item-label">📂 Carregar Arquivo</label>
+            <button type="button" id="btn-criar-ficha-topo" onclick="criarNovaFicha(this)" class="header-acao-btn header-criar-btn" aria-label="Criar uma ficha nova do zero">
+                <span class="acao-longo">+ Criar ficha</span><span class="acao-curto" aria-hidden="true">+ Nova</span>
+            </button>
+            <button type="button" onclick="salvarAutomaticamente(); window.open('arena.html', '_blank');" class="header-acao-btn header-arena-btn" aria-label="Abrir arena">
+                <span class="acao-longo">Abrir Arena</span><span class="acao-curto" aria-hidden="true">Arena</span>
+            </button>
+            <button type="button" onclick="toggleMenu()" class="menu-btn" aria-haspopup="true" aria-expanded="false" id="btn-menu-ficha">
+                Menu
+            </button>
+            <div id="menu-dropdown" class="dropdown-content" role="menu" aria-label="Menu da ficha">
+                <a href="#" role="menuitem" onclick="event.preventDefault(); salvarFichaAtual(this)">Salvar ficha atual</a>
+                <a href="#" role="menuitem" onclick="event.preventDefault(); criarNovaFicha(this)">+ Criar ficha nova</a>
+                <a href="#" role="menuitem" onclick="event.preventDefault(); abrirModalNuvem(this)">Fichas salvas na nuvem</a>
+                <a href="#" role="menuitem" onclick="event.preventDefault(); baixarFicha()">Salvar arquivo (.json)</a>
+                <label for="file-upload" class="menu-item-label" role="menuitem">Carregar arquivo</label>
                 <input type="file" id="file-upload" accept=".json" onchange="carregarFicha(event)">
-                <a href="#" onclick="abrirModalNuvem()">☁️ Nuvem</a>
-                <a href="#" onclick="gerarPDF()">📄 Exportar PDF</a>
-                <a href="#" onclick="abrirModalLogin()">🔑 Logar / Trocar Conta</a>
-                <a href="#" onclick="fazerLogout()" style="color: var(--cor-perigo);">❌ Sair</a>
+                <a href="#" role="menuitem" onclick="event.preventDefault(); gerarPDF()">Exportar PDF</a>
+                <a href="#" role="menuitem" onclick="event.preventDefault(); abrirModalLogin(this)">Logar / Trocar conta</a>
+                <a href="#" role="menuitem" class="menu-sair" onclick="event.preventDefault(); fazerLogout(this)">Sair</a>
             </div>
         </div>
     </div>
@@ -269,28 +277,22 @@
                             
                             <div class="doll-column doll-column-left">
                                 <div class="slot-wrapper">
-                                    <label>Mão D.</label>
-                                    <div class="equip-slot" id="slot-arma1" onclick="cliqueSlot('arma', 'slot-arma1')">
-                                        <span class="slot-placeholder">⚔️</span>
+                                    <div class="equip-slot" id="slot-arma1" onclick="cliqueSlot('arma', 'slot-arma1')"><span class="slot-placeholder" aria-hidden="true"></span>
                                         <img src="" class="slot-img">
                                     </div>
-                                    <span class="slot-name-display" id="name-arma1">-</span>
+                                    <span class="slot-caption"><span class="slot-label">Mão D.</span><span class="slot-name-display" id="name-arma1">-</span></span>
                                 </div>
                                 <div class="slot-wrapper">
-                                    <label>Mão E.</label>
-                                    <div class="equip-slot" id="slot-arma2" onclick="cliqueSlot('arma', 'slot-arma2')">
-                                        <span class="slot-placeholder">🛡️</span>
+                                    <div class="equip-slot" id="slot-arma2" onclick="cliqueSlot('arma', 'slot-arma2')"><span class="slot-placeholder" aria-hidden="true"></span>
                                         <img src="" class="slot-img">
                                     </div>
-                                    <span class="slot-name-display" id="name-arma2">-</span>
+                                    <span class="slot-caption"><span class="slot-label">Mão E.</span><span class="slot-name-display" id="name-arma2">-</span></span>
                                 </div>
                                 <div class="slot-wrapper">
-                                    <label>Traje</label>
-                                    <div class="equip-slot" id="slot-armadura" onclick="cliqueSlot('armadura', 'slot-armadura')">
-                                        <span class="slot-placeholder">👕</span>
+                                    <div class="equip-slot" id="slot-armadura" onclick="cliqueSlot('armadura', 'slot-armadura')"><span class="slot-placeholder" aria-hidden="true"></span>
                                         <img src="" class="slot-img">
                                     </div>
-                                    <span class="slot-name-display" id="name-armadura">-</span>
+                                    <span class="slot-caption"><span class="slot-label">Traje</span><span class="slot-name-display" id="name-armadura">-</span></span>
                                 </div>
                             </div>
 
@@ -311,15 +313,16 @@
                             <div class="magicos-grid">
                             <div class="slot-wrapper">
                                 <div class="equip-slot" id="slot-acessorio" title="Acessório mágico" aria-label="Acessório mágico" onclick="cliqueSlot('acessorio', 'slot-acessorio')">
-                                    <span class="slot-placeholder">💍</span>
+                                    <span class="slot-placeholder" aria-hidden="true"></span>
                                     <img src="" class="slot-img">
                                 </div>
+                                <span class="slot-caption"><span class="slot-label">Acessório</span><span class="slot-name-display" id="name-acessorio">-</span></span>
                             </div>
-                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico1" title="Item mágico 1" aria-label="Item mágico 1" onclick="cliqueSlot('acessorio', 'slot-magico1')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico2" title="Item mágico 2" aria-label="Item mágico 2" onclick="cliqueSlot('acessorio', 'slot-magico2')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico3" title="Item mágico 3" aria-label="Item mágico 3" onclick="cliqueSlot('acessorio', 'slot-magico3')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico4" title="Item mágico 4" aria-label="Item mágico 4" onclick="cliqueSlot('acessorio', 'slot-magico4')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
-                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico5" title="Item mágico 5" aria-label="Item mágico 5" onclick="cliqueSlot('acessorio', 'slot-magico5')"><span class="slot-placeholder">✨</span><img src="" class="slot-img"></div></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico1" title="Item mágico 1" aria-label="Item mágico 1" onclick="cliqueSlot('acessorio', 'slot-magico1')"><span class="slot-placeholder" aria-hidden="true"></span><img src="" class="slot-img"></div><span class="slot-caption"><span class="slot-label">Mágico 1</span><span class="slot-name-display" id="name-magico1">-</span></span></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico2" title="Item mágico 2" aria-label="Item mágico 2" onclick="cliqueSlot('acessorio', 'slot-magico2')"><span class="slot-placeholder" aria-hidden="true"></span><img src="" class="slot-img"></div><span class="slot-caption"><span class="slot-label">Mágico 2</span><span class="slot-name-display" id="name-magico2">-</span></span></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico3" title="Item mágico 3" aria-label="Item mágico 3" onclick="cliqueSlot('acessorio', 'slot-magico3')"><span class="slot-placeholder" aria-hidden="true"></span><img src="" class="slot-img"></div><span class="slot-caption"><span class="slot-label">Mágico 3</span><span class="slot-name-display" id="name-magico3">-</span></span></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico4" title="Item mágico 4" aria-label="Item mágico 4" onclick="cliqueSlot('acessorio', 'slot-magico4')"><span class="slot-placeholder" aria-hidden="true"></span><img src="" class="slot-img"></div><span class="slot-caption"><span class="slot-label">Mágico 4</span><span class="slot-name-display" id="name-magico4">-</span></span></div>
+                            <div class="slot-wrapper"><div class="equip-slot" id="slot-magico5" title="Item mágico 5" aria-label="Item mágico 5" onclick="cliqueSlot('acessorio', 'slot-magico5')"><span class="slot-placeholder" aria-hidden="true"></span><img src="" class="slot-img"></div><span class="slot-caption"><span class="slot-label">Mágico 5</span><span class="slot-name-display" id="name-magico5">-</span></span></div>
                             </div>
                         </section>
 
@@ -396,20 +399,20 @@
                 <div class="header-info-row">
                     <div class="info-group">
                         <label>Talento</label>
-                        <textarea id="cabecalho-talento" class="auto-resize" rows="1"></textarea>
+                        <textarea id="cabecalho-talento" class="info-texto" rows="6"></textarea>
                     </div>
                     <div class="info-group">
                         <label>Ascensão</label>
-                        <textarea id="cabecalho-ascensao" class="auto-resize" rows="1"></textarea>
+                        <textarea id="cabecalho-ascensao" class="info-texto" rows="6"></textarea>
                     </div>
                     <div class="info-group">
                         <label>Raça/Origem</label>
-                        <textarea id="cabecalho-racial" class="auto-resize" rows="1"></textarea>
+                        <textarea id="cabecalho-racial" class="info-texto" rows="6"></textarea>
                     </div>
-                </div>
-                <div class="info-group" style="width: 100%;">
-                    <label>Informações / Lore</label>
-                    <textarea id="cabecalho-info" class="auto-resize" rows="1"></textarea>
+                    <div class="info-group info-group-lore">
+                        <label>Informações / Lore</label>
+                        <textarea id="cabecalho-info" class="info-texto" rows="6"></textarea>
+                    </div>
                 </div>
 
                 </section>
@@ -500,50 +503,107 @@
         </div>
     </div>
 
-    <div id="modal-selecao-equip" class="modal-overlay" style="display: none;">
-        <div class="modal-content">
-            <h3>Selecionar Equipamento</h3>
-            <div id="lista-selecao-itens" style="display: flex; flex-direction: column; gap: 5px; max-height: 300px; overflow-y: auto;"></div>
-            <button onclick="document.getElementById('modal-selecao-equip').style.display='none'" class="mod-btn" style="margin-top: 15px;">Cancelar</button>
-        </div>
-    </div>
-
-    <div id="cropper-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-content">
-            <h3>Ajustar Imagem</h3>
-            <div class="img-container-crop"><img id="image-to-crop" src=""></div>
-            <div class="modal-buttons">
-                <button onclick="cancelarRecorte()" class="mod-btn" style="border-color: var(--cor-perigo);">Cancelar</button>
-                <button onclick="confirmarRecorte()" class="mod-btn" style="border-color: var(--cor-sucesso);">Confirmar</button>
+    <div id="modal-selecao-equip" class="modal-overlay grim-modal-overlay" style="display: none;">
+        <div class="modal-content grim-modal" role="dialog" aria-modal="true" aria-labelledby="selecao-equip-titulo">
+            <div class="grim-modal-topo">
+                <div>
+                    <h3 id="selecao-equip-titulo">Selecionar equipamento</h3>
+                    <p class="grim-modal-sub">Escolha um item do inventário para este slot.</p>
+                </div>
+                <button type="button" class="grim-modal-fechar" onclick="fecharSelecaoSlot()" aria-label="Fechar">×</button>
+            </div>
+            <div id="lista-selecao-itens" class="lista-selecao-itens"></div>
+            <div class="grim-modal-botoes">
+                <button type="button" onclick="fecharSelecaoSlot()" class="grim-btn grim-btn-secundario">Cancelar</button>
             </div>
         </div>
     </div>
 
-    <div id="login-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-content">
-            <h3>Login</h3>
-            <input type="email" id="email-input" placeholder="E-mail" style="width: 100%; margin-bottom: 10px;">
-            <input type="password" id="senha-input" placeholder="Senha" style="width: 100%; margin-bottom: 10px;">
-            <p id="msg-erro" style="color: var(--cor-perigo); font-size: 0.9rem;"></p>
-            <div class="modal-buttons">
-                <button onclick="fazerLogin()" class="mod-btn">Entrar</button>
-                <button onclick="criarConta()" class="mod-btn">Criar Conta</button>
+    <div id="cropper-modal" class="modal-overlay grim-modal-overlay" style="display: none;">
+        <div class="modal-content grim-modal grim-modal-largo" role="dialog" aria-modal="true" aria-labelledby="cropper-titulo">
+            <div class="grim-modal-topo">
+                <div>
+                    <h3 id="cropper-titulo">Ajustar imagem</h3>
+                    <p class="grim-modal-sub">Arraste e ajuste o recorte; confirme para aplicar na ficha.</p>
+                </div>
+                <button type="button" class="grim-modal-fechar" onclick="cancelarRecorte()" aria-label="Fechar">×</button>
             </div>
-            <div style="margin-top: 15px;"><button onclick="document.getElementById('login-modal').style.display='none'" class="mod-btn compact-btn" style="border: none; text-decoration: underline;">Continuar Offline</button></div>
+            <div class="img-container-crop"><img id="image-to-crop" src="" alt="Imagem para recortar"></div>
+            <div class="grim-modal-botoes">
+                <button type="button" onclick="cancelarRecorte()" class="grim-btn grim-btn-secundario">Cancelar</button>
+                <button type="button" onclick="confirmarRecorte()" class="grim-btn grim-btn-primario">Confirmar recorte</button>
+            </div>
         </div>
     </div>
 
-    <div id="nuvem-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-content">
-            <h3>Fichas na Nuvem</h3>
-            <button onclick="salvarNovaFichaNuvem()" class="mod-btn" style="width: 100%; margin-bottom: 15px;">☁️ Salvar Ficha Atual</button>
-            <div id="lista-fichas-nuvem" style="text-align: left; max-height: 200px; overflow-y: auto;"></div>
-            <button onclick="fecharModalNuvem()" class="mod-btn" style="margin-top: 15px;">Fechar</button>
+    <div id="login-modal" class="modal-overlay grim-modal-overlay" style="display: none;">
+        <div class="modal-content grim-modal" role="dialog" aria-modal="true" aria-labelledby="login-titulo">
+            <div class="grim-modal-topo">
+                <div>
+                    <h3 id="login-titulo">Login</h3>
+                    <p class="grim-modal-sub">Entre com a sua conta para salvar e abrir suas fichas na nuvem.</p>
+                </div>
+                <button type="button" class="grim-modal-fechar" onclick="fecharModalLogin()" aria-label="Fechar">×</button>
+            </div>
+            <div class="grim-campo">
+                <label for="email-input">E-mail</label>
+                <input type="email" id="email-input" placeholder="seu@email.com" autocomplete="email">
+            </div>
+            <div class="grim-campo">
+                <label for="senha-input">Senha</label>
+                <input type="password" id="senha-input" placeholder="Sua senha" autocomplete="current-password">
+            </div>
+            <p id="msg-erro" class="grim-modal-erro" role="alert" hidden></p>
+            <div class="grim-modal-botoes">
+                <button type="button" onclick="fecharModalLogin()" class="grim-btn grim-btn-secundario">Continuar offline</button>
+                <button type="button" onclick="criarConta()" class="grim-btn grim-btn-secundario">Criar conta</button>
+                <button type="button" onclick="fazerLogin()" class="grim-btn grim-btn-primario">Entrar</button>
+            </div>
         </div>
     </div>
 
-    <div id="dice-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
-        <button onclick="rolarD20()" class="mod-btn" style="border-radius: 50%; width: 60px; height: 60px; font-size: 1.5rem; background: var(--cor-papel); border: 2px solid var(--cor-destaque); box-shadow: 0 0 10px rgba(0,0,0,0.5);">🎲</button>
+    <div id="nuvem-modal" class="modal-overlay grim-modal-overlay" style="display: none;">
+        <div class="modal-content grim-modal grim-modal-largo" role="dialog" aria-modal="true" aria-labelledby="nuvem-titulo">
+            <div class="grim-modal-topo">
+                <div>
+                    <h3 id="nuvem-titulo">Fichas salvas na nuvem</h3>
+                    <p class="grim-modal-sub">Fichas da sua conta. Salvar atualiza a mesma ficha, sem criar cópia.</p>
+                </div>
+                <button type="button" class="grim-modal-fechar" onclick="fecharModalNuvem()" aria-label="Fechar">×</button>
+            </div>
+            <div class="nuvem-acoes">
+                <button type="button" id="btn-salvar-ficha-nuvem" onclick="salvarFichaAtual(this)" class="grim-btn grim-btn-primario">Salvar ficha atual</button>
+                <button type="button" id="btn-criar-ficha-nuvem" onclick="criarNovaFicha(this)" class="grim-btn grim-btn-secundario">+ Criar ficha</button>
+            </div>
+            <p id="nuvem-atual-info" class="nuvem-atual-info" aria-live="polite"></p>
+            <div id="lista-fichas-nuvem" class="lista-fichas-nuvem"></div>
+            <div class="grim-modal-botoes">
+                <button type="button" onclick="fecharModalNuvem()" class="grim-btn grim-btn-secundario">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="grim-modal" class="modal-overlay grim-modal-overlay grim-modal-generico" style="display: none;">
+        <div class="modal-content grim-modal" role="dialog" aria-modal="true" aria-labelledby="grim-modal-titulo">
+            <div class="grim-modal-topo">
+                <div>
+                    <h3 id="grim-modal-titulo">Aviso</h3>
+                    <p id="grim-modal-sub" class="grim-modal-sub" hidden></p>
+                </div>
+                <button type="button" id="grim-modal-fechar" class="grim-modal-fechar" aria-label="Fechar">×</button>
+            </div>
+            <div id="grim-modal-corpo" class="grim-modal-corpo"></div>
+            <div id="grim-modal-campo-wrap" class="grim-campo" hidden>
+                <label id="grim-modal-campo-rotulo" for="grim-modal-campo">Nome</label>
+                <input type="text" id="grim-modal-campo" autocomplete="off">
+                <p id="grim-modal-campo-erro" class="grim-modal-erro" role="alert" hidden></p>
+            </div>
+            <div id="grim-modal-botoes" class="grim-modal-botoes"></div>
+        </div>
+    </div>
+
+    <div id="dice-container">
+        <button type="button" onclick="rolarD20(this)" class="dice-btn" aria-label="Rolar um d20" title="Rolar um d20">d20</button>
     </div>
 
     <script src="script.js"></script>

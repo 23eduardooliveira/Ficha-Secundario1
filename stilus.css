@@ -939,7 +939,6 @@ h1,h2,h3,button,.dropdown-content a,.menu-item-label,.nome-input-group input,.re
 .header-cost-val,.overlay-hint{font-family:'Crimson Pro',Georgia,serif}
 h1,h2,h3{font-weight:800;letter-spacing:.04em}
 button{font-weight:700}
-.sim-badge{display:inline-block;line-height:1.5;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0a0a0a;background:var(--cor-destaque);padding:2px 8px;border-radius:3px;vertical-align:middle;white-space:nowrap}
 .main-header{background:#050505;border-bottom:2px solid var(--cor-destaque);box-shadow:0 5px 18px rgba(0,0,0,.85),0 0 16px rgba(255,122,26,.25)}
 .main-header h1{color:var(--cor-titulo)}
 .menu-btn{color:var(--cor-texto-principal)}
@@ -1010,4 +1009,4 @@ label{font-weight:700}
   button,.tab-principal-btn,.skill-tab-btn,.inv-tab-btn{min-height:40px}
 }
 
-.main-header h1{line-height:1.45}.sim-badge{transform:translateY(-3px)}
+.main-header h1{line-height:1.45}
