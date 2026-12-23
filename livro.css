@@ -8,6 +8,9 @@ body.livro-body{
   display:block;
   padding:0 0 28px;
   overflow-x:hidden;
+  /* clip não cria contêiner de rolagem: overflow-x:hidden no body
+     quebra o position:sticky do cabeçalho em alguns navegadores */
+  overflow-x:clip;
   background:
     radial-gradient(1100px 520px at 50% -8%, rgba(255,122,26,.20), transparent 65%),
     radial-gradient(900px 700px at 85% 110%, rgba(255,90,40,.10), transparent 60%),
@@ -1744,5 +1747,11 @@ body.livro-body .skill-nome{flex:1 1 150px;min-width:130px}
 /* Dados de dano/cura (feedback) */
 body.livro-body .skill-dados-dano{display:block;width:100%;max-width:260px;margin-top:6px}
 body.livro-body .skill-dados-erro{display:block;color:#ff8a7a;font-size:.88rem;margin-top:4px}
+/* o display:block acima sobrescrevia o atributo hidden (regra do UA),
+   deixando o erro visível mesmo com dados válidos/vazios */
+body.livro-body .skill-dados-erro[hidden],
+body.livro-body .skill-feito-aviso[hidden],
+body.livro-body .skill-edicao[hidden],
+body.livro-body .mod-seletor[hidden]{display:none!important}
 body.livro-body .item-modal-grade-arma{grid-template-columns:1.1fr 1fr .8fr auto}
 @media (max-width:640px){body.livro-body .item-modal-grade-arma{grid-template-columns:1fr 1fr}}

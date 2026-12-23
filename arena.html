@@ -143,6 +143,10 @@ input[type=file]{font-weight:500}
 .ordem-item.caido .retrato,.ordem-item.caido .retrato-vazio{filter:grayscale(1) brightness(.65);border-color:#8f8f8f}
 .selo-caido{display:inline-block;background:rgba(120,40,34,.35);color:#e8a49c;border:1px solid rgba(180,90,80,.55);border-radius:999px;padding:0 7px;font-size:.72rem;font-weight:800;letter-spacing:.05em;vertical-align:middle}
 .card.caido{border-color:#6f6f6f}
+.aviso-caido{background:rgba(120,40,34,.28);border:1px solid rgba(180,90,80,.55);color:#f0c4bc;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.9rem;font-weight:700}
+.ataque-motivo{background:rgba(120,40,34,.28);border:1px solid rgba(180,90,80,.55);color:#f0c4bc;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.92rem;font-weight:800}
+.vazio-acao{color:var(--muted);font-weight:600;margin:6px 0}
+.vazio-acao .btn{margin-top:8px}
 .card.caido .cabecalho img,.card.caido .cabecalho .retrato-vazio{filter:grayscale(1) brightness(.65);border-color:#8f8f8f}
 .presencial-item.caido{border-color:#6f6f6f}
 .presencial-item.caido .retrato,.presencial-item.caido .retrato-vazio{filter:grayscale(1) brightness(.65);border-color:#8f8f8f}
@@ -437,7 +441,7 @@ input,select,textarea{font-weight:600;border-radius:3px;background:#14110d}
 .hex-custo{fill:#ffe3b3;font-family:'Crimson Pro',Georgia,serif;font-size:13px}
 .hex-rotulo{fill:#f3e9dc;font-family:'Crimson Pro',Georgia,serif}
 </style>
-<link rel="stylesheet" href="livro.css?v=20261223b">
+<link rel="stylesheet" href="livro.css?v=20261223c">
 <style id="arena-capitulos-css">
 /* ===== Arena reorganizada: ordem no topo, mapa grande, abas-capítulo =====
    Só layout/organização: regras, dados e fluxos da arena intactos. */
@@ -1113,7 +1117,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   body.papel-jogador #btn-lista-capitulos{display:none}
 }
 </style>
-<link rel="stylesheet" href="carta-perfil.css?v=20261223b">
+<link rel="stylesheet" href="carta-perfil.css?v=20261223c">
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -1332,7 +1336,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   <div id="modal-item-arena-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-item-arena-titulo"></div>
 </div>
 
-<script src="carta-perfil.js?v=20261223b"></script>
+<script src="carta-perfil.js?v=20261223c"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -1925,6 +1929,34 @@ function combatenteDaFicha(ficha, uidDono){
     condicoes: []
   });
 }
+/* Hex livre para token novo: dentro da grade, sem ocupante e sem terreno
+   bloqueado/recortado, o mais perto possivel da preferencia (meio da
+   lateral). Antes a varredura comecava no canto superior direito
+   (ultima coluna, primeira linha): token nascia encostado na borda,
+   longe da luta, e o movimento parecia deslocado. */
+function hexLivreParaNovo(prefQ, prefR, excetoId){
+  const alvoQ = clamp(Math.round(num(prefQ)), 0, Math.max(0,cols()-1));
+  const alvoR = clamp(Math.round(num(prefR)), 0, Math.max(0,rows()-1));
+  let melhor = null;
+  for (let q=0;q<cols();q++) for (let r=0;r<rows();r++){
+    if (ocupanteEm(q,r,excetoId)) continue;
+    const t = terrenoEm(q,r);
+    if (t && ['bloqueado','recortado'].includes(t.tipo)) continue;
+    const d = distanciaHex(alvoQ,alvoR,q,r);
+    // desempate: mais perto da linha do meio, depois coluna preferida
+    const chave = d*1000 + Math.abs(r-alvoR)*10 + Math.abs(q-alvoQ);
+    if (!melhor || chave < melhor.chave) melhor = { q, r, chave };
+  }
+  return melhor; // null so se a grade inteira estiver ocupada/bloqueada
+}
+function posicionarEmHexLivre(c, prefQ, prefR){
+  const livre = hexLivreParaNovo(prefQ, prefR, c && c.id);
+  if (livre){ c.q = livre.q; c.r = livre.r; return true; }
+  // Grade cheia: mantem dentro dos limites (mestre reposiciona na preparacao).
+  c.q = clamp(Math.round(num(c.q)), 0, Math.max(0,cols()-1));
+  c.r = clamp(Math.round(num(c.r)), 0, Math.max(0,rows()-1));
+  return false;
+}
 function criarMonstro(d){
   d = d || {};
   const maximos = { hp:Math.max(1,num(d.hp==null?30:d.hp)), st:num(d.st==null?10:d.st),
@@ -1951,8 +1983,7 @@ function criarMonstro(d){
     defesasExtras:{ fisica:num(d.defesaFisicaExtra), magica:num(d.defesaMagicaExtra), psiquica:num(d.defesaPsiquicaExtra) },
     skills: (d.skills||[]).map(skillDaFicha), equipamentos:d.equipamentos||[], condicoes:d.condicoes||[]
   });
-  outer: for (let q=cols()-1;q>=0;q--) for (let r=0;r<rows();r++)
-    if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
+  posicionarEmHexLivre(c, cols()-2, Math.floor(rows()/2));
   return c;
 }
 // Cópia elaborada de uma ficha salva, como inimigo controlado pelo mestre.
@@ -1961,14 +1992,17 @@ function inimigoDaFicha(ficha){
   const c = combatenteDaFicha(ficha, null);
   c.id = novoId('mon'); c.tipo = 'monstro'; c.fichaInimigo = true;
   c.uidDono = null; c.fichaDocId = null; c.oculto = false; c.condicoes = [];
-  outer: for (let q=cols()-1;q>=0;q--) for (let r=0;r<rows();r++)
-    if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
+  // Nasce em hex valido livre (meio da lateral direita, lado dos inimigos),
+  // com o movimento do turno cheio: o destaque de movimento sai do token.
+  posicionarEmHexLivre(c, cols()-2, Math.floor(rows()/2));
+  c.movimentoRestante = movimentoDoTurno(c);
   return normalizarCombatente(c);
 }
 function adicionarFichaComoInimigo(ficha){
   if (!ficha || papel!=='mestre') return null;
   const c = inimigoDaFicha(ficha);
   estado.combatentes[c.id] = c; ordenar();
+  selecionadoId = c.id; // mestre ve onde o token nasceu
   registrar('Mestre adicionou '+c.nome+'.');
   sincronizar(); render();
   return c;
@@ -2166,10 +2200,23 @@ function aplicarLiquidoHp(c, liquido){
   return escudo;
 }
 function estaCaido(c){ return !!c && num(c.maximos && c.maximos.hp)>0 && num(c.recursos && c.recursos.hp)<=0; }
+/* Caido (0 HP): cinza na mesa, o turno NAO pula (mestre decide), mas nao
+   se move nem age normalmente. Levanta com cura de outro; jogador caido
+   ainda pode finalizar o proprio turno; ajustes manuais sao do mestre. */
+function motivoCaido(c){
+  return estaCaido(c)
+    ? 'Caído (0 HP): não pode se mover nem agir. O turno continua — finalize o turno ou aguarde cura de outro combatente (o mestre decide).'
+    : '';
+}
 function registrarTransicaoCaido(c, hpAntes){
   // Caído é público na mesa (todo mundo vê quem caiu), mesmo sem revelar HP.
   if (num(hpAntes)>0 && estaCaido(c)) registrar(c.nome+' caiu!');
-  else if (num(hpAntes)<=0 && c && num(c.recursos.hp)>0) registrar(c.nome+' levantou!');
+  else if (num(hpAntes)<=0 && c && num(c.recursos.hp)>0){
+    registrar(c.nome+' levantou!');
+    if (c.movimentoZeradoPorCaido && estado.fase==='combate' && estado.turnoAtualId===c.id)
+      c.movimentoRestante = movimentoDoTurno(c);
+    c.movimentoZeradoPorCaido = false;
+  }
 }
 function aplicarDanoTipado(c, bruto, tipo, fonte, opts){
   const hpAntes = c.recursos.hp;
@@ -2271,6 +2318,7 @@ function alcanceArma(eq){
   return m ? Math.max(1, parseInt(m[1])) : 1;
 }
 function validarAtaqueBasico(c, arma, alvo){
+  if (estaCaido(c)) return { ok:false, motivo:motivoCaido(c) };
   if (!c || !arma || !alvo) return { ok:false, motivo:'Escolha um alvo.' };
   if (alvo.id===c.id) return { ok:false, motivo:'Alvo precisa ser outro combatente.' };
   if (!visivelParaMim(alvo)) return { ok:false, motivo:'Alvo não visível.' };
@@ -2441,6 +2489,7 @@ function custoEntrar(deQ,deR,paraQ,paraR){
 }
 function alcancaveisComCaminho(c){
   const dist = {}, anterior = {};
+  if (estaCaido(c)) return { dist, anterior }; // caido nao se move
   dist[chaveHex(c.q,c.r)] = 0;
   const fila = [[0,c.q,c.r]];
   while (fila.length){
@@ -2462,6 +2511,7 @@ function alcancaveisComCaminho(c){
 }
 function alcancaveis(c){ return alcancaveisComCaminho(c).dist; }
 function movimentoDoTurno(c){
+  if (estaCaido(c)) return 0;
   if (c.condicoes.some(x=>semAcentos(x.nome)==='congelado'||semAcentos(x.nome)==='atordoado'||semAcentos(x.nome)==='atordoamento')) return 0;
   if (c.condicoes.some(x=>['lento','lentidao'].includes(semAcentos(x.nome)))) return Math.floor(c.movimentoMax/2);
   return c.movimentoMax;
@@ -2478,6 +2528,7 @@ function podeControlar(c){
 function visivelParaMim(c){ return papel==='mestre' ? true : !c.oculto; }
 function moverCombatente(c,q,r){
   if (!podeControlar(c)) return false;
+  if (estaCaido(c) && estado.fase==='combate' && !movimentoLivre) return false;
   if (!dentroMapa(q,r) || ocupanteEm(q,r,c.id)) return false;
   const t = terrenoEm(q,r);
   if (t && t.tipo==='recortado') return false;
@@ -2550,6 +2601,7 @@ function comecarTurno(c, primeiro){
     return true;
   });
   c.movimentoRestante = movimentoDoTurno(c);
+  c.movimentoZeradoPorCaido = estaCaido(c);
   registrar('Turno de '+c.nome+'.');
 }
 function todosAgiram(){
@@ -2603,7 +2655,7 @@ function voltarTurno(){
   estado.agiram = estado.agiram.filter(id=>id!==estado.turnoAtualId);
   selecionadoId = estado.turnoAtualId;
   const c = estado.combatentes[estado.turnoAtualId];
-  if (c) c.movimentoRestante = movimentoDoTurno(c); // sem reaplicar condições/dano contínuo
+  if (c){ c.movimentoRestante = movimentoDoTurno(c); c.movimentoZeradoPorCaido = estaCaido(c); } // sem reaplicar condições/dano contínuo
   registrar('Mestre voltou o turno para '+(c?c.nome:'?')+'.', !!(c && ehFichaInimigo(c)));
   sincronizar(); render();
 }
@@ -2910,6 +2962,7 @@ function hexesFormaSkill(c, info, alvoQ, alvoR){
 }
 function validarAlvoSkill(c, skill, alvo, centro){
   const info = interpretarSkill(skill);
+  if (estaCaido(c)) return { ok:false, info, motivo:motivoCaido(c) };
   if (info.categoria==='livre') return { ok:true, info, motivo:'' };
   if (estado.presencial) return { ok:true, info, motivo:'mesa presencial: alcance/visão conferidos no tabuleiro físico' };
   const alvoQ = centro ? centro.q : (alvo ? alvo.q : c.q);
@@ -2950,6 +3003,7 @@ function validarAlvoSkill(c, skill, alvo, centro){
 }
 function mirarSkill(c, indice){
   if (!c || !podeControlar(c)) return false;
+  if (estaCaido(c)){ aviso(escaparHtml(motivoCaido(c))); return false; }
   const s = c.skills[indice]; if (!s) return false;
   mira = { combatenteId:c.id, skillIdx:indice, alvoId:null, centroQ:null, centroR:null, esquivas:{}, incluirUsuario:false };
   selecionadoId = c.id;
@@ -2959,6 +3013,7 @@ function mirarSkill(c, indice){
 function cancelarMira(){ mira=null; render(); }
 function usarSkill(c, indice, opcoes){
   if (!c || !podeControlar(c)) return false;
+  if (estaCaido(c)){ aviso(escaparHtml(motivoCaido(c))); return false; }
   const s = c.skills[indice]; if (!s) return false;
   if (typeof opcoes==='string') opcoes = { alvoId:opcoes };
   opcoes = opcoes || {};
@@ -3171,7 +3226,12 @@ function aplicarSnapshotMapa(snap){
   const dados = JSON.parse(snap);
   estado.terreno = dados.terreno || {};
   estado.mapa = Object.assign(mapaPadrao(), dados.mapa||{});
-  Object.values(estado.combatentes).forEach(c=>{ c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1); });
+  Object.values(estado.combatentes).forEach(c=>{
+    c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1);
+    const t=terrenoEm(c.q,c.r);
+    if (ocupanteEm(c.q,c.r,c.id) || (t && ['bloqueado','recortado'].includes(t.tipo)))
+      posicionarEmHexLivre(c, c.q, c.r);
+  });
 }
 function desfazerMapa(){
   if (!editor.historico.length) return false;
@@ -3244,7 +3304,12 @@ function redimensionarMapa(novasCols, novasRows){
     const [q,r]=chave.split(',').map(Number);
     if (q>=cols() || r>=rows()) delete estado.terreno[chave];
   });
-  Object.values(estado.combatentes).forEach(c=>{ c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1); });
+  Object.values(estado.combatentes).forEach(c=>{
+    c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1);
+    const t=terrenoEm(c.q,c.r);
+    if (ocupanteEm(c.q,c.r,c.id) || (t && ['bloqueado','recortado'].includes(t.tipo)))
+      posicionarEmHexLivre(c, c.q, c.r);
+  });
   sincronizar(); render(); return true;
 }
 function limparTerreno(){
@@ -3291,12 +3356,8 @@ function aplicarModeloMapa(nome){
   estado.terreno = t;
   Object.values(estado.combatentes).forEach(c=>{
     const tt=terrenoEm(c.q,c.r);
-    if (tt && ['recortado','bloqueado'].includes(tt.tipo)){
-      outer: for (let q=0;q<C;q++) for (let r=0;r<R;r++){
-        const ttt=terrenoEm(q,r);
-        if (!ocupanteEm(q,r,c.id) && !(ttt&&['recortado','bloqueado'].includes(ttt.tipo))){ c.q=q;c.r=r;break outer; }
-      }
-    }
+    if (tt && ['recortado','bloqueado'].includes(tt.tipo))
+      posicionarEmHexLivre(c, c.q, c.r);
   });
   sincronizar(); render(); return true;
 }
@@ -3420,7 +3481,12 @@ function confirmarImportacao(){
     registrarHistoricoMapa();
     estado.mapa = importPendente.dados.mapa;
     estado.terreno = importPendente.dados.terreno;
-    Object.values(estado.combatentes).forEach(c=>{ c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1); });
+    Object.values(estado.combatentes).forEach(c=>{
+    c.q=clamp(c.q,0,cols()-1); c.r=clamp(c.r,0,rows()-1);
+    const t=terrenoEm(c.q,c.r);
+    if (ocupanteEm(c.q,c.r,c.id) || (t && ['bloqueado','recortado'].includes(t.tipo)))
+      posicionarEmHexLivre(c, c.q, c.r);
+  });
   }
   importPendente=null;
   sincronizar(); render(); return true;
@@ -3688,7 +3754,9 @@ function renderMapa(){
     : estado.fase==='preparacao'
     ? 'Preparação: toque num token seu e depois num hexágono para posicionar.'+
       (papel==='mestre'?' Use "Editar o mapa" para moldar o terreno: toque, arraste, linha ou área; tocar de novo tira.':'')
-    : (sel && podeControlar(sel)
+    : (sel && podeControlar(sel) && estaCaido(sel)
+        ? sel.nome+' está caído (0 HP): sem movimento nem ação neste turno. O turno não pula — finalize o turno ou aguarde cura de outro combatente.'
+        : sel && podeControlar(sel)
         ? 'Movimento de '+sel.nome+': '+fmt(sel.movimentoRestante)+' hexágono(s) restante(s). Azuis mostram o custo; bloqueado/recortado obrigam dar a volta, lama/obstrução custam 2, subir elevação custa mais, perigo causa 5 ao entrar.'
         : 'Aguarde sua vez; o mestre avança os turnos.');
 }
@@ -3996,13 +4064,23 @@ function previaPainelAtaque(c, st){
   if (alvo && total>0 && info && info.categoria==='cura')
     texto += ' · Cura em '+nomeVisivel(alvo)+': +'+fmt(total)+' HP.';
   let motivo = '';
-  if (st.aba==='basico'){
+  if (estaCaido(c)){
+    motivo = motivoCaido(c);
+  } else if (st.aba==='basico' && !arma){
+    motivo = 'Sem arma equipada para o ataque básico.';
+  } else if (st.aba==='basico'){
     const v = validarAtaqueBasico(c, arma, alvo);
     if (!v.ok) motivo = v.motivo;
-  } else if (skill && num(c.recursos[recursoSkillNorm(skill).toLowerCase()]) < skill.custo){
-    motivo = 'Recurso insuficiente para '+skill.nome+'.';
-  } else if (skill && info && info.categoria==='ataque' && !alvo){
-    motivo = 'Escolha um alvo.';
+  } else if (!skill){
+    motivo = 'Nenhuma skill nesta aba.';
+  } else if (skill){
+    // Alcance/visao da skill conferidos JA na previa: fora do alcance,
+    // rolar e confirmar ficam desabilitados com o motivo visivel
+    // (antes so falhava depois de rolar, ao confirmar).
+    const v = validarAlvoSkill(c, skill, alvo, null);
+    if (!v.ok) motivo = v.motivo.charAt(0).toUpperCase()+v.motivo.slice(1);
+    else if (num(c.recursos[recursoSkillNorm(skill).toLowerCase()]) < skill.custo)
+      motivo = 'Recurso insuficiente para '+skill.nome+'.';
   }
   if (motivo) texto += ' · '+motivo;
   // antes de rolar/digitar, o efeito mostra a notação dos dados, não
@@ -4013,7 +4091,8 @@ function previaPainelAtaque(c, st){
     ? (arma ? ['Dano da arma '+(totalEfeito>0?fmt(totalEfeito):String(arma.eq.extra||''))+
         (alvo?' em '+nomeVisivel(alvo):'')+' · sem custo de recurso'] : [])
     : efeitosSkillDetectados(c, skill, info, totalEfeito, alvo);
-  return { texto, total, parcelaSkill, parcelaArma, arma, skill, info, alvo, efeitos,
+  return { texto, total, parcelaSkill, parcelaArma, arma, skill, info, alvo, efeitos, motivo,
+           podeRolar: !motivo,
            rotuloBotao: rotuloBotaoPainel(st, skill, info),
            ok: !falta && !motivo && (st.aba==='basico' ? total>0 : !!skill) };
 }
@@ -4066,7 +4145,9 @@ function painelAtaqueHtml(c, meu){
   }
   const previa = previaPainelAtaque(c, st);
   let h = '<section class="painel-ataque" data-painel-ataque aria-label="Painel de ação e ataque">'+
-    '<h5>Ação / Ataque</h5><div class="abas-ataque" role="tablist">'+
+    '<h5>Ação / Ataque</h5>'+
+    (estaCaido(c) ? '<div class="aviso-caido" data-aviso-caido role="alert">'+escaparHtml(motivoCaido(c))+'</div>' : '')+
+    '<div class="abas-ataque" role="tablist">'+
     abas.map(([id,rotulo,n])=>'<button type="button" class="aba-ataque'+(st.aba===id?' ativa':'')+
       '" data-ataque-aba="'+id+'" role="tab" aria-selected="'+(st.aba===id)+'">'+rotulo+' ('+n+')</button>').join('')+
     '</div><div class="ataque-grade">';
@@ -4106,7 +4187,8 @@ function painelAtaqueHtml(c, meu){
       (skill.descricao?'<div class="detalhe detalhe-descricao-skill">“'+escaparHtml(skill.descricao)+'”</div>':'')+'</div>';
   h += '<div class="dados-palco"><div class="dados-fileira" data-dados-fileira>'+chipsDadosHtml(c, st)+'</div>'+
     '<div class="dados-acoes">'+
-    '<button type="button" class="btn pequeno" data-ataque-rolar '+(animandoDados[c.id]?'disabled':'')+'>Rolar dados</button>';
+    '<button type="button" class="btn pequeno" data-ataque-rolar '+((animandoDados[c.id]||!previa.podeRolar)?'disabled':'')+
+    (previa.motivo?' title="'+escaparHtml(previa.motivo)+'"':'')+'>Rolar dados</button>';
   if (st.aba!=='basico' && info && info.dadosDano)
     h += '<label class="ataque-campo">Dado físico da skill<input type="number" min="0" step="any" data-ataque-manual-skill value="'+
       escaparHtml(st.manualSkill)+'" placeholder="resultado"></label>';
@@ -4117,10 +4199,13 @@ function painelAtaqueHtml(c, meu){
   if (previa.efeitos && previa.efeitos.length)
     h += '<div class="ataque-efeitos" data-ataque-efeitos><strong>O que vai acontecer</strong><ul>'+
       previa.efeitos.map(e=>'<li>'+escaparHtml(e)+'</li>').join('')+'</ul></div>';
+  h += '<div class="ataque-motivo" data-ataque-motivo role="alert"'+(previa.motivo?'':' hidden')+'>'+
+    escaparHtml(previa.motivo||'')+'</div>';
   h += '<div class="ataque-previa" data-ataque-previa>'+escaparHtml(previa.texto)+'</div>';
   h += '<div class="ataque-confirmar">'+
     (st.aba!=='basico' && skill ? '<button type="button" class="btn secundario pequeno" data-ataque-mirar '+
-      (estado.presencial?'disabled title="Sem mapa na mesa presencial"':'')+'>Mirar no mapa</button>' : '')+
+      (estado.presencial?'disabled title="Sem mapa na mesa presencial"'
+        : estaCaido(c)?'disabled title="'+escaparHtml(motivoCaido(c))+'"':'')+'>Mirar no mapa</button>' : '')+
     '<button type="button" class="btn pequeno" data-ataque-confirmar '+
     (previa.ok && !animandoDados[c.id] ? '' : 'disabled')+'>'+
     escaparHtml(previa.rotuloBotao)+'</button></div>';
@@ -4135,7 +4220,15 @@ function ligarPainelAtaque(card, c){
     const el = painel.querySelector('[data-ataque-previa]');
     if (el) el.textContent = previa.texto;
     const btn = painel.querySelector('[data-ataque-confirmar]');
-    if (btn){ btn.disabled = !previa.ok || !!animandoDados[c.id]; btn.textContent = previa.rotuloBotao; }
+    if (btn){ btn.disabled = !previa.ok || !!animandoDados[c.id];
+      btn.textContent = previa.rotuloBotao;
+      if (previa.motivo) btn.title = previa.motivo; else btn.removeAttribute('title'); }
+    const btnRolarPrev = painel.querySelector('[data-ataque-rolar]');
+    if (btnRolarPrev){ btnRolarPrev.disabled = !previa.podeRolar || !!animandoDados[c.id];
+      if (previa.motivo) btnRolarPrev.title = previa.motivo; else btnRolarPrev.removeAttribute('title'); }
+    const caixaMotivo = painel.querySelector('[data-ataque-motivo]');
+    if (caixaMotivo){ caixaMotivo.textContent = previa.motivo || '';
+      caixaMotivo.hidden = !previa.motivo; }
     const caixaEfeitos = painel.querySelector('[data-ataque-efeitos]');
     if (caixaEfeitos && previa.efeitos && previa.efeitos.length)
       caixaEfeitos.innerHTML = '<strong>O que vai acontecer</strong><ul>'+
@@ -4192,6 +4285,8 @@ function ligarPainelAtaque(card, c){
   const btnRolar = painel.querySelector('[data-ataque-rolar]');
   if (btnRolar) btnRolar.onclick = ()=>{
     if (animandoDados[c.id]) return;
+    const previaRolar = previaPainelAtaque(c, st);
+    if (!previaRolar.podeRolar){ atualizarPrevia(); return; }
     const { arma, info } = parcelasPainel(c, st);
     const rolada = {};
     if (st.aba!=='basico' && info && info.dadosDano){
@@ -4270,8 +4365,12 @@ function cardHtml(c){
     // direto pra barra de escudo do HP). Aqui é só correção excepcional.
     // Só aparece pra quem pode controlar: mestre nos monstros dele e
     // jogador no próprio personagem; mestre no jogador é somente leitura.
-    h += '<details class="ajustes-manuais" data-ajustes-manuais'+(ajustesManuaisAbertos[c.id]?' open':'')+'>'+
+    if (estaCaido(c) && papel!=='mestre'){
+      h += '<div class="aviso-caido" data-aviso-caido-ajustes role="alert">Caído (0 HP): ajustes manuais bloqueados. '+
+        'Você levanta com cura de outro combatente ou decisão do mestre; pode finalizar o seu turno.</div>';
+    } else h += '<details class="ajustes-manuais" data-ajustes-manuais'+(ajustesManuaisAbertos[c.id]?' open':'')+'>'+
       '<summary>Ajustes manuais</summary>'+
+      (estaCaido(c) ? '<p class="ajustes-nota">Caído (0 HP): sem movimento nem ação normal; estes ajustes manuais do mestre continuam disponíveis (ex.: curar para levantar).</p>' : '')+
       '<p class="ajustes-nota">Correção excepcional, fora das skills. No uso normal, dano, cura e Sobrevida saem do painel de ataque — a Sobrevida da skill entra direto na barra de escudo do HP.</p>'+
       '<div class="controles"><input type="number" min="0" value="5" data-valor aria-label="Valor">'+
       '<select data-tipo-dano aria-label="Tipo de dano">'+opcoesTipoDano('generico')+'</select>'+
@@ -4350,7 +4449,8 @@ function ligarCards(){
       else if (a==='ocultar'){ c.oculto=!c.oculto; registrar(c.nome+(c.oculto?' ficou oculto.':' foi revelado!'), ehFichaInimigo(c)); }
       else if (a==='duplicar'){
         const copia=JSON.parse(JSON.stringify(c)); copia.id=novoId('mon');
-        copia.nome=c.nome+' (cópia)'; copia.q=clamp(c.q+1,0,cols()-1); copia.condicoes=[];
+        copia.nome=c.nome+' (cópia)'; copia.condicoes=[];
+        posicionarEmHexLivre(copia, c.q+1, c.r);
         estado.combatentes[copia.id]=normalizarCombatente(copia); ordenar(); registrar('Mestre adicionou '+copia.nome+'.', ehFichaInimigo(copia));
       }
       else if (a==='remover-peao'){ pedirRemoverPeao(c.id, b); return; }
@@ -4404,15 +4504,20 @@ function ligarCards(){
         const alvoSel = card.querySelector('[data-skill-alvo="'+i+'"]');
         const tipoSel = card.querySelector('[data-skill-tipo-dano="'+i+'"]');
         const alvo = alvoSel ? estado.combatentes[alvoSel.value] : null;
+        const validacaoSkill = validarAlvoSkill(c, skillPainel, alvo, null);
+        if (!validacaoSkill.ok) texto += ' · '+validacaoSkill.motivo;
         if (alvo && total>0 && infoPainel.categoria==='ataque')
           texto += ' · Prévia em '+nomeVisivel(alvo)+': '+
             previaDanoParaMim(alvo, total, tipoSel?tipoSel.value:(skillPainel.tipoDanoManual||infoPainel.tipoDanoSugerido));
         if (alvo && total>0 && infoPainel.categoria==='cura')
           texto += ' · Cura em '+nomeVisivel(alvo)+': +'+fmt(total)+' HP.';
         if (previa) previa.textContent = texto;
-        if (btnUsar) btnUsar.disabled =
+        if (btnUsar) btnUsar.disabled = !validacaoSkill.ok ||
           (infoPainel.dadosDano && !parcelaSkill) ||
           (chkArma && chkArma.checked && !parcelaArma);
+        if (btnRolar){ btnRolar.disabled = !validacaoSkill.ok;
+          if (!validacaoSkill.ok) btnRolar.title = validacaoSkill.motivo;
+          else btnRolar.removeAttribute('title'); }
         painel._dadosOp = { parcelaSkill, parcelaArma,
           somarArma: !!(chkArma && chkArma.checked),
           armaChave: selArma ? selArma.value : null };
@@ -4494,6 +4599,8 @@ function ligarCards(){
         if (!validacao.ok) texto += ' · '+validacao.motivo;
         if (previa) previa.textContent = texto;
         if (btn) btn.disabled = !validacao.ok || !(parcela && parcela.total>0 && dano>0);
+        if (btnRolar){ btnRolar.disabled = !validacao.ok;
+          if (!validacao.ok) btnRolar.title = validacao.motivo; else btnRolar.removeAttribute('title'); }
       };
       if (btnRolar) btnRolar.onclick = ()=>{
         const rolada = rolarParcelaDados(arma.eq.extra, 'arma');
@@ -4609,18 +4716,28 @@ function renderCards(){
   if (papel==='jogador'){
     const meu = estado.combatentes[meuCombatenteId];
     area.innerHTML = '<div class="cards">'+
-      (meu ? cardHtml(meu) : '<p>Seu personagem ainda não entrou na sala.</p>')+'</div>';
+      (meu ? cardHtml(meu) : '<div class="vazio-acao"><p>Seu personagem ainda não entrou na sala. '+
+        'Volte ao lobby e entre com o código da sala escolhendo a sua ficha.</p></div>')+'</div>';
   } else {
     const jogadores=Object.values(estado.combatentes).filter(c=>c.tipo==='jogador');
     const monstros=Object.values(estado.combatentes).filter(c=>c.tipo==='monstro');
     const lista = abaMestre==='jogadores' ? jogadores : monstros;
+    // Vazio sem controles mortos: quem adiciona combatente e o capitulo
+    // II (Monstros) — aqui so orienta e leva pra la com um toque.
+    const vazio = abaMestre==='jogadores'
+      ? '<div class="vazio-acao"><p>Nenhum jogador nesta sala ainda. Jogadores entram com o código da sala; '+
+        'para colocar suas fichas ou monstros na mesa, use o capítulo II — Monstros.</p>'+
+        '<button type="button" class="btn pequeno" data-ir-capitulo="monstros">Ir para o capítulo II — Monstros</button></div>'
+      : '<div class="vazio-acao"><p>Nenhum monstro ainda. Criar peão e adicionar ficha pronta como inimigo '+
+        'fica no capítulo II — Monstros.</p>'+
+        '<button type="button" class="btn pequeno" data-ir-capitulo="monstros">Ir para o capítulo II — Monstros</button></div>';
     area.innerHTML =
       '<div class="abas">'+
       '<button class="aba-btn '+(abaMestre==='jogadores'?'ativa':'')+'" data-aba="jogadores"> Jogadores ('+jogadores.length+')</button>'+
       '<button class="aba-btn '+(abaMestre==='monstros'?'ativa':'')+'" data-aba="monstros"> Monstros ('+monstros.length+')</button></div>'+
-      '<div class="cards">'+(lista.length?lista.map(cardHtml).join(''):
-        '<p>'+(abaMestre==='jogadores'?'Nenhum jogador ainda. Adicione abaixo ou aguarde entrarem com o código.':'Nenhum monstro ainda. Adicione abaixo.')+'</p>')+'</div>';
+      '<div class="cards">'+(lista.length?lista.map(cardHtml).join(''):vazio)+'</div>';
     area.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{ abaMestre=b.dataset.aba; render(); });
+    area.querySelectorAll('[data-ir-capitulo]').forEach(b=>b.onclick=()=>abrirCapitulo(b.dataset.irCapitulo));
   }
   ligarCards();
 }
@@ -4926,8 +5043,7 @@ function atualizarPreviewModalMonstro(){
   if (qsSaldo) qsSaldo.innerHTML = mmSaldoConteudoHtml(mmSkillRapidaAtual());
 }
 function posicionarLivre(c){
-  outer: for (let q=cols()-1;q>=0;q--) for (let r=0;r<rows();r++)
-    if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
+  posicionarEmHexLivre(c, cols()-2, Math.floor(rows()/2));
 }
 function salvarModalMonstro(){
   if (!modalMonstro || papel!=='mestre' || modalMonstro.modo==='ver') return false;
@@ -5238,6 +5354,7 @@ function pegarItemBau(id){
   if (papel!=='jogador' || !estado.bau.liberado) return false;
   const meu = estado.combatentes[meuCombatenteId];
   if (!meu || meu.tipo!=='jogador') return false;
+  if (estaCaido(meu)){ aviso(escaparHtml(motivoCaido(meu))); return false; }
   const item = estado.bau.itens.find(i=>i.id===id && i.liberado);
   if (!item) return false;
   meu.inventario = meu.inventario || [];
@@ -5593,8 +5710,7 @@ function renderFerramentasMestre(){
   if (btnLocal) btnLocal.onclick=()=>{
     const ficha=fichasNuvem[parseInt($('ficha-local-select').value)]; if(!ficha) return;
     const c=combatenteDaFicha(ficha, usuarioAtual?usuarioAtual.uid:null);
-    outer: for (let q=0;q<cols();q++) for (let r=0;r<rows();r++)
-      if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
+    posicionarEmHexLivre(c, 1, Math.floor(rows()/2));
     estado.combatentes[c.id]=c; ordenar(); registrar('Mestre adicionou '+c.nome+'.');
     sincronizar(); render();
   };
@@ -5871,6 +5987,11 @@ function render(){
   $('banner-detalhe').textContent =
     (papel==='jogador' && estado.fase==='combate' && atual && atual.id===meuCombatenteId
       ? 'É o seu turno. ' : '')+
+    (estado.fase==='combate' && atual && estaCaido(atual) && !(papel==='jogador' && atual.oculto)
+      ? (papel==='jogador' && atual.id===meuCombatenteId
+          ? 'Você está caído (0 HP): sem movimento nem ação — finalize o turno ou aguarde cura. '
+          : atual.nome+' está caído (0 HP): o turno continua, sem movimento nem ação até ser curado. ')
+      : '')+
     (papel==='mestre'?'Você é o mestre.':'Você é jogador.')+
     (modo==='online'?' Sala online sincronizada.':' Mesa local (um aparelho).')+
     (estado.presencial?'Mesa presencial sem mapa.':'');
@@ -5889,7 +6010,7 @@ function render(){
   btnFinalizar.style.display = papel==='jogador' ? '' : 'none';
   btnFinalizar.disabled = !meuTurno || finalizandoTurno;
   btnFinalizar.classList.toggle('ativo', meuTurno && !finalizandoTurno);
-  btnFinalizar.textContent = meuTurno ? 'Finalizar turno'
+  btnFinalizar.textContent = meuTurno ? (estaCaido(atual) ? 'Finalizar turno (caído)' : 'Finalizar turno')
     : estado.fase!=='combate' ? 'Aguardando início do combate'
     : atual ? 'Aguardando · vez de '+(atual.oculto ? 'alguém nas sombras' : atual.nome)
     : 'Aguardando sua vez';
@@ -5908,34 +6029,59 @@ function parseDadosFicha(bruto){
   const dados = (typeof bruto==='string') ? JSON.parse(bruto) : bruto;
   return dados || {};
 }
+let fichasAtualizando = null;      // promessa em andamento (evita duplicar)
+let ultimaAtualizacaoFichas = 0;
 async function carregarFichasNuvem(){
-  fichasNuvem = []; fichasErro = '';
   if (!usuarioAtual){ fichasCarregando=false; return fichasNuvem; }
-  if (!db){ fichasCarregando=false; fichasErro='Firebase indisponível (sem internet?).'; throw new Error(fichasErro); }
+  // Sem db (simulacao/Firebase nao carregou): mantem a lista atual em vez
+  // de apagar as fichas que ja estavam na tela.
+  if (!db){ fichasCarregando=false; return fichasNuvem; }
+  if (fichasAtualizando) return fichasAtualizando;
   fichasCarregando = true;
-  try {
-    let snap;
+  fichasAtualizando = (async ()=>{
     try {
-      snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid)
-        .orderBy('data_atualizacao','desc').get();
-    } catch(e) {
-      snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid).get();
-    }
-    snap.forEach(doc=>{
+      let snap;
       try {
-        const dados = parseDadosFicha(doc.data().dados);
-        fichasNuvem.push({ docId:doc.id, nome:dados.nome||doc.data().nome_personagem||'Sem Nome', dados });
-      } catch(e){ console.warn('Ficha ilegível ignorada:', doc.id, e); }
-    });
-    if (fichaInimigoSelecionada >= fichasNuvem.length) fichaInimigoSelecionada = 0;
-    return fichasNuvem;
-  } catch(e) {
-    fichasErro = (e && e.message) || String(e);
-    throw e;
-  } finally { fichasCarregando = false; }
+        snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid)
+          .orderBy('data_atualizacao','desc').get();
+      } catch(e) {
+        snap = await db.collection('fichas').where('uid_dono','==',usuarioAtual.uid).get();
+      }
+      const novas = [];
+      snap.forEach(doc=>{
+        try {
+          const dados = parseDadosFicha(doc.data().dados);
+          novas.push({ docId:doc.id, nome:dados.nome||doc.data().nome_personagem||'Sem Nome', dados });
+        } catch(e){ console.warn('Ficha ilegível ignorada:', doc.id, e); }
+      });
+      // Mantem a ficha selecionada (inimigo) mesmo se a ordem mudar.
+      const docSelecionado = fichasNuvem[fichaInimigoSelecionada] &&
+        fichasNuvem[fichaInimigoSelecionada].docId;
+      fichasNuvem = novas; fichasErro = '';
+      const idx = docSelecionado ? fichasNuvem.findIndex(f=>f.docId===docSelecionado) : -1;
+      fichaInimigoSelecionada = idx>=0 ? idx
+        : Math.min(fichaInimigoSelecionada, Math.max(0, fichasNuvem.length-1));
+      ultimaAtualizacaoFichas = Date.now();
+      return fichasNuvem;
+    } catch(e) {
+      // Falhou: mantem a lista anterior (melhor velha que vazia) e guarda o erro.
+      fichasErro = (e && e.message) || String(e);
+      throw e;
+    } finally { fichasCarregando = false; fichasAtualizando = null; }
+  })();
+  return fichasAtualizando;
+}
+/* Recarrega SO a lista de fichas da conta. Nunca toca em estado/sala:
+   combatentes ja em campo continuam como estao (copias da arena). */
+async function atualizarFichasNuvem(forcar){
+  if (!usuarioAtual || !db) return fichasNuvem;
+  if (!forcar && Date.now()-ultimaAtualizacaoFichas < 3000) return fichasNuvem;
+  try { await carregarFichasNuvem(); } catch(e){ /* erro guardado; lista anterior fica */ }
+  if (!papel) renderLobby();
+  else if (!modalMonstro && !modalItemArena && !removerPeaoPendente) render();
+  return fichasNuvem;
 }
 function renderLobby(){
-  const _ac=$('tela-auth-carregando'); if(_ac) _ac.classList.add('oculto');
   $('tela-login').classList.add('oculto');
   $('tela-arena').style.display='none';
   $('tela-lobby').classList.remove('oculto');
@@ -5945,9 +6091,14 @@ function renderLobby(){
         '<div class="info"><strong>'+escaparHtml(f.nome)+'</strong><br><small>'+
         (f.dados.skills?f.dados.skills.length:0)+' skill(s) · iniciativa da ficha: '+fmt(num(f.dados.iniciativa))+'</small></div></div>').join('')
     : '<p>Nenhuma ficha encontrada na sua conta. Salve uma ficha na nuvem pelo site da ficha primeiro.</p>';
-  renderSalasRecentes();
-  $('ficha-jogador-select').innerHTML = fichasNuvem.map((f,i)=>
+  const selLobby = $('ficha-jogador-select');
+  const docLobby = fichasNuvem[parseInt(selLobby.value)] &&
+    fichasNuvem[parseInt(selLobby.value)].docId;
+  selLobby.innerHTML = fichasNuvem.map((f,i)=>
     '<option value="'+i+'">'+escaparHtml(f.nome)+'</option>').join('');
+  const idxLobby = docLobby ? fichasNuvem.findIndex(f=>f.docId===docLobby) : -1;
+  if (idxLobby>=0) selLobby.value = String(idxLobby);
+  renderSalasRecentes();
 }
 // Atualiza SÓ os recursos na ficha salva, preservando todo o restante
 // (nunca sobrescreve a ficha inteira com objeto reduzido).
@@ -6242,6 +6393,7 @@ async function renomearSala(nome){
 async function voltarSalaRecente(codigo){
   $('lobby-erro').textContent = '';
   try {
+    await atualizarFichasNuvem(true);
     const recente = listarSalasRecentes().find(r=>r.codigo===codigo);
     let ficha = recente && recente.fichaDocId
       ? fichasNuvem.find(f=>f.docId===recente.fichaDocId) : null;
@@ -6264,7 +6416,7 @@ function sairDaSala(){
   fecharMenuArena(false);
   papel = null; modo = null; codigoSala = null; meuCombatenteId = null;
   aviso(''); const _le=$('login-erro'); if(_le) _le.textContent='';
-  if (usuarioAtual) renderLobby();
+  if (usuarioAtual){ renderLobby(); atualizarFichasNuvem(true); }
   else { $('tela-arena').style.display='none'; const _ac=$('tela-auth-carregando'); if(_ac) _ac.classList.add('oculto'); $('tela-login').classList.remove('oculto'); }
 }
 async function criarSalaOnline(){
@@ -6306,8 +6458,7 @@ async function entrarSalaOnline(codigo, ficha){
     if (existente) meuCombatenteId = existente.id;
     else {
       const c = combatenteDaFicha(ficha, usuarioAtual.uid);
-      outer: for (let q=0;q<cols();q++) for (let r=0;r<rows();r++)
-        if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
+      posicionarEmHexLivre(c, 1, Math.floor(rows()/2));
       estado.combatentes[c.id]=c; meuCombatenteId=c.id; ordenar();
       registrar(c.nome+' entrou na sala.');
     }
@@ -6396,12 +6547,17 @@ function ligarEventos(){
   $('btn-sair-sala').onclick = sairDaSala;
   $('btn-renomear-sala').onclick = pedirRenomearSala;
   $('modal-sala-backdrop').onclick = e=>{ if(e.target.id==='modal-sala-backdrop') fecharModalSala(true); };
-  $('btn-criar-sala').onclick = ()=>criarSalaOnline().catch(e=>{ $('lobby-erro').textContent=e.message||e; });
+  $('btn-criar-sala').onclick = async ()=>{
+    await atualizarFichasNuvem(true);
+    criarSalaOnline().catch(e=>{ $('lobby-erro').textContent=e.message||e; });
+  };
   $('btn-modo-local').onclick = entrarModoLocal;
   $('btn-entrar-sala').onclick = async ()=>{
     $('lobby-erro').textContent='';
     try {
-      const ficha = fichasNuvem[parseInt($('ficha-jogador-select').value)];
+      const escolhida = fichasNuvem[parseInt($('ficha-jogador-select').value)];
+      await atualizarFichasNuvem(true);
+      const ficha = (escolhida && fichasNuvem.find(f=>f.docId===escolhida.docId)) || escolhida;
       await entrarSalaOnline($('codigo-input').value, ficha);
     } catch(e){
       if (e && (e.code==='permission-denied' || /permission/i.test(e.message||''))) erroPermissaoSala(e);
@@ -6462,6 +6618,11 @@ function ligarEventos(){
       registroNovasPendentes = 0;
       atualizarRegistroUI();
     }
+  });
+  // Ficha editada em outra aba/app: ao voltar pra arena, lista fresca.
+  window.addEventListener('focus', ()=>{ atualizarFichasNuvem(false); });
+  document.addEventListener('visibilitychange', ()=>{
+    if (!document.hidden) atualizarFichasNuvem(false);
   });
   document.addEventListener('keydown', e=>{
     if (e.key==='Escape' && removerPeaoPendente){ fecharRemoverPeao(true); return; }
@@ -6563,7 +6724,8 @@ window.Arena = {
   limparTerreno, aplicarModeloMapa, desfazerMapa, refazerMapa,
   exportarArena, exportarMapa, baixarJson, validarImportacao, prepararImportacao,
   confirmarImportacao, cancelarImportacao, normalizarEstado, normalizarCombatente,
-  carregarFichasNuvem, salvarRecursosNaFicha, criarSalaOnline,
+  carregarFichasNuvem, atualizarFichasNuvem, hexLivreParaNovo, posicionarEmHexLivre, motivoCaido,
+  salvarRecursosNaFicha, criarSalaOnline,
   entrarSalaOnline, entrarModoLocal, sairDaSala, voltarSalaRecente,
   listarSalasRecentes, removerSalaRecente, registrarSalaRecente, apagarSala, renomearSala, pedirApagarSala, pedirRenomearSala, fecharModalSala, nomeSalaExibicao, listarSalasOcultas,
   carregarSalasConta, renderSalasRecentes, renderLobby,

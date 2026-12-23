@@ -2075,7 +2075,34 @@ function removerPericia(btn) { btn.closest('.pericia-item').remove(); calcularPe
 // --- SKILLS ---
 function mudarAbaSkills(aba) { currentSkillTab = aba; document.querySelectorAll('.skill-tab-btn').forEach(btn => { if(btn.id === `tab-btn-${aba}`) btn.classList.add('active'); else btn.classList.remove('active'); }); organizarSkillsVisualmente(); }
 function mudarSubAba(tipo) { currentSkillType = tipo; document.querySelectorAll('.sub-tab-btn').forEach(btn => { if((tipo === 'A' && btn.innerText === 'Ativas') || (tipo === 'P' && btn.innerText === 'Passivas')) { btn.classList.add('active'); } else { btn.classList.remove('active'); } }); organizarSkillsVisualmente(); }
-function organizarSkillsVisualmente() { const containerVisualizacao = document.getElementById('container-visualizacao'); const containerStorage = document.getElementById('skills-storage'); const todasSkills = document.querySelectorAll('.skill-item'); const displayCounter = document.getElementById('skill-rarity-counters'); let raridadeCount = {}; todasSkills.forEach(item => { const recurso = item.dataset.recurso; const tipo = item.dataset.tipo; const raridade = item.dataset.raridade || 'Comum'; if (recurso === currentSkillTab) { if (!raridadeCount[raridade]) raridadeCount[raridade] = 0; raridadeCount[raridade]++; } const pertenceAba = (recurso === currentSkillTab); const pertenceTipo = (tipo === currentSkillType); if (pertenceAba && pertenceTipo) containerVisualizacao.appendChild(item); else containerStorage.appendChild(item); }); displayCounter.innerHTML = ''; const raridadesEncontradas = Object.keys(raridadeCount); if(raridadesEncontradas.length === 0) displayCounter.innerHTML = '<span style="color:#666;">Nenhuma habilidade neste recurso.</span>'; else raridadesEncontradas.forEach(rar => { displayCounter.innerHTML += `<span class="rarity-tag" style="background-color:${CORES_TEXTO_RARIDADE[rar]}; color:#fff; padding:2px 5px; border-radius:3px; margin-right:5px;">${rar}: ${raridadeCount[rar]}</span>`; }); }
+function organizarSkillsVisualmente() {
+    const containerVisualizacao = document.getElementById('container-visualizacao');
+    const containerStorage = document.getElementById('skills-storage');
+    const todasSkills = document.querySelectorAll('.skill-item');
+    const displayCounter = document.getElementById('skill-rarity-counters');
+    let raridadeCount = {}; let visiveis = 0;
+    todasSkills.forEach(item => {
+        const recurso = item.dataset.recurso; const tipo = item.dataset.tipo;
+        const raridade = item.dataset.raridade || 'Comum';
+        if (recurso === currentSkillTab) { if (!raridadeCount[raridade]) raridadeCount[raridade] = 0; raridadeCount[raridade]++; }
+        const pertenceAba = (recurso === currentSkillTab); const pertenceTipo = (tipo === currentSkillType);
+        if (pertenceAba && pertenceTipo) { containerVisualizacao.appendChild(item); visiveis++; }
+        else containerStorage.appendChild(item);
+    });
+    displayCounter.innerHTML = '';
+    const raridadesEncontradas = Object.keys(raridadeCount);
+    if (raridadesEncontradas.length === 0) {
+        // sem skill neste recurso: se há em outro, dizer onde procurar
+        const dica = todasSkills.length
+            ? ` Há ${todasSkills.length} em outro recurso — troque a aba ST/MP/PSI acima.`
+            : '';
+        displayCounter.innerHTML = `<span style="color:#666;">Nenhuma habilidade neste recurso.${dica}</span>`;
+    } else {
+        raridadesEncontradas.forEach(rar => { displayCounter.innerHTML += `<span class="rarity-tag" style="background-color:${CORES_TEXTO_RARIDADE[rar]}; color:#fff; padding:2px 5px; border-radius:3px; margin-right:5px;">${rar}: ${raridadeCount[rar]}</span>`; });
+        // há skill neste recurso, mas só do outro tipo (Ativas x Passivas)
+        if (visiveis === 0) displayCounter.innerHTML += `<span style="color:#666;"> Nenhuma ${currentSkillType === 'A' ? 'ativa' : 'passiva'} aqui — veja a sub-aba ${currentSkillType === 'A' ? 'Passivas' : 'Ativas'}.</span>`;
+    }
+}
 function toggleSkill(btn) { editarSkill(btn); }
 
 // SKILL ELEMENT — caixa compacta (pronta) + painel didático só ao criar/editar
@@ -2311,6 +2338,16 @@ function alternarAjudaModificador(btn){
   alvo.hidden = !alvo.hidden;
   btn.setAttribute('aria-expanded', String(!alvo.hidden));
 }
+// Sinônimos de busca do seletor: quem procura "Cura" quer também
+// Regeneração/Panaceia/Triagem (o nome nem sempre diz "cura").
+function sinonimosBuscaModificador(mod){
+  const texto = (mod.nome + ' ' + (mod.ajuda || '')).toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let sinonimos = '';
+  if (/regenera|cura|panaceia|triagem|assepsia|recupera \d+ hp/.test(texto))
+    sinonimos += ' cura curar regeneracao heal';
+  return sinonimos;
+}
 function abrirSeletorModificadores(btn, substituir){
   const container = btn.closest('.skill-modificadores-container');
   const entryAlvo = substituir ? btn.closest('.modifier-entry') : null;
@@ -2320,7 +2357,7 @@ function abrirSeletorModificadores(btn, substituir){
   painel.dataset.alvo = entryAlvo ? 'trocar' : 'novo';
   painel._entryAlvo = entryAlvo;
   const secoes = MOD_CATALOGO.map((sec, idx) => {
-    const itens = sec.itens.map(mod => `<span class="mod-item-linha" data-busca="${escaparHtml((mod.nome+' '+sec.categoria).toLowerCase())}">
+    const itens = sec.itens.map(mod => `<span class="mod-item-linha" data-busca="${escaparHtml((mod.nome+' '+sec.categoria+' '+(mod.ajuda||'')+sinonimosBuscaModificador(mod)).toLowerCase())}">
         <button type="button" class="mod-item-btn" data-categoria="${escaparHtml(sec.categoria)}" data-nome="${escaparHtml(mod.nome)}" onclick="escolherModificador(this)"><span>${escaparHtml(mod.nome)}${mod.especial ? ' <span class="mod-etiqueta etiqueta-especial">especial</span>' : ''}</span><span class="mod-item-custo">${escaparHtml(modCustoLabel(mod))}</span></button>
         <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(mod.nome)} está em ${escaparHtml(sec.categoria)}?" onclick="alternarAjudaItem(this)">?</button><span class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(sec.categoria, mod.nome))}</span>
       </span>`).join('');
@@ -2397,7 +2434,7 @@ function adicionarModificador(btn) { abrirSeletorModificadores(btn, false); }
 function removerModificador(btn) { const item = btn.closest('.skill-item'); btn.closest('.modifier-entry').remove(); calcularCustoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } { const inpDados=item.querySelector('.skill-dados-dano'); const erroDados=item.querySelector('.skill-dados-erro'); if(inpDados&&erroDados){ const ok=dadosDanoValidos(inpDados.value); erroDados.hidden=ok; inpDados.setAttribute('aria-invalid', ok?'false':'true'); } } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.category; const nome = e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = custoTotalModificador(nome, baseCost, reps); if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limiteBase = (tipo === 'P' ? Math.ceil(base / 2) : base); const limit = limiteBase + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); item.dataset.upsOcupados = upsOcupados; item.dataset.limite = limit; item.dataset.bonusNerfs = bonusLimiteNerfs; item.dataset.tetoNerfs = limiteBase / 2; item.dataset.limiteBase = limiteBase; item.dataset.confirmarFeito = ''; const aviso = item.querySelector('.skill-feito-aviso'); if (aviso) aviso.hidden = true; const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } atualizarMedidorSkill(item, upsOcupados, limit, finalCost, limiteBase, bonusLimiteNerfs); atualizarResumoSkill(item, upsOcupados, limit, finalCost); }
-function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType }); novaSkill._criandoSkill = true; container.appendChild(novaSkill); calcularCustoSkill(novaSkill); salvarAutomaticamente(); editarSkill(novaSkill.querySelector('.btn-editar-skill')); }
+function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType }); novaSkill._criandoSkill = true; container.appendChild(novaSkill); organizarSkillsVisualmente(); calcularCustoSkill(novaSkill); salvarAutomaticamente(); editarSkill(novaSkill.querySelector('.btn-editar-skill')); }
 function removerSkill(btn) { btn.closest('.skill-item').remove(); calcularSkills(); organizarSkillsVisualmente(); if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas(); salvarAutomaticamente(); } 
 function calcularSkills() { let total = 0; document.querySelectorAll('.skill-item').forEach(i => total += parseFloat(i.dataset.custo) || 0); }
 
