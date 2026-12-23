@@ -6254,6 +6254,7 @@ function sairDaSala(){
   if (unsubscribeSala){ unsubscribeSala(); unsubscribeSala = null; }
   fecharMenuArena(false);
   papel = null; modo = null; codigoSala = null; meuCombatenteId = null;
+  aviso(''); const _le=$('login-erro'); if(_le) _le.textContent='';
   if (usuarioAtual) renderLobby();
   else { $('tela-arena').style.display='none'; $('tela-login').classList.remove('oculto'); }
 }
@@ -6362,11 +6363,23 @@ async function aposLogin(){
   catch(e){ if (!papel) aviso('Não foi possível listar suas fichas: '+escaparHtml(e.message||e)); }
   if (!papel) renderLobby(); else render();
 }
+function traduzirErroLogin(e){
+  const cod=(e&&e.code)||'', msg=(e&&e.message)||String(e||'');
+  if(/invalid-email/.test(cod+msg)) return 'E-mail inválido: confira o endereço digitado.';
+  if(/missing-password|invalid-credential|wrong-password|user-not-found/.test(cod+msg)) return 'E-mail ou senha não conferem. Confira e tente de novo.';
+  if(/too-many-requests/.test(cod+msg)) return 'Muitas tentativas seguidas. Espere um pouco e tente de novo.';
+  if(/network|offline/i.test(cod+msg)) return 'Sem conexão com o servidor de login. Confira a internet e tente de novo.';
+  if(/permission/i.test(cod+msg)) return 'O Firebase negou o acesso. Confira se as regras do Firestore foram publicadas.';
+  return 'Não deu para entrar agora. Confira e-mail e senha e tente de novo.';
+}
 function ligarEventos(){
   $('btn-login').onclick = async ()=>{
     $('login-erro').textContent='';
-    try { await auth.signInWithEmailAndPassword($('email-input').value.trim(), $('senha-input').value); }
-    catch(e){ $('login-erro').textContent='Erro no login: '+(e.message||e); }
+    const email=$('email-input').value.trim(), senha=$('senha-input').value;
+    if(!email || !senha){ $('login-erro').textContent='Preencha e-mail e senha para entrar.'; return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $('login-erro').textContent='E-mail inválido: confira o endereço digitado.'; return; }
+    try { await auth.signInWithEmailAndPassword(email, senha); }
+    catch(e){ $('login-erro').textContent=traduzirErroLogin(e); }
   };
   $('btn-voltar-arena').onclick = ()=>{ if (papel) render(); };
   $('btn-modo-local-sem-login').onclick = ()=>{ aviso('Modo local sem login: você controla os monstros neste aparelho. Para usar personagens da ficha, entre com sua conta.'); entrarModoLocal(); };
@@ -6462,7 +6475,14 @@ function ligarEventos(){
     }
   });
 }
+function salaPeloLink(){
+  const cod=(new URLSearchParams(location.search).get('sala')||'').trim().toUpperCase();
+  if(!cod) return;
+  const campo=$('codigo-input'); if(campo) campo.value=cod;
+  if(!usuarioAtual) aviso('Você chegou pelo link da sala <strong>'+escaparHtml(cod)+'</strong>. Entre com sua conta para abrir a sala; se o código não existir, a arena avisa aqui.');
+}
 ligarEventos();
+salaPeloLink();
 if (auth) auth.onAuthStateChanged(user=>{
   usuarioAtual = user || null;
   if (user) aposLogin(); else mostrarUsuario();

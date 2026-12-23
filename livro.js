@@ -323,11 +323,13 @@
       barraRecurso('Mana (MP)', rec.mp || 0, numero('mp-max'), 'fill-mp', 0) +
       barraRecurso('Psy (PSI)', rec.psi || 0, numero('psi-max'), 'fill-psi', 0);
 
+    var fraseForma = maior === menor
+      ? '<p>Atributos equilibrados: <strong>todos em ' + maior + '</strong>.</p>'
+      : '<p>Ponto forte: <strong>' + esc(fortes) + ' (' + maior + ')</strong> · ' +
+        'ponto a cuidar: <strong>' + esc(fracos) + ' (' + menor + ')</strong>.</p>';
     alvo.innerHTML =
       '<article class="espelho-card espelho-forma"><h3>Forma do personagem</h3>' +
-        radarSvg(valores) +
-        '<p>Ponto forte: <strong>' + esc(fortes) + ' (' + maior + ')</strong> · ' +
-        'ponto a cuidar: <strong>' + esc(fracos) + ' (' + menor + ')</strong>.</p></article>' +
+        radarSvg(valores) + fraseForma + '</article>' +
       '<article class="espelho-card"><h3>Defesas</h3><div class="espelho-defesas">' +
         defesas + '</div>' +
         '<p class="espelho-nota">Atributo base + bônus de skills e itens equipados, ' +

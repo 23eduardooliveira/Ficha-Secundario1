@@ -3014,6 +3014,7 @@ function aplicarDadosNaTela(dados) {
     try {
     if (dados.docId) { docIdAtual = dados.docId; } else { docIdAtual = null; }
     document.getElementById('nome-personagem-input').value = dados.nome || '';
+    if (typeof atualizarInicialAvatar === 'function') atualizarInicialAvatar();
     document.getElementById('char-image-display').src = dados.imagem || 'https://via.placeholder.com/150/000000/FFFFFF?text=Avatar';
     document.getElementById('full-body-img').src = dados.imagemCorpo || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3ES%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E';
     if(document.getElementById('titulo-principal')) document.getElementById('titulo-principal').value = (dados.titulosPericias && dados.titulosPericias.principal) || ''; if(document.getElementById('titulo-secundaria')) document.getElementById('titulo-secundaria').value = (dados.titulosPericias && dados.titulosPericias.secundaria) || ''; if(document.getElementById('titulo-terciaria')) document.getElementById('titulo-terciaria').value = (dados.titulosPericias && dados.titulosPericias.terciaria) || '';
@@ -3044,7 +3045,7 @@ let auth = null; let db = null;
 if (typeof firebase !== 'undefined') {
     if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
     auth = firebase.auth(); db = firebase.firestore();
-    auth.onAuthStateChanged((user) => { if (user) { usuarioAtual = user; document.getElementById('login-modal').style.display = 'none'; } else { usuarioAtual = null; document.getElementById('login-modal').style.display = 'flex'; } });
+    auth.onAuthStateChanged((user) => { if (user) { usuarioAtual = user; document.getElementById('login-modal').style.display = 'none'; } else { usuarioAtual = null; if (!new URLSearchParams(location.search).get('carta')) document.getElementById('login-modal').style.display = 'flex'; } });
 } else {
     console.warn('Firebase não carregou (CDN indisponível): a ficha funciona neste aparelho, sem nuvem.');
 }
@@ -3400,10 +3401,23 @@ function nivelDaFichaSalva(dados) {
     if (!soma) return null;
     return Math.max(0.01, soma / PONTOS_POR_NIVEL_FLOAT);
 }
+function svgInicialAvatar(letra) {
+    return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150'><rect width='150' height='150' fill='#26221d'/><text x='75' y='95' font-size='64' text-anchor='middle' fill='#ffb347' font-family='Georgia'>" + letra + '</text></svg>');
+}
+function atualizarInicialAvatar() {
+    const img = document.getElementById('char-image-display');
+    const nome = (document.getElementById('nome-personagem-input')?.value || '').trim();
+    if (!img) return;
+    const atual = img.getAttribute('src') || '';
+    if (atual.startsWith('data:image/svg+xml') || atual.includes('via.placeholder.com'))
+        img.src = svgInicialAvatar((nome.charAt(0) || '?').toUpperCase());
+}
+document.addEventListener('input', (e) => { if (e.target && e.target.id === 'nome-personagem-input') atualizarInicialAvatar(); });
 function retratoDaFichaSalva(dados) {
     const img = dados && dados.imagem;
     if (!img || typeof img !== 'string') return '';
     if (img.includes('via.placeholder.com') || img.includes('%3E%3F%3C') || img.includes('>?<')) return '';
+    if (img.startsWith('data:image/svg+xml')) return ''; // placeholder com inicial: carta usa a inicial do nome
     return img;
 }
 function renderizarListaNuvem() {
@@ -3536,14 +3550,25 @@ function mostrarErroLogin(texto) {
     const erro = document.getElementById('msg-erro');
     if (erro) { erro.textContent = texto; erro.hidden = false; }
 }
+function traduzirErroAuth(e) {
+    const cod = (e && e.code) || '', msg = (e && e.message) || String(e || '');
+    if (/invalid-email/.test(cod+msg)) return 'E-mail inválido: confira o endereço digitado.';
+    if (/email-already-in-use/.test(cod+msg)) return 'Esse e-mail já tem conta. Use Entrar em vez de criar.';
+    if (/weak-password/.test(cod+msg)) return 'Senha fraca: use pelo menos 6 caracteres.';
+    if (/missing-password|invalid-credential|wrong-password|user-not-found/.test(cod+msg)) return 'E-mail ou senha não conferem. Confira e tente de novo.';
+    if (/too-many-requests/.test(cod+msg)) return 'Muitas tentativas seguidas. Espere um pouco e tente de novo.';
+    if (/network|offline/i.test(cod+msg)) return 'Sem conexão com o servidor de login. Confira a internet e tente de novo.';
+    return 'Não deu para concluir agora. Confira os dados e tente de novo.';
+}
 function fazerLogin() {
     if (!auth) { mostrarErroLogin('O login não carregou (sem internet, o Firebase não vem). Você pode continuar offline neste aparelho.'); return; }
     const email = document.getElementById('email-input').value.trim();
     const pass = document.getElementById('senha-input').value.trim();
-    if (!email || !pass) { mostrarErroLogin('Por favor, preencha E-mail e Senha.'); return; }
+    if (!email || !pass) { mostrarErroLogin('Preencha e-mail e senha para entrar.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { mostrarErroLogin('E-mail inválido: confira o endereço digitado.'); return; }
     auth.signInWithEmailAndPassword(email, pass)
         .then(() => { document.getElementById('senha-input').value = ''; fecharModalLogin(); })
-        .catch((error) => { mostrarErroLogin('Erro no login: ' + error.message); });
+        .catch((error) => { mostrarErroLogin(traduzirErroAuth(error)); });
 }
 function criarConta() {
     if (!auth) { mostrarErroLogin('O login não carregou (sem internet, o Firebase não vem). Você pode continuar offline neste aparelho.'); return; }
@@ -3552,7 +3577,7 @@ function criarConta() {
     if (!email || !pass) { mostrarErroLogin('Preencha E-mail e Senha.'); return; }
     auth.createUserWithEmailAndPassword(email, pass)
         .then(() => { document.getElementById('senha-input').value = ''; fecharModalLogin(); })
-        .catch((error) => { mostrarErroLogin('Erro ao criar: ' + error.message); });
+        .catch((error) => { mostrarErroLogin(traduzirErroAuth(error)); });
 }
 function fazerLogout(origem) {
     fecharMenuFicha();
