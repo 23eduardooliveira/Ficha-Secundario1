@@ -8,6 +8,9 @@ if (typeof tippy === 'undefined') { window.tippy = function(){ return [{destroy:
 window.recursosAtuais = null; 
 window.regra = {};             
 let docIdAtual = null;
+let uidDonoDocAtual = null; // dono do docIdAtual: nunca salvar ficha de outra conta
+let uidAutosaveAtual = null; // uid dono do autosave exibido (null = offline/sem conta)
+let autosaveInicialCarregado = false;
 let assinaturaUltimaSalvaNuvem = null; // assinatura da ficha como está salva na nuvem
 const ASSINATURA_NUVEM_KEY = 'grimorio_assinatura_nuvem';
 let carregandoFicha = false; // trava o autosave enquanto uma ficha esta sendo aplicada na tela
@@ -16,7 +19,10 @@ function escaparHtml(texto) { return String(texto ?? '').replace(/&/g,'&amp;').r
 const PONTOS_POR_NIVEL_FLOAT = 70; 
 let currentSkillTab = 'ST'; 
 let currentSkillType = 'A'; 
-const STORAGE_KEY = 'ficha_rpg_medieval_auto_save';
+const STORAGE_KEY = 'ficha_rpg_medieval_auto_save'; // legado global (migrado p/ chave por uid)
+const STORAGE_KEY_PREFIX = STORAGE_KEY + ':';
+function chaveAutosave(uid){ return STORAGE_KEY_PREFIX + (uid || 'offline'); }
+function chaveAssinatura(uid){ return ASSINATURA_NUVEM_KEY + ':' + (uid || 'offline'); }
 let graficoInstance = null;
 
 // Slots (Inicial)
@@ -1767,37 +1773,67 @@ function redimensionarImagem(file, maxWidth, callback) {
 }
 
 
-// --- SAVE LOCAL ---
+// --- SAVE LOCAL (por uid: trocar de conta nunca herda ficha alheia) ---
 function salvarAutomaticamente() {
-    if (carregandoFicha) return; // nao grava ficha parcial no meio do carregamento
+    if (carregandoFicha) return;
     const dados = gerarObjetoFicha();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); } catch (e) { console.warn("Erro no Auto-Save Local:", e); }
+    const envelope = { versao: 2, uid: uidAutosaveAtual || null, uidDonoDoc: uidDonoDocAtual || null, dados };
+    try { localStorage.setItem(chaveAutosave(uidAutosaveAtual), JSON.stringify(envelope)); } catch (e) { console.warn("Erro no Auto-Save Local:", e); }
     try {
-        if (docIdAtual && assinaturaUltimaSalvaNuvem)
-            localStorage.setItem(ASSINATURA_NUVEM_KEY, JSON.stringify({ docId: docIdAtual, assinatura: assinaturaUltimaSalvaNuvem }));
-        else localStorage.removeItem(ASSINATURA_NUVEM_KEY);
+        if (docIdAtual && assinaturaUltimaSalvaNuvem && uidDonoDocAtual && uidDonoDocAtual === uidAutosaveAtual)
+            localStorage.setItem(chaveAssinatura(uidAutosaveAtual), JSON.stringify({ docId: docIdAtual, uid: uidDonoDocAtual, assinatura: assinaturaUltimaSalvaNuvem }));
+        else localStorage.removeItem(chaveAssinatura(uidAutosaveAtual));
     } catch (e) {}
     agendarAtualizarCartaCompartilhada();
 }
-function carregarDadosAutomaticos() {
-    const dadosSalvos = localStorage.getItem(STORAGE_KEY);
-    if (dadosSalvos) {
-        try { const dados = JSON.parse(dadosSalvos); aplicarDadosNaTela(dados);
-            try { const reg = JSON.parse(localStorage.getItem(ASSINATURA_NUVEM_KEY) || 'null');
-                if (reg && reg.docId && reg.docId === docIdAtual) assinaturaUltimaSalvaNuvem = reg.assinatura || null; } catch (e) {}
-            salvarAutomaticamente(); }
-        catch (e) { console.error("Erro ao carregar auto-save", e); }
+function lerAutosave(uid) {
+    try {
+        const bruto = localStorage.getItem(chaveAutosave(uid));
+        if (bruto) { const env = JSON.parse(bruto); if (env && env.dados && (env.uid || null) === (uid || null)) return env; return null; }
+        if (!uid) { // legado global sem dono: só offline, sem vínculo com nuvem
+            const legado = localStorage.getItem(STORAGE_KEY);
+            if (legado) { const dados = JSON.parse(legado); if (dados && typeof dados === 'object') { dados.docId = null; return { versao: 1, uid: null, uidDonoDoc: null, dados }; } }
+        }
+    } catch (e) { console.error("Erro ao ler auto-save", e); }
+    return null;
+}
+function aplicarAutosaveDoUid(uid) {
+    uidAutosaveAtual = uid || null;
+    const env = lerAutosave(uidAutosaveAtual);
+    if (env && env.dados) {
+        aplicarDadosNaTela(env.dados);
+        uidDonoDocAtual = (env.uidDonoDoc && env.uidDonoDoc === uidAutosaveAtual) ? env.uidDonoDoc : null;
+        if (!uidDonoDocAtual) docIdAtual = null; // sem prova de dono, salvar cria cópia
+        try { const reg = JSON.parse(localStorage.getItem(chaveAssinatura(uidAutosaveAtual)) || 'null');
+            if (reg && reg.docId && reg.docId === docIdAtual && reg.uid === uidAutosaveAtual) assinaturaUltimaSalvaNuvem = reg.assinatura || null; } catch (e) {}
+    } else if (typeof fichaEmBranco === 'function') {
+        aplicarDadosNaTela(fichaEmBranco()); uidDonoDocAtual = null; docIdAtual = null;
     }
+    atualizarSistemaCompleto();
+    salvarAutomaticamente();
+}
+function trocarAutosaveParaUid(novoUid) {
+    novoUid = novoUid || null;
+    if (autosaveInicialCarregado && novoUid === uidAutosaveAtual) return;
+    if (autosaveInicialCarregado) salvarAutomaticamente(); // guarda na chave do dono anterior
+    listaNuvemCache = [];
+    aplicarAutosaveDoUid(novoUid);
+}
+function carregarDadosAutomaticos() {
+    aplicarAutosaveDoUid((typeof usuarioAtual !== 'undefined' && usuarioAtual) ? usuarioAtual.uid : null);
+    autosaveInicialCarregado = true;
 }
 
 // --- ATRIBUTOS ---
 function getAttrValue(name) { const row = document.querySelector(`.atributo-row[data-nome="${name}"]`); if (!row) return 0; const input = row.querySelector('.atributo-input'); return parseInt(input ? input.value : 0) || 0; }
-function incrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); let value = parseInt(input.value) || 0; input.value = value + 1; atualizarSistemaCompleto(); salvarAutomaticamente(); }
-function decrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); let value = parseInt(input.value) || 0; if (value > 0) { input.value = value - 1; atualizarSistemaCompleto(); salvarAutomaticamente(); } }
+function maximosHPST() { const R = getAttrValue('Resistencia'); const F = getAttrValue('Forca'); return { hp: R * 4, st: R * 2 + F }; }
+function mudarAtributoComRecursos(mutacao) { const antes = maximosHPST(); mutacao(); const depois = maximosHPST(); if (window.recursosAtuais) { const hpAntes = window.recursosAtuais.hp || 0; if (hpAntes > 0) window.recursosAtuais.hp = hpAntes + (depois.hp - antes.hp); window.recursosAtuais.st = (window.recursosAtuais.st || 0) + (depois.st - antes.st); } atualizarSistemaCompleto(); salvarAutomaticamente(); }
+function incrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); mudarAtributoComRecursos(() => { input.value = (parseInt(input.value) || 0) + 1; }); }
+function decrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); let value = parseInt(input.value) || 0; if (value > 0) mudarAtributoComRecursos(() => { input.value = value - 1; }); }
 function gerenciarClickTreino(btn) { const row = btn.closest('.atributo-row'); const contadorSpan = row.querySelector('.treino-contador'); const inputAttr = row.querySelector('.atributo-input'); let usoAtual = parseInt(contadorSpan.innerText) || 0; let valorAtributo = parseInt(inputAttr.value) || 0; if (valorAtributo > 0 && usoAtual >= valorAtributo) { aplicarTreino(btn); } else { alterarUsoAtributo(row, 1); } }
 function alterarUsoAtributo(row, valor) { const contadorSpan = row.querySelector('.treino-contador'); if (!contadorSpan) return; let usoAtual = parseInt(contadorSpan.innerText) || 0; usoAtual += valor; contadorSpan.innerText = Math.max(0, usoAtual); verificarTreinoAtributo(row); salvarAutomaticamente(); }
 function verificarTreinoAtributo(row) { const inputAttr = row.querySelector('.atributo-input'); const valorAtributo = parseInt(inputAttr.value) || 0; const contadorSpan = row.querySelector('.treino-contador'); const usoAtributo = parseInt(contadorSpan.innerText) || 0; const atributoValorDisplay = row.querySelector('.atributo-valor-display'); const statusSpan = row.querySelector('.msg-status'); const treinarBtn = row.querySelector('.treinar-btn'); if (atributoValorDisplay) atributoValorDisplay.innerText = valorAtributo; if (!treinarBtn) return; if (usoAtributo >= valorAtributo && valorAtributo > 0) { row.classList.add('inspirado'); if (statusSpan) { statusSpan.textContent = 'INSPIRADO!'; statusSpan.style.color = 'var(--cor-alerta)'; } treinarBtn.innerText = "UP"; treinarBtn.classList.add('aplicar-pontos-btn'); treinarBtn.disabled = false; } else { row.classList.remove('inspirado'); if (statusSpan) { statusSpan.textContent = ''; } treinarBtn.innerText = "Treinar"; treinarBtn.classList.remove('aplicar-pontos-btn'); treinarBtn.disabled = false; } const resetBtn = row.querySelector('.reset-treino-btn'); if (resetBtn) resetBtn.disabled = usoAtributo === 0; }
-function aplicarTreino(btn) { const row = btn.closest('.atributo-row'); const inputAttr = row.querySelector('.atributo-input'); const contadorSpan = row.querySelector('.treino-contador'); let valorAtual = parseInt(inputAttr.value) || 0; inputAttr.value = valorAtual + 1; contadorSpan.innerText = '0'; atualizarSistemaCompleto(); salvarAutomaticamente(); }
+function aplicarTreino(btn) { const row = btn.closest('.atributo-row'); const inputAttr = row.querySelector('.atributo-input'); const contadorSpan = row.querySelector('.treino-contador'); let valorAtual = parseInt(inputAttr.value) || 0; mudarAtributoComRecursos(() => { inputAttr.value = valorAtual + 1; contadorSpan.innerText = '0'; }); }
 
 // --- Feedback item 2: valor digitável, ordem com setinhas e reset de treinos ---
 const ORDEM_PADRAO_ATRIBUTOS = ['Forca','Destreza','Agilidade','Resistencia','Espírito','Carisma','Inteligencia'];
@@ -1913,9 +1949,9 @@ function prepararAtributosEditaveis() {
                 input.value = input.dataset.valorOriginal ?? '0';
                 return;
             }
-            input.value = String(Math.max(0, Math.floor(numero)));
-            atualizarSistemaCompleto();
-            salvarAutomaticamente();
+            const novoValor = String(Math.max(0, Math.floor(numero)));
+            if (novoValor !== String(input.dataset.valorOriginal ?? '')) mudarAtributoComRecursos(() => { input.value = novoValor; });
+            else { input.value = novoValor; atualizarSistemaCompleto(); }
         });
     });
     atualizarSetinhasAtributos();
@@ -3092,7 +3128,7 @@ let auth = null; let db = null;
 if (typeof firebase !== 'undefined') {
     if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
     auth = firebase.auth(); db = firebase.firestore();
-    auth.onAuthStateChanged((user) => { if (user) { usuarioAtual = user; document.getElementById('login-modal').style.display = 'none'; } else { usuarioAtual = null; if (!new URLSearchParams(location.search).get('carta')) document.getElementById('login-modal').style.display = 'flex'; } });
+    auth.onAuthStateChanged((user) => { const novoUid = user ? user.uid : null; if (autosaveInicialCarregado && novoUid !== uidAutosaveAtual) trocarAutosaveParaUid(novoUid); usuarioAtual = user || null; if (user) { document.getElementById('login-modal').style.display = 'none'; } else if (!new URLSearchParams(location.search).get('carta')) document.getElementById('login-modal').style.display = 'flex'; });
 } else {
     console.warn('Firebase não carregou (CDN indisponível): a ficha funciona neste aparelho, sem nuvem.');
 }
@@ -3305,6 +3341,8 @@ function salvarFichaAtual(origem, depois) {
             `<p>A ficha está com ${(tamanhoFicha/1024).toFixed(0)} KB e o limite da nuvem é de cerca de 1 MB. Provavelmente são as imagens (retrato, corpo inteiro ou itens).</p><p>Troque por imagens menores e tente de novo. Nada foi apagado: a ficha continua na tela e neste aparelho.</p>`, origem);
         return;
     }
+    if (docIdAtual && uidDonoDocAtual !== usuarioAtual.uid) { docIdAtual = null; uidDonoDocAtual = null; assinaturaUltimaSalvaNuvem = null; } // ficha de outra conta vira cópia, nunca update alheio
+    const uidSalvar = usuarioAtual.uid;
     const jaExistia = !!docIdAtual;
     const btn = (origem && origem.tagName === 'BUTTON') ? origem : null;
     const textoBtn = btn ? btn.innerText : '';
@@ -3314,7 +3352,8 @@ function salvarFichaAtual(origem, depois) {
         ? db.collection('fichas').doc(docIdAtual).update(payload).then(() => docIdAtual)
         : db.collection('fichas').add(Object.assign({ uid_dono: usuarioAtual.uid }, payload)).then(docRef => docRef.id);
     promessa.then(id => {
-        docIdAtual = id;
+        if (!usuarioAtual || usuarioAtual.uid !== uidSalvar) return; // conta trocou com salvar em voo
+        docIdAtual = id; uidDonoDocAtual = uidSalvar;
         assinaturaUltimaSalvaNuvem = assinaturaFicha(gerarObjetoFicha());
         salvarAutomaticamente();
         const registro = { id, nome, atualizadoEm: new Date(), dados: JSON.stringify(gerarObjetoFicha()) };
@@ -3558,6 +3597,7 @@ function abrirFichaSalva(registro) {
         return;
     }
     dados.docId = registro.id;
+    uidDonoDocAtual = usuarioAtual ? usuarioAtual.uid : null;
     fecharModalNuvem(true);
     aplicarDadosNaTela(dados);
     atualizarSistemaCompleto();
@@ -3602,7 +3642,7 @@ function deletarDaNuvem(id, origem) {
             { rotulo: 'Excluir ficha', classe: 'grim-btn-perigo', acao: () => {
                 db.collection('fichas').doc(id).delete().then(() => {
                     listaNuvemCache = listaNuvemCache.filter(f => f.id !== id);
-                    if (docIdAtual === id) { docIdAtual = null; assinaturaUltimaSalvaNuvem = null; salvarAutomaticamente(); }
+                    if (docIdAtual === id) { docIdAtual = null; uidDonoDocAtual = null; assinaturaUltimaSalvaNuvem = null; salvarAutomaticamente(); }
                     renderizarListaNuvem();
                 }).catch(e => avisoGrimorio('Não deu para excluir', `<p>${escaparHtml(e.message)}</p>`, origem));
             } }
@@ -3710,6 +3750,7 @@ function baixarFicha() {
     avisoGrimorio('Arquivo gerado', `<p>O arquivo <strong>${escaparHtml(a.download)}</strong> foi gerado para download.</p><p>Ele guarda a ficha inteira e pode ser carregado de volta pelo Menu.</p>`, document.getElementById('btn-menu-ficha'));
 }
 function aplicarFichaCarregada(dados) {
+    dados = Object.assign({}, dados, { docId: null }); uidDonoDocAtual = null; // arquivo importado é cópia
     aplicarDadosNaTela(dados);
     atualizarSistemaCompleto();
     salvarAutomaticamente();
