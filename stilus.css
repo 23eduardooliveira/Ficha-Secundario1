@@ -939,6 +939,7 @@ h1,h2,h3,button,.dropdown-content a,.menu-item-label,.nome-input-group input,.re
 .header-cost-val,.overlay-hint{font-family:'Crimson Pro',Georgia,serif}
 h1,h2,h3{font-weight:800;letter-spacing:.04em}
 button{font-weight:700}
+
 .main-header{background:#050505;border-bottom:2px solid var(--cor-destaque);box-shadow:0 5px 18px rgba(0,0,0,.85),0 0 16px rgba(255,122,26,.25)}
 .main-header h1{color:var(--cor-titulo)}
 .menu-btn{color:var(--cor-texto-principal)}

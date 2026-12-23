@@ -13,8 +13,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
     
+        
     <link rel="stylesheet" href="stilus.css">
     <link rel="stylesheet" href="livro.css">
+    <link rel="stylesheet" href="carta-perfil.css">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +28,6 @@
     <script src="https://unpkg.com/@popperjs/core@2"></script>
     <script src="https://unpkg.com/tippy.js@6"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
@@ -57,6 +58,9 @@
             <button type="button" id="btn-criar-ficha-topo" onclick="criarNovaFicha(this)" class="header-acao-btn header-criar-btn" aria-label="Criar uma ficha nova do zero">
                 <span class="acao-longo">+ Criar ficha</span><span class="acao-curto" aria-hidden="true">+ Nova</span>
             </button>
+            <button type="button" id="btn-compartilhar-ficha-topo" onclick="abrirCompartilhamentoCarta(this)" class="header-acao-btn" aria-label="Compartilhar carta de perfil do personagem">
+                <span class="acao-longo">Compartilhar</span><span class="acao-curto" aria-hidden="true">Carta</span>
+            </button>
             <button type="button" onclick="salvarAutomaticamente(); window.open('arena.html', '_blank');" class="header-acao-btn header-arena-btn" aria-label="Abrir arena">
                 <span class="acao-longo">Abrir Arena</span><span class="acao-curto" aria-hidden="true">Arena</span>
             </button>
@@ -67,6 +71,7 @@
                 <a href="#" role="menuitem" onclick="event.preventDefault(); salvarFichaAtual(this)">Salvar ficha atual</a>
                 <a href="#" role="menuitem" onclick="event.preventDefault(); criarNovaFicha(this)">+ Criar ficha nova</a>
                 <a href="#" role="menuitem" onclick="event.preventDefault(); abrirModalNuvem(this)">Fichas salvas na nuvem</a>
+                <a href="#" role="menuitem" onclick="event.preventDefault(); abrirCompartilhamentoCarta(this)">Compartilhar carta de perfil</a>
                 <a href="#" role="menuitem" onclick="event.preventDefault(); baixarFicha()">Salvar arquivo (.json)</a>
                 <label for="file-upload" class="menu-item-label" role="menuitem">Carregar arquivo</label>
                 <input type="file" id="file-upload" accept=".json" onchange="carregarFicha(event)">
@@ -119,7 +124,7 @@
         <div class="header-split-container">
             <div class="header-avatar-box">
                 <div class="avatar-wrapper" onclick="document.getElementById('char-image-upload').click()">
-                    <img id="char-image-display" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='150' height='150' fill='%2326221d'/%3E%3Ctext x='75' y='95' font-size='64' text-anchor='middle' fill='%23ffb347' font-family='Georgia'%3E?%3C/text%3E%3C/svg%3E" alt="Personagem">
+                    <img id="char-image-display" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='150' height='150' fill='%2326221d'/%3E%3Ctext x='75' y='95' font-size='64' text-anchor='middle' fill='%23ffb347' font-family='Georgia'%3ES%3C/text%3E%3C/svg%3E" alt="Personagem">
                     <div class="avatar-overlay">📷</div>
                 </div>
                 <input type="file" id="char-image-upload" accept="image/*" onchange="carregarImagemPersonagem(event)">
@@ -128,6 +133,7 @@
             <div class="header-info-box">
                 <div class="nome-input-group">
                     <input type="text" id="nome-personagem-input" placeholder="Nome do Personagem">
+                    <p id="titulo-personagem-display" class="titulo-personagem-display" hidden></p>
                 </div>
             </div>
         </div>
@@ -231,6 +237,10 @@
                                     Nível: <span id="nivel-display" style="font-weight:bold; color:var(--cor-destaque);">0</span> (Pts: <span id="total-pontos">0</span>)
                                 </div>
                             </div>
+                            <div class="atributos-acoes">
+                                <span>Clique no número para digitar o valor. Use as setinhas para deixar os atributos na sua ordem.</span>
+                                <button type="button" id="btn-resetar-treinos" class="resetar-treinos-btn" onclick="confirmarResetarTreinos(this)">Resetar treinos</button>
+                            </div>
                             <div id="atributos-container">
                                  <div class="atributo-row" data-nome="Forca"><label>Força</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
                                  <div class="atributo-row" data-nome="Destreza"><label>Destreza</label><div class="atributo-input-group"><button class="mod-btn compact-btn" onclick="decrementAttr(this)">-</button><input type="number" class="atributo-input" value="1" readonly><button class="mod-btn compact-btn" onclick="incrementAttr(this)">+</button></div><div class="treino-info"><span><span class="treino-contador">0</span>/<span class="atributo-valor-display">1</span></span><span class="msg-status" style="width: 50px; text-align: center; font-weight: bold; font-size: 0.7rem;"></span><button class="treinar-btn" onclick="gerenciarClickTreino(this)">Up</button></div></div>
@@ -275,6 +285,7 @@
                     </div>
                     <aside class="painel-itens" aria-label="Equipamento e itens">
                         <h2>Equipamento &amp; Itens</h2>
+                        <div id="carga-combate" class="carga-box carga-compacta" aria-live="polite"></div>
                         <section class="painel-equipamento" aria-label="Equipamento">
 
                         <h3 class="painel-subtitulo">Equipamento</h3>
@@ -306,7 +317,7 @@
 
                             <div class="doll-center">
                                 <div class="char-portrait-vertical" onclick="document.getElementById('upload-full-body').click()">
-                                    <img id="full-body-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='150' height='150' fill='%2326221d'/%3E%3Ctext x='75' y='95' font-size='64' text-anchor='middle' fill='%23ffb347' font-family='Georgia'%3E?%3C/text%3E%3C/svg%3E" alt="Personagem">
+                                    <img id="full-body-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='150' height='150' fill='%2326221d'/%3E%3Ctext x='75' y='95' font-size='64' text-anchor='middle' fill='%23ffb347' font-family='Georgia'%3ES%3C/text%3E%3C/svg%3E" alt="Personagem">
                                     <div class="overlay-hint">Alterar Foto</div>
                                 </div>
                                 <input type="file" id="upload-full-body" accept="image/*" style="display: none;" onchange="carregarImagemCorpo(event)">
@@ -380,6 +391,7 @@
                     <h2>Inventário</h2>
                     <span id="inventario-resumo" class="inventario-resumo" aria-live="polite"></span>
                 </div>
+                <div id="carga-inventario" class="carga-box" aria-live="polite"></div>
                 <div class="inv-toolbar">
                     <div class="inv-tabs" role="tablist" aria-label="Categorias do inventário">
                         <button id="tab-inv-equipado" class="inv-tab-btn active" onclick="mudarAbaInventario('equipado')">Equipados</button>
@@ -387,6 +399,7 @@
                         <button id="tab-inv-armadura" class="inv-tab-btn" onclick="mudarAbaInventario('armadura')">Armaduras</button>
                         <button id="tab-inv-acessorio" class="inv-tab-btn" onclick="mudarAbaInventario('acessorio')">Acessórios</button>
                         <button id="tab-inv-consumivel" class="inv-tab-btn" onclick="mudarAbaInventario('consumivel')">Consumíveis</button>
+                        <button id="tab-inv-objeto" class="inv-tab-btn" onclick="mudarAbaInventario('objeto')">Objetos</button>
                     </div>
                     <button type="button" id="btn-adicionar-item" onclick="abrirModalItem(this)" class="adicionar-inv-btn">
                         <span class="adicionar-inv-mais" aria-hidden="true">+</span>
@@ -404,6 +417,18 @@
                 <section class="info-personagem" aria-label="Informações do personagem">
                     <h2>Info do Personagem</h2>
                     <p class="info-nome-linha">Nome: <strong id="info-nome-display">—</strong></p>
+                <div class="identidade-personagem">
+                    <div class="info-group">
+                        <label for="cabecalho-titulo">Título</label>
+                        <input type="text" id="cabecalho-titulo" class="info-campo" placeholder="Ex.: Espadachim Místico" maxlength="80" oninput="atualizarTituloPersonagem(); salvarAutomaticamente()">
+                        <small class="info-ajuda">Aparece embaixo do nome e no card das fichas salvas.</small>
+                    </div>
+                    <div class="info-group">
+                        <label id="raridade-personagem-rotulo">Raridade do personagem</label>
+                        <div id="raridade-personagem-auto" class="info-campo raridade-personagem-auto" role="status" aria-labelledby="raridade-personagem-rotulo">—</div>
+                        <small id="raridade-personagem-conta" class="info-ajuda">Automática pelo nível: soma dos atributos ÷ 70.</small>
+                    </div>
+                </div>
                 <div class="header-info-row">
                     <div class="info-group">
                         <label>Talento</label>
@@ -418,8 +443,8 @@
                         <textarea id="cabecalho-racial" class="info-texto" rows="6"></textarea>
                     </div>
                     <div class="info-group info-group-lore">
-                        <label>Informações / Lore</label>
-                        <textarea id="cabecalho-info" class="info-texto" rows="6"></textarea>
+                        <label for="cabecalho-info">Anotações de Aventura</label>
+                        <textarea id="cabecalho-info" class="info-texto" rows="6" placeholder="Anote o que aconteceu na sessão, pistas, nomes e combinados da mesa..."></textarea>
                     </div>
                 </div>
 
@@ -447,7 +472,7 @@
             <div class="item-modal-topo">
                 <div>
                     <h3 id="item-modal-titulo">Adicionar ao Inventário</h3>
-                    <p class="item-modal-sub">Preencha o essencial; imagem e descrição são opcionais.</p>
+                    <p class="item-modal-sub">Preencha o essencial; imagem e descrição são opcionais. Ao importar, dá para recortar e dar zoom.</p>
                 </div>
                 <button type="button" class="item-modal-fechar" onclick="fecharModalItem()" aria-label="Fechar">×</button>
             </div>
@@ -464,9 +489,10 @@
                             <option value="armadura">Armadura</option>
                             <option value="acessorio">Acessório Mágico</option>
                             <option value="consumivel">Consumível</option>
+                            <option value="objeto">Objeto</option>
                         </select>
                     </div>
-                    <div class="item-campo">
+                    <div class="item-campo" id="modal-inv-raridade-campo">
                         <label for="modal-inv-raridade">Raridade</label>
                         <select id="modal-inv-raridade">
                             <option value="Comum">Comum</option>
@@ -532,11 +558,15 @@
             <div class="grim-modal-topo">
                 <div>
                     <h3 id="cropper-titulo">Ajustar imagem</h3>
-                    <p class="grim-modal-sub">Arraste e ajuste o recorte; confirme para aplicar na ficha.</p>
+                    <p class="grim-modal-sub">Arraste a imagem, use a roda do mouse, pinça ou os botões de zoom; confirme para aplicar.</p>
                 </div>
                 <button type="button" class="grim-modal-fechar" onclick="cancelarRecorte()" aria-label="Fechar">×</button>
             </div>
             <div class="img-container-crop"><img id="image-to-crop" src="" alt="Imagem para recortar"></div>
+            <div class="crop-zoom-controles">
+                <button type="button" class="grim-btn grim-btn-secundario" onclick="zoomRecorte(-0.15)" aria-label="Diminuir zoom do recorte">− Zoom</button>
+                <button type="button" class="grim-btn grim-btn-secundario" onclick="zoomRecorte(0.15)" aria-label="Aumentar zoom do recorte">+ Zoom</button>
+            </div>
             <div class="grim-modal-botoes">
                 <button type="button" onclick="cancelarRecorte()" class="grim-btn grim-btn-secundario">Cancelar</button>
                 <button type="button" onclick="confirmarRecorte()" class="grim-btn grim-btn-primario">Confirmar recorte</button>
@@ -614,6 +644,7 @@
         <button type="button" onclick="rolarD20(this)" class="dice-btn" aria-label="Rolar um d20" title="Rolar um d20">d20</button>
     </div>
 
+    <script src="carta-perfil.js"></script>
     <script src="script.js"></script>
     <script src="livro.js"></script>
 </body>

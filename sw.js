@@ -498,12 +498,17 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v4'; // v4: icones PNG da ficha e da arena ligados
+const CACHE_NAME = 'grimorio-obsidiana-v5'; // v5: rodada do feedback + carta de perfil
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './stilus.css',
     './script.js',
+    './livro.css',
+    './livro.js',
+    './arena.html',
+    './carta-perfil.css',
+    './carta-perfil.js',
     './manifest.json',
     './icon-192.png', // Ícone da ficha
     './icon-512.png', // Ícone da ficha

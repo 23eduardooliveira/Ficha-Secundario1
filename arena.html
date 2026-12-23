@@ -120,6 +120,54 @@ input[type=file]{font-weight:500}
 .token.jogador circle{stroke:#43c273}
 .token.monstro circle{stroke:#e5483c}
 .token.atual circle{stroke:#eec26a;stroke-width:4}
+.token.caido image{filter:grayscale(1) brightness(.6)}
+.token.caido>circle{stroke:#8f8f8f;stroke-width:3}
+.token.caido text{fill:#b9b9b9}
+.ordem-item.caido{border-color:#6f6f6f;filter:grayscale(.85)}
+.ordem-item.caido .retrato,.ordem-item.caido .retrato-vazio{filter:grayscale(1) brightness(.65);border-color:#8f8f8f}
+.selo-caido{display:inline-block;background:rgba(120,40,34,.35);color:#e8a49c;border:1px solid rgba(180,90,80,.55);border-radius:999px;padding:0 7px;font-size:.72rem;font-weight:800;letter-spacing:.05em;vertical-align:middle}
+.card.caido{border-color:#6f6f6f}
+.card.caido .cabecalho img,.card.caido .cabecalho .retrato-vazio{filter:grayscale(1) brightness(.65);border-color:#8f8f8f}
+.presencial-item.caido{border-color:#6f6f6f}
+.presencial-item.caido .retrato,.presencial-item.caido .retrato-vazio{filter:grayscale(1) brightness(.65);border-color:#8f8f8f}
+.ataque-basico{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.ataque-basico .arma-linha{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.ataque-basico select{max-width:100%}
+.ataque-basico input[type=number]{width:76px}
+.ataque-basico .previa{margin:4px 0 8px}
+.dados-dano{margin:6px 0;padding:8px;border:1px dashed var(--line);border-radius:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dados-dano input[type=number]{width:76px}
+.dados-dano .previa{flex-basis:100%;margin:2px 0}
+.dados-conta{font-weight:700}
+
+.painel-ataque{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel-2)}
+.painel-ataque h5{margin:0 0 8px;font-size:1rem}
+.abas-ataque{display:flex;gap:3px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;width:fit-content;max-width:100%;margin-bottom:10px}
+.aba-ataque{padding:7px 14px;min-height:38px;background:transparent;color:var(--muted);border:none;border-radius:999px;font-weight:800;cursor:pointer}
+.aba-ataque.ativa{background:var(--gold);color:var(--on-gold)}
+.ataque-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ataque-campo{display:flex;flex-direction:column;gap:3px;font-size:.82rem;font-weight:800;color:var(--muted);min-width:0}
+.ataque-campo select,.ataque-campo input{width:100%;max-width:100%;min-height:40px}
+.ataque-detalhe{margin:8px 0;font-size:.9rem}
+.dados-palco{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px;border:1px dashed var(--line);border-radius:12px;background:radial-gradient(circle at 30% 40%,rgba(255,122,26,.16),transparent 60%),var(--panel)}
+.dados-fileira{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:64px}
+.dado-chip{width:58px;height:64px;display:grid;place-items:center;position:relative;color:#fff3d6;font-weight:900;font-size:1.35rem;background:linear-gradient(145deg,#3a2417,#17110d 65%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.dado-chip small{position:absolute;bottom:7px;font-size:.58rem;letter-spacing:.06em;color:#ffb347;font-weight:800}
+.dado-chip.girando{animation:dadoGirar .16s ease-in-out infinite alternate}
+.dado-chip.assentado{animation:dadoAssentar .35s ease-out}
+@keyframes dadoGirar{from{transform:rotate(-14deg) translateY(2px) scale(.94)}to{transform:rotate(14deg) translateY(-5px) scale(1.06)}}
+@keyframes dadoAssentar{0%{transform:scale(1.28) rotate(6deg)}60%{transform:scale(.94)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.dado-chip.girando,.dado-chip.assentado{animation:none}}
+.dados-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:end;flex:1 1 220px;min-width:0}
+.dados-acoes .ataque-campo{flex:1 1 110px}
+.ataque-previa{margin:8px 0;font-size:.92rem}
+.ataque-efeitos{margin:8px 0;padding:9px 12px;border:1px solid rgba(255,179,71,.4);border-radius:4px;background:rgba(255,122,26,.07);font-size:.92rem}
+.ataque-efeitos strong{color:#ffb347}
+.ataque-efeitos ul{margin:5px 0 0;padding-left:18px}
+.ataque-efeitos li{margin:2px 0}
+.ataque-confirmar{display:flex;gap:8px;flex-wrap:wrap}
+.ataque-confirmar .btn{flex:1 1 160px;min-height:44px}
+@media (max-width:520px){.ataque-grade{grid-template-columns:1fr 1fr}.dados-palco{padding:9px}.dado-chip{width:50px;height:56px}}
 .ferramentas{display:flex;gap:6.4px;flex-wrap:wrap;margin:8px 0;align-items:center}
 .ferramentas .rotulo{font-weight:800;color:var(--muted);font-size:.92rem}
 #ferramentas-mapa{border:2px solid var(--gold);background:var(--panel-2);border-radius:14px;padding:10.4px}
@@ -164,6 +212,12 @@ input[type=file]{font-weight:500}
 .condicao{background:var(--red-soft);color:var(--red);border:1px solid var(--red);border-radius:999px;padding:2.9px 4.8px 2.9px 9.6px;font-size:.85rem;font-weight:700;display:inline-flex;align-items:center;gap:4px}
 .condicao button{background:rgba(127,127,127,.25);border:none;color:inherit;font-weight:800;width:27.2px;height:27.2px;border-radius:50%;line-height:1}
 .defesas{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0;font-size:.94rem;line-height:1.5}
+.carga-arena{display:inline-block;background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:4px 0 6px;font-size:.95rem;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
+.carga-arena strong{color:var(--cor-titulo,#ffb347)}
+.carga-arena .carga-sem-pericia{color:var(--muted,#cbb694);font-size:.88em}
+.carga-arena .carga-excesso{color:#ff8a7a;font-weight:800}
+.carga-arena.carga-acima{border-color:#ff6b5e;background:rgba(180,40,28,.16)}
+.carga-arena.carga-acima strong{color:#ff8a7a}
 .skills{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 .skill{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px dotted var(--line);flex-wrap:wrap}
 .skill .detalhe{font-size:.88rem;color:var(--muted)}
@@ -190,8 +244,8 @@ input[type=file]{font-weight:500}
 .presencial-item small{color:var(--muted);font-variant-numeric:tabular-nums}
 .progresso{height:12.8px;background:var(--bar-track);border-radius:999px;overflow:hidden;margin:8px 0}
 .progresso>div{height:100%;background:var(--gold);border-radius:999px;transition:width .3s}
-#painel-dano-area:empty,#ferramentas-mestre:empty,#painel-arquivos:empty{display:none}
-#painel-dano-area .painel,#ferramentas-mestre .painel,#painel-arquivos .painel{margin:0!important}
+#ferramentas-mestre:empty,#painel-arquivos:empty{display:none}
+#ferramentas-mestre .painel,#painel-arquivos .painel{margin:0!important}
 .alvos-area{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .alvos-area label{background:var(--panel-2);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-size:.94rem;font-weight:700;cursor:pointer;opacity:.75}
 .alvos-area label:has(input:checked){border-color:var(--red);background:var(--red-soft);opacity:1}
@@ -323,7 +377,7 @@ img,svg{max-width:100%}
   *{transition:none!important}
 }
 
-/* ===== FORJA OBSIDIANA + Crimson Pro (camada de tema) ===== */
+/* ===== SIMULAÇÃO — FORJA OBSIDIANA + Crimson Pro (camada de tema) ===== */
 :root{
   --bg:#0a0a0a; --panel:#1c1a17; --panel-2:#26221d; --ink:#f3e9dc; --muted:#cbb694;
   --line:#574433; --bar-track:#0d0b09; --shadow:0 18px 50px rgba(0,0,0,.7);
@@ -616,6 +670,15 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
   background:#ff7a1a;color:#2a1200;font-size:.72rem;font-weight:800;
   letter-spacing:.1em}
 #registro-lateral #log p.log-acao{color:#dccdb2}
+#registro-lateral #log p.log-descricao-skill{font-style:italic;color:#ffd9a0;padding:0 7px 6px 18px;font-size:.94rem}
+.skill-funcoes{display:inline-flex;gap:4px;vertical-align:middle}
+.skill-funcao-icone{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,179,71,.55);background:rgba(255,122,26,.12);color:#ffb347}
+.skill-funcao-icone svg{width:15px;height:15px}
+.detalhe-rotulo{color:var(--muted,#a98f68);font-weight:800;font-size:.85em}
+.detalhe-descricao-skill{font-style:italic;color:#ffd9a0}
+.mm-funcoes{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px}
+.mm-funcoes-rotulo{font-weight:800}
+
 #registro-lateral #log p.log-acao-rodada-atual{color:#f6ead2}
 #btn-registro-novas{margin-top:8px;min-height:40px;width:100%;
   background:#3a2410;color:#ffb347;border:1px solid #ff7a1a;border-radius:3px;
@@ -791,6 +854,77 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
   .monstro-linha .btn{flex:1 1 calc(50% - 6px)}
 }
 @media (prefers-reduced-motion:reduce){#modal-monstro-backdrop{transition:none}}
+/* ===== Confirmação Remover peão (só mestre) ===== */
+#modal-remover-peao-backdrop{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.74);
+  display:none;align-items:center;justify-content:center;padding:14px}
+#modal-remover-peao-backdrop.aberto{display:flex}
+#modal-remover-peao-caixa{width:min(460px,96vw);background:linear-gradient(165deg,#262019,#171310);
+  border:1px solid rgba(255,179,71,.5);border-radius:4px;padding:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.85),0 0 24px rgba(255,122,26,.22)}
+#modal-remover-peao-caixa h2{margin:0 0 8px;color:#ffb347;font-size:1.3rem}
+#modal-remover-peao-caixa p{margin:0 0 6px;line-height:1.45}
+#modal-remover-peao-caixa .remover-peao-nota{color:var(--muted);font-size:.95rem}
+.remover-peao-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.remover-peao-acoes .btn{flex:1 1 160px;min-height:48px;font-size:1.02rem}
+@media (prefers-reduced-motion:reduce){#modal-remover-peao-backdrop{transition:none}}
+</style>
+<style id="arena-bau-css">
+/* ===== Criar item na arena + Baú de Espólios (só mestre monta;
+   jogador só vê o baú liberado e pega pro próprio inventário) ===== */
+.bau-status{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.bau-status .btn{min-height:34px;padding:4px 12px;font-size:.92rem}
+.bau-selo{padding:1px 8px;border-radius:999px;border:1px solid rgba(255,179,71,.55);
+  font-weight:800;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;vertical-align:middle}
+.bau-selo.liberado{background:rgba(46,125,72,.35);border-color:#57c785;color:#b9f2cd}
+.bau-selo.escondido{background:rgba(0,0,0,.35);color:#cbb694}
+.bau-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px;margin:8px 0}
+.bau-item{display:flex;gap:8px;align-items:center;border:1px solid rgba(255,179,71,.25);border-radius:4px;
+  padding:6px 8px;background:rgba(0,0,0,.22);min-width:0}
+.bau-item.guardado{opacity:.75;border-style:dashed}
+.bau-item img,.bau-item .bau-sem-img{width:40px;height:40px;flex:0 0 auto;border-radius:4px;object-fit:cover;
+  border:1px solid rgba(255,179,71,.45);background:#14110d;color:#ffb347;
+  display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;text-align:center}
+.bau-item-info{flex:1;min-width:0}
+.bau-item-info strong{display:flex;align-items:center;gap:6px;line-height:1.15;font-size:.98rem;min-width:0}
+.bau-item-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bau-item-info small{display:block;color:var(--muted);font-weight:700;font-size:.82rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bau-item-desc{font-size:.82rem;color:#cbbfa5;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bau-item-acoes{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;flex:0 0 auto}
+.bau-item-acoes .btn{min-height:32px;padding:2px 10px;font-size:.85rem;flex:0 0 auto}
+.bau-qtd{display:inline-flex;align-items:center;gap:2px;font-size:.88rem}
+.bau-qtd .btn{min-width:28px;min-height:28px;padding:0 4px}
+.bau-nota{font-size:.88rem;color:var(--muted);line-height:1.4;margin:4px 0}
+@media (max-width:640px){
+  .bau-item{gap:6px;padding:5px 6px}
+  .bau-item img,.bau-item .bau-sem-img{width:34px;height:34px}
+  .bau-item-desc{display:none}
+  .bau-item-acoes{gap:3px}
+  .bau-item-acoes .btn{min-height:34px;padding:2px 7px;font-size:.8rem}
+}
+.inventario-arena{margin:8px 0;border:1px solid rgba(255,179,71,.28);border-radius:4px;
+  padding:8px 12px;background:rgba(0,0,0,.18)}
+.inventario-arena strong{color:#ffb347}
+.inventario-arena ul{margin:4px 0 2px 18px}
+.inventario-arena li{overflow-wrap:anywhere}
+/* modal de criar item: mesmo desenho do modal da ficha */
+#modal-item-arena-backdrop{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.74);
+  display:none;align-items:center;justify-content:center;padding:14px}
+#modal-item-arena-backdrop.aberto{display:flex}
+#modal-item-arena-caixa{width:min(680px,96vw);max-height:94dvh;display:flex;flex-direction:column;
+  background:linear-gradient(165deg,#262019,#171310);border:1px solid rgba(255,179,71,.5);
+  border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.85),0 0 24px rgba(255,122,26,.22);overflow:hidden}
+.item-arena-corpo{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 16px;display:grid;gap:12px}
+.item-arena-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.item-arena-dica{font-size:.9rem;color:var(--muted);margin:0}
+.item-arena-erro{color:#ff9a8a;font-weight:800;margin:0}
+.item-arena-previa{display:flex;gap:10px;align-items:center}
+.item-arena-previa img{width:72px;height:72px;border-radius:4px;object-fit:cover;
+  border:1px solid rgba(255,179,71,.5);background:#14110d}
+@media (max-width:900px){
+  #modal-item-arena-backdrop{padding:0}
+  #modal-item-arena-caixa{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:none;border-radius:0}
+  .bau-lista{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <style id="arena-detalhes-popups-css">
 /* Detalhes + pop-ups padronizados (2026-12-20): mesmo padrão da ficha */
@@ -809,6 +943,13 @@ input::placeholder,textarea::placeholder{color:#9c8a6d;opacity:1;font-style:ital
 :focus-visible{outline:2px solid #ffb347;outline-offset:2px;border-radius:3px}
 select option{background:#211a12;color:#f3e9dc}
 details>summary{cursor:pointer;color:#ffb347;font-weight:700;padding:6px 0}
+/* ajustes manuais: painel antigo recolhido, só pra correção excepcional */
+.ajustes-manuais{margin:10px 0 4px;border:1px dashed rgba(255,179,71,.35);border-radius:4px;padding:2px 12px 8px;background:rgba(0,0,0,.18)}
+.ajustes-manuais>summary{font-size:1rem;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px}
+.ajustes-manuais>summary::-webkit-details-marker{display:none}
+.ajustes-manuais>summary::before{content:'▸';color:#ff7a1a;font-size:1.05rem}
+.ajustes-manuais[open]>summary::before{content:'▾'}
+.ajustes-manuais .ajustes-nota{font-size:.88rem;color:var(--muted,#cbb79a);margin:2px 0 6px}
 table{border-collapse:collapse;width:100%}
 th,td{border:1px solid rgba(255,179,71,.25);padding:7px 10px;text-align:left}
 th{color:#ffb347;background:rgba(255,122,26,.10)}
@@ -906,6 +1047,57 @@ body.papel-mestre #tela-arena.presencial #registro-lateral{height:calc(100dvh - 
   body.papel-mestre #ferramentas-mapa .btn{flex:1 1 calc(50% - 6px)}
 }
 </style>
+<style id="arena-jogador-ficha-baixo-css">
+/* ===== Jogador: ficha embaixo do mapa (2026-12-22) =====
+   Ordem de turno no topo; registro + mapa na faixa de cima; a ficha/
+   ação do próprio personagem vira barra + painel abaixo, largura
+   cheia, sem gaveta sobre o mapa. Só a visão do jogador muda. */
+body.papel-jogador .arena-corpo{flex-wrap:wrap;height:auto;min-height:0;align-content:flex-start}
+body.papel-jogador #registro-lateral{order:1;height:calc(100dvh - 302px);min-height:380px}
+body.papel-jogador .arena-principal{order:2;flex:1 1 0;height:calc(100dvh - 302px);min-height:380px}
+body.papel-jogador #abas-capitulo{order:3;flex:1 1 100%;width:100%;display:flex;flex-direction:row;
+  gap:8px;padding:10px 0 0}
+body.papel-jogador .fita-capitulo{flex:1 1 0;min-width:0;min-height:56px;flex-direction:row;
+  justify-content:center;gap:9px;padding:8px 12px;border:1px solid rgba(255,179,71,.35);
+  border-radius:4px;transform:none}
+body.papel-jogador .fita-capitulo .fita-nome{writing-mode:horizontal-tb;white-space:normal;
+  overflow-wrap:anywhere;line-height:1.1;text-align:center}
+body.papel-jogador .fita-capitulo.ativa{transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(255,122,26,.28)}
+body.papel-jogador .fita-recolher{flex:0 0 190px;min-height:56px}
+body.papel-jogador #painel-capitulo{order:4;flex:1 1 100%;width:100%;max-width:none;
+  height:auto;max-height:none;margin-top:8px;overflow:visible}
+body.papel-jogador #painel-capitulo.recolhido{display:none}
+body.papel-jogador #btn-fechar-painel{display:inline-flex;min-height:44px;min-width:44px;
+  align-items:center;justify-content:center}
+body.papel-jogador #painel-capitulo .cards{
+  grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+body.papel-jogador #capitulo-backdrop{display:none!important}
+body.papel-jogador .capitulos-chips{display:none}
+body.papel-jogador #tela-arena.presencial .arena-corpo{height:auto;min-height:0}
+body.papel-jogador #tela-arena.presencial .arena-principal{height:auto;min-height:0}
+body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh - 302px)}
+@media (min-width:901px) and (max-height:860px){
+  body.papel-jogador #registro-lateral,
+  body.papel-jogador .arena-principal{height:calc(100dvh - 250px);min-height:340px}
+  body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh - 250px)}
+}
+@media (max-width:900px){
+  body.papel-jogador .arena-corpo{display:flex;flex-direction:column;height:auto;min-height:0}
+  body.papel-jogador #registro-lateral{order:0;flex:none;height:auto;min-height:0}
+  body.papel-jogador .arena-principal{order:1;flex:none;width:100%;height:auto;min-height:0}
+  body.papel-jogador #abas-capitulo{order:2;display:flex;flex-direction:row;flex-wrap:wrap;
+    width:100%;gap:6px;padding:8px 0 0}
+  body.papel-jogador .fita-capitulo{flex:1 1 auto;min-height:54px;padding:7px 8px}
+  body.papel-jogador .fita-recolher{flex:0 0 150px;min-height:54px}
+  body.papel-jogador #painel-capitulo{order:3;position:static;transform:none;width:100%;
+    height:auto;max-height:none;margin-top:8px;border-radius:4px;
+    padding-top:10px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  body.papel-jogador #painel-capitulo.recolhido{display:none}
+  body.papel-jogador #btn-lista-capitulos{display:none}
+}
+</style>
+<link rel="stylesheet" href="carta-perfil.css">
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -1046,6 +1238,7 @@ body.papel-mestre #tela-arena.presencial #registro-lateral{height:calc(100dvh - 
       <button class="fita-capitulo" data-cap="monstros"><span class="fita-num">II</span><span class="fita-nome">Monstros</span><span class="fita-badge" id="badge-monstros"></span></button>
       <button class="fita-capitulo" data-cap="mapa"><span class="fita-num">III</span><span class="fita-nome">Mapa</span></button>
       <button class="fita-capitulo" data-cap="mesa"><span class="fita-num">IV</span><span class="fita-nome">Mesa</span></button>
+      <button class="fita-capitulo" data-cap="espolios"><span class="fita-num">V</span><span class="fita-nome">Espólios</span><span class="fita-badge" id="badge-espolios"></span></button>
       <button class="fita-capitulo fita-recolher" id="btn-recolher-painel" title="Recolher/abrir o painel (mapa em tela cheia)"><span class="fita-nome" id="recolher-rotulo">Recolher</span></button>
     </nav>
 
@@ -1060,10 +1253,10 @@ body.papel-mestre #tela-arena.presencial #registro-lateral{height:calc(100dvh - 
         <button data-cap="monstros">II · Monstros</button>
         <button data-cap="mapa">III · Mapa</button>
         <button data-cap="mesa">IV · Mesa</button>
+        <button data-cap="espolios">V · Espólios</button>
       </nav>
       <div class="capitulo-pagina" data-pagina="acao">
         <div id="area-cards"></div>
-        <div id="painel-dano-area"></div>
       </div>
       <div class="capitulo-pagina" data-pagina="monstros">
         <div id="ferramentas-mestre"></div>
@@ -1076,6 +1269,9 @@ body.papel-mestre #tela-arena.presencial #registro-lateral{height:calc(100dvh - 
         <div id="ferramentas-mesa"></div>
         <div id="painel-arquivos"></div>
       </div>
+      <div class="capitulo-pagina" data-pagina="espolios">
+        <div id="area-espolios"></div>
+      </div>
     </aside>
   </div>
 </section>
@@ -1085,6 +1281,18 @@ body.papel-mestre #tela-arena.presencial #registro-lateral{height:calc(100dvh - 
   <div id="modal-monstro-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-monstro-titulo"></div>
 </div>
 
+<!-- Confirmação para tirar um peão/combatente da batalha (só mestre) -->
+<div id="modal-remover-peao-backdrop">
+  <div id="modal-remover-peao-caixa" role="alertdialog" aria-modal="true"
+       aria-labelledby="modal-remover-peao-titulo" aria-describedby="modal-remover-peao-texto"></div>
+</div>
+
+<!-- Criar item na arena (mesmo método da ficha; só mestre) -->
+<div id="modal-item-arena-backdrop">
+  <div id="modal-item-arena-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-item-arena-titulo"></div>
+</div>
+
+<script src="carta-perfil.js"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -1155,7 +1363,8 @@ const CAPITULOS_ARENA = {
   acao:     { num:'I',   titulo:'Ação / Alvo' },
   monstros: { num:'II',  titulo:'Monstros' },
   mapa:     { num:'III', titulo:'Mapa' },
-  mesa:     { num:'IV',  titulo:'Mesa' }
+  mesa:     { num:'IV',  titulo:'Mesa' },
+  espolios: { num:'V',   titulo:'Baú de Espólios' }
 };
 let abaCapitulo = 'acao';
 let painelCapituloAberto = true;   // desktop: painel lateral visível
@@ -1189,6 +1398,7 @@ let unsubscribeSala = null;
 let timersSalvarFicha = {};
 let mira = null;             // {combatenteId, skillIdx, alvoId, centroQ, centroR}
 let abaRaridade = {};        // combatenteId -> raridade normalizada | 'todas'
+let ajustesManuaisAbertos = {}; // combatenteId -> true se "Ajustes manuais" aberto (recolhido por padrão)
 let editor = { modoDesenho:'ponto', tamanho:1, nivel:1, inicio:null, previa:[], arrastando:false, historico:[], futuro:[] };
 // O arrasto do pincel precisa desligar mesmo se o pointerup acontecer fora da
 // janela/mapa (senão o hover continua pintando). Listeners globais uma vez só.
@@ -1201,14 +1411,13 @@ function encerrarArrasto(){
 window.addEventListener('pointerup', encerrarArrasto, true);
 window.addEventListener('pointercancel', encerrarArrasto, true);
 window.addEventListener('blur', encerrarArrasto);
-let areaConfig = { valor:5, tipo:'generico', alcance:0, origemId:'', lado:'', selecionados:{} };
 let importPendente = null;   // {tipo, dados, resumo}
 
 function mapaPadrao(){ return { cols:12, rows:9, fundo:'pedra', coords:false }; }
 function estadoInicial() {
   return { fase:'preparacao', rodada:1, ordem:[], turnoAtualId:null, agiram:[],
            combatentes:{}, terreno:{}, mapa:mapaPadrao(), presencial:false,
-           revelarHpMonstros:false, log:[] };
+           revelarHpMonstros:false, bau:bauPadrao(), log:[] };
 }
 let estado = estadoInicial();
 function cols(){ return (estado.mapa && estado.mapa.cols) || 12; }
@@ -1223,13 +1432,17 @@ function novoId(p){ return (p||'c') + Date.now().toString(36) + Math.random().to
 function aviso(html){ const a=$('aviso-global'); if(!html){a.classList.add('oculto');a.innerHTML='';a.removeAttribute('role');return;} a.setAttribute('role','alert'); a.innerHTML='<div class="aviso-texto">'+html+'</div><button type="button" class="aviso-fechar" aria-label="Fechar aviso" onclick="aviso(\'\')">×</button>'; a.classList.remove('oculto'); }
 const PREFIXO_LOG_MESTRE = '\u0001M\u0001';
 function ehFichaInimigo(c){ return !!(c && c.tipo==='monstro' && c.fichaInimigo); }
-function registrar(msg, somenteMestre){
+function registrar(msg, somenteMestre, descricaoSkill){
   // Registro é só de ações: frase curta de quem fez o quê e o resultado.
   // A rodada vai embutida na entrada (\u0001R<n>\u0001; 0 = antes do
   // combate) para o registro agrupar as ações sob a faixa "Rodada N"
-  // sem precisar explicar a skill de novo.
+  // sem precisar explicar a skill de novo. A descrição da habilidade
+  // vai embutida (\u0001P...\u0001) e aparece em itálico sob a ação;
+  // em skill de inimigo a entrada é só do mestre, então não vaza.
   const rodada = (estado && estado.fase==='combate') ? Math.max(1, parseInt(estado.rodada)||1) : 0;
-  estado.log.unshift((somenteMestre?PREFIXO_LOG_MESTRE:'')+'\u0001R'+rodada+'\u0001'+msg);
+  const frase = String(descricaoSkill||'').replace(/[\u0001\r\n]+/g,' ').trim().slice(0,240);
+  estado.log.unshift((somenteMestre?PREFIXO_LOG_MESTRE:'')+'\u0001R'+rodada+'\u0001'+
+    (frase ? '\u0001P'+frase+'\u0001' : '')+msg);
   estado.log = estado.log.slice(0,120);
 }
 // Entradas antigas (salvas/importadas) são resumidas na exibição: sai a
@@ -1281,10 +1494,12 @@ function analisarEntradaRegistro(bruta){
   if (secreto) resto = resto.slice(PREFIXO_LOG_MESTRE.length);
   let rodada = null, m;
   if ((m = resto.match(/^\u0001R(\d+)\u0001/))){ rodada = parseInt(m[1]); resto = resto.slice(m[0].length); }
+  let descricaoSkill = '';
+  if ((m = resto.match(/^\u0001P([^\u0001]*)\u0001/))){ descricaoSkill = m[1].trim(); resto = resto.slice(m[0].length); }
   if ((m = resto.match(/^Rodada (\d+):\s*/))){ if (rodada===null) rodada = parseInt(m[1]); resto = resto.slice(m[0].length); }
   const marcador = resto.trim().match(/^(?:—\s*)?Rodada (\d+)\.?\s*(?:—)?$/);
   return { secreto, rodada, marcador: marcador ? parseInt(marcador[1]) : null,
-           texto: resumirEntradaRegistro(resto) };
+           descricaoSkill, texto: resumirEntradaRegistro(resto) };
 }
 function entradasRegistroParaExibir(){
   // Mais recente primeiro, como salvo. Marcador de rodada atravessa o
@@ -1324,7 +1539,7 @@ function logAgrupadoParaExibir(){
     if (rodada!==null && rodada>0) rodadaInferida = rodada;
     else if (rodada===null && e.texto==='Combate iniciado!'){ rodada = 1; rodadaInferida = 1; }
     else if (rodada===null) rodada = rodadaInferida;
-    grupoDe(rodada).acoes.push(e.texto);
+    grupoDe(rodada).acoes.push({ texto:e.texto, descricaoSkill:e.descricaoSkill||'' });
   });
   return grupos;
 }
@@ -1342,6 +1557,59 @@ function raridadeNorm(r){
   return r ? String(r) : 'Comum';
 }
 function tipoDanoRotulo(t){ const f=TIPOS_DANO.find(x=>x[0]===t); return f?f[1]:t; }
+/* Dados de dano/cura: 2d6, 1d8+3, d6, 2d6-1; número puro legado = valor fixo. */
+let roladasDados = {}; // prévia local: chave -> {arma:{...}, skill:{...}}
+function parseDadosDano(texto){
+  const t = String(texto==null?'':texto).trim().toLowerCase().replace(/\s+/g,'');
+  if (!t) return null;
+  if (/^\d+([.,]\d+)?$/.test(t)) return { fixo:num(t.replace(',','.')), texto:t };
+  const m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(t);
+  if (!m) return { invalido:true, texto:t };
+  const qtd = m[1]==='' ? 1 : parseInt(m[1],10);
+  const lados = parseInt(m[2],10);
+  const bonus = m[3] ? parseInt(m[3],10) : 0;
+  if (!(qtd>=1 && qtd<=20 && lados>=2 && lados<=1000 && Math.abs(bonus)<=99))
+    return { invalido:true, texto:t };
+  return { qtd, lados, bonus, texto:qtd+'d'+lados+(bonus?(bonus>0?'+'+bonus:String(bonus)):'') };
+}
+function rolarParcelaDados(notacao, rotulo){
+  const d = parseDadosDano(notacao);
+  if (!d || d.invalido) return null;
+  if (d.fixo!=null) return { rotulo:rotulo||'', notacao:d.texto, dados:[], bonus:0, total:d.fixo, manual:false };
+  const dados = Array.from({length:d.qtd},()=>1+Math.floor(Math.random()*d.lados));
+  return { rotulo:rotulo||'', notacao:d.texto, dados, bonus:d.bonus,
+           total:dados.reduce((a,b)=>a+b,0)+d.bonus, manual:false };
+}
+function parcelaManualDados(notacao, valor, rotulo){
+  const d = parseDadosDano(notacao);
+  if (valor==='' || valor==null || isNaN(parseFloat(valor))) return null;
+  const bruto = Math.abs(num(valor));
+  if (!d || d.invalido) return { rotulo:rotulo||'', notacao:String(notacao||''), dados:[], bonus:0, total:bruto, manual:true };
+  if (d.fixo!=null) return { rotulo:rotulo||'', notacao:d.texto, dados:[], bonus:0, total:bruto, manual:true };
+  return { rotulo:rotulo||'', notacao:d.texto, dados:[], bonus:d.bonus, total:bruto+d.bonus, manual:true };
+}
+function textoParcelaDados(parcela){
+  if (!parcela) return '';
+  const base = parcela.notacao ? parcela.notacao : fmt(parcela.total);
+  if (parcela.manual) return (parcela.rotulo?parcela.rotulo+' ':'')+base+' = '+fmt(parcela.total)+' (dado físico)';
+  if (parcela.dados && parcela.dados.length)
+    return (parcela.rotulo?parcela.rotulo+' ':'')+base+' ('+parcela.dados.join('+')+
+      (parcela.bonus?(parcela.bonus>0?'+'+parcela.bonus:String(parcela.bonus)):'')+') = '+fmt(parcela.total);
+  return (parcela.rotulo?parcela.rotulo+' ':'')+base+' = '+fmt(parcela.total);
+}
+function bonusItensEquipados(c){
+  return (c.equipamentos||[]).filter(eq=>{
+    if (!eq || ['consumivel','objeto'].includes(semAcentos(eq.categoria||''))) return false;
+    if (eq.slot==='slot-armadura' && c.armadura && !c.armadura.equipada) return false;
+    return num(eq.bonusDano)!==0;
+  }).map(eq=>({ nome:eq.nome||'item', bonus:num(eq.bonusDano) }));
+}
+function somaBonusItens(c){ return bonusItensEquipados(c).reduce((t,i)=>t+i.bonus,0); }
+function textoBonusItens(c){
+  const itens = bonusItensEquipados(c);
+  if (!itens.length) return '';
+  return 'itens '+itens.map(i=>i.nome+' '+(i.bonus>0?'+':'')+fmt(i.bonus)).join(', ');
+}
 
 /* ---------- Regras da ficha ---------- */
 function atributo(dados, nome){
@@ -1378,11 +1646,44 @@ function normalizarRecursos(r, maximos){
 // Custo da skill como na ficha nova: baseCost salvo × repetições;
 // mecânica especial (baseCost null) não entra na conta automática.
 function ehNerf(m){ return /nerfs/.test(semAcentos(m && m.categoria)); }
+// Duração de buff (regra do Dudu): 1-3 turnos = 1 UP; do 4 em diante
+// cada turno extra custa o número dele (4=7, 5=12, 6=18). rep = turnos.
+function custoDuracaoBuff(turnos){
+  const n = Math.max(1, parseInt(turnos)||1);
+  if (n <= 3) return 1;
+  let total = 0; for (let i=3;i<=n;i++) total += i;
+  return total;
+}
+function ehDuracaoBuff(m){ return semAcentos(m && m.nome) === 'duracao de aprimoramento'; }
+const FUNCOES_SKILL = [
+  { id:'dano', rotulo:'Dano', svg:'<path d="M4 20 L15.5 8.5 M13 4 l7 7 -4.5 1.5 L14 8 z M4 20 l-1 1 M6.5 14.5 l3 3"/>' },
+  { id:'cura', rotulo:'Cura', svg:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5 v9 M7.5 12 h9"/>' },
+  { id:'suporte', rotulo:'Suporte', svg:'<path d="M12 20 v-9 M6.5 13.5 L12 8 l5.5 5.5 M5 4.5 h14"/>' },
+  { id:'debuff', rotulo:'Debuff', svg:'<path d="M12 4 v9 M6.5 10.5 L12 16 l5.5-5.5 M5 20.5 h14"/>' },
+  { id:'defesa', rotulo:'Defesa', svg:'<path d="M12 3.5 L19 6 v6 c0 4.5-3 7.5-7 9 c-4-1.5-7-4.5-7-9 V6 z"/>' },
+  { id:'controle', rotulo:'Controle', svg:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>' },
+  { id:'movimento', rotulo:'Movimento', svg:'<path d="M3 12 h13 M11 5.5 L17.5 12 L11 18.5 M20.5 5 v14"/>' },
+  { id:'utilidade', rotulo:'Utilidade', svg:'<circle cx="8" cy="15.5" r="4.5"/><path d="M11.5 12 L20 3.5 M16.5 7 l3 3 M13.5 10 l2.5 2.5"/>' }
+];
+function funcoesSkillValidas(funcoes){
+  const ids = FUNCOES_SKILL.map(f=>f.id);
+  return (Array.isArray(funcoes)?funcoes:[]).filter((f,i,a)=>ids.includes(f) && a.indexOf(f)===i);
+}
+function iconeFuncaoSkillHtml(funcoes){
+  const validas = funcoesSkillValidas(funcoes);
+  if (!validas.length) return '';
+  return ' <span class="skill-funcoes">' + validas.map(id=>{
+    const f = FUNCOES_SKILL.find(x=>x.id===id);
+    return '<span class="skill-funcao-icone" title="'+f.rotulo+'" aria-label="Função: '+f.rotulo+'">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+f.svg+'</svg></span>';
+  }).join('') + '</span>';
+}
 function custoSkill(skill){
   let upsReais = 0;
   (skill.modificadores||[]).forEach(m=>{
     if (ehNerf(m)) return;
     const reps = parseInt(m.rep)||1;
+    if (ehDuracaoBuff(m)){ upsReais += custoDuracaoBuff(reps); return; }
     if (m.baseCost===null || m.baseCost==='' || m.baseCost===undefined) return; // especial
     if (semAcentos(m.nome) === 'reducao de custo') upsReais -= (1*reps);
     else upsReais += num(m.baseCost)*reps;
@@ -1409,8 +1710,9 @@ function upsUsadosSkill(skill){
   let usados = 0;
   (skill.modificadores||[]).forEach(m=>{
     if (ehNerf(m)) return;
-    if (m.baseCost===null || m.baseCost==='' || m.baseCost===undefined) return;
     const reps = parseInt(m.rep)||1;
+    if (ehDuracaoBuff(m)){ usados += custoDuracaoBuff(reps); return; }
+    if (m.baseCost===null || m.baseCost==='' || m.baseCost===undefined) return;
     usados += semAcentos(m.nome)==='reducao de custo' ? 2*reps : num(m.baseCost)*reps;
   });
   return Math.round(usados*10)/10;
@@ -1424,8 +1726,8 @@ function saldoSkill(skill){
   const tetoNerfs = limiteBase/2;
   const limite = Math.round((limiteBase+bonusNerfs)*10)/10;
   const usados = upsUsadosSkill(skill);
-  const especiais = (skill.modificadores||[]).filter(m=>
-    m.baseCost===null || m.baseCost==='' || m.baseCost===undefined).length;
+  const especiais = (skill.modificadores||[]).filter(m=>!ehDuracaoBuff(m) &&
+    (m.baseCost===null || m.baseCost==='' || m.baseCost===undefined)).length;
   return { raridade, baseRaridade, passiva, limiteBase, bonusNerfs, tetoNerfs,
     limite, usados, saldo:Math.round((limite-usados)*10)/10,
     custoFinal:custoSkill(skill), especiais, nerfAcima:bonusNerfs>tetoNerfs };
@@ -1456,9 +1758,79 @@ function equipamentosDaFicha(dados){
     if (!nomeItem || String(nomeItem).includes('BLOQUEADO')) return;
     const item = inventario.find(i=>i && i.nome===nomeItem);
     if (item) equipados.push({ slot, nome:item.nome, categoria:item.categoria||'',
-      desc:item.desc||'', extra:item.extra==null?'':item.extra, raridade:item.raridade||'' });
+      desc:item.desc||'', extra:item.extra==null?'':item.extra, raridade:item.raridade||'',
+        tipoDano:item.tipoDano||'', bonusDano:num(item.bonusDano),
+        duasMaos:!!item.duasMaos, imagem:item.imagem||'', qtd:Math.max(1,parseInt(item.qtd)||1) });
   });
   return equipados;
+}
+/* Carga: perícia Equipamentos (base por raridade) + 10% da Força pra baixo.
+   Custo ao equipar pela raridade; consumível/objeto não contam. Só sinaliza. */
+const CARGA_BASE_PERICIA = { 'comum':3,'incomum':5,'raro':7,'rarissimo':9,'rarissima':9,'epico':13,'lendario':15,'mitico':17 };
+const CARGA_CUSTO_RARIDADE = { 'comum':1,'incomum':2,'raro':3,'rarissimo':4,'rarissima':4,'epico':5,'lendario':6,'mitico':7 };
+function custoCargaEquipamento(eq){
+  if (!eq || ['consumivel','objeto'].includes(semAcentos(eq.categoria||''))) return 0;
+  return CARGA_CUSTO_RARIDADE[semAcentos(eq.raridade||'')] || 0;
+}
+function periciaEquipamentosDaFicha(dados){
+  const grupos = (dados && dados.pericias) || {};
+  let achada = null;
+  Object.values(grupos).forEach(lista=>{
+    (Array.isArray(lista)?lista:[]).forEach(per=>{
+      const nome = semAcentos(per && per.nome);
+      if (nome==='equipamentos' || nome==='equipamento'){
+        const base = CARGA_BASE_PERICIA[semAcentos(per.raridade||'')] || 0;
+        if (!achada || base > achada.base) achada = { raridade: raridadeNorm(per.raridade), base };
+      }
+    });
+  });
+  return achada;
+}
+function cargaDaFicha(dados, equipados){
+  const pericia = periciaEquipamentosDaFicha(dados);
+  const forca = atributo(dados,'Forca');
+  const bonusForca = Math.floor(forca * 0.10);
+  const base = pericia ? pericia.base : 0;
+  const maxima = base + bonusForca;
+  const itens = (equipados||[]).map(eq=>({ nome:eq.nome||'', custo:custoCargaEquipamento(eq) }))
+    .filter(i=>i.custo>0);
+  const usada = itens.reduce((t,i)=>t+i.custo,0);
+  return { periciaRaridade: pericia ? pericia.raridade : null, base, forca, bonusForca,
+           maxima, usada, excesso: Math.max(0, usada-maxima), itens };
+}
+function normalizarCarga(carga, equipamentos, atributos){
+  if (!carga || typeof carga!=='object'){
+    // Combatente antigo/manual sem carga registrada: só mostra se há equipamento com raridade.
+    const itens = (equipamentos||[]).map(eq=>({ nome:eq.nome||'', custo:custoCargaEquipamento(eq) })).filter(i=>i.custo>0);
+    if (!itens.length) return null;
+    const forca = num(atributos && atributos.Forca);
+    const bonusForca = Math.floor(forca*0.10);
+    const usada = itens.reduce((t,i)=>t+i.custo,0);
+    return { periciaRaridade:null, base:0, forca, bonusForca, maxima:bonusForca,
+             usada, excesso:Math.max(0,usada-bonusForca), itens };
+  }
+  // Equipamentos/Força atuais mandam: edição do mestre reflete na carga.
+  const itensEquip = (equipamentos||[]).map(eq=>({ nome:String(eq.nome||'').slice(0,80), custo:custoCargaEquipamento(eq) })).filter(i=>i.custo>0);
+  const itens = (equipamentos && equipamentos.length) ? itensEquip
+    : (Array.isArray(carga.itens)?carga.itens:[]).slice(0,30)
+        .map(i=>({ nome:String(i.nome||'').slice(0,80), custo:Math.max(0,num(i.custo)) }));
+  const usada = itens.reduce((t,i)=>t+i.custo,0);
+  const base = Math.max(0,num(carga.base));
+  const forca = atributos && atributos.Forca!==undefined ? num(atributos.Forca) : num(carga.forca);
+  const bonusForca = Math.floor(forca*0.10);
+  const maxima = base + bonusForca;
+  return { periciaRaridade: carga.periciaRaridade ? raridadeNorm(carga.periciaRaridade) : null,
+           base, forca, bonusForca, maxima, usada,
+           excesso:Math.max(0,usada-maxima), itens };
+}
+function cargaHtml(c){
+  if (!c.carga) return '';
+  const cg = c.carga;
+  const acima = cg.excesso > 0;
+  const semPericia = cg.periciaRaridade ? '' : ' <span class="carga-sem-pericia" title="Sem a perícia Equipamentos">(sem perícia)</span>';
+  return '<div class="carga-arena'+(acima?' carga-acima':'')+'"><strong>Carga '+fmt(cg.usada)+'/'+fmt(cg.maxima)+'</strong>'+semPericia+
+    (acima ? ' <span class="carga-excesso">— excedeu a carga em '+fmt(cg.excesso)+'</span>' : '')+
+    '</div>';
 }
 function armaduraDaFicha(dados, equipados){
   const item = (equipados||[]).find(e=>e.slot==='slot-armadura');
@@ -1469,8 +1841,14 @@ function armaduraDaFicha(dados, equipados){
   return { nome:item.nome, valor, equipada:true, resistencias:resistenciasDaDescricao(item.desc), desc:item.desc||'' };
 }
 function skillDaFicha(s){
+  const descricaoTecnica = s.descricaoTecnica || '';
+  // Migração: antiga descrição poética vira a descrição da habilidade.
+  const descricao = s.descricaoPoetica ||
+    ((s.descricao && s.descricao !== s.descricaoTecnica) ? s.descricao : '');
   const skill = { nome:s.nome||'Skill', raridade:raridadeNorm(s.raridade), tipo:s.tipo||'A',
-    custoRecurso:(s.custoRecurso||'ST'), descricao:s.descricao||'',
+    custoRecurso:(s.custoRecurso||'ST'), descricao,
+    descricaoTecnica,
+    funcoes:funcoesSkillValidas(s.funcoes), dadosDano:String(s.dadosDano||'').trim(),
     isBuffAtivo: !!s.isBuffAtivo, tipoDanoManual: s.tipoDanoManual||'',
     modificadores:(s.modificadores||[]).map(m=>({ categoria:m.categoria||'', nome:m.nome||'',
       rep:parseInt(m.rep)||1, baseCost:(m.baseCost===null||m.baseCost===''||m.baseCost===undefined)?null:num(m.baseCost) })) };
@@ -1484,6 +1862,8 @@ function combatenteDaFicha(ficha, uidDono){
   const equipados = equipamentosDaFicha(dados);
   return normalizarCombatente({
     id: novoId('jog'), tipo:'jogador', nome: dados.nome || ficha.nome || 'Sem Nome',
+    titulo: String((dados.cabecalho&&dados.cabecalho.titulo)||'').slice(0,80),
+    periciasPrincipais: (((dados.pericias||{}).principal)||[]).slice(0,20).map(per=>({ nome:String(per.nome||'').slice(0,60), raridade:String(per.raridade||'').slice(0,30) })),
     imagem: dados.imagem || '', uidDono: uidDono || null, fichaDocId: ficha.docId || null,
     iniciativa: iniciativaFicha > 0 ? iniciativaFicha : atributo(dados,'Agilidade'),
     movimentoMax: 6, movimentoRestante: 6, q: 1, r: 4, oculto: false,
@@ -1493,7 +1873,11 @@ function combatenteDaFicha(ficha, uidDono){
       'Espírito':atributo(dados,'Espírito'), Carisma:atributo(dados,'Carisma'),
       Inteligencia:atributo(dados,'Inteligencia') },
     skills: (dados.skills||[]).map(skillDaFicha),
+    inventario: ((dados.inventario)||[])
+      .filter(i=>i && i.nome && !equipados.some(eq=>eq.nome===i.nome))
+      .map(i=>normalizarItemArena(i)),
     equipamentos: equipados, armadura: armaduraDaFicha(dados, equipados),
+    carga: cargaDaFicha(dados, equipados),
     condicoes: []
   });
 }
@@ -1552,6 +1936,9 @@ function normalizarCombatente(c){
   c.fichaInimigo = c.tipo==='monstro' && !!c.fichaInimigo;
   if (c.fichaInimigo){ c.uidDono = null; c.fichaDocId = null; }
   c.nome = String(c.nome || 'Sem Nome').slice(0,80);
+  c.titulo = String(c.titulo||'').slice(0,80);
+  c.periciasPrincipais = (Array.isArray(c.periciasPrincipais)?c.periciasPrincipais:[]).slice(0,20)
+    .map(per=>({ nome:String(per&&per.nome||'').slice(0,60), raridade:String(per&&per.raridade||'').slice(0,30) })).filter(per=>per.nome);
   c.imagem = typeof c.imagem==='string' ? c.imagem : '';
   c.iniciativa = num(c.iniciativa);
   c.movimentoMax = Math.max(0, num(c.movimentoMax==null?6:c.movimentoMax));
@@ -1566,7 +1953,13 @@ function normalizarCombatente(c){
   if (!c.atributos) c.atributos = { Forca:0,Destreza:0,Agilidade:0,Resistencia:0,'Espírito':0,Carisma:0,Inteligencia:0 };
   ['Forca','Destreza','Agilidade','Resistencia','Espírito','Carisma','Inteligencia'].forEach(k=>{ c.atributos[k]=num(c.atributos[k]); });
   c.skills = (Array.isArray(c.skills)?c.skills:[]).map(s=>{ const sk=skillDaFicha(s); return sk; });
-  c.equipamentos = Array.isArray(c.equipamentos) ? c.equipamentos.slice(0,30) : [];
+  c.equipamentos = (Array.isArray(c.equipamentos) ? c.equipamentos.slice(0,30) : []).map(eq=>Object.assign({}, eq, { bonusDano:num(eq&&eq.bonusDano), tipoDano:(eq&&eq.tipoDano)||'' }));
+  c.inventario = (Array.isArray(c.inventario) ? c.inventario.slice(0,60) : [])
+    .map(i=>normalizarItemArena(i)).filter(i=>i.nome);
+  c.ataqueBasicoAtributos = (c.ataqueBasicoAtributos && typeof c.ataqueBasicoAtributos==='object') ? c.ataqueBasicoAtributos : {};
+  c.ataqueBasicoDanos = (c.ataqueBasicoDanos && typeof c.ataqueBasicoDanos==='object') ? c.ataqueBasicoDanos : {};
+  c.ataqueBasicoTipos = (c.ataqueBasicoTipos && typeof c.ataqueBasicoTipos==='object') ? c.ataqueBasicoTipos : {};
+  c.carga = normalizarCarga(c.carga, c.equipamentos, c.atributos);
   const arm = c.armadura || {};
   c.armadura = { nome:String(arm.nome||'').slice(0,80), valor:Math.max(0,num(arm.valor)),
     equipada: arm.equipada!==false && (num(arm.valor)>0 || !!arm.nome),
@@ -1629,6 +2022,7 @@ function normalizarEstado(e){
   Object.keys(out.combatentes).forEach(id=>{ if(!out.ordem.includes(id)) out.ordem.push(id); });
   out.agiram = (Array.isArray(out.agiram)?out.agiram:[]).filter(id=>out.combatentes[id]);
   if (!out.combatentes[out.turnoAtualId]) out.turnoAtualId = out.ordem[0] || null;
+  out.bau = normalizarBau(e.bau);
   out.log = (Array.isArray(out.log)?out.log:[]).map(l=>String(l).slice(0,400)).slice(0,120);
   return out;
 }
@@ -1727,7 +2121,14 @@ function aplicarLiquidoHp(c, liquido){
   c.recursos.hp = clamp(c.recursos.hp - dano, 0, c.maximos.hp);
   return escudo;
 }
+function estaCaido(c){ return !!c && num(c.maximos && c.maximos.hp)>0 && num(c.recursos && c.recursos.hp)<=0; }
+function registrarTransicaoCaido(c, hpAntes){
+  // Caído é público na mesa (todo mundo vê quem caiu), mesmo sem revelar HP.
+  if (num(hpAntes)>0 && estaCaido(c)) registrar(c.nome+' caiu!');
+  else if (num(hpAntes)<=0 && c && num(c.recursos.hp)>0) registrar(c.nome+' levantou!');
+}
 function aplicarDanoTipado(c, bruto, tipo, fonte, opts){
+  const hpAntes = c.recursos.hp;
   const conta = calcularDano(c, bruto, tipo, opts);
   let escudo = 0;
   if (conta.liquido > 0){
@@ -1745,24 +2146,29 @@ function aplicarDanoTipado(c, bruto, tipo, fonte, opts){
       (tipo==='cortante' ? ' '+c.nome+' perdeu '+fmt(conta.liquido)+' de ST.' : '');
   registrar(resultadoDano, ehFichaInimigo(c) || !!(opts && opts.fonteSecreta));
   if (ehFichaInimigo(c) || (opts && opts.fonteSecreta)) registrar(c.nome+' sofreu um ataque.');
+  registrarTransicaoCaido(c, hpAntes);
   agendarSalvarFicha(c);
   return Object.assign({}, conta, { escudo });
 }
 // Dano direto legado (condições, perigo): Sobrevida primeiro, sem defesa
 function aplicarDano(c, valor, fonte){
   let dano = Math.abs(num(valor)); if (!dano) return;
+  const hpAntes = c.recursos.hp;
   const escudo = aplicarLiquidoHp(c, dano);
   const continuo = String(fonte||'').match(/^(Dano Contínuo [IV]+)/);
   registrar(continuo ? c.nome+' sofreu '+continuo[1]+': '+fmt(dano)+' de dano real.'
     : escudo>=dano ? 'Sobrevida de '+c.nome+' absorveu '+fmt(dano)+' de dano.'
     : c.nome+' sofreu '+fmt(dano)+' de dano.', ehFichaInimigo(c));
   if (ehFichaInimigo(c)) registrar(c.nome+' sofreu um ataque.');
+  registrarTransicaoCaido(c, hpAntes);
   agendarSalvarFicha(c);
 }
 function alterarRecursoArena(c, tipo, delta){
   if (tipo==='hp' && delta<0){ aplicarDano(c, -delta); return; }
+  const hpAntes = c.recursos.hp;
   c.recursos[tipo] = clamp(num(c.recursos[tipo]) + delta, 0, c.maximos[tipo]);
   if (delta) registrar(c.nome+(delta>0?' ganhou ':' perdeu ')+fmt(Math.abs(delta))+' de '+tipo.toUpperCase()+'.', ehFichaInimigo(c));
+  if (tipo==='hp') registrarTransicaoCaido(c, hpAntes);
   agendarSalvarFicha(c);
 }
 function alterarSobrevidaArena(c, delta){
@@ -1773,9 +2179,11 @@ function alterarSobrevidaArena(c, delta){
 }
 function descansoRapido(c, silencioso){
   if (!c) return false;
+  const hpAntes = c.recursos.hp;
   c.recursos.hp = c.maximos.hp; c.recursos.st = c.maximos.st;
   c.recursos.mp = c.maximos.mp; c.recursos.psi = c.maximos.psi;
   if (!silencioso) registrar(c.nome+' fez descanso rápido.', ehFichaInimigo(c));
+  registrarTransicaoCaido(c, hpAntes);
   agendarSalvarFicha(c);
   return true;
 }
@@ -1785,6 +2193,112 @@ function descansoGrupo(){
   registrar('Grupo fez descanso rápido.');
   sincronizar(); render();
   return jogadores.length;
+}
+
+/* ---------- Ataque básico com arma equipada ---------- */
+const ATRIBUTOS_ATAQUE_BASICO = [['Forca','Força'],['Destreza','Destreza'],['Agilidade','Agilidade'],
+  ['Resistencia','Resistência'],['Espírito','Espírito'],['Carisma','Carisma'],['Inteligencia','Inteligência']];
+function armasEquipadas(c){
+  return (c.equipamentos||[]).map((eq,i)=>({ eq, indice:i }))
+    .filter(({eq})=> eq && (eq.slot==='slot-arma1' || eq.slot==='slot-arma2' ||
+      semAcentos(eq.categoria||'')==='arma'))
+    .map(({eq,indice})=>({ indice, eq,
+      chave: eq.slot || ('arma-'+indice+'-'+semAcentos(eq.nome||'')),
+      mao: eq.slot==='slot-arma1' ? 'Mão D.' : eq.slot==='slot-arma2' ? 'Mão E.' : '' }));
+}
+function danoArmaEquipado(eq){
+  const extra = String(eq && eq.extra!=null ? eq.extra : '').trim();
+  // extra numérico puro = dano da arma; dado/texto (ex. 1d8) pede o valor rolado.
+  return /^\d+([.,]\d+)?$/.test(extra) ? num(extra.replace(',','.')) : null;
+}
+function tipoDanoArma(eq){
+  if (eq && TIPOS_DANO.some(([t])=>t===eq.tipoDano)) return eq.tipoDano;
+  const t = semAcentos(((eq&&eq.nome)||'')+' '+((eq&&eq.desc)||''));
+  if (/perfurante/.test(t)) return 'perfurante';
+  if (/contusao|contundente/.test(t)) return 'contusao';
+  if (/psiquico/.test(t)) return 'psiquico';
+  if (/magico/.test(t)) return 'magico';
+  if (/cortante/.test(t)) return 'cortante';
+  return 'generico';
+}
+function alcanceArma(eq){
+  // Sem campo de alcance na ficha: adjacente (1). "alcance N" na descrição manda.
+  const m = semAcentos(((eq&&eq.desc)||'')+' '+((eq&&eq.extra)||'')).match(/alcance\s*(?:de\s*)?(\d+)/);
+  return m ? Math.max(1, parseInt(m[1])) : 1;
+}
+function validarAtaqueBasico(c, arma, alvo){
+  if (!c || !arma || !alvo) return { ok:false, motivo:'Escolha um alvo.' };
+  if (alvo.id===c.id) return { ok:false, motivo:'Alvo precisa ser outro combatente.' };
+  if (!visivelParaMim(alvo)) return { ok:false, motivo:'Alvo não visível.' };
+  const alcance = alcanceArma(arma.eq);
+  const dist = distanciaHex(c.q,c.r,alvo.q,alvo.r);
+  if (!estado.presencial && dist>alcance)
+    return { ok:false, alcance, distancia:dist,
+      motivo:'Fora do alcance da arma: distância '+dist+', alcance '+alcance+' (adjacente por padrão).' };
+  return { ok:true, alcance, distancia:dist };
+}
+function ataqueBasico(c, chaveArma, opcoes){
+  opcoes = opcoes || {};
+  if (!c || !podeControlar(c)) return false;
+  const arma = armasEquipadas(c).find(a=>a.chave===chaveArma) || armasEquipadas(c)[0];
+  const alvo = estado.combatentes[opcoes.alvoId];
+  if (!arma || !alvo) return false;
+  const validacao = validarAtaqueBasico(c, arma, alvo);
+  if (!validacao.ok){ aviso(escaparHtml(validacao.motivo)); return false; }
+  const atributo = ATRIBUTOS_ATAQUE_BASICO.some(([k])=>k===opcoes.atributo)
+    ? opcoes.atributo : (c.ataqueBasicoAtributos[arma.chave] || 'Forca');
+  const rotuloAtributo = (ATRIBUTOS_ATAQUE_BASICO.find(([k])=>k===atributo)||[])[1] || atributo;
+  const parcelaArma = opcoes.parcelaArma || null;
+  const danoArma = Math.abs(num(parcelaArma ? parcelaArma.total
+    : (opcoes.dano!=null && opcoes.dano!=='' ? opcoes.dano
+    : (danoArmaEquipado(arma.eq)!=null ? danoArmaEquipado(arma.eq) : c.ataqueBasicoDanos[arma.chave]))));
+  const bonusItens = somaBonusItens(c);
+  const dano = Math.max(0, danoArma + bonusItens);
+  if (!(danoArma>0) || !(dano>0)){ aviso('Role os dados da arma ou digite o resultado do dado físico na prévia do ataque básico.'); return false; }
+  const tipo = TIPOS_DANO.some(([t])=>t===opcoes.tipo) ? opcoes.tipo
+    : (c.ataqueBasicoTipos[arma.chave] || tipoDanoArma(arma.eq));
+  c.ataqueBasicoAtributos[arma.chave] = atributo;
+  c.ataqueBasicoDanos[arma.chave] = danoArma;
+  c.ataqueBasicoTipos[arma.chave] = tipo;
+  const detalheDados = opcoes.detalheDados ||
+    [parcelaArma?textoParcelaDados(parcelaArma):'arma = '+fmt(danoArma),
+     bonusItens?textoBonusItens(c):''].filter(Boolean).join(' + ');
+  registrar(c.nome+' atacou '+alvo.nome+' com '+arma.eq.nome+', acerto com '+rotuloAtributo+
+    ' (dados: '+detalheDados+' = '+fmt(dano)+').', ehFichaInimigo(c));
+  if (ehFichaInimigo(c)) registrar(c.nome+' agiu.');
+  aplicarDanoTipado(alvo, dano, tipo, 'ataque básico', { fonteSecreta: ehFichaInimigo(c) });
+  sincronizar(); render();
+  return true;
+}
+function ataqueBasicoHtml(c, meu){
+  const armas = armasEquipadas(c);
+  if (!meu || !armas.length) return '';
+  const alvos = Object.values(estado.combatentes).filter(x=>x.id!==c.id && visivelParaMim(x));
+  let h = '<div class="ataque-basico"><strong>Ataque básico</strong>';
+  armas.forEach(arma=>{
+    const atributo = c.ataqueBasicoAtributos[arma.chave] || 'Forca';
+    const danoSalvo = danoArmaEquipado(arma.eq)!=null ? danoArmaEquipado(arma.eq)
+      : (c.ataqueBasicoDanos[arma.chave]!=null ? c.ataqueBasicoDanos[arma.chave] : '');
+    const tipo = c.ataqueBasicoTipos[arma.chave] || tipoDanoArma(arma.eq);
+    h += '<div class="arma-linha" data-ataque-basico="'+escaparHtml(arma.chave)+'">' +
+      '<select data-ab-atributo aria-label="Atributo de acerto do ataque básico">' +
+      ATRIBUTOS_ATAQUE_BASICO.map(([k,t])=>'<option value="'+k+'"'+(k===atributo?' selected':'')+'>'+t+'</option>').join('') +
+      '</select>' +
+      '<button class="btn pequeno" data-ab-atacar>Ataque básico — '+escaparHtml(arma.eq.nome)+
+      (arma.mao?' ('+arma.mao+')':'')+'</button>' +
+      '<select data-ab-alvo aria-label="Alvo do ataque básico">' +
+      (alvos.length ? alvos.map(x=>'<option value="'+x.id+'">'+escaparHtml(nomeVisivel(x))+(estaCaido(x)?' (caído)':'')+'</option>').join('')
+                    : '<option value="">— sem alvo —</option>') +
+      '</select>' +
+      '<select data-ab-tipo aria-label="Tipo de dano da arma">'+opcoesTipoDano(tipo)+'</select>' +
+      '</div><div class="dados-dano" data-ab-dados="'+escaparHtml(arma.chave)+'">' +
+      '<span>Dados da arma: <strong>'+escaparHtml(String(arma.eq.extra||'não definido'))+'</strong></span>' +
+      '<button type="button" class="btn secundario pequeno" data-ab-rolar>Rolar</button>' +
+      '<label class="campo-inline">ou dado físico <input type="number" min="0" step="any" value="" data-ab-dano placeholder="resultado"></label>' +
+      (somaBonusItens(c)?'<span>'+escaparHtml(textoBonusItens(c))+'</span>':'') +
+      '<div class="previa" data-ab-previa="'+escaparHtml(arma.chave)+'"></div></div>';
+  });
+  return h+'</div>';
 }
 
 /* ---------- Hexágonos (offset odd-r) ---------- */
@@ -1910,8 +2424,12 @@ function movimentoDoTurno(c){
 }
 function podeControlar(c){
   if (!c) return false;
-  if (papel==='mestre') return true;
-  return c.id===meuCombatenteId;
+  // Regra da mesa: o mestre NÃO faz ação pelo jogador. Ele só controla
+  // os monstros/peões dele; do jogador, só visualiza (Ver ficha/carta)
+  // e faz gestão (remover peão, próximo turno geral). O jogador age
+  // somente pelo próprio personagem.
+  if (papel==='mestre') return c.tipo==='monstro';
+  return c.tipo==='jogador' && c.id===meuCombatenteId;
 }
 function visivelParaMim(c){ return papel==='mestre' ? true : !c.oculto; }
 function moverCombatente(c,q,r){
@@ -2072,6 +2590,99 @@ function removerCondicao(c, nome){
   registrar(c.nome+' perdeu '+nome.replace(/ \(.+\)$/,'')+'.', ehFichaInimigo(c)); sincronizar(); render();
 }
 
+/* ---------- Remover peão/combatente da batalha (só mestre) ----------
+   Para encerrar uma luta e começar outra: sai token, ordem de turno
+   e card. A ficha original NÃO é apagada nem alterada — jogador e
+   inimigo de ficha pronta são cópias/presenças na arena. Se quem sai
+   está na vez, o turno passa para o próximo da ordem (virando a
+   rodada se era o último); sem ninguém, volta para a preparação. */
+let removerPeaoPendente = null; // { id, focoAnterior }
+function pedirRemoverPeao(id, botao){
+  if (papel!=='mestre') return false;
+  const c = estado.combatentes[id]; if (!c) return false;
+  removerPeaoPendente = { id, focoAnterior: botao || document.activeElement };
+  const fundo = $('modal-remover-peao-backdrop'), caixa = $('modal-remover-peao-caixa');
+  const quem = c.tipo==='jogador' ? 'jogador' : (ehFichaInimigo(c) ? 'inimigo de ficha pronta' : 'monstro/peão');
+  caixa.innerHTML =
+    '<h2 id="modal-remover-peao-titulo">Remover '+escaparHtml(c.nome)+' da batalha?</h2>'+
+    '<p id="modal-remover-peao-texto">O '+quem+' sai do mapa, da ordem de turno e dos cards.'+
+    (estado.turnoAtualId===c.id && estado.fase==='combate'
+      ? ' Como é a vez dele, o turno passa para o próximo combatente.' : '')+'</p>'+
+    '<p class="remover-peao-nota">A ficha original não é apagada nem alterada.</p>'+
+    '<div class="remover-peao-acoes">'+
+    '<button type="button" class="btn secundario" id="btn-cancelar-remover-peao">Cancelar</button>'+
+    '<button type="button" class="btn perigo" id="btn-confirmar-remover-peao">Remover peão</button></div>';
+  fundo.classList.add('aberto');
+  $('btn-cancelar-remover-peao').onclick = ()=>fecharRemoverPeao(true);
+  $('btn-confirmar-remover-peao').onclick = ()=>confirmarRemoverPeao();
+  $('btn-cancelar-remover-peao').focus();
+  return true;
+}
+function fecharRemoverPeao(devolverFoco){
+  const foco = removerPeaoPendente && removerPeaoPendente.focoAnterior;
+  removerPeaoPendente = null;
+  const fundo = $('modal-remover-peao-backdrop');
+  if (fundo) fundo.classList.remove('aberto');
+  const caixa = $('modal-remover-peao-caixa');
+  if (caixa) caixa.innerHTML = '';
+  if (devolverFoco && foco && foco.isConnected && foco.focus) foco.focus();
+}
+function confirmarRemoverPeao(){
+  if (!removerPeaoPendente) return false;
+  const id = removerPeaoPendente.id;
+  fecharRemoverPeao(false);
+  return removerCombatente(id);
+}
+function removerCombatente(id){
+  if (papel!=='mestre') return false;
+  const c = estado.combatentes[id]; if (!c) return false;
+  const ordemAntes = estado.ordem.slice();
+  const idx = ordemAntes.indexOf(id);
+  const eraAtual = estado.turnoAtualId===id;
+  const nome = c.nome;
+  const sigiloso = !!(c.oculto || ehFichaInimigo(c));
+  delete estado.combatentes[id];
+  estado.agiram = (estado.agiram||[]).filter(x=>x!==id);
+  if (mira && (mira.combatenteId===id || mira.alvoId===id)) mira = null;
+  delete abaRaridade[id];
+  Object.keys(roladasDados).forEach(k=>{ if (k.startsWith(id+'|')) delete roladasDados[k]; });
+  Object.keys(animandoDados).forEach(k=>{ if (k===id) delete animandoDados[k]; });
+  Object.keys(painelAtaqueState).forEach(k=>{ if (k===id) delete painelAtaqueState[k]; });
+  ordenar();
+  const restantes = estado.ordem.filter(x=>estado.combatentes[x]);
+  estado.ordem = restantes;
+  registrar(nome+' saiu da batalha.', sigiloso);
+  if (!restantes.length){
+    estado.fase = 'preparacao'; estado.rodada = 1; estado.agiram = [];
+    estado.turnoAtualId = null; selecionadoId = null;
+  } else if (eraAtual && estado.fase==='combate'){
+    // Próximo da ordem antiga depois de quem saiu; se era o último,
+    // volta ao primeiro e vira a rodada, como no Próximo turno.
+    let proximo = null;
+    for (let i=idx+1;i<ordemAntes.length;i++)
+      if (estado.combatentes[ordemAntes[i]]){ proximo = ordemAntes[i]; break; }
+    if (!proximo){
+      proximo = restantes[0];
+      estado.rodada++; estado.agiram = [];
+      registrar('Rodada '+estado.rodada+'.');
+    }
+    estado.turnoAtualId = proximo;
+    selecionadoId = proximo;
+    comecarTurno(estado.combatentes[proximo], false);
+  } else {
+    if (!estado.combatentes[estado.turnoAtualId])
+      estado.turnoAtualId = restantes[0];
+    if (selecionadoId===id || !estado.combatentes[selecionadoId])
+      selecionadoId = estado.turnoAtualId;
+  }
+  sincronizar(); render();
+  return true;
+}
+document.addEventListener('mousedown', e=>{
+  const fundo = $('modal-remover-peao-backdrop');
+  if (removerPeaoPendente && e.target===fundo) fecharRemoverPeao(true);
+});
+
 /* ---------- Skills pelos modificadores da ficha ---------- */
 /* Status da lista de regras (nomes novos) + legados reconhecidos */
 const STATUS_POSITIVOS = ['Regeneração I','Manto de Mana','Canalizado','Regeneração II','Aparo Desarmado','Aparo Aprimorado','Desengajar','Esmaecer','Liberdade','Triagem','Força do Gigante','Reflexo Felino','Olho de Águia','Couro de Elefante','Aura do Unicórnio','Astúcia da Raposa','Persuasão Feérica','Refletir Dano I','Âncora','Aparo Místico','Defletir','Contra-ataque','Adrenalina','Erudição','Foco','Vantagem','Assepsia','Autonomia','Solidez','Refletir Dano II','Regeneração III','Prevenção','Refletir Dano III','Invisibilidade','Arma Encantada'];
@@ -2088,7 +2699,7 @@ const SINONIMOS_MOD = {
 };
 /* Mecânicas sem automação nesta rodada: aparecem e vão p/ o mestre */
 const MOD_MANUAIS = new Set(['canal mental','composto','proj. guiado','zona','rastro','contagio',
-  'efeito sustentado','duracao de aprimoramento','copias ilusorias','interceptar','barreira de teste',
+  'efeito sustentado','copias ilusorias','interceptar','barreira de teste',
   'barreira cinetica','marca','duracao da marca','omni-ataque','criatura ilusoria',
   'invocar simulacros','invocar criatura','duracao de transformacao','transformacao','ascensoes',
   'ativacao de marcas','posturas','blocos condicionais','efeitos adversos (regra dos nerfs)']);
@@ -2130,7 +2741,8 @@ function atributoAcerto(info, skill){
 }
 function interpretarSkill(skill){
   const mods = skill.modificadores || [];
-  const info = { categoria:'livre', dano:0, danoReal:false, protecaoD20:0, sobrevida:0,
+  const info = { categoria:'livre', dano:0, dadosDano:String(skill.dadosDano||'').trim(),
+    ehCura:funcoesSkillValidas(skill.funcoes).includes('cura'), danoReal:false, protecaoD20:0, sobrevida:0,
     danoBuff:0, defesaBuff:0, defesaBuffTipo:null, aprimoramentos:[], duracao:0,
     alcanceTipo:null, alcanceUps:0, alcanceMax:null, raioArea:0, coneEspacos:0, coneFileiras:0,
     statusPositivos:[], statusNegativos:[], barreiras:{}, danoContinuo:0, danoContinuoNome:'',
@@ -2171,6 +2783,7 @@ function interpretarSkill(skill){
     else if (nome==='defesa magica'){ info.defesaBuff += rep; info.defesaBuffTipo='magica'; }
     else if (nome==='defesa psiquica'){ info.defesaBuff += rep; info.defesaBuffTipo='psiquica'; }
     else if (APRIMORAMENTOS[nome]) info.aprimoramentos.push({ nome:m.nome, valor:rep, detalhe:'+'+rep+' '+APRIMORAMENTOS[nome] });
+    else if (nome==='duracao de aprimoramento') info.duracao = Math.max(info.duracao, rep); // rep = turnos escolhidos
     else if (nome==='duracao' || nome==='duracao de buff/debuff') info.duracao += rep;
     else if (/barreira cinetica/.test(nome) || cat==='barreiras'){
       if (/espacos/.test(nome)) info.barreiras.espacos = (info.barreiras.espacos||0)+rep;
@@ -2205,7 +2818,8 @@ function interpretarSkill(skill){
   info.acerto = atributoAcerto(info, skill);
   info.cobertura = info.alcanceTipo==='projetil' || info.alcanceTipo==='cone';
   const temBarreira = Object.keys(info.barreiras).length>0;
-  if (info.dano>0 || info.statusNegativos.length) info.categoria='ataque';
+  if (info.ehCura && info.dadosDano && !(info.dano>0)) info.categoria='cura';
+  else if (info.dano>0 || info.statusNegativos.length || (info.dadosDano && funcoesSkillValidas(skill.funcoes).includes('dano'))) info.categoria='ataque';
   else if (info.sobrevida>0 || temBarreira) info.categoria='escudo';
   else if (info.danoBuff>0 || info.defesaBuff>0 || info.protecaoD20>0 ||
            info.aprimoramentos.length || info.statusPositivos.length) info.categoria='buff';
@@ -2219,7 +2833,8 @@ function interpretarSkill(skill){
   info.tetoNerfs = info.limiteUps/2;
   info.excedeNerfs = info.nerfsUps > info.tetoNerfs;
   const partes=[];
-  if (info.categoria==='ataque') partes.push('ataque'+(info.dano?' de '+info.dano+' de dano'+(info.danoReal?' real (ignora defesas)':''):''));
+  if (info.categoria==='ataque') partes.push('ataque'+(info.dadosDano?' de '+info.dadosDano+' de dano':info.dano?' de '+info.dano+' de dano'+(info.danoReal?' real (ignora defesas)':''):''));
+  if (info.categoria==='cura') partes.push('cura de '+info.dadosDano);
   if (info.categoria==='buff') partes.push('buff');
   if (info.categoria==='escudo') partes.push('escudo'+(info.sobrevida?' +'+info.sobrevida+' Sobrevida':''));
   if (info.categoria==='livre') partes.push('efeito livre (custo e registro)');
@@ -2236,6 +2851,7 @@ function interpretarSkill(skill){
   if (info.statusNegativos.length) partes.push('status: '+info.statusNegativos.map(x=>x.nome).join(', '));
   if (info.statusPositivos.length) partes.push('status: '+info.statusPositivos.map(x=>x.nome).join(', '));
   if (info.aprimoramentos.length) partes.push(info.aprimoramentos.map(x=>x.nome+' +'+x.valor).join(', '));
+  if (info.duracao>0) partes.push('duração de '+info.duracao+(info.duracao===1?' turno':' turnos'));
   if (info.especiais.length) partes.push('mecânica especial — resolver com o mestre: '+info.especiais.join(', '));
   if (info.legados.length) partes.push('legado — fora da lista atual: '+info.legados.join(', '));
   if (info.efeitosMesa.length) partes.push('efeitos na mesa: '+info.efeitosMesa.join(', '));
@@ -2278,7 +2894,7 @@ function validarAlvoSkill(c, skill, alvo, centro){
       motivo:visao.motivo+(info.alcanceTipo==='projetil'?' (Projétil considera cobertura)':'') };
     return { ok:true, info, distancia:dist, motivo:'' };
   }
-  // buff/escudo: em si mesmo sempre; em aliado respeita alcance se houver
+  // buff/escudo/cura: em si mesmo sempre; em aliado respeita alcance se houver
   if (!alvo || alvo.id===c.id) return { ok:true, info, distancia:0, motivo:'' };
   if (info.alcanceMax!=null && dist > info.alcanceMax)
     return { ok:false, info, distancia:dist, motivo:'aliado fora do alcance: distância '+dist+', alcance '+info.alcanceMax };
@@ -2289,6 +2905,7 @@ function validarAlvoSkill(c, skill, alvo, centro){
   return { ok:true, info, distancia:dist, motivo:'' };
 }
 function mirarSkill(c, indice){
+  if (!c || !podeControlar(c)) return false;
   const s = c.skills[indice]; if (!s) return false;
   mira = { combatenteId:c.id, skillIdx:indice, alvoId:null, centroQ:null, centroR:null, esquivas:{}, incluirUsuario:false };
   selecionadoId = c.id;
@@ -2297,6 +2914,7 @@ function mirarSkill(c, indice){
 }
 function cancelarMira(){ mira=null; render(); }
 function usarSkill(c, indice, opcoes){
+  if (!c || !podeControlar(c)) return false;
   const s = c.skills[indice]; if (!s) return false;
   if (typeof opcoes==='string') opcoes = { alvoId:opcoes };
   opcoes = opcoes || {};
@@ -2313,10 +2931,15 @@ function usarSkill(c, indice, opcoes){
     if (opcoes.incluirUsuario===undefined) incluirUsuario = !!mira.incluirUsuario;
   }
   if (Array.isArray(esquivas)) esquivas = Object.fromEntries(esquivas.map(id=>[id,true]));
-  if ((info.categoria==='buff'||info.categoria==='escudo') && !alvo) alvo = c;
+  if ((info.categoria==='buff'||info.categoria==='escudo'||info.categoria==='cura') && !alvo) alvo = c;
   const validacao = validarAlvoSkill(c, s, alvo, centro);
   if (!validacao.ok){
     registrar(c.nome+' não conseguiu usar '+s.nome+'.', ehFichaInimigo(c));
+    sincronizar(); render(); return false;
+  }
+  if (info.dadosDano && (!parseDadosDano(info.dadosDano) || parseDadosDano(info.dadosDano).invalido)){
+    registrar(c.nome+' não conseguiu usar '+s.nome+'.', ehFichaInimigo(c));
+    aviso('Dados de dano/cura da skill em formato não reconhecido: '+escaparHtml(info.dadosDano)+'. Use 4d6, 2d8+2.');
     sincronizar(); render(); return false;
   }
   if (num(c.recursos[recurso]) < s.custo){
@@ -2340,10 +2963,42 @@ function usarSkill(c, indice, opcoes){
   c.recursos[recurso] = clamp(num(c.recursos[recurso]) - s.custo, 0, c.maximos[recurso]);
   const tipoDano = opcoes.tipoDano || s.tipoDanoManual || info.tipoDanoSugerido;
   const bonusDanoBuff = (c.condicoes||[]).reduce((soma,x)=>soma+num(x.bonusDano),0);
+  // Dados: skill + arma (se o jogador escolher somar) + bônus de itens equipados.
+  const dadosOp = opcoes.dados || {};
+  let parcelaSkill = dadosOp.parcelaSkill || null;
+  let parcelaArmaSkill = dadosOp.parcelaArma || null;
+  const somarArma = !!dadosOp.somarArma;
+  if (info.dadosDano){
+    const notacao = parseDadosDano(info.dadosDano);
+    if (!notacao || notacao.invalido){
+      registrar(c.nome+' não conseguiu usar '+s.nome+'.', ehFichaInimigo(c));
+      aviso('Dados de dano/cura da skill em formato não reconhecido: '+escaparHtml(info.dadosDano)+'. Use 4d6, 2d8+2.');
+      sincronizar(); render(); return false;
+    }
+    if (!parcelaSkill) parcelaSkill = rolarParcelaDados(info.dadosDano, 'skill');
+  }
+  if (somarArma && !parcelaArmaSkill){
+    const armaSel = armasEquipadas(c).find(a=>a.chave===dadosOp.armaChave) || armasEquipadas(c)[0];
+    if (armaSel) parcelaArmaSkill = rolarParcelaDados(armaSel.eq.extra, 'arma');
+  }
+  const bonusItensSkill = info.categoria==='cura' ? 0 : somaBonusItens(c);
+  const baseSkill = info.dadosDano ? (parcelaSkill ? parcelaSkill.total : 0) : info.dano;
+  const totalDadosSkill = Math.max(0, baseSkill +
+    (somarArma && parcelaArmaSkill ? parcelaArmaSkill.total : 0) +
+    bonusItensSkill + bonusDanoBuff);
+  const detalheDadosSkill = [
+    parcelaSkill ? textoParcelaDados(parcelaSkill) : (info.dano ? 'skill = '+fmt(info.dano) : ''),
+    (somarArma && parcelaArmaSkill) ? textoParcelaDados(parcelaArmaSkill) : '',
+    bonusItensSkill ? textoBonusItens(c) : '',
+    bonusDanoBuff ? 'buff +'+fmt(bonusDanoBuff) : ''
+  ].filter(Boolean).join(' + ');
   const alvosRegistro = alvosArea ? alvosArea.map(x=>x.nome)
     : (alvo && alvo.id!==c.id ? [alvo.nome] : []);
   registrar(c.nome+' usou '+s.nome+(alvosRegistro.length?' em '+alvosRegistro.join(', '):'')+
-    ' (−'+fmt(s.custo)+' '+recurso.toUpperCase()+').', ehFichaInimigo(c));
+    ' (−'+fmt(s.custo)+' '+recurso.toUpperCase()+')'+
+    (detalheDadosSkill && (info.categoria==='ataque'||info.categoria==='cura')
+      ? ' (dados: '+detalheDadosSkill+' = '+fmt(totalDadosSkill)+')' : '')+'.',
+    ehFichaInimigo(c), s.descricao);
   if (ehFichaInimigo(c)) registrar(c.nome+' agiu.');
   const aplicarProtecao = (destino)=>{
     if (info.protecaoD20>0) aplicarCondicao(destino, 'Proteção ('+s.nome+')', info.duracaoEfetiva,
@@ -2364,7 +3019,7 @@ function usarSkill(c, indice, opcoes){
   };
   const aplicarAtaqueEm = (alvoFinal)=>{
     const esquivou = (info.alcanceTipo==='raio' || info.alcanceTipo==='cone') && !!esquivas[alvoFinal.id];
-    let danoBruto = info.dano + bonusDanoBuff;
+    let danoBruto = totalDadosSkill;
     if (esquivou && danoBruto>0){
       const metade = Math.floor(danoBruto/2);
       registrar(alvoFinal.nome+' esquivou de '+s.nome+'.',
@@ -2385,7 +3040,20 @@ function usarSkill(c, indice, opcoes){
     });
     agendarSalvarFicha(alvoFinal);
   };
-  if (info.categoria==='ataque'){
+  if (info.categoria==='cura'){
+    const destino = alvo || c;
+    const hpAntesCura = destino.recursos.hp;
+    destino.recursos.hp = clamp(num(destino.recursos.hp) + totalDadosSkill, 0, destino.maximos.hp);
+    registrar(destino.nome+' recuperou '+fmt(totalDadosSkill)+' de HP.', ehFichaInimigo(c) || ehFichaInimigo(destino));
+    if (ehFichaInimigo(c) || ehFichaInimigo(destino)) registrar(destino.nome+' foi curado.');
+    registrarTransicaoCaido(destino, hpAntesCura);
+    // Sobrevida da skill vai direto pra barra de escudo do HP, sem botão manual
+    if (info.sobrevida>0) alterarSobrevidaArena(destino, info.sobrevida);
+    aplicarAprimoramentos(destino);
+    info.statusPositivos.forEach(st=>aplicarCondicao(destino, st.nome,
+      info.duracao>0 ? info.duracaoEfetiva : st.rep, { curaPorTurno:st.curaPorTurno }));
+    agendarSalvarFicha(destino);
+  } else if (info.categoria==='ataque'){
     if (alvosArea){
       alvosArea.forEach(x=>{
         if (info.alcanceTipo==='cone'){
@@ -2419,6 +3087,7 @@ function usarSkill(c, indice, opcoes){
       info.duracao>0 ? info.duracaoEfetiva : st.rep, { curaPorTurno:st.curaPorTurno }));
     agendarSalvarFicha(destino);
   } else {
+    if (info.sobrevida>0) alterarSobrevidaArena(alvo || c, info.sobrevida);
     aplicarAprimoramentos(alvo || c);
   }
   mira = null;
@@ -2443,38 +3112,6 @@ function adicionarSkillMonstro(combatenteId, dados){
   c.skills.push(skill);
   registrar(c.nome+' ganhou '+skill.nome+'.', ehFichaInimigo(c));
   sincronizar(); render(); return true;
-}
-
-/* ---------- Dano em área com escolha de alvos (dois lados) ---------- */
-function aplicarDanoEmArea(opcoes){
-  opcoes = opcoes || {};
-  const origem = opcoes.origemId ? estado.combatentes[opcoes.origemId] : null;
-  const valor = Math.abs(num(opcoes.valor));
-  const tipo = opcoes.tipo || 'generico';
-  const alcance = num(opcoes.alcance);
-  const aplicados = [], recusados = [];
-  (opcoes.alvoIds||[]).forEach(id=>{
-    const alvo = estado.combatentes[id]; if (!alvo) return;
-    if (origem && !estado.presencial){
-      const dist = distanciaHex(origem.q,origem.r,alvo.q,alvo.r);
-      if (alcance>0 && dist>alcance){
-        recusados.push({ id, motivo:alvo.nome+' fora da área: distância '+dist+', alcance '+fmt(alcance) });
-        registrar('Dano em área não acertou '+alvo.nome+'.');
-        return;
-      }
-      const visao = linhaDeVisao(origem.q,origem.r,alvo.q,alvo.r);
-      if (!visao.livre){
-        recusados.push({ id, motivo:alvo.nome+': '+visao.motivo });
-        registrar('Dano em área não acertou '+alvo.nome+'.');
-        return;
-      }
-    }
-    const conta = aplicarDanoTipado(alvo, valor, tipo, 'dano em área'+(origem?' de '+origem.nome:''),
-      { continuo: !!opcoes.continuo });
-    aplicados.push({ id, liquido:conta.liquido, texto:conta.texto });
-  });
-  sincronizar(); render();
-  return { aplicados, recusados };
 }
 
 /* ---------- Editor de mapa do mestre ---------- */
@@ -2630,7 +3267,7 @@ function clicarHex(q,r){
   if (papel==='mestre' && pincel==='posicionar'){
     const selId = ($('editor-combatente') && $('editor-combatente').value) || selecionadoId;
     const c = estado.combatentes[selId];
-    if (c && !ocupanteEm(q,r,c.id) && !(terrenoEm(q,r)&&['recortado','bloqueado'].includes(terrenoEm(q,r).tipo))){
+    if (c && c.tipo==='monstro' && !ocupanteEm(q,r,c.id) && !(terrenoEm(q,r)&&['recortado','bloqueado'].includes(terrenoEm(q,r).tipo))){
       c.q=q; c.r=r;
       registrar('Mestre posicionou '+c.nome+'.', ehFichaInimigo(c));
       sincronizar(); render();
@@ -2760,17 +3397,18 @@ function renderOrdem(){
     const atual = id===estado.turnoAtualId && estado.fase==='combate';
     const agiu = estado.agiram.includes(id);
     if (papel==='jogador' && c.oculto)
-      return '<div class="ordem-item oculto '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'"><div class="retrato-vazio">???</div><div class="nome">'+(idx+1)+'º ???</div><div class="ini">iniciativa ?</div></div>';
+      return '<div class="ordem-item oculto '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+(estaCaido(c)?' caido':'')+'"><div class="retrato-vazio">???</div><div class="nome">'+(idx+1)+'º ???</div><div class="ini">iniciativa ?</div>'+(estaCaido(c)?'<span class="selo-caido">CAÍDO</span>':'')+'</div>';
     let recursos = '';
     if (papel==='mestre' || c.tipo==='jogador')
       recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' +'+fmt(c.recursos.sobrevida)+' Sobrevida':'')+
         ' · ST '+fmt(c.recursos.st)+' · MP '+fmt(c.recursos.mp)+' · PSI '+fmt(c.recursos.psi);
     else if (estado.revelarHpMonstros)
-      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp);
-    return '<div class="ordem-item '+c.tipo+' '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+'" data-ordem-id="'+c.id+'" title="'+escaparHtml(c.nome)+'">'+
+      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' +'+fmt(c.recursos.sobrevida)+' Sobrevida':'');
+    return '<div class="ordem-item '+c.tipo+' '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+(estaCaido(c)?' caido':'')+'" data-ordem-id="'+c.id+'" title="'+escaparHtml(c.nome)+(estaCaido(c)?' (caído)':'')+'">'+
       retratoHtml(c,'retrato')+
       '<div class="nome">'+(idx+1)+'º '+escaparHtml((c.nome||'').length>16?(c.nome.slice(0,15)+'…'):c.nome)+(c.oculto?' (oculto)':'')+'</div>'+
        '<div class="ini">iniciativa '+fmt(c.iniciativa)+(atual&&!estado.presencial&&!(papel==='jogador'&&ehFichaInimigo(c))?' · anda '+fmt(c.movimentoRestante):'')+'</div>'+
+      (estaCaido(c)?'<span class="selo-caido">CAÍDO</span>':'')+
       (recursos?'<div class="recursos-rapidos">'+recursos+'</div>':'')+'</div>';
   }).join('');
   lista.querySelectorAll('[data-ordem-id]').forEach(el=>el.onclick=()=>{
@@ -2811,10 +3449,10 @@ function renderPresencial(){
       recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' · Sobrevida +'+fmt(c.recursos.sobrevida):'')+
         ' · ST '+fmt(c.recursos.st)+' · MP '+fmt(c.recursos.mp)+' · PSI '+fmt(c.recursos.psi);
     else if (!(papel==='jogador' && c.oculto) && estado.revelarHpMonstros)
-      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp);
-    return '<div class="presencial-item '+c.tipo+' '+(atual?'atual':'')+' '+(proximo?'proximo':'')+' '+(agiu&&!atual?'ja-agiu':'')+'">'+
+      recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' · Sobrevida +'+fmt(c.recursos.sobrevida):'');
+    return '<div class="presencial-item '+c.tipo+' '+(atual?'atual':'')+' '+(proximo?'proximo':'')+' '+(agiu&&!atual?'ja-agiu':'')+(estaCaido(c)?' caido':'')+'">'+
       '<span class="numero">'+(idx+1)+'º</span>'+retratoHtml(c,'retrato')+
-      '<span><strong>'+escaparHtml(nomeVisivel(c))+'</strong> · iniciativa '+
+      '<span><strong>'+escaparHtml(nomeVisivel(c))+'</strong>'+(estaCaido(c)?' <span class="selo-caido">CAÍDO</span>':'')+' · iniciativa '+
       ((papel==='jogador'&&c.oculto)?'?':fmt(c.iniciativa))+
       (recursos?'<br><small>'+recursos+'</small>':'')+
       (c.condicoes.length&&!(papel==='jogador'&&(c.oculto||ehFichaInimigo(c)))?'<br><small>'+c.condicoes.map(x=>escaparHtml(x.nome)+' ('+x.rodadas+')').join(', ')+'</small>':'')+
@@ -2837,7 +3475,7 @@ function renderFerramentasMapa(){
   const botoes = [['mover',' Mover'],['posicionar',' Posicionar personagem'],['bloqueado',' Obstáculo/bloqueado'],
     ['elevacao',' Elevação'],['obstrucao',' Obstrução'],['lama',' Lama/água (custa 2)'],
     ['perigo',' Perigo (5 ao entrar)'],['recortar',' Recortar forma'],['limpar',' Apagar']];
-  const combatentes = Object.values(estado.combatentes);
+  const combatentes = Object.values(estado.combatentes).filter(c=>c.tipo==='monstro'); // posicionar é só peão do mestre
   ferr.innerHTML =
     '<span class="rotulo">Editar o mapa:</span>' + botoes.map(([v,t])=>
       '<button class="btn secundario pequeno '+(pincel===v?'pincel-ativo':'')+'" data-pincel="'+v+'">'+t+'</button>').join('')+
@@ -2976,14 +3614,14 @@ function renderMapa(){
     if (!visivelParaMim(c)) return;
     const [cx,cy]=centroHex(c.q,c.r,size);
     const atual = c.id===estado.turnoAtualId && estado.fase==='combate';
-    svg += '<g class="token '+c.tipo+(atual?' atual':'')+'" data-token="'+c.id+'">'+
+    svg += '<g class="token '+c.tipo+(atual?' atual':'')+(estaCaido(c)?' caido':'')+'" data-token="'+c.id+'">'+
       (c.imagem
         ? '<clipPath id="clip-'+c.id+'"><circle cx="'+cx+'" cy="'+cy+'" r="17"></circle></clipPath>'+
           '<image href="'+escaparHtml(c.imagem)+'" x="'+(cx-17)+'" y="'+(cy-17)+'" width="34" height="34" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-'+c.id+')"></image>'
         : '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="#222"></circle>'+
           '<text x="'+cx+'" y="'+(cy+5)+'" fill="#eee" font-size="12" font-weight="bold" text-anchor="middle">'+escaparHtml((c.nome||'?').slice(0,2).toUpperCase())+'</text>')+
       '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="none"></circle>'+
-      '<text x="'+cx+'" y="'+(cy+29)+'" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">'+escaparHtml((c.nome||'').length>16?(c.nome.slice(0,15)+'…'):c.nome)+(c.oculto?' (oculto)':'')+'</text></g>';
+      '<text x="'+cx+'" y="'+(cy+29)+'" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">'+escaparHtml((c.nome||'').length>16?(c.nome.slice(0,15)+'…'):c.nome)+(c.oculto?' (oculto)':'')+(estaCaido(c)?' · CAÍDO':'')+'</text></g>';
   });
   svg += '</svg>';
   $('mapa-container').innerHTML = svg;
@@ -3039,7 +3677,7 @@ function skillsHtml(c, meu){
     if (abaAtual!=='todas' && raridadeNorm(s.raridade)!==abaAtual) return;
     const info = interpretarSkill(s);
     const tipoDano = s.tipoDanoManual || info.tipoDanoSugerido;
-    h += '<div class="skill" data-skill-linha="'+i+'"><div><strong>'+escaparHtml(s.nome)+'</strong> '+
+    h += '<div class="skill" data-skill-linha="'+i+'"><div><strong>'+escaparHtml(s.nome)+'</strong>'+iconeFuncaoSkillHtml(s.funcoes)+' '+
       '<span class="detalhe">('+escaparHtml(raridadeNorm(s.raridade))+' · '+(s.tipo==='P'?'Passiva':'Ativa')+
       (s.isBuffAtivo?' · buff ligado':'')+' · custo '+fmt(s.custo)+' '+escaparHtml(s.custoRecurso)+')</span>'+
       '<div class="detalhe">'+escaparHtml(info.resumo)+'</div>'+
@@ -3047,9 +3685,10 @@ function skillsHtml(c, meu){
       (info.legados.length?'<span class="etiqueta-legado">legado — fora da lista atual</span>':'')+
       (info.custoAntigo?'<span class="etiqueta-legado">custo salvo antigo (lista atual difere)</span>':'')+
       (info.excedeNerfs?'<span class="etiqueta-especial">nerfs acima do teto de 50%</span>':'')+
-      (s.descricao?'<div class="detalhe">'+escaparHtml(s.descricao)+'</div>':'')+'</div>';
+      (s.descricaoTecnica?'<div class="detalhe"><span class="detalhe-rotulo">Efeito técnico:</span> '+escaparHtml(s.descricaoTecnica)+'</div>':'')+
+      (s.descricao?'<div class="detalhe detalhe-descricao-skill">“'+escaparHtml(s.descricao)+'”</div>':'')+'</div>';
     if (meu && s.tipo!=='P'){
-      const alvos = (info.categoria==='buff'||info.categoria==='escudo')
+      const alvos = (info.categoria==='buff'||info.categoria==='escudo'||info.categoria==='cura')
         ? outros : outros.filter(x=>x.id!==c.id);
       h += '<div class="acoes-skill">'+
         '<select data-skill-alvo="'+i+'" aria-label="Alvo da skill">'+
@@ -3060,6 +3699,24 @@ function skillsHtml(c, meu){
           ? '<select data-skill-tipo-dano="'+i+'" aria-label="Tipo de dano">'+opcoesTipoDano(tipoDano)+'</select>' : '')+
         '<button class="btn secundario pequeno" data-mirar="'+i+'" '+(estado.presencial?'disabled title="Sem mapa na mesa presencial"':'')+'> Mirar</button>'+
         '<button class="btn pequeno" data-skill="'+i+'">Usar</button></div>';
+      if (info.dadosDano || info.categoria==='ataque' || info.categoria==='cura'){
+        const armasSkill = armasEquipadas(c);
+        h += '<div class="dados-dano" data-skill-dados="'+i+'">' +
+          (info.dadosDano ? '<span>Dados da skill: <strong>'+escaparHtml(info.dadosDano)+'</strong></span>'
+                          : '<span>Dano da skill: <strong>'+fmt(info.dano)+'</strong></span>') +
+          (armasSkill.length
+            ? '<label class="campo-inline"><input type="checkbox" data-dados-somar-arma> Somar dado da arma</label>' +
+              '<select data-dados-arma aria-label="Arma para somar o dado">' +
+              armasSkill.map(a=>'<option value="'+escaparHtml(a.chave)+'">'+escaparHtml(a.eq.nome)+
+                (a.mao?' ('+a.mao+')':'')+' — '+escaparHtml(String(a.eq.extra||'sem dados'))+'</option>').join('') +
+              '</select>'
+            : '') +
+          '<button type="button" class="btn secundario pequeno" data-dados-rolar>Rolar</button>' +
+          (info.dadosDano ? '<label class="campo-inline">skill físico <input type="number" min="0" step="any" data-dados-manual-skill placeholder="resultado"></label>' : '') +
+          (armasSkill.length ? '<label class="campo-inline" data-dados-manual-arma-rotulo hidden>arma físico <input type="number" min="0" step="any" data-dados-manual-arma placeholder="resultado"></label>' : '') +
+          (somaBonusItens(c) && info.categoria!=='cura' ? '<span>'+escaparHtml(textoBonusItens(c))+'</span>' : '') +
+          '<div class="previa" data-dados-previa></div></div>';
+      }
     }
     h += '</div>';
   });
@@ -3096,11 +3753,455 @@ function defesasHtml(c, meu){
   }
   return h+'</div>';
 }
+
+/* ---------- Painel unificado de Ação/Ataque ---------- */
+let painelAtaqueState = {}; // combatenteId -> escolhas locais do painel
+let animandoDados = {};     // combatenteId -> true durante a animação
+function recursoSkillNorm(skill){
+  const r = semAcentos((skill&&skill.custoRecurso)||'ST').toUpperCase();
+  return r==='MP'||r==='MANA' ? 'MP' : (r==='PSI' ? 'PSI' : 'ST');
+}
+function skillsDaAba(c, aba){
+  return (c.skills||[]).map((s,i)=>({s,i}))
+    .filter(({s})=>s.tipo!=='P' && recursoSkillNorm(s)===aba);
+}
+function chaveAtributoAcerto(nome){
+  const mapa = { 'Força':'Forca','Destreza':'Destreza','Agilidade':'Agilidade',
+    'Resistência':'Resistencia','Espírito':'Espírito','Carisma':'Carisma','Inteligência':'Inteligencia' };
+  return mapa[nome] || nome || 'Forca';
+}
+function estadoPainelAtaque(c){
+  const armas = armasEquipadas(c);
+  let st = painelAtaqueState[c.id];
+  if (!st){
+    st = painelAtaqueState[c.id] = { aba: armas.length?'basico':(['ST','MP','PSI'].find(a=>skillsDaAba(c,a).length)||'basico'),
+      armaChave: armas.length?armas[0].chave:'', skillIdx:null, atributo:'Forca',
+      alvoId:'', tipo:'generico', somarArma:false, manualSkill:'', manualArma:'', assentado:false };
+    if (armas.length){ st.tipo = c.ataqueBasicoTipos[armas[0].chave] || tipoDanoArma(armas[0].eq);
+      st.atributo = c.ataqueBasicoAtributos[armas[0].chave] || 'Forca'; }
+  }
+  if (armas.length && !armas.some(a=>a.chave===st.armaChave)) st.armaChave = armas[0].chave;
+  if (st.aba!=='basico'){
+    const lista = skillsDaAba(c, st.aba);
+    if (!lista.some(({i})=>i===st.skillIdx)){
+      st.skillIdx = lista.length?lista[0].i:null;
+      if (st.skillIdx!=null) aplicarPadroesSkillPainel(c, st, true);
+    }
+  }
+  return st;
+}
+function limparRoladaPainel(c){ delete roladasDados[c.id+'|painel']; }
+/* O painel entende a skill ao selecionar: pelos modificadores, funções
+   e dados, detecta tudo que ela faz (dano, cura, buff, debuff/condição,
+   Sobrevida, defesa/proteção, barreira, especiais) pra prévia mostrar
+   "o que vai acontecer", o botão principal se adaptar e o alvo sugerido
+   fazer sentido — sem o jogador escolher modo manual. Skill mista lista
+   todos os efeitos, com o destino real de cada um ao usar. */
+function somarArmaFazSentido(info){
+  // só onde há dano/cura pra somar: debuff puro, buff e escudo não somam arma
+  return !!info && (info.categoria==='cura' ||
+    (info.categoria==='ataque' && (info.dano>0 || info.dadosDano)));
+}
+function efeitosSkillDetectados(c, skill, info, total, alvo){
+  if (!skill || !info) return [];
+  const dur = info.duracaoEfetiva;
+  const nomeAlvo = alvo ? (alvo.id===c.id ? 'você' : nomeVisivel(alvo)) : 'o alvo';
+  const noAlvo = ' em '+nomeAlvo;
+  const emVoce = ' em você';
+  // No ataque, dano e debuff vão no alvo; Sobrevida/buffs ficam no usuário.
+  // Cura/buff/escudo/livre: tudo no alvo escolhido.
+  const destinoBuff = info.categoria==='ataque' ? emVoce : noAlvo;
+  const efeitos = [];
+  const temDano = info.categoria==='ataque' && (info.dano>0 || info.dadosDano);
+  if (temDano) efeitos.push('Dano '+(total>0?fmt(total):(info.dadosDano?info.dadosDano:fmt(info.dano)))+
+    (info.danoReal?' real (ignora defesas)':'')+noAlvo+
+    (info.alcanceTipo==='raio'?' (área: raio '+info.raioArea+' centrado no alvo, esquiva = metade)':
+     info.alcanceTipo==='cone'?' (área: cone de '+info.coneEspacos+' espaços, esquiva = metade)':''));
+  if (info.categoria==='cura') efeitos.push('Cura '+(total>0?fmt(total):info.dadosDano)+' de HP'+noAlvo);
+  info.statusNegativos.forEach(st=>efeitos.push('Debuff: '+st.nome+' por '+
+    (info.duracao>0?dur:st.rep)+' turno(s)'+noAlvo+
+    (st.danoRealPorTurno?' ('+fmt(st.danoRealPorTurno)+' de dano real/turno)':'')));
+  if (info.sobrevida>0) efeitos.push('Sobrevida +'+fmt(info.sobrevida)+
+    ' direto na barra de escudo do HP'+destinoBuff);
+  if (info.defesaBuff>0) efeitos.push('Defesa +'+fmt(info.defesaBuff)+
+    (info.defesaBuffTipo?' ('+info.defesaBuffTipo+')':'')+' por '+dur+' turno(s)'+destinoBuff);
+  if (info.protecaoD20>0) efeitos.push('Proteção +'+fmt(info.protecaoD20)+
+    ' no d20 para resistir a feitiços por '+dur+' turno(s)'+destinoBuff);
+  if (info.danoBuff>0) efeitos.push('Buff de dano +'+fmt(info.danoBuff)+' por '+dur+' turno(s)'+destinoBuff);
+  info.aprimoramentos.forEach(a=>efeitos.push('Buff: '+a.detalhe+' por '+dur+' turno(s)'+destinoBuff));
+  info.statusPositivos.forEach(st=>efeitos.push('Buff: '+st.nome+' por '+
+    (info.duracao>0?dur:st.rep)+' turno(s)'+destinoBuff+
+    (st.curaPorTurno?' (cura '+fmt(st.curaPorTurno)+' HP/turno)':'')));
+  if (Object.keys(info.barreiras).length){
+    const b = info.barreiras;
+    efeitos.push('Barreira'+(b.vida?' com '+fmt(b.vida)+' de vida (vira Sobrevida)':'')+
+      (b.espacos?' · '+fmt(b.espacos)+' espaço(s)':'')+(b.altura?' · altura '+fmt(b.altura):'')+
+      ' por '+dur+' turno(s)'+destinoBuff);
+  }
+  if (info.canalMental) efeitos.push('Canal Mental com o alvo (teste de Inteligência, contato visual)');
+  info.especiais.forEach(x=>efeitos.push('Mecânica especial — resolver com o mestre: '+x));
+  info.efeitosMesa.forEach(x=>efeitos.push('Efeito na mesa: '+x));
+  info.legados.forEach(x=>efeitos.push('Legado — fora da lista atual: '+x));
+  if (!efeitos.length) efeitos.push('Efeito livre: gasta o custo e registra o uso'+noAlvo);
+  return efeitos;
+}
+function etiquetaEfeitosSkill(skill){
+  const info = interpretarSkill(skill);
+  const tags = [];
+  if (info.categoria==='ataque' && (info.dano>0||info.dadosDano)) tags.push('dano');
+  if (info.categoria==='cura') tags.push('cura');
+  if (info.statusNegativos.length) tags.push('debuff');
+  if (info.sobrevida>0) tags.push('Sobrevida');
+  if (info.defesaBuff>0 || info.protecaoD20>0) tags.push('defesa');
+  if (info.danoBuff>0 || info.aprimoramentos.length || info.statusPositivos.length) tags.push('buff');
+  if (Object.keys(info.barreiras).length) tags.push('barreira');
+  if (info.especiais.length || info.efeitosMesa.length) tags.push('especial');
+  return tags.length ? tags.join(' + ') : 'efeito livre';
+}
+function rotuloBotaoPainel(st, skill, info){
+  if (st.aba==='basico') return 'Atacar';
+  if (!skill || !info) return 'Usar skill';
+  if (info.categoria==='cura') return 'Curar com '+skill.nome;
+  if (info.categoria==='ataque' && (info.dano>0 || info.dadosDano)) return 'Atacar com '+skill.nome;
+  if (info.categoria==='ataque' || info.categoria==='buff' || info.categoria==='escudo')
+    return 'Aplicar '+skill.nome;
+  return 'Usar '+skill.nome;
+}
+function alvoSugeridoSkill(c, info, outros){
+  const dist = x=>distanciaHex(c.q,c.r,x.q,x.r);
+  const perto = lista=>lista.slice().sort((a,b)=>dist(a)-dist(b))[0];
+  if (info.categoria==='cura'){
+    // aliado (mesmo tipo, incluindo você) mais ferido em % de HP
+    const aliados = outros.filter(x=>x.tipo===c.tipo);
+    const ferido = aliados.slice().sort((a,b)=>
+      (a.recursos.hp/Math.max(1,a.maximos.hp))-(b.recursos.hp/Math.max(1,b.maximos.hp)))[0];
+    return ferido ? ferido.id : c.id;
+  }
+  if (info.categoria==='ataque'){
+    const inimigos = outros.filter(x=>x.id!==c.id && x.tipo!==c.tipo);
+    const alvo = perto(inimigos) || perto(outros.filter(x=>x.id!==c.id));
+    return alvo ? alvo.id : '';
+  }
+  return c.id; // buff/escudo/livre: você mesmo
+}
+function aplicarPadroesSkillPainel(c, st, silencioso){
+  const skill = c.skills[st.skillIdx]; if (!skill) return;
+  const info = interpretarSkill(skill);
+  st.atributo = chaveAtributoAcerto(atributoAcerto(info, skill) ||
+    (recursoSkillNorm(skill)==='MP'?'Espírito':recursoSkillNorm(skill)==='PSI'?'Inteligência':'Força'));
+  st.tipo = skill.tipoDanoManual || info.tipoDanoSugerido;
+  const outros = Object.values(estado.combatentes).filter(x=>visivelParaMim(x));
+  st.alvoId = alvoSugeridoSkill(c, info, outros);
+  if (!somarArmaFazSentido(info)) st.somarArma = false;
+  st.manualSkill=''; st.manualArma=''; st.assentado=false;
+  limparRoladaPainel(c);
+}
+function parcelasPainel(c, st){
+  const rolada = roladasDados[c.id+'|painel'] || {};
+  const arma = armasEquipadas(c).find(a=>a.chave===st.armaChave) || null;
+  if (st.aba==='basico'){
+    const parcelaArma = st.manualArma!=='' && st.manualArma!=null
+      ? parcelaManualDados(arma?arma.eq.extra:'', st.manualArma, 'arma') : (rolada.arma||null);
+    return { arma, skill:null, info:null, parcelaSkill:null, parcelaArma };
+  }
+  const skill = c.skills[st.skillIdx] || null;
+  const info = skill ? interpretarSkill(skill) : null;
+  const parcelaSkill = info && info.dadosDano
+    ? (st.manualSkill!=='' && st.manualSkill!=null
+        ? parcelaManualDados(info.dadosDano, st.manualSkill, 'skill') : (rolada.skill||null))
+    : null;
+  const parcelaArma = (st.somarArma && somarArmaFazSentido(info))
+    ? (st.manualArma!=='' && st.manualArma!=null
+        ? parcelaManualDados(arma?arma.eq.extra:'', st.manualArma, 'arma') : (rolada.arma||null))
+    : null;
+  return { arma, skill, info, parcelaSkill, parcelaArma };
+}
+function previaPainelAtaque(c, st){
+  const { arma, skill, info, parcelaSkill, parcelaArma } = parcelasPainel(c, st);
+  const alvo = estado.combatentes[st.alvoId] || null;
+  const rotuloAtributo = (ATRIBUTOS_ATAQUE_BASICO.find(([k])=>k===st.atributo)||[])[1] || st.atributo;
+  const bonusItens = (st.aba==='basico' || somarArmaFazSentido(info)) && !(info && info.categoria==='cura')
+    ? somaBonusItens(c) : 0;
+  const bonusBuff = (info && info.categoria==='ataque')
+    ? (c.condicoes||[]).reduce((t,x)=>t+num(x.bonusDano),0) : 0;
+  const base = st.aba==='basico' ? (parcelaArma?parcelaArma.total:0)
+    : (info && info.dadosDano ? (parcelaSkill?parcelaSkill.total:0) : (info?info.dano:0));
+  const total = Math.max(0, base + (st.aba!=='basico'&&parcelaArma?parcelaArma.total:0) + bonusItens + bonusBuff);
+  const partes = [
+    parcelaSkill ? textoParcelaDados(parcelaSkill) : (info&&info.dano&&!info.dadosDano ? 'skill = '+fmt(info.dano) : ''),
+    parcelaArma ? textoParcelaDados(parcelaArma) : '',
+    bonusItens ? textoBonusItens(c) : '',
+    bonusBuff ? 'buff +'+fmt(bonusBuff) : ''
+  ].filter(Boolean);
+  let texto = 'Acerto com '+rotuloAtributo+' '+fmt(c.atributos[st.atributo]);
+  if (st.aba==='basico' && arma) texto += ' · alcance '+alcanceArma(arma.eq);
+  if (info && info.alcanceMax) texto += ' · alcance '+info.alcanceMax;
+  if (info && (info.alcanceTipo==='raio'||info.alcanceTipo==='cone'))
+    texto += ' · área '+(info.alcanceTipo==='raio'?'raio '+info.raioArea:'cone '+info.coneEspacos+' espaços');
+  texto += partes.length ? ' · Conta: '+partes.join(' + ')+' = '+fmt(total)
+    : ' · Role os dados ou digite o dado físico.';
+  let falta = '';
+  if (st.aba==='basico' && !parcelaArma) falta = 'falta rolar/digitar a arma';
+  if (info && info.dadosDano && !parcelaSkill) falta = 'falta rolar/digitar a skill';
+  if (st.aba!=='basico' && st.somarArma && somarArmaFazSentido(info) && !parcelaArma) falta = 'falta rolar/digitar a arma';
+  if (falta) texto += ' · '+falta+'.';
+  if (skill) texto += ' · Custo '+fmt(skill.custo)+' '+recursoSkillNorm(skill)+
+    ' (tem '+fmt(c.recursos[recursoSkillNorm(skill).toLowerCase()])+').';
+  if (alvo && total>0 && (!info || info.categoria==='ataque'))
+    texto += ' · Prévia em '+nomeVisivel(alvo)+': '+previaDanoParaMim(alvo, total, st.tipo);
+  if (alvo && total>0 && info && info.categoria==='cura')
+    texto += ' · Cura em '+nomeVisivel(alvo)+': +'+fmt(total)+' HP.';
+  let motivo = '';
+  if (st.aba==='basico'){
+    const v = validarAtaqueBasico(c, arma, alvo);
+    if (!v.ok) motivo = v.motivo;
+  } else if (skill && num(c.recursos[recursoSkillNorm(skill).toLowerCase()]) < skill.custo){
+    motivo = 'Recurso insuficiente para '+skill.nome+'.';
+  } else if (skill && info && info.categoria==='ataque' && !alvo){
+    motivo = 'Escolha um alvo.';
+  }
+  if (motivo) texto += ' · '+motivo;
+  // antes de rolar/digitar, o efeito mostra a notação dos dados, não
+  // um total parcial só com bônus de item/buff
+  const totalEfeito = (info && info.dadosDano && !parcelaSkill && !parcelaArma) ? 0
+    : (st.aba==='basico' && !parcelaArma) ? 0 : total;
+  const efeitos = st.aba==='basico'
+    ? (arma ? ['Dano da arma '+(totalEfeito>0?fmt(totalEfeito):String(arma.eq.extra||''))+
+        (alvo?' em '+nomeVisivel(alvo):'')+' · sem custo de recurso'] : [])
+    : efeitosSkillDetectados(c, skill, info, totalEfeito, alvo);
+  return { texto, total, parcelaSkill, parcelaArma, arma, skill, info, alvo, efeitos,
+           rotuloBotao: rotuloBotaoPainel(st, skill, info),
+           ok: !falta && !motivo && (st.aba==='basico' ? total>0 : !!skill) };
+}
+function chipsDadosHtml(c, st){
+  const { arma, info, parcelaSkill, parcelaArma } = parcelasPainel(c, st);
+  const grupos = [];
+  if (st.aba!=='basico' && info && info.dadosDano) grupos.push({ notacao:info.dadosDano, parcela:parcelaSkill, rotulo:'skill' });
+  if (st.aba==='basico' && arma) grupos.push({ notacao:arma.eq.extra, parcela:parcelaArma, rotulo:'arma' });
+  if (st.aba!=='basico' && st.somarArma && somarArmaFazSentido(info) && arma) grupos.push({ notacao:arma.eq.extra, parcela:parcelaArma, rotulo:'arma' });
+  if (!grupos.length) return '<span class="detalhe">Sem dados nesta ação.</span>';
+  return grupos.map(g=>{
+    const d = parseDadosDano(g.notacao);
+    if (!d || d.invalido) return '<span class="detalhe">'+g.rotulo+': digite o resultado físico.</span>';
+    if (d.fixo!=null) return '<span class="dado-chip'+(st.assentado?' assentado':'')+'">'+fmt(d.fixo)+'<small>'+g.rotulo+'</small></span>';
+    return Array.from({length:d.qtd},(_,i)=>{
+      const valor = g.parcela && g.parcela.dados && g.parcela.dados[i]!=null ? g.parcela.dados[i] : '?';
+      return '<span class="dado-chip'+(st.assentado&&g.parcela?' assentado':'')+'" data-dado-chip data-lados="'+d.lados+'">'+valor+
+        '<small>d'+d.lados+' '+g.rotulo+'</small></span>';
+    }).join('');
+  }).join('');
+}
+function passivasHtml(c){
+  const passivas = (c.skills||[]).filter(s=>s.tipo==='P');
+  if (!passivas.length) return '';
+  return '<div class="skills"><strong>Passivas</strong>'+passivas.map(s=>{
+    const info = interpretarSkill(s);
+    return '<div class="skill"><div><strong>'+escaparHtml(s.nome)+'</strong>'+iconeFuncaoSkillHtml(s.funcoes)+
+      ' <span class="detalhe">('+escaparHtml(raridadeNorm(s.raridade))+' · Passiva)</span>'+
+      '<div class="detalhe">'+escaparHtml(info.resumo)+'</div></div></div>';
+  }).join('')+'</div>';
+}
+function painelAtaqueHtml(c, meu){
+  if (!meu) return ataqueBasicoHtml(c, meu) + skillsHtml(c, meu);
+  const st = estadoPainelAtaque(c);
+  const armas = armasEquipadas(c);
+  const abas = [['basico','Básico',armas.length],['ST','ST',skillsDaAba(c,'ST').length],
+    ['MP','Mana',skillsDaAba(c,'MP').length],['PSI','PSI',skillsDaAba(c,'PSI').length]];
+  const { arma, skill, info } = parcelasPainel(c, st);
+  const outros = Object.values(estado.combatentes).filter(x=>visivelParaMim(x));
+  const alvos = (st.aba==='basico' || (info && info.categoria==='ataque'))
+    ? outros.filter(x=>x.id!==c.id) : outros;
+  if (!alvos.some(x=>x.id===st.alvoId)) st.alvoId = alvos.length?alvos[0].id:'';
+  if (st.aba==='basico' && arma && alvos.length){
+    const atual = estado.combatentes[st.alvoId];
+    if (!atual || !validarAtaqueBasico(c, arma, atual).ok){
+      const valido = alvos.filter(x=>validarAtaqueBasico(c, arma, x).ok)
+        .sort((a,b)=>distanciaHex(c.q,c.r,a.q,a.r)-distanciaHex(c.q,c.r,b.q,b.r))[0];
+      if (valido) st.alvoId = valido.id;
+    }
+  }
+  const previa = previaPainelAtaque(c, st);
+  let h = '<section class="painel-ataque" data-painel-ataque aria-label="Painel de ação e ataque">'+
+    '<h5>Ação / Ataque</h5><div class="abas-ataque" role="tablist">'+
+    abas.map(([id,rotulo,n])=>'<button type="button" class="aba-ataque'+(st.aba===id?' ativa':'')+
+      '" data-ataque-aba="'+id+'" role="tab" aria-selected="'+(st.aba===id)+'">'+rotulo+' ('+n+')</button>').join('')+
+    '</div><div class="ataque-grade">';
+  h += '<label class="ataque-campo">Arma equipada<select data-ataque-arma '+(armas.length?'':'disabled')+'>'+
+    (armas.length ? armas.map(a=>'<option value="'+escaparHtml(a.chave)+'"'+(a.chave===st.armaChave?' selected':'')+'>'+
+      escaparHtml(a.eq.nome)+(a.mao?' ('+a.mao+')':'')+' — '+escaparHtml(String(a.eq.extra||'sem dados'))+'</option>').join('')
+      : '<option value="">— sem arma equipada —</option>')+'</select></label>';
+  if (st.aba!=='basico'){
+    const lista = skillsDaAba(c, st.aba);
+    h += '<label class="ataque-campo">Skill<select data-ataque-skill '+(lista.length?'':'disabled')+'>'+
+      (lista.length ? lista.map(({s,i})=>'<option value="'+i+'"'+(i===st.skillIdx?' selected':'')+'>'+
+        escaparHtml(s.nome)+' · '+fmt(s.custo)+' '+recursoSkillNorm(s)+' · '+etiquetaEfeitosSkill(s)+'</option>').join('')
+        : '<option value="">— nenhuma skill de '+(st.aba==='MP'?'Mana':st.aba)+' —</option>')+'</select></label>';
+  }
+  h += '<label class="ataque-campo">Atributo de acerto<select data-ataque-atributo>'+
+    ATRIBUTOS_ATAQUE_BASICO.map(([k,t])=>'<option value="'+k+'"'+(k===st.atributo?' selected':'')+'>'+t+' '+fmt(c.atributos[k])+'</option>').join('')+
+    '</select></label>';
+  h += '<label class="ataque-campo">Alvo<select data-ataque-alvo>'+
+    (alvos.length ? alvos.map(x=>'<option value="'+x.id+'"'+(x.id===st.alvoId?' selected':'')+'>'+
+      (x.id===c.id?'Eu ('+escaparHtml(x.nome)+')':escaparHtml(nomeVisivel(x)))+(estaCaido(x)?' (caído)':'')+'</option>').join('')
+      : '<option value="">— sem alvo —</option>')+'</select></label>';
+  if (st.aba==='basico' || (info && info.categoria==='ataque' && (info.dano>0 || info.dadosDano)))
+    h += '<label class="ataque-campo">Tipo de dano<select data-ataque-tipo>'+opcoesTipoDano(st.tipo)+'</select></label>';
+  if (st.aba!=='basico' && armas.length && somarArmaFazSentido(info))
+    h += '<label class="ataque-campo">Somar arma<label class="campo-inline"><input type="checkbox" data-ataque-somar-arma '+
+      (st.somarArma?'checked':'')+'> Somar dado da arma</label></label>';
+  h += '</div>';
+  if (st.aba==='basico' && arma)
+    h += '<div class="ataque-detalhe">Ataque básico com <strong>'+escaparHtml(arma.eq.nome)+'</strong> · dados '+
+      escaparHtml(String(arma.eq.extra||'não definido'))+' · alcance '+alcanceArma(arma.eq)+' · sem custo de recurso.</div>';
+  if (skill && info)
+    h += '<div class="ataque-detalhe"><strong>'+escaparHtml(skill.nome)+'</strong>'+iconeFuncaoSkillHtml(skill.funcoes)+
+      ' <span class="detalhe">('+escaparHtml(raridadeNorm(skill.raridade))+' · custo '+fmt(skill.custo)+' '+
+      recursoSkillNorm(skill)+(info.dadosDano?' · dados '+escaparHtml(info.dadosDano):'')+')</span>'+
+      '<div class="detalhe">'+escaparHtml(info.resumo)+'</div>'+
+      (skill.descricaoTecnica?'<div class="detalhe"><span class="detalhe-rotulo">Efeito técnico:</span> '+escaparHtml(skill.descricaoTecnica)+'</div>':'')+
+      (skill.descricao?'<div class="detalhe detalhe-descricao-skill">“'+escaparHtml(skill.descricao)+'”</div>':'')+'</div>';
+  h += '<div class="dados-palco"><div class="dados-fileira" data-dados-fileira>'+chipsDadosHtml(c, st)+'</div>'+
+    '<div class="dados-acoes">'+
+    '<button type="button" class="btn pequeno" data-ataque-rolar '+(animandoDados[c.id]?'disabled':'')+'>Rolar dados</button>';
+  if (st.aba!=='basico' && info && info.dadosDano)
+    h += '<label class="ataque-campo">Dado físico da skill<input type="number" min="0" step="any" data-ataque-manual-skill value="'+
+      escaparHtml(st.manualSkill)+'" placeholder="resultado"></label>';
+  if ((st.aba==='basico' && arma) || (st.aba!=='basico' && st.somarArma && somarArmaFazSentido(info) && arma))
+    h += '<label class="ataque-campo">Dado físico da arma<input type="number" min="0" step="any" data-ataque-manual-arma value="'+
+      escaparHtml(st.manualArma)+'" placeholder="resultado"></label>';
+  h += '</div></div>';
+  if (previa.efeitos && previa.efeitos.length)
+    h += '<div class="ataque-efeitos" data-ataque-efeitos><strong>O que vai acontecer</strong><ul>'+
+      previa.efeitos.map(e=>'<li>'+escaparHtml(e)+'</li>').join('')+'</ul></div>';
+  h += '<div class="ataque-previa" data-ataque-previa>'+escaparHtml(previa.texto)+'</div>';
+  h += '<div class="ataque-confirmar">'+
+    (st.aba!=='basico' && skill ? '<button type="button" class="btn secundario pequeno" data-ataque-mirar '+
+      (estado.presencial?'disabled title="Sem mapa na mesa presencial"':'')+'>Mirar no mapa</button>' : '')+
+    '<button type="button" class="btn pequeno" data-ataque-confirmar '+
+    (previa.ok && !animandoDados[c.id] ? '' : 'disabled')+'>'+
+    escaparHtml(previa.rotuloBotao)+'</button></div>';
+  return h+'</section>' + passivasHtml(c);
+}
+function ligarPainelAtaque(card, c){
+  const painel = card.querySelector('[data-painel-ataque]');
+  if (!painel) return;
+  const st = estadoPainelAtaque(c);
+  const atualizarPrevia = ()=>{
+    const previa = previaPainelAtaque(c, st);
+    const el = painel.querySelector('[data-ataque-previa]');
+    if (el) el.textContent = previa.texto;
+    const btn = painel.querySelector('[data-ataque-confirmar]');
+    if (btn){ btn.disabled = !previa.ok || !!animandoDados[c.id]; btn.textContent = previa.rotuloBotao; }
+    const caixaEfeitos = painel.querySelector('[data-ataque-efeitos]');
+    if (caixaEfeitos && previa.efeitos && previa.efeitos.length)
+      caixaEfeitos.innerHTML = '<strong>O que vai acontecer</strong><ul>'+
+        previa.efeitos.map(e=>'<li>'+escaparHtml(e)+'</li>').join('')+'</ul>';
+    const fileira = painel.querySelector('[data-dados-fileira]');
+    if (fileira) fileira.innerHTML = chipsDadosHtml(c, st);
+  };
+  painel.querySelectorAll('[data-ataque-aba]').forEach(b=>b.onclick=()=>{
+    st.aba = b.dataset.ataqueAba; st.manualSkill=''; st.manualArma=''; st.assentado=false;
+    limparRoladaPainel(c);
+    if (st.aba!=='basico'){
+      const lista = skillsDaAba(c, st.aba);
+      st.skillIdx = lista.length?lista[0].i:null;
+      if (st.skillIdx!=null) aplicarPadroesSkillPainel(c, st);
+    } else {
+      const arma = armasEquipadas(c).find(a=>a.chave===st.armaChave);
+      if (arma){ st.tipo = c.ataqueBasicoTipos[arma.chave] || tipoDanoArma(arma.eq);
+        st.atributo = c.ataqueBasicoAtributos[arma.chave] || st.atributo || 'Forca'; }
+    }
+    render();
+  });
+  const selArma = painel.querySelector('[data-ataque-arma]');
+  if (selArma) selArma.onchange = ()=>{
+    st.armaChave = selArma.value; st.manualArma=''; st.assentado=false; limparRoladaPainel(c);
+    const arma = armasEquipadas(c).find(a=>a.chave===st.armaChave);
+    if (st.aba==='basico' && arma){
+      st.tipo = c.ataqueBasicoTipos[arma.chave] || tipoDanoArma(arma.eq);
+      st.atributo = c.ataqueBasicoAtributos[arma.chave] || 'Forca';
+    }
+    render();
+  };
+  const selSkill = painel.querySelector('[data-ataque-skill]');
+  if (selSkill) selSkill.onchange = ()=>{
+    st.skillIdx = parseInt(selSkill.value);
+    aplicarPadroesSkillPainel(c, st);
+    render();
+  };
+  const selAtributo = painel.querySelector('[data-ataque-atributo]');
+  if (selAtributo) selAtributo.onchange = ()=>{ st.atributo = selAtributo.value; atualizarPrevia(); };
+  const selAlvo = painel.querySelector('[data-ataque-alvo]');
+  if (selAlvo) selAlvo.onchange = ()=>{ st.alvoId = selAlvo.value; atualizarPrevia(); };
+  const selTipo = painel.querySelector('[data-ataque-tipo]');
+  if (selTipo) selTipo.onchange = ()=>{ st.tipo = selTipo.value; atualizarPrevia(); };
+  const chkSomar = painel.querySelector('[data-ataque-somar-arma]');
+  if (chkSomar) chkSomar.onchange = ()=>{
+    st.somarArma = chkSomar.checked; st.manualArma=''; st.assentado=false; limparRoladaPainel(c); render();
+  };
+  const inpSkill = painel.querySelector('[data-ataque-manual-skill]');
+  if (inpSkill) inpSkill.oninput = ()=>{ st.manualSkill = inpSkill.value; st.assentado=false; atualizarPrevia(); };
+  const inpArma = painel.querySelector('[data-ataque-manual-arma]');
+  if (inpArma) inpArma.oninput = ()=>{ st.manualArma = inpArma.value; st.assentado=false; atualizarPrevia(); };
+  const btnMirar = painel.querySelector('[data-ataque-mirar]');
+  if (btnMirar) btnMirar.onclick = ()=>mirarSkill(c, st.skillIdx);
+  const btnRolar = painel.querySelector('[data-ataque-rolar]');
+  if (btnRolar) btnRolar.onclick = ()=>{
+    if (animandoDados[c.id]) return;
+    const { arma, info } = parcelasPainel(c, st);
+    const rolada = {};
+    if (st.aba!=='basico' && info && info.dadosDano){
+      rolada.skill = rolarParcelaDados(info.dadosDano, 'skill');
+      if (!rolada.skill){ aviso('Dados da skill sem notação válida: digite o resultado físico.'); return; }
+    }
+    if ((st.aba==='basico' || (st.somarArma && somarArmaFazSentido(info))) && arma){
+      rolada.arma = rolarParcelaDados(arma.eq.extra, 'arma');
+      if (!rolada.arma){ aviso('Arma sem notação de dados válida: digite o resultado físico da arma.'); return; }
+    }
+    if (!rolada.skill && !rolada.arma){ aviso('Nada para rolar nesta ação.'); return; }
+    animandoDados[c.id] = true; st.assentado = false;
+    btnRolar.disabled = true;
+    const btnConfirmar = painel.querySelector('[data-ataque-confirmar]');
+    if (btnConfirmar) btnConfirmar.disabled = true;
+    const chips = painel.querySelectorAll('[data-dado-chip]');
+    chips.forEach(chip=>chip.classList.add('girando'));
+    const girar = setInterval(()=>{
+      chips.forEach(chip=>{
+        const lados = parseInt(chip.dataset.lados)||6;
+        chip.firstChild.textContent = 1+Math.floor(Math.random()*lados);
+      });
+    }, 70);
+    setTimeout(()=>{
+      clearInterval(girar);
+      roladasDados[c.id+'|painel'] = rolada;
+      st.manualSkill=''; st.manualArma=''; st.assentado = true;
+      delete animandoDados[c.id];
+      render();
+    }, 750);
+  };
+  const btnConfirmar = painel.querySelector('[data-ataque-confirmar]');
+  if (btnConfirmar) btnConfirmar.onclick = ()=>{
+    if (animandoDados[c.id] || btnConfirmar.disabled) return;
+    btnConfirmar.disabled = true;
+    const previa = previaPainelAtaque(c, st);
+    if (!previa.ok){ atualizarPrevia(); return; }
+    if (st.aba==='basico'){
+      ataqueBasico(c, st.armaChave, { alvoId:st.alvoId, atributo:st.atributo,
+        parcelaArma:previa.parcelaArma, tipo:st.tipo });
+    } else {
+      usarSkill(c, st.skillIdx, { alvoId:st.alvoId, tipoDano:st.tipo,
+        dados:{ parcelaSkill:previa.parcelaSkill, parcelaArma:previa.parcelaArma,
+                somarArma:st.somarArma, armaChave:st.armaChave } });
+    }
+    limparRoladaPainel(c); st.manualSkill=''; st.manualArma=''; st.assentado=false;
+  };
+}
+
 function cardHtml(c){
   const meu = podeControlar(c);
   const atual = c.id===estado.turnoAtualId && estado.fase==='combate';
-  let h = '<article class="card '+c.tipo+(atual?' atual':'')+'" data-card="'+c.id+'">'+
-    '<div class="cabecalho">'+retratoHtml(c,'')+'<div><h4>'+escaparHtml((c.nome||'').length>16?(c.nome.slice(0,15)+'…'):c.nome)+(c.oculto?' (oculto)':'')+'</h4>'+
+  let h = '<article class="card '+c.tipo+(atual?' atual':'')+(estaCaido(c)?' caido':'')+'" data-card="'+c.id+'">'+
+    '<div class="cabecalho">'+retratoHtml(c,'')+'<div><h4>'+escaparHtml((c.nome||'').length>16?(c.nome.slice(0,15)+'…'):c.nome)+(c.oculto?' (oculto)':'')+(estaCaido(c)?' <span class="selo-caido">CAÍDO</span>':'')+'</h4>'+
     '<div style="font-size:.85rem">'+(c.tipo==='jogador'?'Jogador':(ehFichaInimigo(c)&&papel==='mestre'?'Inimigo de ficha pronta (detalhes só para o mestre)':'Monstro'))+
     (c.atributos?' · For '+c.atributos.Forca+' Des '+c.atributos.Destreza+' Agi '+c.atributos.Agilidade+' Res '+c.atributos.Resistencia+' Esp '+c.atributos['Espírito']+' Car '+c.atributos.Carisma+' Int '+c.atributos.Inteligencia:'')+
     '</div></div></div>'+
@@ -3109,6 +4210,7 @@ function cardHtml(c){
     barraHtml('MP','barra-mp',c.recursos.mp,c.maximos.mp)+
     barraHtml('PSI','barra-psi',c.recursos.psi,c.maximos.psi)+
     defesasHtml(c, meu)+
+    cargaHtml(c)+
     '<div class="condicoes">'+c.condicoes.map(cond=>
       '<span class="condicao"'+(cond.detalhe?' title="'+escaparHtml(cond.detalhe)+'"':'')+'>'+escaparHtml(cond.nome)+' · '+cond.rodadas+' rodada(s)'+
       (cond.danoRealPorTurno?' · '+fmt(cond.danoRealPorTurno)+' dano real/turno':'')+
@@ -3119,7 +4221,15 @@ function cardHtml(c){
       (cond.bonusDano?' · +'+fmt(cond.bonusDano)+' dano':'')+
       (meu?'<button data-remover-condicao="'+escaparHtml(cond.nome)+'" title="Remover"></button>':'')+'</span>').join('')+'</div>';
   if (meu){
-    h += '<div class="controles"><input type="number" min="0" value="5" data-valor aria-label="Valor">'+
+    // Painel manual antigo escondido: dano/cura/Sobrevida/recursos/condição
+    // normais saem do painel de ataque e das skills (Sobrevida da skill vai
+    // direto pra barra de escudo do HP). Aqui é só correção excepcional.
+    // Só aparece pra quem pode controlar: mestre nos monstros dele e
+    // jogador no próprio personagem; mestre no jogador é somente leitura.
+    h += '<details class="ajustes-manuais" data-ajustes-manuais'+(ajustesManuaisAbertos[c.id]?' open':'')+'>'+
+      '<summary>Ajustes manuais</summary>'+
+      '<p class="ajustes-nota">Correção excepcional, fora das skills. No uso normal, dano, cura e Sobrevida saem do painel de ataque — a Sobrevida da skill entra direto na barra de escudo do HP.</p>'+
+      '<div class="controles"><input type="number" min="0" value="5" data-valor aria-label="Valor">'+
       '<select data-tipo-dano aria-label="Tipo de dano">'+opcoesTipoDano('generico')+'</select>'+
       '<button class="btn perigo pequeno" data-acao="dano"> Dano</button>'+
       '<button class="btn pequeno" data-acao="cura"> Curar HP</button>'+
@@ -3135,7 +4245,7 @@ function cardHtml(c){
       '<span style="font-size:.85rem">restam '+fmt(c.movimentoRestante)+'</span></div>'+
       '<div class="controles"><select data-condicao>'+CONDICOES.map(n=>'<option>'+n+'</option>').join('')+'</select>'+
       '<input type="number" min="1" value="3" data-condicao-rodadas aria-label="Rodadas">'+
-      '<button class="btn magia pequeno" data-acao="condicao">Aplicar condição</button></div>';
+      '<button class="btn magia pequeno" data-acao="condicao">Aplicar condição</button></div></details>';
   } else {
     h += '<p style="font-size:.9rem">Iniciativa '+fmt(c.iniciativa)+' · anda '+fmt(c.movimentoMax)+' hex/turno</p>';
   }
@@ -3144,21 +4254,31 @@ function cardHtml(c){
       (c.tipo==='monstro'
         ? '<button class="btn secundario pequeno" data-acao="ver-ficha">Ver ficha</button>'+
           '<button class="btn pequeno" data-acao="editar-ficha">Editar</button>'+
+          '<button class="btn secundario pequeno" data-acao="criar-item">+ Criar item</button>'+
           '<button class="btn secundario pequeno" data-acao="ocultar">'+(c.oculto?'Revelar':'Ocultar')+'</button>'+
           '<button class="btn secundario pequeno" data-acao="duplicar"> Duplicar</button>'
-        : '')+
-      '<button class="btn perigo pequeno" data-acao="remover">Remover</button></div>';
+        : '<span style="font-size:.88rem;color:var(--muted);align-self:center">Somente leitura — as ações são do jogador.</span>'+
+          '<button class="btn secundario pequeno" data-acao="ver-carta">Ver ficha</button>')+
+      '<button class="btn perigo pequeno" data-acao="remover-peao" '+
+      'title="Tirar da batalha (não apaga a ficha)">Remover peão</button></div>';
   }
   if (papel==='mestre' && ehFichaInimigo(c) && c.equipamentos && c.equipamentos.length)
     h += '<div class="defesas"><strong>Equipamentos da ficha</strong><br>'+
       c.equipamentos.map(eq=>escaparHtml(eq.nome)+(eq.raridade?' ('+escaparHtml(eq.raridade)+')':'')+
         (eq.desc?' — '+escaparHtml(eq.desc):'')+(eq.extra!==''&&eq.extra!=null?' · extra '+escaparHtml(eq.extra):'')).join('<br>')+'</div>';
-  h += skillsHtml(c, meu);
+  if (meu) h += inventarioHtml(c);
+  h += painelAtaqueHtml(c, meu);
   return h+'</article>';
 }
 function ligarCards(){
   document.querySelectorAll('[data-card]').forEach(card=>{
     const c = estado.combatentes[card.dataset.card]; if (!c) return;
+    ligarPainelAtaque(card, c);
+    const detAjustes = card.querySelector('[data-ajustes-manuais]');
+    if (detAjustes) detAjustes.addEventListener('toggle', ()=>{
+      if (detAjustes.open) ajustesManuaisAbertos[c.id] = true;
+      else delete ajustesManuaisAbertos[c.id];
+    });
     const valor = ()=>Math.abs(num(card.querySelector('[data-valor]')?.value));
     const atualizarPrevia = ()=>{
       const previa = card.querySelector('[data-previa-dano]');
@@ -3180,6 +4300,7 @@ function ligarCards(){
       else if (a.startsWith('recuperar-')) alterarRecursoArena(c,a.slice(10),valor());
       else if (a==='condicao'){ aplicarCondicao(c, card.querySelector('[data-condicao]').value,
         Math.max(1,parseInt(card.querySelector('[data-condicao-rodadas]').value)||1)); }
+      else if (a==='ver-carta'){ abrirCartaJogadorArena(c.id); return; }
       else if (a==='ver-ficha'){ abrirModalMonstro(c.id,'ver'); return; }
       else if (a==='editar-ficha'){ abrirModalMonstro(c.id,'editar'); return; }
       else if (a==='ocultar'){ c.oculto=!c.oculto; registrar(c.nome+(c.oculto?' ficou oculto.':' foi revelado!'), ehFichaInimigo(c)); }
@@ -3188,23 +4309,170 @@ function ligarCards(){
         copia.nome=c.nome+' (cópia)'; copia.q=clamp(c.q+1,0,cols()-1); copia.condicoes=[];
         estado.combatentes[copia.id]=normalizarCombatente(copia); ordenar(); registrar('Mestre adicionou '+copia.nome+'.', ehFichaInimigo(copia));
       }
-      else if (a==='remover'){
-        delete estado.combatentes[c.id];
-        if (estado.turnoAtualId===c.id) estado.turnoAtualId=null;
-        ordenar(); registrar(c.nome+' saiu do combate.', ehFichaInimigo(c));
-      }
+      else if (a==='remover-peao'){ pedirRemoverPeao(c.id, b); return; }
+      else if (a==='criar-item'){ abrirModalItemArena('inv:'+c.id, b); return; }
       sincronizar(); render();
+    });
+    card.querySelectorAll('[data-skill-dados]').forEach(painel=>{
+      const i = parseInt(painel.dataset.skillDados);
+      const skillPainel = c.skills[i]; if (!skillPainel) return;
+      const infoPainel = interpretarSkill(skillPainel);
+      const chkArma = painel.querySelector('[data-dados-somar-arma]');
+      const selArma = painel.querySelector('[data-dados-arma]');
+      const inpSkill = painel.querySelector('[data-dados-manual-skill]');
+      const inpArma = painel.querySelector('[data-dados-manual-arma]');
+      const rotuloArma = painel.querySelector('[data-dados-manual-arma-rotulo]');
+      const btnRolar = painel.querySelector('[data-dados-rolar]');
+      const previa = painel.querySelector('[data-dados-previa]');
+      const btnUsar = card.querySelector('[data-skill="'+i+'"]');
+      const chaveRolada = c.id+'|skill|'+i;
+      const armaAtual = ()=> selArma ? armasEquipadas(c).find(a=>a.chave===selArma.value) : null;
+      const parcelas = ()=>{
+        const rolada = roladasDados[chaveRolada] || {};
+        const parcelaSkill = inpSkill && inpSkill.value!==''
+          ? parcelaManualDados(infoPainel.dadosDano, inpSkill.value, 'skill')
+          : (rolada.skill || null);
+        const arma = armaAtual();
+        const parcelaArma = chkArma && chkArma.checked
+          ? (inpArma && inpArma.value!==''
+              ? parcelaManualDados(arma ? arma.eq.extra : '', inpArma.value, 'arma')
+              : (rolada.arma || null))
+          : null;
+        return { parcelaSkill, parcelaArma };
+      };
+      const atualizarPainel = ()=>{
+        if (rotuloArma) rotuloArma.hidden = !(chkArma && chkArma.checked);
+        const { parcelaSkill, parcelaArma } = parcelas();
+        const bonusItens = infoPainel.categoria==='cura' ? 0 : somaBonusItens(c);
+        const bonusBuff = (c.condicoes||[]).reduce((t,x)=>t+num(x.bonusDano),0);
+        const base = infoPainel.dadosDano ? (parcelaSkill?parcelaSkill.total:0) : infoPainel.dano;
+        const total = Math.max(0, base + (parcelaArma?parcelaArma.total:0) + bonusItens + bonusBuff);
+        const partes = [
+          parcelaSkill ? textoParcelaDados(parcelaSkill) : (infoPainel.dano ? 'skill = '+fmt(infoPainel.dano) : ''),
+          parcelaArma ? textoParcelaDados(parcelaArma) : '',
+          bonusItens ? textoBonusItens(c) : '',
+          bonusBuff ? 'buff +'+fmt(bonusBuff) : ''
+        ].filter(Boolean);
+        let texto = partes.length ? 'Conta: '+partes.join(' + ')+' = '+fmt(total)
+          : 'Role os dados ou digite o dado físico.';
+        if (infoPainel.dadosDano && !parcelaSkill) texto += ' · falta rolar/digitar a skill.';
+        if (chkArma && chkArma.checked && !parcelaArma) texto += ' · falta rolar/digitar a arma.';
+        const alvoSel = card.querySelector('[data-skill-alvo="'+i+'"]');
+        const tipoSel = card.querySelector('[data-skill-tipo-dano="'+i+'"]');
+        const alvo = alvoSel ? estado.combatentes[alvoSel.value] : null;
+        if (alvo && total>0 && infoPainel.categoria==='ataque')
+          texto += ' · Prévia em '+nomeVisivel(alvo)+': '+
+            previaDanoParaMim(alvo, total, tipoSel?tipoSel.value:(skillPainel.tipoDanoManual||infoPainel.tipoDanoSugerido));
+        if (alvo && total>0 && infoPainel.categoria==='cura')
+          texto += ' · Cura em '+nomeVisivel(alvo)+': +'+fmt(total)+' HP.';
+        if (previa) previa.textContent = texto;
+        if (btnUsar) btnUsar.disabled =
+          (infoPainel.dadosDano && !parcelaSkill) ||
+          (chkArma && chkArma.checked && !parcelaArma);
+        painel._dadosOp = { parcelaSkill, parcelaArma,
+          somarArma: !!(chkArma && chkArma.checked),
+          armaChave: selArma ? selArma.value : null };
+      };
+      if (btnRolar) btnRolar.onclick = ()=>{
+        const rolada = {};
+        if (infoPainel.dadosDano){
+          rolada.skill = rolarParcelaDados(infoPainel.dadosDano, 'skill');
+          if (!rolada.skill){ aviso('Dados da skill sem notação válida: digite o resultado físico.'); return; }
+          if (inpSkill) inpSkill.value = '';
+        }
+        if (chkArma && chkArma.checked){
+          const arma = armaAtual();
+          rolada.arma = arma ? rolarParcelaDados(arma.eq.extra, 'arma') : null;
+          if (!rolada.arma){ aviso('Arma sem notação de dados válida: digite o resultado físico da arma.'); return; }
+          if (inpArma) inpArma.value = '';
+        }
+        roladasDados[chaveRolada] = rolada;
+        atualizarPainel();
+      };
+      [chkArma, selArma, inpSkill, inpArma,
+       card.querySelector('[data-skill-alvo="'+i+'"]'),
+       card.querySelector('[data-skill-tipo-dano="'+i+'"]')].forEach(el=>{
+        if (!el) return;
+        el.addEventListener('change', atualizarPainel);
+        el.addEventListener('input', atualizarPainel);
+      });
+      atualizarPainel();
     });
     card.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{
       const i=parseInt(b.dataset.skill);
       const alvoSel=card.querySelector('[data-skill-alvo="'+i+'"]');
       const tipoSel=card.querySelector('[data-skill-tipo-dano="'+i+'"]');
+      const painel = card.querySelector('[data-skill-dados="'+i+'"]');
       usarSkill(c, i, { alvoId: alvoSel && alvoSel.value ? alvoSel.value : null,
-        tipoDano: tipoSel ? tipoSel.value : null });
+        tipoDano: tipoSel ? tipoSel.value : null,
+        dados: painel ? painel._dadosOp : null });
     });
     card.querySelectorAll('[data-mirar]').forEach(b=>b.onclick=()=>mirarSkill(c,parseInt(b.dataset.mirar)));
     card.querySelectorAll('[data-raridade-aba]').forEach(b=>b.onclick=()=>{
       abaRaridade[c.id]=b.dataset.raridadeAba; render();
+    });
+
+    card.querySelectorAll('[data-ataque-basico]').forEach(linha=>{
+      const chave = linha.dataset.ataqueBasico;
+      const arma = armasEquipadas(c).find(a=>a.chave===chave);
+      if (!arma) return;
+      const selAtributo = linha.querySelector('[data-ab-atributo]');
+      const selAlvo = linha.querySelector('[data-ab-alvo]');
+      const painelDados = card.querySelector('[data-ab-dados="'+chave+'"]');
+      const inpDano = painelDados ? painelDados.querySelector('[data-ab-dano]') : null;
+      const btnRolar = painelDados ? painelDados.querySelector('[data-ab-rolar]') : null;
+      const selTipo = linha.querySelector('[data-ab-tipo]');
+      const btn = linha.querySelector('[data-ab-atacar]');
+      const previa = card.querySelector('[data-ab-previa="'+chave+'"]');
+      const chaveRolada = c.id+'|ab|'+chave;
+      const parcelaAtual = ()=>{
+        if (inpDano && inpDano.value!=='')
+          return parcelaManualDados(arma.eq.extra, inpDano.value, 'arma');
+        return roladasDados[chaveRolada] || null;
+      };
+      const atualizar = ()=>{
+        const atributo = selAtributo.value;
+        const rotulo = (ATRIBUTOS_ATAQUE_BASICO.find(([k])=>k===atributo)||[])[1] || atributo;
+        const alvo = estado.combatentes[selAlvo.value];
+        const parcela = parcelaAtual();
+        const bonusItens = somaBonusItens(c);
+        const dano = parcela ? Math.max(0, parcela.total + bonusItens) : 0;
+        const validacao = validarAtaqueBasico(c, arma, alvo);
+        let texto = 'Acerto com '+rotulo+' '+fmt(c.atributos[atributo])+
+          ' · alcance '+alcanceArma(arma.eq)+(estado.presencial?' (presencial: conferir no tabuleiro)':'');
+        if (!parseDadosDano(arma.eq.extra) || parseDadosDano(arma.eq.extra).invalido)
+          texto += ' · dano da arma não definido: digite o resultado';
+        if (parcela) texto += ' · Conta: '+textoParcelaDados(parcela)+
+          (bonusItens?' + '+textoBonusItens(c):'')+' = '+fmt(dano);
+        else texto += ' · Role os dados ou digite o dado físico.';
+        if (alvo && dano>0) texto += ' · Prévia em '+nomeVisivel(alvo)+': '+
+          previaDanoParaMim(alvo, dano, selTipo.value);
+        if (!validacao.ok) texto += ' · '+validacao.motivo;
+        if (previa) previa.textContent = texto;
+        if (btn) btn.disabled = !validacao.ok || !(parcela && parcela.total>0 && dano>0);
+      };
+      if (btnRolar) btnRolar.onclick = ()=>{
+        const rolada = rolarParcelaDados(arma.eq.extra, 'arma');
+        if (!rolada){ aviso('Dano da arma sem notação de dados válida: digite o resultado do dado físico.'); return; }
+        roladasDados[chaveRolada] = rolada;
+        if (inpDano) inpDano.value = '';
+        atualizar();
+      };
+      [selAtributo, selAlvo, inpDano, selTipo].forEach(el=>{
+        if (!el) return;
+        el.onchange = ()=>{ c.ataqueBasicoAtributos[chave]=selAtributo.value;
+          c.ataqueBasicoTipos[chave]=selTipo.value; atualizar(); };
+        el.oninput = atualizar;
+      });
+      atualizar();
+      if (btn) btn.onclick = ()=>{
+        const parcela = parcelaAtual();
+        const bonusItens = somaBonusItens(c);
+        ataqueBasico(c, chave, { alvoId:selAlvo.value, atributo:selAtributo.value,
+          parcelaArma:parcela, tipo:selTipo.value,
+          detalheDados:[parcela?textoParcelaDados(parcela):'', bonusItens?textoBonusItens(c):'']
+            .filter(Boolean).join(' + ') });
+      };
     });
     card.querySelectorAll('[data-remover-condicao]').forEach(b=>b.onclick=()=>removerCondicao(c,b.dataset.removerCondicao));
     const ini=card.querySelector('[data-iniciativa]');
@@ -3234,6 +4502,64 @@ function ligarCards(){
     });
   });
 }
+/* Carta de perfil do jogador na arena: só o mestre abre, sem sair da sala.
+   Perfil filtrado — sem anotações, sem inventário completo, sem edição. */
+function raridadeAutomaticaCarta(nivel){
+  if (!Number.isFinite(nivel) || nivel < 0.5) return '';
+  if (nivel >= 3.5) return 'Mítico';
+  if (nivel >= 3.0) return 'Lendário';
+  if (nivel >= 2.5) return 'Épico';
+  if (nivel >= 2.0) return 'Raríssimo';
+  if (nivel >= 1.5) return 'Raro';
+  if (nivel >= 1.0) return 'Incomum';
+  return 'Comum';
+}
+function perfilCartaDoCombatente(c){
+  const soma = ATRIBUTOS_7.reduce((t,[chave])=>t+num(c.atributos&&c.atributos[chave]),0);
+  const nivel = soma ? soma/70 : null;
+  const d = defesas(c);
+  return {
+    nome:c.nome, titulo:c.titulo||'', imagem:c.imagem||'', nivel,
+    raridade:raridadeAutomaticaCarta(nivel),
+    atributos:ATRIBUTOS_7.map(([chave,rotulo])=>({ nome:rotulo, valor:fmt(num(c.atributos&&c.atributos[chave])) })),
+    defesas:[
+      { nome:'Física', valor:fmt(d.fisica) },
+      { nome:'Mágica', valor:fmt(d.magica) },
+      { nome:'Psíquica', valor:fmt(d.psiquica) }
+    ],
+    recursos:[
+      { rotulo:'HP', atual:c.recursos.hp, max:c.maximos.hp, extra:c.recursos.sobrevida?' + '+fmt(c.recursos.sobrevida)+' Sobrevida':'' },
+      { rotulo:'ST', atual:c.recursos.st, max:c.maximos.st },
+      { rotulo:'Mana (MP)', atual:c.recursos.mp, max:c.maximos.mp },
+      { rotulo:'PSI', atual:c.recursos.psi, max:c.maximos.psi }
+    ],
+    pericias:(c.periciasPrincipais||[]).map(per=>({ nome:per.nome, valor:per.raridade||'' })),
+    equipados:(c.equipamentos||[]).filter(eq=>!['consumivel','objeto'].includes(semAcentos(eq.categoria||''))).map(eq=>{
+      const detalhes=[];
+      if (eq.extra!=='' && eq.extra!=null) detalhes.push((semAcentos(eq.categoria)==='arma'?'Dano ':'Extra ')+eq.extra);
+      if (eq.tipoDano) detalhes.push(eq.tipoDano);
+      if (num(eq.bonusDano)) detalhes.push('Bônus de dano +'+fmt(num(eq.bonusDano)));
+      return { nome:eq.nome, raridade:eq.raridade||'', detalhe:detalhes.join(' · ') };
+    }),
+    carga:c.carga || null,
+    skills:(c.skills||[]).map(s=>({
+      nome:s.nome, raridade:s.raridade||'',
+      custo:'Custo '+fmt(custoSkill(s))+' '+(s.custoRecurso||'ST'),
+      dados:s.dadosDano||'',
+      funcoes:funcoesSkillValidas(s.funcoes).map(id=>(FUNCOES_SKILL.find(f=>f.id===id)||{}).rotulo||id),
+      iconesHtml:iconeFuncaoSkillHtml(s.funcoes),
+      detalhe:s.descricaoTecnica||''
+    }))
+  };
+}
+function abrirCartaJogadorArena(id){
+  if (papel!=='mestre') return false;
+  const c = estado.combatentes[id];
+  if (!c || c.tipo!=='jogador') return false;
+  CartaPerfil.abrir(perfilCartaDoCombatente(c), 'Carta do jogador na arena · somente leitura');
+  return true;
+}
+
 function renderCards(){
   const area=$('area-cards');
   if (papel==='jogador'){
@@ -3253,70 +4579,6 @@ function renderCards(){
     area.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{ abaMestre=b.dataset.aba; render(); });
   }
   ligarCards();
-}
-
-/* ---------- Painel de dano em área (mestre e jogador) ---------- */
-function alvosAreaPossiveis(){
-  const todos = Object.values(estado.combatentes).filter(c=>visivelParaMim(c));
-  if (papel==='jogador') return todos.filter(c=>c.tipo==='monstro');
-  const lado = areaConfig.lado || 'jogador';
-  return todos.filter(c=>c.tipo===lado);
-}
-function renderPainelDanoArea(){
-  const el=$('painel-dano-area');
-  const alvos = alvosAreaPossiveis();
-  const origens = Object.values(estado.combatentes).filter(c=>visivelParaMim(c) && podeControlar(c));
-  if (!areaConfig.origemId || !estado.combatentes[areaConfig.origemId])
-    areaConfig.origemId = papel==='jogador' ? (meuCombatenteId||'') : (estado.turnoAtualId||(origens[0]&&origens[0].id)||'');
-  const origem = estado.combatentes[areaConfig.origemId];
-  const selecionados = alvos.filter(c=>areaConfig.selecionados[c.id]);
-  const previa = selecionados.map(c=>{
-    let avisoAlvo='';
-    if (origem && !estado.presencial){
-      const dist=distanciaHex(origem.q,origem.r,c.q,c.r);
-      if (areaConfig.alcance>0 && dist>areaConfig.alcance) avisoAlvo=' fora do alcance (distância '+dist+')';
-      else { const v=linhaDeVisao(origem.q,origem.r,c.q,c.r); if(!v.livre) avisoAlvo=' '+v.motivo; }
-    }
-    return '<div>'+escaparHtml(c.nome)+': '+escaparHtml(previaDanoParaMim(c, areaConfig.valor, areaConfig.tipo))+escaparHtml(avisoAlvo)+'</div>';
-  }).join('');
-  el.innerHTML =
-   '<div class="painel" style="max-width:none"><h2>Dano em área — escolha os alvos</h2>'+
-   '<p>'+(papel==='jogador' ? 'Você marca os monstros atingidos.' : 'Você marca os jogadores atingidos (ou troque o lado).')+
-   (estado.presencial ? 'Mesa presencial: alcance/visão conferidos no tabuleiro.' : 'Com mapa, alcance e linha de visão são respeitados.')+'</p>'+
-   '<div class="controles">'+
-   (papel==='mestre'
-     ? '<select id="area-lado"><option value="jogador"'+((areaConfig.lado||'jogador')==='jogador'?' selected':'')+'>Alvos: jogadores</option>'+
-       '<option value="monstro"'+(areaConfig.lado==='monstro'?' selected':'')+'>Alvos: monstros</option></select>' : '')+
-   '<label class="campo-inline">Quem causa <select id="area-origem">'+
-     origens.map(c=>'<option value="'+c.id+'"'+(c.id===areaConfig.origemId?' selected':'')+'>'+escaparHtml(c.nome)+'</option>').join('')+'</select></label>'+
-   '<label class="campo-inline">Dano <input type="number" id="area-valor" min="0" value="'+fmt(areaConfig.valor)+'"></label>'+
-   '<select id="area-tipo">'+opcoesTipoDano(areaConfig.tipo)+'</select>'+
-   '<label class="campo-inline">Alcance (0 = sem limite) <input type="number" id="area-alcance" min="0" value="'+fmt(areaConfig.alcance)+'"></label>'+
-   '</div>'+
-   '<div class="controles"><button class="btn secundario pequeno" id="area-todos">Marcar todos</button>'+
-   '<button class="btn secundario pequeno" id="area-nenhum">Desmarcar todos</button>'+
-   '<button class="btn secundario pequeno" id="area-inverter">Inverter seleção</button></div>'+
-   '<div class="alvos-area">'+(alvos.length
-     ? alvos.map(c=>'<label><input type="checkbox" data-area-alvo="'+c.id+'" '+(areaConfig.selecionados[c.id]?'checked':'')+'> '+escaparHtml(c.nome)+'</label>').join('')
-     : '<span>Nenhum alvo disponível.</span>')+'</div>'+
-   (previa?'<div class="previa"><strong>Prévia das contas:</strong>'+previa+'</div>':'')+
-   '<div class="controles"><button class="btn perigo" id="btn-dano-area" '+(selecionados.length?'':'disabled')+'>Aplicar dano em área ('+selecionados.length+' alvo(s))</button></div></div>';
-  const ladoSel=$('area-lado');
-  if (ladoSel) ladoSel.onchange=()=>{ areaConfig.lado=ladoSel.value; areaConfig.selecionados={}; render(); };
-  $('area-origem').onchange=e=>{ areaConfig.origemId=e.target.value; render(); };
-  $('area-valor').onchange=e=>{ areaConfig.valor=Math.abs(num(e.target.value)); render(); };
-  $('area-tipo').onchange=e=>{ areaConfig.tipo=e.target.value; render(); };
-  $('area-alcance').onchange=e=>{ areaConfig.alcance=Math.max(0,num(e.target.value)); render(); };
-  el.querySelectorAll('[data-area-alvo]').forEach(chk=>chk.onchange=()=>{
-    areaConfig.selecionados[chk.dataset.areaAlvo]=chk.checked; render();
-  });
-  $('area-todos').onclick=()=>{ alvos.forEach(c=>areaConfig.selecionados[c.id]=true); render(); };
-  $('area-nenhum').onclick=()=>{ areaConfig.selecionados={}; render(); };
-  $('area-inverter').onclick=()=>{ alvos.forEach(c=>areaConfig.selecionados[c.id]=!areaConfig.selecionados[c.id]); render(); };
-  $('btn-dano-area').onclick=()=>{
-    aplicarDanoEmArea({ origemId:areaConfig.origemId, valor:areaConfig.valor, tipo:areaConfig.tipo,
-      alcance:areaConfig.alcance, alvoIds:selecionados.map(c=>c.id) });
-  };
 }
 
 /* ---------- Modal grande da ficha do monstro/peão (só mestre) ----------
@@ -3450,7 +4712,11 @@ function mmSkillHtml(s, i){
       '</select></label>'+
     '<label class="mm-check"><input type="checkbox" data-skill="'+i+'" data-skill-campo="isBuffAtivo" '+(s.isBuffAtivo?'checked':'')+'> Buff ligado</label>'+
     '</div>'+
-    '<label class="mm-campo" style="margin-top:8px">Descrição<textarea data-skill="'+i+'" data-skill-campo="descricao">'+escaparHtml(s.descricao||'')+'</textarea></label>'+
+    '<label class="mm-campo" style="margin-top:8px">Efeito técnico<textarea data-skill="'+i+'" data-skill-campo="descricaoTecnica">'+escaparHtml(s.descricaoTecnica||'')+'</textarea></label>'+
+    '<label class="mm-campo" style="margin-top:8px">Dados de dano/cura (ex.: 4d6)<input type="text" value="'+escaparHtml(s.dadosDano||'')+'" data-skill="'+i+'" data-skill-campo="dadosDano"></label>'+
+    '<label class="mm-campo" style="margin-top:8px">Descrição da habilidade (aparece no registro ao usar)<textarea data-skill="'+i+'" data-skill-campo="descricao">'+escaparHtml(s.descricao||'')+'</textarea></label>'+
+    '<div class="mm-funcoes"><span class="mm-funcoes-rotulo">Funções (pode marcar mais de uma):</span>'+
+    FUNCOES_SKILL.map(f=>'<label class="mm-check mm-funcao-check"><input type="checkbox" data-skill="'+i+'" data-skill-funcao="'+f.id+'"'+(funcoesSkillValidas(s.funcoes).includes(f.id)?' checked':'')+'> '+f.rotulo+'</label>').join('')+'</div>'+
     '<div class="mm-mods">'+(mods||'<p class="mm-vazio">Sem modificadores — adicione abaixo (UPs/rep. vazio = mecânica especial, fora da conta automática).</p>')+'</div>'+
     '<div class="controles so-editar"><button type="button" class="btn secundario pequeno" data-mm-acao="add-mod" data-idx="'+i+'">+ Modificador</button></div>'+
     '</div>';
@@ -3477,7 +4743,9 @@ function renderModalMonstro(focar){
     '<div class="mm-item"><div class="mm-linha">'+
     '<label class="mm-campo">Item<input type="text" value="'+escaparHtml(eq.nome||'')+'" data-equip="'+i+'" data-equip-campo="nome"></label>'+
     '<label class="mm-campo">Raridade<input type="text" value="'+escaparHtml(eq.raridade||'')+'" data-equip="'+i+'" data-equip-campo="raridade"></label>'+
-    '<label class="mm-campo">Extra<input type="text" value="'+escaparHtml(eq.extra==null?'':eq.extra)+'" data-equip="'+i+'" data-equip-campo="extra"></label>'+
+    '<label class="mm-campo">Extra / dano (ex.: 2d6)<input type="text" value="'+escaparHtml(eq.extra==null?'':eq.extra)+'" data-equip="'+i+'" data-equip-campo="extra"></label>'+
+    '<label class="mm-campo">Tipo de dano<select data-equip="'+i+'" data-equip-campo="tipoDano">'+opcoesTipoDano(eq.tipoDano||'generico')+'</select></label>'+
+    '<label class="mm-campo">Bônus de dano<input type="number" value="'+fmt(eq.bonusDano||0)+'" data-equip="'+i+'" data-equip-campo="bonusDano"></label>'+
     '<button type="button" class="btn perigo pequeno so-editar" data-mm-acao="remover-equip" data-idx="'+i+'">Tirar</button></div>'+
     '<label class="mm-campo" style="margin-top:8px">Descrição (ex.: Defesa Mágica +2)<textarea data-equip="'+i+'" data-equip-campo="desc">'+escaparHtml(eq.desc||'')+'</textarea></label>'+
     (eq.slot?'<small style="color:var(--muted)">slot da ficha: '+escaparHtml(eq.slot)+'</small>':'')+
@@ -3636,12 +4904,14 @@ function salvarModalMonstro(){
   } else {
     const atual = estado.combatentes[modalMonstro.id];
     if (!atual){ fecharModalMonstro(false); aviso('Esse monstro já saiu da arena.'); render(); return false; }
+    const hpAntesEdicao = atual.recursos.hp;
     const c = normalizarCombatente(JSON.parse(JSON.stringify(d)));
     c.id = atual.id; c.tipo = 'monstro'; c.q = atual.q; c.r = atual.r;
     c.uidDono = null; c.fichaDocId = null; c.fichaInimigo = atual.fichaInimigo;
     c.movimentoRestante = Math.min(c.movimentoRestante, movimentoDoTurno(c));
     estado.combatentes[c.id] = c; ordenar();
     registrar('Mestre editou a ficha de '+c.nome+'.', true);
+    registrarTransicaoCaido(c, hpAntesEdicao);
   }
   fecharModalMonstro(true);
   sincronizar(); render();
@@ -3679,12 +4949,18 @@ function ligarModalMonstro(){
       else if (k==='baseCost') m.baseCost = el.value==='' ? null : num(el.value);
       else m[k] = el.value;
     }
+    else if (el.dataset.skill!==undefined && el.dataset.skillFuncao){
+      const s = d.skills[parseInt(el.dataset.skill)];
+      const atuais = funcoesSkillValidas(s.funcoes);
+      s.funcoes = el.checked ? funcoesSkillValidas(atuais.concat(el.dataset.skillFuncao))
+                             : atuais.filter(f=>f!==el.dataset.skillFuncao);
+    }
     else if (el.dataset.skill!==undefined && el.dataset.skillCampo){
       const s = d.skills[parseInt(el.dataset.skill)], k = el.dataset.skillCampo;
       s[k] = k==='isBuffAtivo' ? el.checked : el.value;
     }
     else if (el.dataset.equip!==undefined && el.dataset.equipCampo)
-      d.equipamentos[parseInt(el.dataset.equip)][el.dataset.equipCampo] = el.value;
+      d.equipamentos[parseInt(el.dataset.equip)][el.dataset.equipCampo] = el.dataset.equipCampo==='bonusDano' ? num(el.value) : el.value;
     atualizarPreviewModalMonstro();
   });
   caixa.addEventListener('change', e=>{
@@ -3715,7 +4991,7 @@ function ligarModalMonstro(){
       ['hp','st','mp','psi'].forEach(k=>{ d.recursos[k]=clamp(d.recursos[k],0,d.maximos[k]); });
       renderModalMonstro(false);
     }
-    else if (acao==='add-equip'){ d.equipamentos.push({ slot:'', nome:'', categoria:'', desc:'', extra:'', raridade:'' }); renderModalMonstro(false); }
+    else if (acao==='add-equip'){ d.equipamentos.push({ slot:'', nome:'', categoria:'arma', desc:'', extra:'', raridade:'', tipoDano:'generico', bonusDano:0 }); renderModalMonstro(false); }
     else if (acao==='remover-equip'){ d.equipamentos.splice(idx,1); renderModalMonstro(false); }
     else if (acao==='add-skill'){
       d.skills.push(skillDaFicha({ nome:'Nova skill', raridade:'Comum', tipo:'A', custoRecurso:'ST', modificadores:[] }));
@@ -3755,6 +5031,442 @@ function ligarModalMonstro(){
 ligarModalMonstro();
 
 /* ---------- Ferramentas do mestre / arquivos ---------- */
+/* ---------- Criar item na arena + Baú de Espólios ----------
+   Mesmo método de criar item da ficha (nome, tipo, raridade, quantidade,
+   dano em dados/tipo/bônus, defesas, descrição, imagem), mas quem cria
+   na arena é o mestre, na hora, e ele escolhe o destino: Baú de
+   Espólios (guardado ou já liberado) ou inventário/equipado de um
+   combatente DELE (monstro/peão). Item pra jogador não vai direto pro
+   inventário dele: passa pelo baú, e o próprio jogador pega — o mestre
+   não mexe no inventário nem age pelo jogador.
+   Baú: estado.bau { liberado, itens[] }; cada item tem `liberado`
+   próprio. Jogador só enxerga o capítulo Espólios com o baú liberado
+   e só os itens liberados; pegar tira 1 unidade do baú, põe no
+   inventário do próprio personagem e registra a ação. */
+const CATEGORIAS_ITEM_ARENA = [['arma','Arma'],['armadura','Armadura'],
+  ['acessorio','Acessório Mágico'],['consumivel','Consumível'],['objeto','Objeto']];
+function rotuloCategoriaItem(cat){
+  const f = CATEGORIAS_ITEM_ARENA.find(([v])=>v===cat); return f ? f[1] : String(cat||'Item');
+}
+function bauPadrao(){ return { liberado:false, itens:[] }; }
+function normalizarItemArena(d){
+  d = d || {};
+  const categoria = CATEGORIAS_ITEM_ARENA.some(([v])=>v===d.categoria) ? d.categoria : 'objeto';
+  return {
+    id: String(d.id || novoId('item')),
+    categoria,
+    raridade: categoria==='objeto' ? '' : raridadeNorm(d.raridade || 'Comum'),
+    nome: String(d.nome||'').trim().slice(0,80),
+    qtd: Math.max(1, parseInt(d.qtd)||1),
+    desc: String(d.desc||'').slice(0,600),
+    extra: d.extra==null ? '' : String(d.extra).slice(0,40),
+    tipoDano: TIPOS_DANO.some(([t])=>t===d.tipoDano) ? d.tipoDano : '',
+    bonusDano: num(d.bonusDano),
+    duasMaos: !!d.duasMaos,
+    imagem: typeof d.imagem==='string' ? d.imagem : '',
+    liberado: !!d.liberado
+  };
+}
+function normalizarBau(b){
+  b = (b && typeof b==='object') ? b : {};
+  return { liberado: !!b.liberado,
+    itens: (Array.isArray(b.itens)?b.itens:[]).slice(0,60)
+      .map(normalizarItemArena).filter(i=>i.nome) };
+}
+function itemResumoTexto(item){
+  const partes = [rotuloCategoriaItem(item.categoria)];
+  if (item.raridade) partes.push(item.raridade);
+  if (item.categoria==='arma' && item.extra) partes.push('Dano '+item.extra+
+    (item.tipoDano ? ' '+tipoDanoRotulo(item.tipoDano).toLowerCase() : '')+
+    (item.duasMaos ? ' · 2 mãos' : ''));
+  if (item.categoria==='armadura' && item.extra!=='') partes.push('Def. Física '+item.extra);
+  if (num(item.bonusDano)) partes.push('Bônus de dano '+(item.bonusDano>0?'+':'')+fmt(item.bonusDano));
+  partes.push('x'+item.qtd);
+  return partes.join(' · ');
+}
+/* Mesma pilha (nome+categoria+raridade) soma quantidade, como na ficha.
+   No baú, liberado e guardado não se misturam. */
+function mesclarItemLista(lista, item, separarLiberado){
+  const igual = lista.find(i=>i.nome.toLowerCase()===item.nome.toLowerCase() &&
+    i.categoria===item.categoria && (i.raridade||'')===(item.raridade||'') &&
+    (!separarLiberado || !!i.liberado===!!item.liberado));
+  if (igual){ igual.qtd += item.qtd; if (item.desc) igual.desc = item.desc;
+    if (item.imagem) igual.imagem = item.imagem; return igual; }
+  lista.push(item); return item;
+}
+function equiparItemNoMonstro(c, item){
+  c.equipamentos = c.equipamentos || [];
+  c.equipamentos.push({ slot:'', nome:item.nome, categoria:item.categoria,
+    desc:item.desc||'', extra:item.extra, raridade:item.raridade||'',
+    tipoDano:item.tipoDano||'', bonusDano:num(item.bonusDano),
+    duasMaos:!!item.duasMaos, imagem:item.imagem||'', qtd:1 });
+  if (item.categoria==='armadura'){
+    const daDesc = bonusDefesaDescricao(item.desc, 'defesa fisica');
+    c.armadura = { nome:item.nome, valor: daDesc>0 ? daDesc : Math.max(0,num(item.extra)),
+      equipada:true, resistencias:resistenciasDaDescricao(item.desc), desc:item.desc||'' };
+  }
+  c.carga = normalizarCarga(c.carga, c.equipamentos, c.atributos);
+}
+/* destino: 'bau-guardado' | 'bau-liberado' | 'inv:<idMonstro>' | 'equip:<idMonstro>' */
+function criarItemArena(dados, destino){
+  if (papel!=='mestre') return { ok:false, erro:'Só o mestre cria item na arena. Jogador recebe pelo Baú de Espólios.' };
+  const item = normalizarItemArena(dados);
+  if (!item.nome) return { ok:false, erro:'Dê um nome ao item para salvar.', campo:'nome' };
+  if (item.categoria==='arma' && item.extra && parseDadosDano(item.extra).invalido)
+    return { ok:false, erro:'Dano da arma em formato não reconhecido. Use 2d6, 1d8+3 ou deixe vazio.', campo:'dano' };
+  if (item.categoria==='arma' && item.extra) item.extra = parseDadosDano(item.extra).texto;
+  destino = String(destino||'bau-guardado');
+  if (destino==='bau-guardado' || destino==='bau-liberado'){
+    item.liberado = destino==='bau-liberado';
+    const guardado = mesclarItemLista(estado.bau.itens, item, true);
+    sincronizar(); render();
+    return { ok:true, item:guardado, destino };
+  }
+  const m = /^(inv|equip):(.+)$/.exec(destino);
+  const alvo = m ? estado.combatentes[m[2]] : null;
+  if (!alvo) return { ok:false, erro:'Destino não encontrado. Escolha o baú ou um monstro seu.' };
+  if (alvo.tipo!=='monstro')
+    return { ok:false, erro:'Item pra jogador passa pelo Baú de Espólios: o mestre não mexe no inventário dele.' };
+  if (m[1]==='equip'){
+    if (['consumivel','objeto'].includes(item.categoria))
+      return { ok:false, erro:rotuloCategoriaItem(item.categoria)+' não equipa: mande pro inventário ou pro baú.' };
+    equiparItemNoMonstro(alvo, item);
+    registrar('Mestre equipou '+item.nome+' em '+alvo.nome+'.', true);
+  } else {
+    alvo.inventario = alvo.inventario || [];
+    mesclarItemLista(alvo.inventario, Object.assign({}, item, { liberado:false }), false);
+    registrar('Mestre guardou '+item.nome+' no inventário de '+alvo.nome+'.', true);
+  }
+  sincronizar(); render();
+  return { ok:true, item, destino };
+}
+/* Copia um item que já existe num monstro do mestre (equipado ou
+   inventário) pro baú, guardado. Não tira nada do monstro. */
+function adicionarExistenteAoBau(origem){
+  if (papel!=='mestre') return { ok:false, erro:'Só o mestre monta o Baú de Espólios.' };
+  const m = /^(equip|inv):([^:]+):(\d+)$/.exec(String(origem||''));
+  const dono = m ? estado.combatentes[m[2]] : null;
+  if (!dono || dono.tipo!=='monstro') return { ok:false, erro:'Escolha um item de um monstro seu.' };
+  const fonte = m[1]==='equip' ? (dono.equipamentos||[])[parseInt(m[3])]
+                               : (dono.inventario||[])[parseInt(m[3])];
+  if (!fonte) return { ok:false, erro:'Item não encontrado.' };
+  const item = normalizarItemArena(Object.assign({}, fonte, {
+    id:novoId('item'), qtd: m[1]==='equip' ? 1 : Math.max(1,parseInt(fonte.qtd)||1),
+    liberado:false }));
+  if (!item.nome) return { ok:false, erro:'Item sem nome.' };
+  const guardado = mesclarItemLista(estado.bau.itens, item, true);
+  sincronizar(); render();
+  return { ok:true, item:guardado };
+}
+function definirBauLiberado(liberado){
+  if (papel!=='mestre') return false;
+  estado.bau.liberado = !!liberado;
+  if (estado.bau.liberado) registrar('O mestre liberou o Baú de Espólios.');
+  else registrar('O mestre escondeu o Baú de Espólios.', true);
+  sincronizar(); render();
+  return true;
+}
+function alternarItemBau(id){
+  if (papel!=='mestre') return false;
+  const item = estado.bau.itens.find(i=>i.id===id); if (!item) return false;
+  item.liberado = !item.liberado;
+  sincronizar(); render();
+  return true;
+}
+function ajustarQtdItemBau(id, delta){
+  if (papel!=='mestre') return false;
+  const item = estado.bau.itens.find(i=>i.id===id); if (!item) return false;
+  item.qtd = Math.max(1, item.qtd + (parseInt(delta)||0));
+  sincronizar(); render();
+  return true;
+}
+function removerItemBau(id){
+  if (papel!=='mestre') return false;
+  const antes = estado.bau.itens.length;
+  estado.bau.itens = estado.bau.itens.filter(i=>i.id!==id);
+  if (estado.bau.itens.length===antes) return false;
+  sincronizar(); render();
+  return true;
+}
+/* Jogador pega 1 unidade do baú liberado pro inventário do PRÓPRIO
+   personagem. Baú escondido ou item guardado não existe pra ele. */
+function pegarItemBau(id){
+  if (papel!=='jogador' || !estado.bau.liberado) return false;
+  const meu = estado.combatentes[meuCombatenteId];
+  if (!meu || meu.tipo!=='jogador') return false;
+  const item = estado.bau.itens.find(i=>i.id===id && i.liberado);
+  if (!item) return false;
+  meu.inventario = meu.inventario || [];
+  mesclarItemLista(meu.inventario,
+    Object.assign({}, item, { id:novoId('item'), qtd:1, liberado:false }), false);
+  item.qtd -= 1;
+  if (item.qtd<=0) estado.bau.itens = estado.bau.itens.filter(i=>i.id!==id);
+  registrar(meu.nome+' pegou '+item.nome+' do Baú de Espólios.');
+  salvarItemBauNaFicha(meu, item).catch(e=>console.warn('Item do baú não refletiu na ficha:', e));
+  agendarSalvarFicha(meu);
+  sincronizar(); render();
+  return true;
+}
+function itemBauHtml(item, paraMestre){
+  const img = item.imagem
+    ? '<img src="'+escaparHtml(item.imagem)+'" alt="">'
+    : '<span class="bau-sem-img">SEM<br>IMG</span>';
+  let acoes = '';
+  if (paraMestre){
+    acoes = '<div class="bau-item-acoes">'+
+      '<button class="btn '+(item.liberado?'secundario':'')+' pequeno" data-bau-alternar="'+item.id+'">'+
+        (item.liberado?'Esconder':'Liberar')+'</button>'+
+      '<span class="bau-qtd"><button class="btn secundario pequeno" data-bau-qtd="-1" data-bau-id="'+item.id+'" aria-label="Diminuir quantidade">−</button>'+
+      '<strong>x'+item.qtd+'</strong>'+
+      '<button class="btn secundario pequeno" data-bau-qtd="1" data-bau-id="'+item.id+'" aria-label="Aumentar quantidade">+</button></span>'+
+      '<button class="btn perigo pequeno" data-bau-remover="'+item.id+'">Tirar</button></div>';
+  } else {
+    acoes = '<div class="bau-item-acoes">'+
+      '<button class="btn pequeno" data-bau-pegar="'+item.id+'">Pegar pro meu inventário</button></div>';
+  }
+  return '<div class="bau-item'+(paraMestre && !item.liberado?' guardado':'')+'" data-bau-item="'+item.id+'">'+img+
+    '<div class="bau-item-info"><strong><span class="bau-item-nome">'+escaparHtml(item.nome)+'</span>'+
+    (paraMestre ? ' <span class="bau-selo '+(item.liberado?'liberado':'escondido')+'">'+
+      (item.liberado?'Liberado':'Guardado')+'</span>' : '')+'</strong>'+
+    '<small>'+escaparHtml(itemResumoTexto(item))+'</small>'+
+    (item.desc ? '<div class="bau-item-desc">'+escaparHtml(item.desc)+'</div>' : '')+
+    '</div>'+acoes+'</div>';
+}
+function inventarioHtml(c){
+  const itens = c.inventario || [];
+  if (!itens.length) return '';
+  return '<div class="inventario-arena"><strong>Inventário</strong><ul>'+
+    itens.map(i=>'<li>'+escaparHtml(i.nome)+' <small>('+
+      escaparHtml(itemResumoTexto(normalizarItemArena(i)))+')</small></li>').join('')+
+    '</ul></div>';
+}
+function renderEspolios(){
+  const el = $('area-espolios'); if (!el) return;
+  if (papel==='jogador'){
+    if (!estado.bau.liberado){ el.innerHTML=''; return; }
+    const visiveis = estado.bau.itens.filter(i=>i.liberado);
+    const meu = estado.combatentes[meuCombatenteId];
+    el.innerHTML = '<div class="painel" style="max-width:none"><h2>Baú de Espólios</h2>'+
+      '<p class="bau-nota">O mestre liberou o baú. Pegue o que for seu: o item sai do baú e '+
+      'entra no inventário do seu personagem.</p>'+
+      (visiveis.length
+        ? '<div class="bau-lista">'+visiveis.map(i=>itemBauHtml(i,false)).join('')+'</div>'
+        : '<p class="mm-vazio">O baú está vazio por enquanto.</p>')+
+      (meu ? inventarioHtml(meu) : '')+'</div>';
+    el.querySelectorAll('[data-bau-pegar]').forEach(b=>b.onclick=()=>pegarItemBau(b.dataset.bauPegar));
+    return;
+  }
+  if (papel!=='mestre'){ el.innerHTML=''; return; }
+  const monstros = Object.values(estado.combatentes).filter(c=>c.tipo==='monstro');
+  const existentes = [];
+  monstros.forEach(c=>{
+    (c.equipamentos||[]).forEach((eq,i)=>existentes.push({
+      valor:'equip:'+c.id+':'+i, rotulo:eq.nome+' — equipado em '+c.nome }));
+    (c.inventario||[]).forEach((it,i)=>existentes.push({
+      valor:'inv:'+c.id+':'+i, rotulo:it.nome+' x'+(it.qtd||1)+' — inventário de '+c.nome }));
+  });
+  el.innerHTML = '<div class="painel" style="max-width:none"><h2>Baú de Espólios</h2>'+
+    '<p class="bau-nota">Item <strong>guardado</strong> o jogador não vê; <strong>liberado</strong> aparece quando você liberar o baú.</p>'+
+    '<div class="bau-status"><span class="bau-selo '+(estado.bau.liberado?'liberado':'escondido')+'">'+
+      (estado.bau.liberado?'Baú liberado':'Baú escondido')+'</span>'+
+      '<button class="btn pequeno" id="btn-criar-item-arena">+ Criar item</button>'+
+      (estado.bau.liberado
+        ? '<button class="btn secundario pequeno" id="btn-bau-esconder">Esconder o baú</button>'
+        : '<button class="btn pequeno" id="btn-bau-liberar">Liberar o baú pros jogadores</button>')+
+    '</div>'+
+    (estado.bau.itens.length
+      ? '<div class="bau-lista">'+estado.bau.itens.map(i=>itemBauHtml(i,true)).join('')+'</div>'
+      : '<p class="mm-vazio">Baú vazio. Crie um item ou copie um existente abaixo.</p>')+
+    '<h3 style="color:var(--cor-titulo);margin-top:12px">Copiar item existente pro baú</h3>'+
+    (existentes.length
+      ? '<div class="controles"><select id="bau-existente-select" aria-label="Item existente de um monstro seu">'+
+        existentes.map(o=>'<option value="'+escaparHtml(o.valor)+'">'+escaparHtml(o.rotulo)+'</option>').join('')+
+        '</select><button class="btn secundario pequeno" id="btn-bau-copiar-existente">Copiar pro baú (guardado)</button></div>'+
+        '<p class="bau-nota">Copiar não tira nada do monstro; o item entra guardado e você libera quando quiser.</p>'
+      : '<p class="bau-nota">Nenhum monstro com item ainda. Crie o item direto no botão acima.</p>')+
+    '</div>';
+  $('btn-criar-item-arena').onclick=e=>abrirModalItemArena('bau-guardado', e.currentTarget);
+  const btnLiberar = $('btn-bau-liberar');
+  if (btnLiberar) btnLiberar.onclick=()=>definirBauLiberado(true);
+  const btnEsconder = $('btn-bau-esconder');
+  if (btnEsconder) btnEsconder.onclick=()=>definirBauLiberado(false);
+  el.querySelectorAll('[data-bau-alternar]').forEach(b=>b.onclick=()=>alternarItemBau(b.dataset.bauAlternar));
+  el.querySelectorAll('[data-bau-remover]').forEach(b=>b.onclick=()=>removerItemBau(b.dataset.bauRemover));
+  el.querySelectorAll('[data-bau-qtd]').forEach(b=>b.onclick=()=>
+    ajustarQtdItemBau(b.dataset.bauId, parseInt(b.dataset.bauQtd)));
+  const btnCopiar = $('btn-bau-copiar-existente');
+  if (btnCopiar) btnCopiar.onclick=()=>{
+    const r = adicionarExistenteAoBau($('bau-existente-select').value);
+    if (!r.ok) aviso('<strong>Baú de Espólios:</strong> '+escaparHtml(r.erro));
+  };
+}
+/* ----- Modal de criar item (mesmos campos da ficha) ----- */
+let modalItemArena = null; // { imagem, focoAnterior }
+function destinosItemArena(selecionado, categoria){
+  const monstros = Object.values(estado.combatentes).filter(c=>c.tipo==='monstro')
+    .sort((a,b)=>estado.ordem.indexOf(a.id)-estado.ordem.indexOf(b.id));
+  let h = '<option value="bau-guardado"'+(selecionado==='bau-guardado'?' selected':'')+'>Baú de Espólios — guardado (jogador não vê)</option>'+
+    '<option value="bau-liberado"'+(selecionado==='bau-liberado'?' selected':'')+'>Baú de Espólios — liberado (aparece ao liberar o baú)</option>';
+  monstros.forEach(c=>{
+    h += '<option value="inv:'+c.id+'"'+(selecionado==='inv:'+c.id?' selected':'')+'>Inventário de '+escaparHtml(c.nome)+'</option>';
+    if (!['consumivel','objeto'].includes(categoria))
+      h += '<option value="equip:'+c.id+'"'+(selecionado==='equip:'+c.id?' selected':'')+'>Equipado em '+escaparHtml(c.nome)+'</option>';
+  });
+  return h;
+}
+function camposExtrasItemArena(categoria){
+  if (categoria==='arma')
+    return '<div class="item-arena-grade">'+
+      '<label class="mm-campo">Dano (dados)<input type="text" id="item-arena-dano" placeholder="Ex: 2d6 ou 1d8+3"></label>'+
+      '<label class="mm-campo">Tipo de dano<select id="item-arena-tipo-dano">'+opcoesTipoDano('generico')+'</select></label>'+
+      '<label class="mm-campo">Bônus de dano<input type="number" id="item-arena-bonus-dano" placeholder="0" inputmode="numeric"></label>'+
+      '<label class="mm-check"><input type="checkbox" id="item-arena-duas-maos"> Duas mãos</label></div>'+
+      '<p class="item-arena-dica">Dano em dados: 2d6, 1d8+3. Bônus de dano soma enquanto equipado.</p>';
+  if (categoria==='armadura' || categoria==='acessorio')
+    return '<div class="item-arena-grade">'+
+      '<label class="mm-campo">Def. Física<input type="number" id="item-arena-def-fis" placeholder="0" inputmode="numeric"></label>'+
+      '<label class="mm-campo">Def. Mágica<input type="number" id="item-arena-def-mag" placeholder="0" inputmode="numeric"></label>'+
+      '<label class="mm-campo">Def. Psíquica<input type="number" id="item-arena-def-psi" placeholder="0" inputmode="numeric"></label>'+
+      '<label class="mm-campo">Bônus de dano<input type="number" id="item-arena-bonus-dano" placeholder="0" inputmode="numeric"></label></div>'+
+      '<p class="item-arena-dica">Bônus de dano soma no ataque enquanto o item estiver equipado.</p>';
+  if (categoria==='consumivel')
+    return '<p class="item-arena-dica">Consumível entra com quantidade para usar e repor. Não conta carga nem equipa.</p>';
+  return '<p class="item-arena-dica">Objeto é só nome, quantidade, imagem e descrição: sem raridade, sem dano/defesa, não equipa e não conta carga.</p>';
+}
+function abrirModalItemArena(destinoPadrao, botao){
+  if (papel!=='mestre') return;
+  modalItemArena = { imagem:'', focoAnterior: botao || document.activeElement };
+  const caixa = $('modal-item-arena-caixa');
+  caixa.innerHTML =
+    '<div class="mm-cabecalho"><h2 id="modal-item-arena-titulo">Criar item na arena</h2>'+
+    '<span class="mm-selo">mesmo método da ficha</span>'+
+    '<button type="button" id="btn-fechar-modal-item-arena" aria-label="Fechar">✕</button></div>'+
+    '<div class="item-arena-corpo">'+
+      '<label class="mm-campo">Nome do item *<input type="text" id="item-arena-nome" placeholder="Ex: Machado de Guerra" autocomplete="off"></label>'+
+      '<div class="item-arena-grade">'+
+        '<label class="mm-campo">Tipo<select id="item-arena-categoria">'+
+          CATEGORIAS_ITEM_ARENA.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>'+
+        '<label class="mm-campo" id="item-arena-raridade-campo">Raridade<select id="item-arena-raridade">'+
+          RARIDADES.map(r=>'<option value="'+r+'">'+r+'</option>').join('')+'</select></label>'+
+        '<label class="mm-campo">Quantidade<input type="number" id="item-arena-qtd" value="1" min="1" step="1" inputmode="numeric"></label>'+
+      '</div>'+
+      '<div id="item-arena-extra"></div>'+
+      '<label class="mm-campo">Descrição (opcional)<textarea id="item-arena-desc" rows="2" placeholder="Descrição, efeito, origem..."></textarea></label>'+
+      '<label class="mm-campo">Destino<select id="item-arena-destino">'+
+        destinosItemArena(destinoPadrao || 'bau-guardado', 'arma')+'</select></label>'+
+      '<p class="item-arena-dica">Item pra jogador vai pro Baú de Espólios: você decide o drop, '+
+      'libera o baú e o próprio jogador pega pro inventário dele.</p>'+
+      '<details><summary>Imagem do item (opcional)</summary>'+
+        '<div class="item-arena-grade" style="margin-top:8px">'+
+          '<label class="mm-campo">URL da imagem<input type="text" id="item-arena-img-url" placeholder="https://..."></label>'+
+          '<label class="mm-campo">Importar imagem<input type="file" id="item-arena-img-upload" accept="image/*"></label>'+
+        '</div>'+
+        '<p class="item-arena-dica">Ao importar, a imagem é recortada no centro em quadrado, como na ficha.</p>'+
+        '<div class="item-arena-previa" id="item-arena-previa" hidden><img id="item-arena-previa-img" alt="Prévia da imagem do item"></div>'+
+      '</details>'+
+      '<p class="item-arena-erro" id="item-arena-erro" role="alert" hidden></p>'+
+    '</div>'+
+    '<div class="mm-rodape"><span class="mm-espaco"></span>'+
+      '<button type="button" class="btn secundario" id="btn-cancelar-item-arena">Cancelar</button>'+
+      '<button type="button" class="btn" id="btn-salvar-item-arena">Criar item</button></div>';
+  const atualizarCategoria = ()=>{
+    const categoria = $('item-arena-categoria').value;
+    $('item-arena-raridade-campo').style.display = categoria==='objeto' ? 'none' : '';
+    $('item-arena-extra').innerHTML = camposExtrasItemArena(categoria);
+    const destinoAtual = $('item-arena-destino').value;
+    $('item-arena-destino').innerHTML = destinosItemArena(destinoAtual, categoria);
+    if ($('item-arena-destino').value !== destinoAtual)
+      $('item-arena-destino').value = 'bau-guardado';
+  };
+  $('item-arena-categoria').onchange = atualizarCategoria;
+  atualizarCategoria();
+  if (destinoPadrao && [...$('item-arena-destino').options].some(o=>o.value===destinoPadrao))
+    $('item-arena-destino').value = destinoPadrao;
+  const mostrarPrevia = src=>{
+    modalItemArena.imagem = src || '';
+    $('item-arena-previa').hidden = !src;
+    if (src) $('item-arena-previa-img').src = src;
+  };
+  $('item-arena-img-url').oninput = e=>mostrarPrevia(e.target.value.trim());
+  $('item-arena-img-upload').onchange = e=>{
+    const arquivo = e.target.files && e.target.files[0]; e.target.value='';
+    if (!arquivo) return;
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = ()=>{
+      const lado = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = Math.min(512, lado);
+      canvas.getContext('2d').drawImage(img,
+        (img.naturalWidth-lado)/2, (img.naturalHeight-lado)/2, lado, lado,
+        0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      mostrarPrevia(canvas.toDataURL('image/png'));
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); erroModalItemArena('Não consegui ler essa imagem.'); };
+    img.src = url;
+  };
+  $('btn-fechar-modal-item-arena').onclick = ()=>fecharModalItemArena(true);
+  $('btn-cancelar-item-arena').onclick = ()=>fecharModalItemArena(true);
+  $('btn-salvar-item-arena').onclick = salvarModalItemArena;
+  caixa.onkeydown = e=>{
+    if (e.key==='Escape'){ e.preventDefault(); fecharModalItemArena(true); }
+    else if (e.key==='Enter' && e.target.matches('#item-arena-nome,#item-arena-qtd,#item-arena-dano')){
+      e.preventDefault(); salvarModalItemArena(); }
+  };
+  $('modal-item-arena-backdrop').classList.add('aberto');
+  setTimeout(()=>{ const n=$('item-arena-nome'); if (n) n.focus(); }, 30);
+}
+function erroModalItemArena(msg, campo){
+  const erro = $('item-arena-erro');
+  if (erro){ erro.textContent = msg || ''; erro.hidden = !msg; }
+  if (msg && campo){
+    const el = { nome:'item-arena-nome', dano:'item-arena-dano' }[campo];
+    const alvo = el && $(el);
+    if (alvo){ alvo.focus(); alvo.select && alvo.select(); }
+  }
+}
+function fecharModalItemArena(devolverFoco){
+  $('modal-item-arena-backdrop').classList.remove('aberto');
+  const foco = modalItemArena && modalItemArena.focoAnterior;
+  modalItemArena = null;
+  if (devolverFoco && foco && document.contains(foco)) foco.focus();
+}
+function salvarModalItemArena(){
+  if (!modalItemArena) return;
+  const categoria = $('item-arena-categoria').value;
+  const qtd = parseInt($('item-arena-qtd').value, 10);
+  if (!Number.isFinite(qtd) || qtd<1){ erroModalItemArena('Quantidade precisa ser 1 ou mais.'); return; }
+  let desc = $('item-arena-desc').value;
+  let extra = '', tipoDano = '', bonusDano = 0, duasMaos = false;
+  if (categoria==='arma'){
+    extra = ($('item-arena-dano')||{}).value || '';
+    tipoDano = ($('item-arena-tipo-dano')||{}).value || 'generico';
+    bonusDano = parseInt(($('item-arena-bonus-dano')||{}).value) || 0;
+    duasMaos = !!($('item-arena-duas-maos')||{}).checked;
+  } else if (categoria==='armadura' || categoria==='acessorio'){
+    bonusDano = parseInt(($('item-arena-bonus-dano')||{}).value) || 0;
+    const defFis = parseInt(($('item-arena-def-fis')||{}).value) || 0;
+    const defMag = parseInt(($('item-arena-def-mag')||{}).value) || 0;
+    const defPsi = parseInt(($('item-arena-def-psi')||{}).value) || 0;
+    const bonusTexto = [];
+    if (defFis>0) bonusTexto.push('Defesa Física +'+defFis);
+    if (defMag>0) bonusTexto.push('Defesa Mágica +'+defMag);
+    if (defPsi>0) bonusTexto.push('Defesa Psíquica +'+defPsi);
+    if (bonusTexto.length) desc += (desc ? '\n' : '') + '[' + bonusTexto.join(' | ') + ']';
+    if (categoria==='armadura') extra = defFis>0 ? String(defFis) : '';
+  }
+  const destino = $('item-arena-destino').value;
+  const r = criarItemArena({
+    categoria, raridade: categoria==='objeto' ? '' : $('item-arena-raridade').value,
+    nome: $('item-arena-nome').value, qtd, desc, extra, tipoDano, bonusDano, duasMaos,
+    imagem: modalItemArena.imagem
+  }, destino);
+  if (!r.ok){ erroModalItemArena(r.erro, r.campo); return; }
+  fecharModalItemArena(true);
+  if (destino.startsWith('bau-')) abrirCapitulo('espolios');
+}
+
 function renderFerramentasMestre(){
   const el=$('ferramentas-mestre');
   if (papel!=='mestre'){ el.innerHTML=''; return; }
@@ -3766,11 +5478,14 @@ function renderFerramentasMestre(){
     '<small>'+(ehFichaInimigo(c)?'Ficha pronta · ':'')+'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+
     ' · iniciativa '+fmt(c.iniciativa)+' · '+(c.skills?c.skills.length:0)+' skill(s)</small></div>'+
     '<button class="btn secundario pequeno" data-ver-ficha="'+c.id+'">Ver ficha</button>'+
-    '<button class="btn pequeno" data-editar-ficha="'+c.id+'">Editar</button></div>').join('')
+    '<button class="btn pequeno" data-editar-ficha="'+c.id+'">Editar</button>'+
+    '<button class="btn perigo pequeno" data-remover-peao="'+c.id+'" '+
+    'title="Tirar da batalha (não apaga a ficha)">Remover peão</button></div>').join('')
     : '<p class="mm-vazio">Nenhum monstro ainda. Crie o primeiro peão no botão acima ou puxe uma ficha pronta abaixo.</p>';
   el.innerHTML =
    '<div class="painel" style="max-width:none"><h2>Monstros / peões</h2>'+
    '<button class="btn perigo" id="btn-criar-monstro">+ Criar monstro/peão</button>'+
+   '<div class="controles"><button class="btn secundario pequeno" id="btn-criar-item-monstros">+ Criar item (baú, inventário ou equipado)</button></div>'+
    '<p style="font-size:.9rem">Criar, ver e editar acontece num pop-up grande, com os 7 atributos '+
    '(Força, Destreza, Agilidade, Resistência, Espírito, Carisma e Inteligência), recursos, defesas, '+
    'equipamentos, skills e notas. Só você, mestre, vê essas fichas.</p>'+
@@ -3803,8 +5518,10 @@ function renderFerramentasMestre(){
      : '')+
    '</div>';
   $('btn-criar-monstro').onclick=()=>abrirModalMonstro(null,'criar');
+  $('btn-criar-item-monstros').onclick=e=>abrirModalItemArena('bau-guardado', e.currentTarget);
   el.querySelectorAll('[data-ver-ficha]').forEach(b=>b.onclick=()=>abrirModalMonstro(b.dataset.verFicha,'ver'));
   el.querySelectorAll('[data-editar-ficha]').forEach(b=>b.onclick=()=>abrirModalMonstro(b.dataset.editarFicha,'editar'));
+  el.querySelectorAll('[data-remover-peao]').forEach(b=>b.onclick=()=>pedirRemoverPeao(b.dataset.removerPeao, b));
   const selInimigo=$('ficha-inimigo-select');
   if (selInimigo) selInimigo.onchange=()=>{ fichaInimigoSelecionada=parseInt(selInimigo.value)||0; };
   const btnInimigo=$('btn-add-ficha-inimigo');
@@ -3926,15 +5643,16 @@ function fecharMenuArena(devolverFoco){
 
 /* ---------- Abas-capítulo: abrir, recolher, gaveta do celular ---------- */
 function capitulosPermitidos(){
-  /* jogador: só a própria ficha/ação — o registro mora à esquerda do mapa */
-  return papel==='jogador' ? ['acao'] : ['acao','monstros','mapa','mesa'];
+  /* jogador: a própria ficha/ação e, com o baú liberado, os Espólios.
+     Baú escondido nem aparece pra ele. */
+  if (papel==='jogador') return estado.bau && estado.bau.liberado ? ['acao','espolios'] : ['acao'];
+  return ['acao','monstros','mapa','mesa','espolios'];
 }
 function abrirCapitulo(cap, alternar){
   fecharMenuArena(false);
   gavetaRegistroAberta = false;
   if (!CAPITULOS_ARENA[cap] || !capitulosPermitidos().includes(cap)) cap = 'acao';
-  if (alternar && cap===abaCapitulo && painelCapituloAberto &&
-      (papel==='mestre' || gavetaCapituloAberta)){
+  if (alternar && cap===abaCapitulo && painelCapituloAberto){
     painelCapituloAberto = false;
     gavetaCapituloAberta = false;
     renderCapitulos();
@@ -3942,13 +5660,12 @@ function abrirCapitulo(cap, alternar){
   }
   abaCapitulo = cap;
   painelCapituloAberto = true;
-  // Mestre: abas embaixo abrem para baixo (sem gaveta sobre o mapa).
-  // Jogador no celular mantém a gaveta da própria ficha/ação.
-  gavetaCapituloAberta = papel!=='mestre' &&
-    !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+  // Mestre e jogador: painel embaixo do mapa, abrindo para baixo
+  // (sem gaveta sobre o mapa). Jogador vê só a própria ficha/ação.
+  gavetaCapituloAberta = false;
   try { sessionStorage.setItem('arena-capitulo', cap); } catch(e) {}
   renderCapitulos();
-  if (papel==='mestre'){
+  {
     const barra = $('abas-capitulo');
     if (barra && barra.scrollIntoView)
       barra.scrollIntoView({ block:'start', behavior:'smooth' });
@@ -3972,16 +5689,23 @@ function renderCapitulos(){
   painel.classList.toggle('aberto', gavetaCapituloAberta);
   $('capitulo-backdrop').classList.toggle('aberto', gavetaCapituloAberta);
   $('btn-lista-capitulos').setAttribute('aria-expanded',
-    (papel==='mestre' ? painelCapituloAberto : gavetaCapituloAberta) ? 'true' : 'false');
+    painelCapituloAberto ? 'true' : 'false');
   $('recolher-rotulo').textContent = painelCapituloAberto
-    ? (papel==='mestre' ? 'Fechar abas' : 'Recolher')
-    : (papel==='mestre' ? 'Abrir aba' : 'Abrir painel');
-  $('btn-recolher-painel').title = papel==='mestre'
-    ? (painelCapituloAberto ? 'Fechar as abas (fica só a barra embaixo)' : 'Abrir a aba selecionada para baixo')
-    : 'Recolher/abrir o painel (mapa em tela cheia)';
+    ? (papel==='jogador' ? 'Fechar ficha' : 'Fechar abas')
+    : (papel==='jogador' ? 'Abrir ficha' : 'Abrir aba');
+  $('btn-recolher-painel').title = painelCapituloAberto
+    ? 'Fechar o painel (fica só a barra embaixo do mapa)'
+    : 'Abrir o painel para baixo do mapa';
   const nMonstros = Object.values(estado.combatentes).filter(c=>c.tipo==='monstro').length;
   const badge = $('badge-monstros');
   badge.textContent = nMonstros; badge.classList.toggle('tem', papel==='mestre' && nMonstros>0);
+  const badgeBau = $('badge-espolios');
+  if (badgeBau){
+    const nBau = papel==='mestre' ? estado.bau.itens.length
+      : estado.bau.itens.filter(i=>i.liberado).length;
+    badgeBau.textContent = nBau;
+    badgeBau.classList.toggle('tem', nBau>0 && capitulosPermitidos().includes('espolios'));
+  }
   $('tela-arena').classList.toggle('presencial', !!estado.presencial);
 }
 
@@ -4014,7 +5738,7 @@ function renderRegistro(){
   const lista = $('log-lista');
   if (!lista) return;
   const grupos = logAgrupadoParaExibir();
-  const entradas = grupos.reduce((acc,g)=>acc.concat(g.acoes), []);
+  const entradas = grupos.reduce((acc,g)=>acc.concat(g.acoes.map(a=>a.texto)), []);
   const ultima = entradas.length ? entradas[entradas.length-1] : null;
   const seloRodada = $('registro-rodada-atual');
   if (seloRodada) seloRodada.textContent = estado.fase==='combate'
@@ -4037,11 +5761,13 @@ function renderRegistro(){
       rotuloGrupo(g.rodada)+(atual?' (rodada atual)':'')+'">'+
       '<span>'+rotuloGrupo(g.rodada)+'</span>'+
       (atual?'<span class="log-rodada-selo">atual</span>':'')+'</div>';
-    const acoes = g.acoes.map(l=>{
+    const acoes = g.acoes.map(a=>{
       const i = indiceAcao++;
       return '<p class="log-acao'+(atual?' log-acao-rodada-atual':'')+
-        (i===entradas.length-1?' log-ultima':'')+'"'+
-        (g.rodada!==null?' data-rodada="'+g.rodada+'"':'')+'>'+escaparHtml(l)+'</p>';
+        (i===entradas.length-1 && !a.descricaoSkill?' log-ultima':'')+'"'+
+        (g.rodada!==null?' data-rodada="'+g.rodada+'"':'')+'>'+escaparHtml(a.texto)+'</p>'+
+        (a.descricaoSkill ? '<p class="log-descricao-skill'+(i===entradas.length-1?' log-ultima':'')+'"'+
+          (g.rodada!==null?' data-rodada="'+g.rodada+'"':'')+'>“'+escaparHtml(a.descricaoSkill)+'”</p>' : '');
     }).join('');
     return faixa+acoes;
   }).join('') || '<p>Sem registros ainda.</p>';
@@ -4087,6 +5813,8 @@ function render(){
   document.body.classList.toggle('papel-mestre', papel==='mestre');
   document.body.classList.toggle('papel-jogador', papel==='jogador');
   if (papel!=='mestre' && modalMonstro) fecharModalMonstro(false);
+  if (papel!=='mestre' && removerPeaoPendente) fecharRemoverPeao(false);
+  if (papel!=='mestre' && modalItemArena) fecharModalItemArena(false);
   $('tela-login').classList.add('oculto');
   $('tela-lobby').classList.add('oculto');
   $('tela-arena').style.display='block';
@@ -4123,7 +5851,7 @@ function render(){
     : 'Disponível quando for o turno do seu personagem';
   btnFinalizar.setAttribute('aria-label', btnFinalizar.textContent);
   renderOrdem(); renderPresencial(); renderMapa(); renderCards();
-  renderPainelDanoArea(); renderFerramentasMestre(); renderFerramentasMesa(); renderPainelArquivos();
+  renderFerramentasMestre(); renderFerramentasMesa(); renderPainelArquivos(); renderEspolios();
   renderCapitulos();
   renderRegistro();
 }
@@ -4201,14 +5929,54 @@ function agendarSalvarFicha(c){
     salvarRecursosNaFicha(c).catch(e=>console.warn('Não foi possível refletir recursos na ficha:', e));
   }, 800);
 }
+/* Item pego no baú entra também no inventário da ficha salva do
+   PRÓPRIO jogador (mescla por nome+categoria+raridade, como na ficha).
+   Só roda na conta dele: uidDono precisa ser o usuário logado. */
+async function salvarItemBauNaFicha(c, item){
+  if (!db || !usuarioAtual || !c.fichaDocId) return false;
+  if (c.uidDono && c.uidDono !== usuarioAtual.uid) return false;
+  const ref = db.collection('fichas').doc(c.fichaDocId);
+  const doc = await ref.get();
+  if (!doc.exists) return false;
+  const bruto = doc.data().dados;
+  const dados = parseDadosFicha(bruto);
+  dados.inventario = Array.isArray(dados.inventario) ? dados.inventario : [];
+  const igual = dados.inventario.find(i=>i && String(i.nome||'').toLowerCase()===item.nome.toLowerCase() &&
+    i.categoria===item.categoria && (i.raridade||'')===(item.raridade||''));
+  if (igual) igual.qtd = (parseInt(igual.qtd)||1) + 1;
+  else dados.inventario.push({ categoria:item.categoria, raridade:item.raridade||'',
+    nome:item.nome, qtd:1, desc:item.desc||'', extra:item.extra||'',
+    tipoDano:item.tipoDano||'', bonusDano:num(item.bonusDano),
+    duasMaos:!!item.duasMaos, imagem:item.imagem||'' });
+  const atualizacao = { dados: (typeof bruto==='string') ? JSON.stringify(dados) : dados };
+  if (typeof firebase!=='undefined' && firebase.firestore && firebase.firestore.FieldValue)
+    atualizacao.data_atualizacao = firebase.firestore.FieldValue.serverTimestamp();
+  await ref.update(atualizacao);
+  return true;
+}
 function gerarCodigoSala(){
   const letras='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let codigo='';
   for (let i=0;i<6;i++) codigo+=letras[Math.floor(Math.random()*letras.length)];
   return codigo;
 }
 function regrasSugeridas(){
-  return 'rules_version = \'2\';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n'+
-    '    match /arenas/{codigo} {\n      allow read, write: if request.auth != null;\n    }\n  }\n}';
+  return "rules_version = '2';\n" +
+"service cloud.firestore {\n" +
+"  match /databases/{database}/documents {\n" +
+"    match /fichas/{fichaId} {\n" +
+"      allow create: if request.auth != null && request.resource.data.uid_dono == request.auth.uid;\n" +
+"      allow read, update, delete: if request.auth != null && resource.data.uid_dono == request.auth.uid;\n" +
+"    }\n" +
+"    match /arenas/{codigo} {\n" +
+"      allow read, write: if request.auth != null;\n" +
+"    }\n" +
+"    match /compartilhamentos/{codigo} {\n" +
+"      allow get: if resource.data.revogado == false;\n" +
+"      allow create: if request.auth != null && request.resource.data.uid_dono == request.auth.uid;\n" +
+"      allow update, delete: if request.auth != null && resource.data.uid_dono == request.auth.uid;\n" +
+"    }\n" +
+"  }\n" +
+"}";
 }
 function erroPermissaoSala(e){
   aviso('<strong>A sala online foi bloqueada pelas regras do Firestore</strong> ('+escaparHtml(e && e.message || e)+'). '+
@@ -4283,7 +6051,7 @@ function ouvirSala(){
 }
 function entrarModoLocal(){
   papel='mestre'; modo='local'; codigoSala=null; estado=estadoInicial();
-  mira=null; editor.historico=[]; editor.futuro=[]; areaConfig.selecionados={};
+  mira=null; editor.historico=[]; editor.futuro=[];
   render();
 }
 
@@ -4343,20 +6111,16 @@ function ligarEventos(){
   $('btn-lista-capitulos').onclick = ()=>{
     fecharMenuArena(false);
     gavetaRegistroAberta=false; atualizarRegistroUI();
-    if (papel==='mestre'){
-      painelCapituloAberto = true;
-      gavetaCapituloAberta = false;
-      renderCapitulos();
-      const barra = $('abas-capitulo');
-      if (barra && barra.scrollIntoView)
-        barra.scrollIntoView({ block:'start', behavior:'smooth' });
-      return;
-    }
-    gavetaCapituloAberta=!gavetaCapituloAberta; renderCapitulos();
+    painelCapituloAberto = true;
+    gavetaCapituloAberta = false;
+    renderCapitulos();
+    const barra = $('abas-capitulo');
+    if (barra && barra.scrollIntoView)
+      barra.scrollIntoView({ block:'start', behavior:'smooth' });
   };
   $('btn-fechar-painel').onclick = ()=>{
     gavetaCapituloAberta=false;
-    if (papel==='mestre') painelCapituloAberto=false;
+    painelCapituloAberto=false;
     renderCapitulos();
   };
   $('capitulo-backdrop').onclick = ()=>{ gavetaCapituloAberta=false; renderCapitulos(); };
@@ -4381,11 +6145,12 @@ function ligarEventos(){
     }
   });
   document.addEventListener('keydown', e=>{
+    if (e.key==='Escape' && removerPeaoPendente){ fecharRemoverPeao(true); return; }
     if (e.key==='Escape' && modalMonstro){ fecharModalMonstro(true); return; }
     if (e.key==='Escape' && menuArenaAberto){ fecharMenuArena(true); return; }
     if (e.key==='Escape' && gavetaRegistroAberta){ definirGavetaRegistro(false); return; }
     if (e.key==='Escape' && gavetaCapituloAberta){ gavetaCapituloAberta=false; renderCapitulos(); }
-    else if (e.key==='Escape' && papel==='mestre' && painelCapituloAberto &&
+    else if (e.key==='Escape' && painelCapituloAberto &&
              !modalMonstro){
       painelCapituloAberto=false; renderCapitulos();
     }
@@ -4408,7 +6173,6 @@ if (auth) auth.onAuthStateChanged(user=>{
 else aviso('Firebase não carregou (sem internet?). Você ainda pode usar o modo local sem login.');
 
 
-
 // API exposta para testes automatizados
 window.Arena = {
   get estado(){ return estado; }, set estado(v){ estado=normalizarEstado(v); },
@@ -4421,11 +6185,10 @@ window.Arena = {
   get usuarioAtual(){ return usuarioAtual; },
   get mira(){ return mira; },
   get editor(){ return editor; },
-  get areaConfig(){ return areaConfig; },
   get importPendente(){ return importPendente; },
   maximosDaFicha, recursosDaFicha, custoSkill, combatenteDaFicha, criarMonstro,
   inimigoDaFicha, adicionarFichaComoInimigo, ehFichaInimigo, logParaExibir, logAgrupadoParaExibir, registrar, previaDanoParaMim,
-  equipamentosDaFicha, armaduraDaFicha, defesas, calcularDano, aplicarDanoTipado,
+  equipamentosDaFicha, armaduraDaFicha, cargaDaFicha, custoCargaEquipamento, defesas, calcularDano, aplicarDanoTipado,
   descansoRapido, descansoGrupo,
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente,
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
@@ -4443,12 +6206,22 @@ window.Arena = {
   definirMenuArena, atualizarMenuArena,
   definirPresencial,
   aplicarDano, alterarRecursoArena, alterarSobrevidaArena, usarSkill, mirarSkill, cancelarMira,
-  interpretarSkill, alcanceMaximo, raioDaArea, validarAlvoSkill, hexesFormaSkill,
-  upsNerfs, limiteUpsSkill, upsUsadosSkill, saldoSkill, custoSkill, skillDaFicha,
-  adicionarSkillMonstro, aplicarDanoEmArea,
-  abrirModalMonstro, fecharModalMonstro, salvarModalMonstro, ATRIBUTOS_7,
+  estaCaido, armasEquipadas, danoArmaEquipado, tipoDanoArma, alcanceArma, validarAtaqueBasico, ataqueBasico,
+  parseDadosDano, rolarParcelaDados, parcelaManualDados, textoParcelaDados, bonusItensEquipados, somaBonusItens,
+  interpretarSkill, painelAtaqueHtml, estadoPainelAtaque, previaPainelAtaque, skillsDaAba,
+  efeitosSkillDetectados, etiquetaEfeitosSkill, rotuloBotaoPainel, alvoSugeridoSkill, somarArmaFazSentido, aplicarPadroesSkillPainel, recursoSkillNorm, alcanceMaximo, raioDaArea, validarAlvoSkill, hexesFormaSkill,
+  upsNerfs, limiteUpsSkill, upsUsadosSkill, saldoSkill, custoSkill, skillDaFicha, custoDuracaoBuff,
+  adicionarSkillMonstro,
+  abrirModalMonstro, fecharModalMonstro, salvarModalMonstro, ATRIBUTOS_7, perfilCartaDoCombatente, abrirCartaJogadorArena,
   get modalMonstro(){ return modalMonstro; },
   aplicarCondicao, removerCondicao, clicarHex, passarHex, render,
+  pedirRemoverPeao, fecharRemoverPeao, confirmarRemoverPeao, removerCombatente,
+  criarItemArena, adicionarExistenteAoBau, definirBauLiberado, alternarItemBau,
+  ajustarQtdItemBau, removerItemBau, pegarItemBau, normalizarItemArena, normalizarBau,
+  abrirModalItemArena, fecharModalItemArena, salvarModalItemArena, renderEspolios,
+  get bau(){ return estado.bau; },
+  get modalItemArena(){ return modalItemArena; },
+  get removerPeaoPendente(){ return removerPeaoPendente; },
   aplicarPincel, pintarHexes, hexesPincel, hexesAreaRetangulo, redimensionarMapa,
   limparTerreno, aplicarModeloMapa, desfazerMapa, refazerMapa,
   exportarArena, exportarMapa, baixarJson, validarImportacao, prepararImportacao,

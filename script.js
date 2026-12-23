@@ -2,7 +2,7 @@
    SCRIPT.JS - VERSÃO CORRIGIDA (CÁLCULO DE STATUS BLINDADO)
    ================================================================================ */
 
-// Tooltips opcionais — se o CDN não carregar, vira no-op (não quebra a ficha)
+// Tooltips opcionais — sem CDN, vira no-op (não quebra a ficha)
 if (typeof tippy === 'undefined') { window.tippy = function(){ return [{destroy:function(){}}]; }; }
 // --- VARIÁVEIS GLOBAIS ---
 window.recursosAtuais = null; 
@@ -412,9 +412,9 @@ const MOD_CATALOGO = [
    {
     "nome": "Duração de Aprimoramento",
     "custo": null,
-    "unidade": "3 UPs/3 turnos, depois 3/turno",
-    "ajuda": "Determina a duração de todos os aprimoramentos desta divisão. Conta por fórmula, não custo×repetições simples.",
-    "especial": true
+    "unidade": "turnos de duração",
+    "ajuda": "Determina a duração de todos os aprimoramentos desta divisão. Custo automático: 1 a 3 turnos = 1 UP; do 4º em diante cada turno extra custa o número dele (4 turnos = 7 UPs, 5 = 12, 6 = 18). Escolha os turnos nas repetições.",
+    "duracaoBuff": true
    },
    {
     "nome": "Precisão",
@@ -1651,8 +1651,80 @@ function resolverModificador(categoria, nome, baseCostSalvo){
 }
 function getAllModifierCategories() { return MOD_CATALOGO.map(c => c.categoria); }
 function getEffectsForCategory(categoryName) { const sec = MOD_CATALOGO.find(c => c.categoria === categoryName); return sec ? sec.itens : []; }
+
+// --- Funções da habilidade (ícones, múltiplas por skill) ---
+const FUNCOES_SKILL = [
+  { id:'dano', rotulo:'Dano', svg:'<path d="M4 20 L15.5 8.5 M13 4 l7 7 -4.5 1.5 L14 8 z M4 20 l-1 1 M6.5 14.5 l3 3"/>' },
+  { id:'cura', rotulo:'Cura', svg:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5 v9 M7.5 12 h9"/>' },
+  { id:'suporte', rotulo:'Suporte', svg:'<path d="M12 20 v-9 M6.5 13.5 L12 8 l5.5 5.5 M5 4.5 h14"/>' },
+  { id:'debuff', rotulo:'Debuff', svg:'<path d="M12 4 v9 M6.5 10.5 L12 16 l5.5-5.5 M5 20.5 h14"/>' },
+  { id:'defesa', rotulo:'Defesa', svg:'<path d="M12 3.5 L19 6 v6 c0 4.5-3 7.5-7 9 c-4-1.5-7-4.5-7-9 V6 z"/>' },
+  { id:'controle', rotulo:'Controle', svg:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>' },
+  { id:'movimento', rotulo:'Movimento', svg:'<path d="M3 12 h13 M11 5.5 L17.5 12 L11 18.5 M20.5 5 v14"/>' },
+  { id:'utilidade', rotulo:'Utilidade', svg:'<circle cx="8" cy="15.5" r="4.5"/><path d="M11.5 12 L20 3.5 M16.5 7 l3 3 M13.5 10 l2.5 2.5"/>' }
+];
+function funcoesSkillValidas(funcoes){
+  const ids = FUNCOES_SKILL.map(f=>f.id);
+  return (Array.isArray(funcoes)?funcoes:[]).filter((f,i,a)=>ids.includes(f) && a.indexOf(f)===i);
+}
+function iconeFuncaoSkillHtml(funcoes){
+  const validas = funcoesSkillValidas(funcoes);
+  if (!validas.length) return '';
+  return '<span class="skill-funcoes">' + validas.map(id=>{
+    const f = FUNCOES_SKILL.find(x=>x.id===id);
+    return '<span class="skill-funcao-icone" title="'+f.rotulo+'" aria-label="Função: '+f.rotulo+'">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+f.svg+'</svg></span>';
+  }).join('') + '</span>';
+}
+window.FUNCOES_SKILL = FUNCOES_SKILL;
+window.iconeFuncaoSkillHtml = iconeFuncaoSkillHtml;
+function alternarFuncaoSkill(btn){
+  const item = btn.closest('.skill-item');
+  let funcoes = [];
+  try { funcoes = JSON.parse(item.dataset.funcoes || '[]'); } catch(e) {}
+  const id = btn.dataset.funcao;
+  funcoes = funcoes.includes(id) ? funcoes.filter(f=>f!==id) : funcoes.concat(id);
+  item.dataset.funcoes = JSON.stringify(funcoesSkillValidas(funcoes));
+  btn.setAttribute('aria-pressed', funcoes.includes(id) ? 'true' : 'false');
+  btn.classList.toggle('ativa', funcoes.includes(id));
+  const alvo = item.querySelector('.skill-funcoes-alvo');
+  if (alvo) alvo.innerHTML = iconeFuncaoSkillHtml(funcoes);
+  atualizarResumoSkill(item); salvarAutomaticamente();
+  if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas();
+}
+// Duração de buff (regra do Dudu): 1-3 turnos = 1 UP; do 4 em diante
+// cada turno extra custa o número dele (4=7, 5=12, 6=18...).
+function custoDuracaoBuff(turnos){
+  const n = Math.max(1, parseInt(turnos) || 1);
+  if (n <= 3) return 1;
+  let total = 0; for (let i=3;i<=n;i++) total += i;
+  return total;
+}
+window.custoDuracaoBuff = custoDuracaoBuff;
+// --- Dados de dano/cura: notação 2d6, 1d8+3, d6, 2d6-1 (vazio = sem dados) ---
+function parseDadosDano(texto){
+  const t = String(texto||'').trim().toLowerCase().replace(/\s+/g,'');
+  if (!t) return null;
+  const m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(t);
+  if (!m) return { invalido:true, texto:t };
+  const qtd = m[1]==='' ? 1 : parseInt(m[1],10);
+  const lados = parseInt(m[2],10);
+  const bonus = m[3] ? parseInt(m[3],10) : 0;
+  if (!(qtd>=1 && qtd<=20 && lados>=2 && lados<=1000 && Math.abs(bonus)<=99))
+    return { invalido:true, texto:t };
+  return { qtd, lados, bonus, texto:qtd+'d'+lados+(bonus?(bonus>0?'+'+bonus:String(bonus)):'') };
+}
+function dadosDanoValidos(texto){ const d=parseDadosDano(texto); return !d || !d.invalido; }
+window.parseDadosDano = parseDadosDano;
+const TIPOS_DANO_ITEM = [['generico','Genérico'],['cortante','Cortante'],['perfurante','Perfurante'],['contusao','Contusão'],['magico','Mágico'],['psiquico','Psíquico']];
+function ehDuracaoBuff(nome){ return nome === 'Duração de Aprimoramento'; }
+function custoTotalModificador(nome, baseCost, rep){
+  return ehDuracaoBuff(nome) ? custoDuracaoBuff(rep) : (parseFloat(baseCost)||0) * rep;
+}
+
 function modCustoLabel(item){
   if (!item) return 'legado';
+  if (item.duracaoBuff) return '1 UP até 3 turnos; 4=7, 5=12, 6=18 UPs';
   if (item.custo === null) return 'mecânica especial';
   if (item.custo === 0) return 'sem custo';
   return fmtCustoMod(item.custo) + ' UP/' + item.unidade;
@@ -1693,30 +1765,153 @@ function redimensionarImagem(file, maxWidth, callback) {
 }
 
 
-
 // --- SAVE LOCAL ---
-function salvarAutomaticamente() { 
+function salvarAutomaticamente() {
     if (carregandoFicha) return; // nao grava ficha parcial no meio do carregamento
-    const dados = gerarObjetoFicha(); 
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); } 
+    const dados = gerarObjetoFicha();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); }
     catch (e) { console.warn("Erro no Auto-Save Local:", e); }
+    agendarAtualizarCartaCompartilhada();
 }
-function carregarDadosAutomaticos() { 
+function carregarDadosAutomaticos() {
     const dadosSalvos = localStorage.getItem(STORAGE_KEY);
-    if (dadosSalvos) { 
-        try { const dados = JSON.parse(dadosSalvos); aplicarDadosNaTela(dados); salvarAutomaticamente(); } 
-        catch (e) { console.error("Erro ao carregar auto-save", e); } 
-    } 
+    if (dadosSalvos) {
+        try { const dados = JSON.parse(dadosSalvos); aplicarDadosNaTela(dados); salvarAutomaticamente(); }
+        catch (e) { console.error("Erro ao carregar auto-save", e); }
+    }
 }
 
 // --- ATRIBUTOS ---
 function getAttrValue(name) { const row = document.querySelector(`.atributo-row[data-nome="${name}"]`); if (!row) return 0; const input = row.querySelector('.atributo-input'); return parseInt(input ? input.value : 0) || 0; }
 function incrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); let value = parseInt(input.value) || 0; input.value = value + 1; atualizarSistemaCompleto(); salvarAutomaticamente(); }
-function decrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); let value = parseInt(input.value) || 0; if (value > 1) { input.value = value - 1; atualizarSistemaCompleto(); salvarAutomaticamente(); } }
-function gerenciarClickTreino(btn) { const row = btn.closest('.atributo-row'); const contadorSpan = row.querySelector('.treino-contador'); const inputAttr = row.querySelector('.atributo-input'); let usoAtual = parseInt(contadorSpan.innerText) || 0; let valorAtributo = parseInt(inputAttr.value) || 0; if (usoAtual >= valorAtributo) { aplicarTreino(btn); } else { alterarUsoAtributo(row, 1); } }
+function decrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); let value = parseInt(input.value) || 0; if (value > 0) { input.value = value - 1; atualizarSistemaCompleto(); salvarAutomaticamente(); } }
+function gerenciarClickTreino(btn) { const row = btn.closest('.atributo-row'); const contadorSpan = row.querySelector('.treino-contador'); const inputAttr = row.querySelector('.atributo-input'); let usoAtual = parseInt(contadorSpan.innerText) || 0; let valorAtributo = parseInt(inputAttr.value) || 0; if (valorAtributo > 0 && usoAtual >= valorAtributo) { aplicarTreino(btn); } else { alterarUsoAtributo(row, 1); } }
 function alterarUsoAtributo(row, valor) { const contadorSpan = row.querySelector('.treino-contador'); if (!contadorSpan) return; let usoAtual = parseInt(contadorSpan.innerText) || 0; usoAtual += valor; contadorSpan.innerText = Math.max(0, usoAtual); verificarTreinoAtributo(row); salvarAutomaticamente(); }
-function verificarTreinoAtributo(row) { const inputAttr = row.querySelector('.atributo-input'); const valorAtributo = parseInt(inputAttr.value) || 0; const contadorSpan = row.querySelector('.treino-contador'); const usoAtributo = parseInt(contadorSpan.innerText) || 0; const atributoValorDisplay = row.querySelector('.atributo-valor-display'); const statusSpan = row.querySelector('.msg-status'); const treinarBtn = row.querySelector('.treinar-btn'); if (atributoValorDisplay) atributoValorDisplay.innerText = valorAtributo; if (!treinarBtn) return; if (usoAtributo >= valorAtributo && valorAtributo > 0) { row.classList.add('inspirado'); if (statusSpan) { statusSpan.textContent = 'INSPIRADO!'; statusSpan.style.color = 'var(--cor-alerta)'; } treinarBtn.innerText = "UP"; treinarBtn.classList.add('aplicar-pontos-btn'); treinarBtn.disabled = false; } else { row.classList.remove('inspirado'); if (statusSpan) { statusSpan.textContent = ''; } treinarBtn.innerText = "Treinar"; treinarBtn.classList.remove('aplicar-pontos-btn'); treinarBtn.disabled = false; } }
+function verificarTreinoAtributo(row) { const inputAttr = row.querySelector('.atributo-input'); const valorAtributo = parseInt(inputAttr.value) || 0; const contadorSpan = row.querySelector('.treino-contador'); const usoAtributo = parseInt(contadorSpan.innerText) || 0; const atributoValorDisplay = row.querySelector('.atributo-valor-display'); const statusSpan = row.querySelector('.msg-status'); const treinarBtn = row.querySelector('.treinar-btn'); if (atributoValorDisplay) atributoValorDisplay.innerText = valorAtributo; if (!treinarBtn) return; if (usoAtributo >= valorAtributo && valorAtributo > 0) { row.classList.add('inspirado'); if (statusSpan) { statusSpan.textContent = 'INSPIRADO!'; statusSpan.style.color = 'var(--cor-alerta)'; } treinarBtn.innerText = "UP"; treinarBtn.classList.add('aplicar-pontos-btn'); treinarBtn.disabled = false; } else { row.classList.remove('inspirado'); if (statusSpan) { statusSpan.textContent = ''; } treinarBtn.innerText = "Treinar"; treinarBtn.classList.remove('aplicar-pontos-btn'); treinarBtn.disabled = false; } const resetBtn = row.querySelector('.reset-treino-btn'); if (resetBtn) resetBtn.disabled = usoAtributo === 0; }
 function aplicarTreino(btn) { const row = btn.closest('.atributo-row'); const inputAttr = row.querySelector('.atributo-input'); const contadorSpan = row.querySelector('.treino-contador'); let valorAtual = parseInt(inputAttr.value) || 0; inputAttr.value = valorAtual + 1; contadorSpan.innerText = '0'; atualizarSistemaCompleto(); salvarAutomaticamente(); }
+
+// --- Feedback item 2: valor digitável, ordem com setinhas e reset de treinos ---
+const ORDEM_PADRAO_ATRIBUTOS = ['Forca','Destreza','Agilidade','Resistencia','Espírito','Carisma','Inteligencia'];
+function ordemAtualAtributos() {
+    return Array.from(document.querySelectorAll('#atributos-container .atributo-row')).map(row => row.dataset.nome);
+}
+function atualizarSetinhasAtributos() {
+    const rows = Array.from(document.querySelectorAll('#atributos-container .atributo-row'));
+    rows.forEach((row, i) => {
+        const subir = row.querySelector('.attr-mover-cima');
+        const descer = row.querySelector('.attr-mover-baixo');
+        if (subir) subir.disabled = i === 0;
+        if (descer) descer.disabled = i === rows.length - 1;
+    });
+}
+function aplicarOrdemAtributos(ordem) {
+    const container = document.getElementById('atributos-container');
+    if (!container) return;
+    const rows = Array.from(container.querySelectorAll('.atributo-row'));
+    const porNome = {};
+    rows.forEach(row => { porNome[row.dataset.nome] = row; });
+    const pedida = Array.isArray(ordem) ? ordem.filter(nome => porNome[nome]) : [];
+    const final = pedida.concat(ORDEM_PADRAO_ATRIBUTOS.filter(nome => porNome[nome] && !pedida.includes(nome)));
+    // Ficha antiga, sem ordem salva, volta à ordem padrão atual.
+    const usar = pedida.length ? final : ORDEM_PADRAO_ATRIBUTOS.filter(nome => porNome[nome]);
+    usar.forEach(nome => container.appendChild(porNome[nome]));
+    atualizarSetinhasAtributos();
+}
+function moverAtributo(btn, direcao) {
+    const row = btn.closest('.atributo-row');
+    if (!row) return;
+    const irmao = direcao < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!irmao || !irmao.classList.contains('atributo-row')) return;
+    if (direcao < 0) row.parentNode.insertBefore(row, irmao);
+    else row.parentNode.insertBefore(irmao, row);
+    atualizarSetinhasAtributos();
+    salvarAutomaticamente();
+    btn.focus();
+}
+function resetarTreinoAtributo(btn) {
+    const row = btn.closest('.atributo-row');
+    if (!row) return;
+    row.querySelector('.treino-contador').innerText = '0';
+    verificarTreinoAtributo(row);
+    salvarAutomaticamente();
+}
+function confirmarResetarTreinos(origem) {
+    mostrarPopUpGrimorio({
+        titulo: 'Resetar treinos',
+        mensagemHtml: '<p>Zerar o progresso de treino de <strong>todos os atributos</strong>?</p><p>Os valores dos atributos não mudam, só os contadores de uso voltam para 0.</p>',
+        origem,
+        botoes: [
+            { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Resetar treinos', classe: 'grim-btn-perigo', acao: () => {
+                document.querySelectorAll('.atributo-row').forEach(row => {
+                    row.querySelector('.treino-contador').innerText = '0';
+                    verificarTreinoAtributo(row);
+                });
+                atualizarSistemaCompleto();
+                salvarAutomaticamente();
+            } }
+        ]
+    });
+}
+function prepararAtributosEditaveis() {
+    document.querySelectorAll('#atributos-container .atributo-row').forEach(row => {
+        if (row.dataset.preparadoItem2) return;
+        row.dataset.preparadoItem2 = '1';
+        const rotulo = row.querySelector('label') ? row.querySelector('label').textContent.trim() : row.dataset.nome;
+        const ordem = document.createElement('div');
+        ordem.className = 'attr-ordem-controles';
+        ordem.innerHTML = `<button type="button" class="attr-mover-btn attr-mover-cima" aria-label="Subir ${rotulo}" title="Subir ${rotulo}">↑</button><button type="button" class="attr-mover-btn attr-mover-baixo" aria-label="Descer ${rotulo}" title="Descer ${rotulo}">↓</button>`;
+        ordem.querySelector('.attr-mover-cima').addEventListener('click', e => moverAtributo(e.currentTarget, -1));
+        ordem.querySelector('.attr-mover-baixo').addEventListener('click', e => moverAtributo(e.currentTarget, 1));
+        row.insertBefore(ordem, row.firstChild);
+
+        const reset = document.createElement('button');
+        reset.type = 'button';
+        reset.className = 'reset-treino-btn';
+        reset.textContent = '↺';
+        reset.title = `Resetar treino de ${rotulo}`;
+        reset.setAttribute('aria-label', `Resetar treino de ${rotulo}`);
+        reset.addEventListener('click', e => resetarTreinoAtributo(e.currentTarget));
+        row.querySelector('.treino-info').appendChild(reset);
+
+        const input = row.querySelector('.atributo-input');
+        input.removeAttribute('readonly');
+        input.min = '0';
+        input.step = '1';
+        input.inputMode = 'numeric';
+        input.title = `Clique e digite o valor de ${rotulo}`;
+        input.setAttribute('aria-label', `Valor de ${rotulo}`);
+        input.addEventListener('focus', () => {
+            input.dataset.valorOriginal = input.value;
+            input.dataset.cancelando = '';
+            setTimeout(() => input.select(), 0);
+        });
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+            else if (e.key === 'Escape') {
+                e.preventDefault();
+                input.dataset.cancelando = '1';
+                input.value = input.dataset.valorOriginal ?? input.value;
+                input.blur();
+            }
+        });
+        input.addEventListener('blur', () => {
+            if (input.dataset.cancelando) { input.dataset.cancelando = ''; return; }
+            const bruto = String(input.value).trim();
+            const numero = Number(bruto);
+            if (!bruto || !Number.isFinite(numero)) {
+                input.value = input.dataset.valorOriginal ?? '0';
+                return;
+            }
+            input.value = String(Math.max(0, Math.floor(numero)));
+            atualizarSistemaCompleto();
+            salvarAutomaticamente();
+        });
+    });
+    atualizarSetinhasAtributos();
+}
+prepararAtributosEditaveis();
+
 function calcularNivelBaseadoEmPontos(gastos) { let nivelBruto = gastos / PONTOS_POR_NIVEL_FLOAT; if (nivelBruto < 0.01) nivelBruto = 0.01; return parseFloat(nivelBruto.toFixed(2)); }
 
 function atualizarSistemaCompleto() { 
@@ -1725,12 +1920,14 @@ function atualizarSistemaCompleto() {
     const nivelAtual = calcularNivelBaseadoEmPontos(gastos); let totalPontosPermitidos = Math.round(nivelAtual * PONTOS_POR_NIVEL_FLOAT); 
     document.getElementById('nivel-display').innerText = nivelAtual.toFixed(2); 
     document.getElementById('total-pontos').innerText = totalPontosPermitidos; 
-    window.regra = { nivelAtual, gastosAtuais: gastos }; 
+    window.regra = { nivelAtual, gastosAtuais: gastos };
+    atualizarRaridadePersonagemAuto(gastos);
     calcularRecursos(); 
     calcularPericias(); 
     calcularSkills(); 
     atualizarGrafico();
-    calcularStatusDerivados(); 
+    calcularStatusDerivados();
+    atualizarCarga();
 }
 
 // --- HELPER PARA REMOVER ACENTOS ---
@@ -1861,9 +2058,9 @@ function calcularCustoPericia(elemento) { const item = elemento.closest('.perici
 function calcularPericias() { const nivel = window.regra.nivelAtual || 0.01; const ptsBase = Math.floor(nivel * 10); const ptsPrincipal = ptsBase; const ptsSecundaria = Math.max(0, ptsBase - 5); const ptsTerciaria = Math.max(0, ptsBase - 10); document.getElementById('pericia-principal-pts').innerText = ptsPrincipal; document.getElementById('pericia-secundaria-pts').innerText = ptsSecundaria; document.getElementById('pericia-terciaria-pts').innerText = ptsTerciaria; atualizarDisplayGastos('principal', somarGastosPericia('principal'), ptsPrincipal); atualizarDisplayGastos('secundaria', somarGastosPericia('secundaria'), ptsSecundaria); atualizarDisplayGastos('terciaria', somarGastosPericia('terciaria'), ptsTerciaria); }
 function somarGastosPericia(cat) { const container = document.getElementById(`pericias-${cat}`); let total = 0; if (container) container.querySelectorAll('.pericia-item').forEach(item => total += parseInt(item.dataset.custo) || 0); return total; }
 function atualizarDisplayGastos(cat, gastos, limite) { const display = document.getElementById(`pericia-${cat}-gastos`); if (display) { display.innerText = gastos; display.style.color = (gastos > limite) ? 'var(--cor-perigo)' : 'var(--cor-sucesso)'; } }
-function criarPericiaElement(categoria, dados) { const item = document.createElement('div'); item.className = 'pericia-item'; item.dataset.categoria = categoria; item.dataset.custo = dados.custo || CUSTO_RARIDADE[dados.raridade] || 1; const raridade = dados.raridade || 'Comum'; const raridadeOptions = Object.keys(CUSTO_RARIDADE).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); item.innerHTML = ` <input type="text" class="pericia-nome" value="${escaparHtml(dados.nome || 'Nova Perícia')}" placeholder="Nome"> <select class="pericia-raridade" onchange="calcularCustoPericia(this)">${raridadeOptions}</select> <button onclick="removerPericia(this)" class="remover-pericia-btn">X</button> `; item.querySelector('.pericia-nome').addEventListener('input', () => { calcularPericias(); salvarAutomaticamente(); }); item.querySelector('.pericia-raridade').addEventListener('change', () => salvarAutomaticamente()); return item; }
+function criarPericiaElement(categoria, dados) { const item = document.createElement('div'); item.className = 'pericia-item'; item.dataset.categoria = categoria; item.dataset.custo = dados.custo || CUSTO_RARIDADE[dados.raridade] || 1; const raridade = dados.raridade || 'Comum'; const raridadeOptions = Object.keys(CUSTO_RARIDADE).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); item.innerHTML = ` <input type="text" class="pericia-nome" value="${escaparHtml(dados.nome || 'Nova Perícia')}" placeholder="Nome"> <select class="pericia-raridade" onchange="calcularCustoPericia(this)">${raridadeOptions}</select> <button onclick="removerPericia(this)" class="remover-pericia-btn">X</button> `; item.querySelector('.pericia-nome').addEventListener('input', () => { calcularPericias(); atualizarCarga(); salvarAutomaticamente(); }); item.querySelector('.pericia-raridade').addEventListener('change', () => { atualizarCarga(); salvarAutomaticamente(); }); return item; }
 function adicionarPericia(cat) { const container = document.getElementById(`pericias-${cat}`); const item = criarPericiaElement(cat, { nome: 'Nova Perícia', raridade: 'Comum' }); container.appendChild(item); calcularCustoPericia(item.querySelector('.pericia-raridade')); salvarAutomaticamente(); }
-function removerPericia(btn) { btn.closest('.pericia-item').remove(); calcularPericias(); salvarAutomaticamente(); }
+function removerPericia(btn) { btn.closest('.pericia-item').remove(); calcularPericias(); atualizarCarga(); salvarAutomaticamente(); }
 
 // --- SKILLS ---
 function mudarAbaSkills(aba) { currentSkillTab = aba; document.querySelectorAll('.skill-tab-btn').forEach(btn => { if(btn.id === `tab-btn-${aba}`) btn.classList.add('active'); else btn.classList.remove('active'); }); organizarSkillsVisualmente(); }
@@ -1874,8 +2071,16 @@ function toggleSkill(btn) { editarSkill(btn); }
 // SKILL ELEMENT — caixa compacta (pronta) + painel didático só ao criar/editar
 function criarSkillElement(dados) {
     const item = document.createElement('div'); item.className = 'skill-item';
-    const raridade = ({ 'Raríssima':'Rarissima', 'Rarissimo':'Rarissima', 'Épico':'Epico', 'Lendário':'Lendario', 'Mítico':'Mitico' })[dados.raridade] || dados.raridade || 'Comum'; const tipo = dados.tipo || currentSkillType; const custoRecurso = dados.custoRecurso || currentSkillTab;
+    const raridade = dados.raridade || 'Comum'; const tipo = dados.tipo || currentSkillType; const custoRecurso = dados.custoRecurso || currentSkillTab;
     item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; item.dataset.fixada = dados.fixada ? '1' : ''; if (dados.fixada) item.classList.add('fixada');
+    const funcoesSkill = funcoesSkillValidas(dados.funcoes);
+    item.dataset.funcoes = JSON.stringify(funcoesSkill);
+    const descricaoTecnica = dados.descricaoTecnica || '';
+    const dadosDanoSkill = dados.dadosDano || '';
+    // Migração: texto da antiga descrição poética vira a descrição da
+    // habilidade; skill antiga só com descricao mantém o texto nela.
+    const descricaoHabilidade = dados.descricaoPoetica ||
+      ((dados.descricao && dados.descricao !== dados.descricaoTecnica) ? dados.descricao : '');
     const isBuffAtivo = dados.isBuffAtivo ? 'checked' : '';
     const raridadeOptions = Object.keys(CUSTO_BASE_SKILL_ATIVA).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r} — ${CUSTO_BASE_SKILL_ATIVA[r]} UPs</option>`).join('');
     const buffHtml = (tipo === 'A') ? `<label class="skill-buff-label" title="Buff ativo: os bônus desta skill somam nas defesas"><input type="checkbox" class="chk-buff-ativo" ${isBuffAtivo} disabled onchange="calcularStatusDerivados(); salvarAutomaticamente()"> Buff</label>` : '';
@@ -1884,8 +2089,9 @@ function criarSkillElement(dados) {
     <div class="skill-header-row">
       <div class="skill-nome-wrap">${buffHtml}
         <input type="text" class="skill-nome skill-input-text" value="${escaparHtml(dados.nome || 'Nova Skill')}" placeholder="Nome da habilidade" readonly
-          data-tippy-content="${escaparHtml(dados.descricao || 'Sem descrição')}"
+          data-tippy-content="${escaparHtml(descricaoTecnica || 'Sem descrição')}"
           oninput="this.dataset.tippyContent = this.closest('.skill-item').querySelector('.skill-descricao').value; handleSkillChange(this)">
+        <span class="skill-funcoes-alvo">${iconeFuncaoSkillHtml(funcoesSkill)}</span>
       </div>
       <div class="skill-header-info">
         <span class="header-rarity-display" style="color:${CORES_TEXTO_RARIDADE[raridade]}">${raridade}</span>
@@ -1915,6 +2121,10 @@ function criarSkillElement(dados) {
             </div>
             <span class="skill-gasto-display" style="display:none;">0.0</span>
           </div>
+          <div class="skill-funcoes-seletor">
+            <span class="skill-funcoes-rotulo">Funções da habilidade (pode marcar mais de uma):</span>
+            <div class="skill-funcoes-botoes">${FUNCOES_SKILL.map(f=>`<button type="button" class="funcao-btn${funcoesSkill.includes(f.id)?' ativa':''}" data-funcao="${f.id}" aria-pressed="${funcoesSkill.includes(f.id)?'true':'false'}" onclick="alternarFuncaoSkill(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f.svg}</svg>${f.rotulo}</button>`).join('')}</div>
+          </div>
         </div>
       </section>
       <section class="skill-passo">
@@ -1931,7 +2141,16 @@ function criarSkillElement(dados) {
       </section>
       <section class="skill-passo">
         <h4><span class="skill-passo-num">3</span> Descrição</h4>
-        <textarea class="skill-descricao" placeholder="Descreva o que a habilidade faz..." oninput="handleSkillChange(this)">${escaparHtml(dados.descricao || '')}</textarea>
+        <label class="skill-desc-rotulo">Efeito técnico
+          <textarea class="skill-descricao skill-descricao-tecnica" placeholder="O que a habilidade faz na regra: dano, alcance, condição..." oninput="handleSkillChange(this)">${escaparHtml(descricaoTecnica)}</textarea>
+        </label>
+        <label class="skill-desc-rotulo">Dados de dano/cura <span class="skill-desc-dica">(ex.: 4d6, 2d8+2 — a arena rola ou você digita o dado físico)</span>
+          <input type="text" class="skill-dados-dano" value="${escaparHtml(dadosDanoSkill)}" placeholder="Ex.: 4d6" oninput="handleSkillChange(this)">
+          <span class="skill-dados-erro" hidden>Notação não reconhecida. Use o formato 2d6, 1d8+3 ou deixe vazio.</span>
+        </label>
+        <label class="skill-desc-rotulo">Descrição da habilidade <span class="skill-desc-dica">(aparece no registro da arena ao usar)</span>
+          <textarea class="skill-descricao-habilidade" placeholder="Descreva a habilidade: a frase que a mesa lê quando ela é usada..." oninput="handleSkillChange(this)">${escaparHtml(descricaoHabilidade)}</textarea>
+        </label>
       </section>
       <div class="skill-edicao-rodape">
         <p class="skill-feito-aviso" hidden></p>
@@ -1949,22 +2168,26 @@ function atualizarResumoSkill(item, upsOcupados, limit, finalCost) {
     const resumo = item.querySelector('.skill-resumo'); if (!resumo) return;
     if (upsOcupados === undefined) { upsOcupados = parseFloat(item.dataset.upsOcupados) || 0; limit = parseFloat(item.dataset.limite) || 0; finalCost = parseFloat(item.dataset.custo) || 0; }
     const desc = item.querySelector('.skill-descricao')?.value || '';
+    const descricaoHabilidade = item.querySelector('.skill-descricao-habilidade')?.value || '';
+    const dadosDanoResumo = item.querySelector('.skill-dados-dano')?.value.trim() || '';
     const mods = [...item.querySelectorAll('.modifier-entry')];
     const chips = mods.map(e => {
         const nome = e.dataset.modName, rep = parseInt(e.dataset.repetitions) || 1;
-        const especial = e.dataset.baseCost === '';
+        const especial = e.dataset.baseCost === '' && !ehDuracaoBuff(nome);
         const base = especial ? 0 : (parseFloat(e.dataset.baseCost) || 0);
         const nerf = e.dataset.category === 'Efeitos Adversos (Nerfs)';
-        const rotulo = especial ? 'mecânica especial' : nerf ? `+${fmtCustoMod(base * rep)} no limite` : `${fmtCustoMod(nome === 'Redução de custo' ? 2 * rep : base * rep)} UP`;
+        const rotulo = especial ? 'mecânica especial' : nerf ? `+${fmtCustoMod(base * rep)} no limite` : `${fmtCustoMod(nome === 'Redução de custo' ? 2 * rep : custoTotalModificador(nome, base, rep))} UP`;
         const etiqueta = e.dataset.legado === '1' ? ' <span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : '';
-        return `<span class="skill-resumo-chip${nerf ? ' chip-nerf' : ''}${especial ? ' chip-especial' : ''}" title="${escaparHtml(e.dataset.category)}">${escaparHtml(nome)}${rep > 1 ? ' x' + rep : ''} <em>${rotulo}</em>${etiqueta}</span>`;
+        return `<span class="skill-resumo-chip${nerf ? ' chip-nerf' : ''}${especial ? ' chip-especial' : ''}" title="${escaparHtml(e.dataset.category)}">${escaparHtml(nome)}${ehDuracaoBuff(nome) ? ' · ' + rep + (rep===1?' turno':' turnos') : (rep > 1 ? ' x' + rep : '')} <em>${rotulo}</em>${etiqueta}</span>`;
     }).join('');
     const acima = upsOcupados > limit;
     const bonusNerfs = parseFloat(item.dataset.bonusNerfs) || 0;
     const tetoNerfs = parseFloat(item.dataset.tetoNerfs);
     const nerfAcima = !isNaN(tetoNerfs) && bonusNerfs > tetoNerfs;
     resumo.innerHTML = `
-      ${desc ? `<p class="skill-resumo-desc">${escaparHtml(desc)}</p>` : ''}
+      ${desc ? `<p class="skill-resumo-desc"><span class="skill-resumo-desc-rotulo">Efeito técnico:</span> ${escaparHtml(desc)}</p>` : ''}
+      ${dadosDanoResumo ? `<p class="skill-resumo-desc"><span class="skill-resumo-desc-rotulo">Dados de dano/cura:</span> ${escaparHtml(dadosDanoResumo)}</p>` : ''}
+      ${descricaoHabilidade ? `<p class="skill-resumo-descricao">“${escaparHtml(descricaoHabilidade)}”</p>` : ''}
       <div class="skill-resumo-mods">${chips || '<span class="skill-resumo-sem">Sem modificadores — toque em Editar para montar.</span>'}</div>
       <div class="skill-resumo-meta">${escaparHtml(item.querySelector('.skill-raridade-select')?.value || '')} dá <strong>${fmtCustoMod(CUSTO_BASE_SKILL_ATIVA[item.querySelector('.skill-raridade-select')?.value] || 0)} UPs</strong> · Usados <strong>${fmtCustoMod(upsOcupados)}/${fmtCustoMod(limit)}</strong> · ${limit - upsOcupados < 0 ? `<span class="skill-resumo-alerta">Saldo: excesso de ${fmtCustoMod(upsOcupados - limit)} UPs</span>` : `Saldo: restam <strong>${fmtCustoMod(limit - upsOcupados)} UPs</strong>`} · Custo final <strong>${fmtCustoMod(finalCost)} ${escaparHtml(item.dataset.recurso || '')}</strong>
       ${acima ? `<span class="skill-resumo-alerta">Acima do limite em ${fmtCustoMod(upsOcupados - limit)} UP</span>` : ''}
@@ -2012,6 +2235,8 @@ function fecharEdicaoSkill(btn, silencioso) {
     const bonusNerfs = parseFloat(item.dataset.bonusNerfs) || 0;
     const tetoNerfs = parseFloat(item.dataset.tetoNerfs);
     const problemas = [];
+    const inpDadosFeito = item.querySelector('.skill-dados-dano');
+    if (inpDadosFeito && !dadosDanoValidos(inpDadosFeito.value)) { const avisoDados=item.querySelector('.skill-feito-aviso'); if(avisoDados){avisoDados.hidden=false; avisoDados.textContent='Dados de dano/cura em formato não reconhecido. Use 2d6, 1d8+3 ou deixe vazio.';} inpDadosFeito.focus(); return; }
     if (upsOcupados > limit) problemas.push(`está ${fmtCustoMod(upsOcupados - limit)} UP acima do limite (${fmtCustoMod(upsOcupados)}/${fmtCustoMod(limit)})`);
     if (!isNaN(tetoNerfs) && bonusNerfs > tetoNerfs) problemas.push(`tem nerfs acima do teto de 50% (${fmtCustoMod(bonusNerfs)}/${fmtCustoMod(tetoNerfs)})`);
     if (!silencioso && problemas.length && item.dataset.confirmarFeito !== '1') {
@@ -2040,7 +2265,7 @@ function modAjudaItem(categoria, nome){
   const outras = MOD_CATALOGO.filter(c => c.categoria !== categoria && c.itens.some(i => i.nome === nome)).map(c => c.categoria);
   if (outras.length) texto += ` Também existe em: ${outras.join(', ')} — aqui está em ${categoria} pelo papel descrito acima.`;
   if (item.especial) texto += ' Mecânica especial — conferir com o mestre.';
-  if (item.custo === null) texto += ' Sem custo automático na conta de UPs.';
+  if (item.custo === null && !item.duracaoBuff) texto += ' Sem custo automático na conta de UPs.';
   return texto;
 }
 function criarModificadorEntryHTML(modEntryData = {}) {
@@ -2048,23 +2273,23 @@ function criarModificadorEntryHTML(modEntryData = {}) {
   const modKey = resolvido.categoria, modNome = resolvido.nome, item = resolvido.item;
   let rep = parseInt(modEntryData.rep) || 1;
   if (item && item.fixo) rep = 1;
-  const especial = !!(item && item.custo === null);
+  const especial = !!(item && item.custo === null && !item.duracaoBuff);
   const baseCost = item ? item.custo : resolvido.custoSalvo;
   const entry = document.createElement('div'); entry.className = 'modifier-entry';
   entry.dataset.category = modKey; entry.dataset.modName = modNome; entry.dataset.repetitions = rep;
-  entry.dataset.baseCost = especial ? '' : baseCost;
+  entry.dataset.baseCost = especial ? '' : (item && item.duracaoBuff ? custoDuracaoBuff(rep) : baseCost);
   entry.dataset.legado = resolvido.legado ? '1' : '';
   entry.dataset.especial = (item && item.especial) ? '1' : '';
   const custoLabel = resolvido.legado ? fmtCustoMod(baseCost) + ' UP/rep (salvo)' : modCustoLabel(item);
   const etiquetas = (resolvido.legado ? '<span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : '')
     + ((item && item.especial) ? '<span class="mod-etiqueta etiqueta-especial">mecânica especial — conferir com mestre</span>' : '');
-  const totalLabel = especial ? 'especial' : (baseCost * rep).toFixed(1);
+  const totalLabel = especial ? 'especial' : custoTotalModificador(modNome, baseCost, rep).toFixed(1);
   entry.innerHTML = `
     <span class="mod-entry-info"><span class="mod-entry-categoria">${escaparHtml(modKey)}</span>
     <span class="mod-entry-nome">${escaparHtml(modNome)} <span class="mod-entry-custo">${escaparHtml(custoLabel)}</span></span>${etiquetas}</span>
     <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(modNome)} está nesta categoria?" onclick="alternarAjudaModificador(this)">?</button>
     <button type="button" class="mod-trocar-btn" onclick="abrirSeletorModificadores(this,true)">Trocar</button>
-    <div class="skill-mod-group"><label>x</label><input type="number" class="skill-input-num mod-repetitions-input" value="${rep}" min="1" ${item && item.fixo ? 'max="1"' : ''} oninput="handleModifierChange(this)" aria-label="Repetições"></div>
+    <div class="skill-mod-group"><label>${item && item.duracaoBuff ? 'turnos' : 'x'}</label><input type="number" class="skill-input-num mod-repetitions-input" value="${rep}" min="1" ${item && item.fixo ? 'max="1"' : ''} oninput="handleModifierChange(this)" aria-label="${item && item.duracaoBuff ? 'Turnos de duração' : 'Repetições'}"></div>
     <div class="skill-mod-group mod-ups-group"><label>UPs:</label><span class="skill-input-num mod-total-cost">${totalLabel}</span></div>
     <button type="button" onclick="removerModificador(this)" class="remover-modificador-btn" aria-label="Remover modificador">X</button>
     <p class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(modKey, modNome))}</p>`;
@@ -2157,11 +2382,11 @@ function escolherModificador(btn){
   const repInput = entry.querySelector('.mod-repetitions-input');
   if(repInput) repInput.focus();
 }
-function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.category, entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === ''; const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : (baseCost * rep).toFixed(1); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.category, entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === '' && !ehDuracaoBuff(entry.dataset.modName); const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); if (ehDuracaoBuff(entry.dataset.modName)) entry.dataset.baseCost = custoDuracaoBuff(rep); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : custoTotalModificador(entry.dataset.modName, baseCost, rep).toFixed(1); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function adicionarModificador(btn) { abrirSeletorModificadores(btn, false); }
 function removerModificador(btn) { const item = btn.closest('.skill-item'); btn.closest('.modifier-entry').remove(); calcularCustoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
-function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
-function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.category; const nome = e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = baseCost * reps; if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limiteBase = (tipo === 'P' ? Math.ceil(base / 2) : base); const limit = limiteBase + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); item.dataset.upsOcupados = upsOcupados; item.dataset.limite = limit; item.dataset.bonusNerfs = bonusLimiteNerfs; item.dataset.tetoNerfs = limiteBase / 2; item.dataset.limiteBase = limiteBase; item.dataset.confirmarFeito = ''; const aviso = item.querySelector('.skill-feito-aviso'); if (aviso) aviso.hidden = true; const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } atualizarMedidorSkill(item, upsOcupados, limit, finalCost, limiteBase, bonusLimiteNerfs); atualizarResumoSkill(item, upsOcupados, limit, finalCost); }
+function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } { const inpDados=item.querySelector('.skill-dados-dano'); const erroDados=item.querySelector('.skill-dados-erro'); if(inpDados&&erroDados){ const ok=dadosDanoValidos(inpDados.value); erroDados.hidden=ok; inpDados.setAttribute('aria-invalid', ok?'false':'true'); } } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.category; const nome = e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = custoTotalModificador(nome, baseCost, reps); if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limiteBase = (tipo === 'P' ? Math.ceil(base / 2) : base); const limit = limiteBase + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); item.dataset.upsOcupados = upsOcupados; item.dataset.limite = limit; item.dataset.bonusNerfs = bonusLimiteNerfs; item.dataset.tetoNerfs = limiteBase / 2; item.dataset.limiteBase = limiteBase; item.dataset.confirmarFeito = ''; const aviso = item.querySelector('.skill-feito-aviso'); if (aviso) aviso.hidden = true; const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } atualizarMedidorSkill(item, upsOcupados, limit, finalCost, limiteBase, bonusLimiteNerfs); atualizarResumoSkill(item, upsOcupados, limit, finalCost); }
 function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType }); novaSkill._criandoSkill = true; container.appendChild(novaSkill); calcularCustoSkill(novaSkill); salvarAutomaticamente(); editarSkill(novaSkill.querySelector('.btn-editar-skill')); }
 function removerSkill(btn) { btn.closest('.skill-item').remove(); calcularSkills(); organizarSkillsVisualmente(); if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas(); salvarAutomaticamente(); } 
 function calcularSkills() { let total = 0; document.querySelectorAll('.skill-item').forEach(i => total += parseFloat(i.dataset.custo) || 0); }
@@ -2169,11 +2394,60 @@ function calcularSkills() { let total = 0; document.querySelectorAll('.skill-ite
 // --- OUTROS ---
 let currentInvTab = 'equipado'; 
 let cropperInstance = null;
-function carregarImagemPersonagem(event) { const file = event.target.files[0]; event.target.value = ''; if (file) { redimensionarImagem(file, 900, (base64) => abrirRecorteImagem(base64, 'char-image-display', document.querySelector('.avatar-wrapper'))); } }
-function carregarImagemCorpo(event) { const file = event.target.files[0]; event.target.value = ''; if (file) { redimensionarImagem(file, 1200, (base64) => abrirRecorteImagem(base64, 'full-body-img', document.querySelector('.char-portrait-vertical'))); } }
+function carregarImagemPersonagem(event) { const file = event.target.files[0]; event.target.value = ''; if (file) { redimensionarImagem(file, 900, (base64) => abrirRecorteImagem(base64, 'char-image-display', document.querySelector('.avatar-wrapper'), { aspectRatio: 1, titulo: 'Recortar foto da ficha' })); } }
+function carregarImagemCorpo(event) { const file = event.target.files[0]; event.target.value = ''; if (file) { redimensionarImagem(file, 1200, (base64) => abrirRecorteImagem(base64, 'full-body-img', document.querySelector('.char-portrait-vertical'), { aspectRatio: 3/4, titulo: 'Recortar imagem do Combate' })); } }
 
 // --- INVENTÁRIO ---
-const ROTULOS_INV = { equipado: 'equipados', arma: 'armas', armadura: 'armaduras', acessorio: 'acessórios', consumivel: 'consumíveis' };
+const ROTULOS_INV = { equipado: 'equipados', arma: 'armas', armadura: 'armaduras', acessorio: 'acessórios', consumivel: 'consumíveis', objeto: 'objetos' };
+
+// --- CARGA (perícia Equipamentos + 10% da Força, sempre pra baixo) ---
+const CARGA_BASE_PERICIA = { 'comum':3, 'incomum':5, 'raro':7, 'rarissimo':9, 'rarissima':9, 'epico':13, 'lendario':15, 'mitico':17 };
+const CARGA_CUSTO_RARIDADE = { 'comum':1, 'incomum':2, 'raro':3, 'rarissimo':4, 'rarissima':4, 'epico':5, 'lendario':6, 'mitico':7 };
+const CATEGORIAS_CARGA = ['arma','armadura','acessorio']; // consumível e objeto não contam
+function custoCargaItem(categoria, raridade) {
+    if (!CATEGORIAS_CARGA.includes(categoria)) return 0;
+    return CARGA_CUSTO_RARIDADE[removerAcentos(raridade || '')] || 0;
+}
+function calcularCarga() {
+    let pericia = null;
+    document.querySelectorAll('.pericia-item').forEach(item => {
+        const nome = removerAcentos(item.querySelector('.pericia-nome')?.value || '');
+        if (nome === 'equipamentos' || nome === 'equipamento') {
+            const raridade = item.querySelector('.pericia-raridade')?.value || '';
+            const base = CARGA_BASE_PERICIA[removerAcentos(raridade)] || 0;
+            if (!pericia || base > pericia.base) pericia = { raridade, base };
+        }
+    });
+    const forca = getAttrValue('Forca');
+    const bonusForca = Math.floor(forca * 0.10);
+    const base = pericia ? pericia.base : 0;
+    const maxima = base + bonusForca;
+    const itens = [];
+    let usada = 0;
+    for (const [slot, nomeItem] of Object.entries(slotAssignments)) {
+        if (!nomeItem || String(nomeItem).includes('BLOQUEADO') || slot.startsWith('slot-cons')) continue;
+        const itemInv = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === nomeItem);
+        if (!itemInv) continue;
+        const custo = custoCargaItem(itemInv.dataset.categoria, itemInv.dataset.raridade);
+        if (custo > 0) { usada += custo; itens.push({ nome: nomeItem, custo, slot }); }
+    }
+    return { pericia, base, forca, bonusForca, maxima, usada, excesso: Math.max(0, usada - maxima), itens };
+}
+function htmlCarga(carga) {
+    const acima = carga.excesso > 0;
+    const semPericia = carga.pericia ? '' : ' <span class="carga-sem-pericia" title="Sem a perícia Equipamentos">(sem perícia)</span>';
+    return `<span class="carga-linha"><strong>Carga ${carga.usada}/${carga.maxima}</strong>${semPericia}` +
+        (acima ? ` <span class="carga-excesso">— excedeu a carga em ${carga.excesso}</span>` : '') +
+        `</span>`;
+}
+function atualizarCarga() {
+    const carga = calcularCarga();
+    const inv = document.getElementById('carga-inventario');
+    if (inv) { inv.innerHTML = htmlCarga(carga); inv.classList.toggle('carga-acima', carga.excesso > 0); }
+    const combate = document.getElementById('carga-combate');
+    if (combate) { combate.innerHTML = htmlCarga(carga); combate.classList.toggle('carga-acima', carga.excesso > 0); }
+    return carga;
+}
 function mudarAbaInventario(aba) {
     currentInvTab = aba;
     document.querySelectorAll('.inv-tab-btn').forEach(btn => { if (btn.id === `tab-inv-${aba}`) btn.classList.add('active'); else btn.classList.remove('active'); });
@@ -2188,6 +2462,7 @@ function mudarAbaInventario(aba) {
             ? 'Nenhum item equipado ainda. Adicione um item e equipe nos slots do Combate.'
             : `Nenhum item em ${ROTULOS_INV[aba] || aba} ainda.`;
     }
+    atualizarCarga();
     const resumo = document.getElementById('inventario-resumo');
     if (resumo) resumo.textContent = visiveis === 1 ? '1 item nesta aba' : `${visiveis} itens nesta aba`;
 }
@@ -2204,7 +2479,7 @@ function abrirModalItem(origem) {
     document.getElementById('modal-inv-nome').value = ''; document.getElementById('modal-inv-qtd').value = 1; document.getElementById('modal-inv-desc').value = '';
     if(document.getElementById('modal-img-prompt')) document.getElementById('modal-img-prompt').value = '';
     // Categoria nasce na aba atual (Equipados não é categoria: cai para Arma)
-    document.getElementById('modal-inv-categoria').value = ['arma','armadura','acessorio','consumivel'].includes(currentInvTab) ? currentInvTab : 'arma';
+    document.getElementById('modal-inv-categoria').value = ['arma','armadura','acessorio','consumivel','objeto'].includes(currentInvTab) ? currentInvTab : 'arma';
     document.getElementById('modal-inv-raridade').value = 'Comum';
     document.getElementById('modal-img-preview').src = ''; document.getElementById('modal-img-preview-box').style.display = 'none'; document.getElementById('modal-img-upload').value = '';
     mostrarErroModalItem('');
@@ -2225,19 +2500,25 @@ function fecharModalItem() {
         else if (e.key === 'Enter' && e.target.matches('#modal-inv-nome,#modal-inv-qtd,#modal-inv-dano')) { e.preventDefault(); adicionarItemInventario(); }
     });
     ['modal-inv-nome','modal-inv-qtd'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', () => mostrarErroModalItem('')); });
+    modal.addEventListener('input', e => { if (e.target.id==='modal-inv-dano') mostrarErroModalItem(''); });
 })();
 
 function handleModalCategoryChange() {
-    const categoria = document.getElementById('modal-inv-categoria').value; 
-    const container = document.getElementById('modal-inv-extra-container'); 
+    const categoria = document.getElementById('modal-inv-categoria').value;
+    const container = document.getElementById('modal-inv-extra-container');
+    const campoRaridade = document.getElementById('modal-inv-raridade-campo');
+    if (campoRaridade) campoRaridade.style.display = categoria === 'objeto' ? 'none' : '';
     let html = '';
     
     if (categoria === 'arma') { 
         html = ` 
         <div class="item-modal-grade item-modal-grade-arma">
-            <div class="item-campo"><label for="modal-inv-dano">Dano</label><input type="text" id="modal-inv-dano" placeholder="Ex: 1d8"></div>
+            <div class="item-campo"><label for="modal-inv-dano">Dano (dados)</label><input type="text" id="modal-inv-dano" placeholder="Ex: 2d6 ou 1d8+3"></div>
+            <div class="item-campo"><label for="modal-inv-tipo-dano">Tipo de dano</label><select id="modal-inv-tipo-dano">${TIPOS_DANO_ITEM.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
+            <div class="item-campo"><label for="modal-inv-bonus-dano">Bônus de dano</label><input type="number" id="modal-inv-bonus-dano" placeholder="0" inputmode="numeric"></div>
             <label class="item-duas-maos" for="modal-inv-duas-maos"><input type="checkbox" id="modal-inv-duas-maos"> <span>Duas mãos</span></label>
-        </div>`; 
+        </div>
+        <p class="item-modal-dica">Dano em dados: 2d6, 1d8+3. Bônus de dano soma enquanto equipado.</p>`; 
     }
     else if (categoria === 'armadura' || categoria === 'acessorio') { 
         html = `
@@ -2245,19 +2526,35 @@ function handleModalCategoryChange() {
             <div class="item-campo"><label for="modal-inv-def-fis">Def. Física</label><input type="number" id="modal-inv-def-fis" placeholder="0" inputmode="numeric"></div>
             <div class="item-campo"><label for="modal-inv-def-mag">Def. Mágica</label><input type="number" id="modal-inv-def-mag" placeholder="0" inputmode="numeric"></div>
             <div class="item-campo"><label for="modal-inv-def-psi">Def. Psíquica</label><input type="number" id="modal-inv-def-psi" placeholder="0" inputmode="numeric"></div>
-        </div>`;
+            <div class="item-campo"><label for="modal-inv-bonus-dano">Bônus de dano</label><input type="number" id="modal-inv-bonus-dano" placeholder="0" inputmode="numeric"></div>
+        </div>
+        <p class="item-modal-dica">Bônus de dano soma no ataque enquanto o item estiver equipado.</p>`;
     }
-    else if (categoria === 'consumivel') { 
-        html = `<p class="item-modal-dica">Consumível entra com contador +/− para usar e repor.</p>`;
+    else if (categoria === 'consumivel') {
+        html = `<p class="item-modal-dica">Consumível entra com contador +/− para usar e repor. Não conta carga.</p>`;
+    }
+    else if (categoria === 'objeto') {
+        html = `<p class="item-modal-dica">Objeto é só nome, quantidade, imagem e descrição: sem raridade, sem dano/defesa, não equipa nos slots e não conta carga.</p>`;
     }
     container.innerHTML = html;
 }
 
-function previewItemImage(event) { const file = event.target.files[0]; if (file) { redimensionarImagem(file, 150, (base64) => { tempItemImage = base64; document.getElementById('modal-img-preview').src = tempItemImage; document.getElementById('modal-img-preview-box').style.display = 'flex'; }); } }
+function previewItemImage(event) {
+    const file = event.target.files[0]; event.target.value = '';
+    if (!file) return;
+    redimensionarImagem(file, 700, (base64) => abrirRecorteImagem(base64, null, document.getElementById('modal-img-upload'), {
+        aspectRatio: 1, titulo: 'Recortar imagem do item',
+        aoConfirmar: (recortada) => {
+            tempItemImage = recortada;
+            document.getElementById('modal-img-preview').src = tempItemImage;
+            document.getElementById('modal-img-preview-box').style.display = 'flex';
+        }
+    }));
+}
 
 function adicionarItemInventario() { 
     const categoria = document.getElementById('modal-inv-categoria').value; 
-    const raridade = document.getElementById('modal-inv-raridade').value; 
+    const raridade = categoria === 'objeto' ? '' : document.getElementById('modal-inv-raridade').value;
     const nome = document.getElementById('modal-inv-nome').value.trim(); 
     const qtd = parseInt(document.getElementById('modal-inv-qtd').value, 10);
     let desc = document.getElementById('modal-inv-desc').value;
@@ -2268,12 +2565,19 @@ function adicionarItemInventario() {
     
     let extraVal = ''; 
     let isDuasMaos = false;
+    let tipoDanoItem = '';
+    let bonusDanoItem = 0;
 
     if (categoria === 'arma') { 
-        extraVal = document.getElementById('modal-inv-dano') ? document.getElementById('modal-inv-dano').value : ''; 
-        isDuasMaos = document.getElementById('modal-inv-duas-maos') ? document.getElementById('modal-inv-duas-maos').checked : false; 
+        extraVal = document.getElementById('modal-inv-dano') ? document.getElementById('modal-inv-dano').value.trim() : '';
+        if (extraVal && !dadosDanoValidos(extraVal)) { mostrarErroModalItem('Dano da arma em formato não reconhecido. Use 2d6, 1d8+3 ou deixe vazio.', 'modal-inv-dano'); return; }
+        if (extraVal) extraVal = parseDadosDano(extraVal).texto;
+        tipoDanoItem = document.getElementById('modal-inv-tipo-dano') ? document.getElementById('modal-inv-tipo-dano').value : 'generico';
+        bonusDanoItem = parseInt(document.getElementById('modal-inv-bonus-dano')?.value) || 0;
+        isDuasMaos = document.getElementById('modal-inv-duas-maos') ? document.getElementById('modal-inv-duas-maos').checked : false;
     }
     else if (categoria === 'armadura' || categoria === 'acessorio') {
+        bonusDanoItem = parseInt(document.getElementById('modal-inv-bonus-dano')?.value) || 0;
         const defFis = document.getElementById('modal-inv-def-fis') ? parseInt(document.getElementById('modal-inv-def-fis').value) || 0 : 0;
         const defMag = document.getElementById('modal-inv-def-mag') ? parseInt(document.getElementById('modal-inv-def-mag').value) || 0 : 0;
         const defPsi = document.getElementById('modal-inv-def-psi') ? parseInt(document.getElementById('modal-inv-def-psi').value) || 0 : 0;
@@ -2296,14 +2600,14 @@ function adicionarItemInventario() {
     
     const container = document.getElementById('inventario-container'); 
     const itensExistentes = Array.from(container.querySelectorAll('.inv-item')); 
-    const itemDuplicado = itensExistentes.find(item => item.dataset.nome.toLowerCase() === nome.toLowerCase() && item.dataset.raridade === raridade); 
+    const itemDuplicado = itensExistentes.find(item => item.dataset.categoria === categoria && item.dataset.nome.toLowerCase() === nome.toLowerCase() && item.dataset.raridade === raridade); 
     
     let itemResultante;
-    if (itemDuplicado) { if (desc) itemDuplicado.dataset.desc = desc; if (extraVal !== '') itemDuplicado.dataset.extra = extraVal; if (tempItemImage) itemDuplicado.dataset.imagem = tempItemImage; alterarQtdInventario(itemDuplicado, qtd); const cont = document.getElementById('inventario-container'); const dadosItem = { categoria: itemDuplicado.dataset.categoria, raridade: itemDuplicado.dataset.raridade, nome: itemDuplicado.dataset.nome, qtd: itemDuplicado.dataset.qtd, desc: itemDuplicado.dataset.desc, extra: itemDuplicado.dataset.extra, imagem: itemDuplicado.dataset.imagem, duasMaos: itemDuplicado.dataset.duasmaos }; itemResultante = criarElementoItem(cont, dadosItem); cont.replaceChild(itemResultante, itemDuplicado); }
-    else { itemResultante = criarElementoItem(container, { categoria, raridade, nome, qtd, desc, extra: extraVal, duasMaos: isDuasMaos, imagem: tempItemImage }); }
+    if (itemDuplicado) { if (desc) itemDuplicado.dataset.desc = desc; if (extraVal !== '') itemDuplicado.dataset.extra = extraVal; itemDuplicado.dataset.tipodano = tipoDanoItem; itemDuplicado.dataset.bonusdano = bonusDanoItem; if (tempItemImage) itemDuplicado.dataset.imagem = tempItemImage; alterarQtdInventario(itemDuplicado, qtd); const cont = document.getElementById('inventario-container'); const dadosItem = { categoria: itemDuplicado.dataset.categoria, raridade: itemDuplicado.dataset.raridade, nome: itemDuplicado.dataset.nome, qtd: itemDuplicado.dataset.qtd, desc: itemDuplicado.dataset.desc, extra: itemDuplicado.dataset.extra, tipoDano: itemDuplicado.dataset.tipodano, bonusDano: itemDuplicado.dataset.bonusdano, imagem: itemDuplicado.dataset.imagem, duasMaos: itemDuplicado.dataset.duasmaos }; itemResultante = criarElementoItem(cont, dadosItem); cont.replaceChild(itemResultante, itemDuplicado); }
+    else { itemResultante = criarElementoItem(container, { categoria, raridade, nome, qtd, desc, extra: extraVal, tipoDano: tipoDanoItem, bonusDano: bonusDanoItem, duasMaos: isDuasMaos, imagem: tempItemImage }); }
     // Mostra o item onde ele mora (aba da categoria dele) e destaca por instantes
     mudarAbaInventario(itemResultante.dataset.categoria || categoria);
-    fecharModalItem(); salvarAutomaticamente();
+    fecharModalItem(); atualizarCarga(); salvarAutomaticamente();
     itemResultante.classList.add('inv-item-novo');
     itemResultante.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     setTimeout(() => itemResultante.classList.remove('inv-item-novo'), 2600);
@@ -2311,29 +2615,36 @@ function adicionarItemInventario() {
 
 function criarElementoItem(container, dados) { 
     const div = document.createElement('div'); div.className = 'inv-item'; 
-    div.dataset.categoria = dados.categoria; div.dataset.raridade = dados.raridade; div.dataset.nome = dados.nome; div.dataset.qtd = dados.qtd; div.dataset.desc = dados.desc; div.dataset.extra = dados.extra; div.dataset.imagem = dados.imagem || ''; div.dataset.duasmaos = (dados.duasMaos !== undefined ? dados.duasMaos : dados.duasmaos);
+    div.dataset.categoria = dados.categoria; div.dataset.raridade = dados.raridade; div.dataset.nome = dados.nome; div.dataset.qtd = dados.qtd; div.dataset.desc = dados.desc; div.dataset.extra = dados.extra; div.dataset.imagem = dados.imagem || ''; div.dataset.tipodano = dados.tipoDano || ''; div.dataset.bonusdano = (dados.bonusDano==null?'':dados.bonusDano); div.dataset.duasmaos = (dados.duasMaos !== undefined ? dados.duasMaos : dados.duasmaos);
     
-    let displayStats = ''; 
-    if(dados.categoria === 'arma') displayStats = `Dano: ${dados.extra} ${(dados.duasMaos === true || dados.duasMaos === 'true' || dados.duasmaos === 'true') ? '(2 Mãos)' : ''}`; 
-    else if(dados.categoria === 'armadura') displayStats = `Def. Física: ${dados.extra || 0}`; 
+    let displayStats = '';
+    if(dados.categoria === 'arma') displayStats = `Dano: ${dados.extra || '—'}${dados.tipoDano ? ' · ' + ((TIPOS_DANO_ITEM.find(([v])=>v===dados.tipoDano)||[])[1]||dados.tipoDano) : ''}${parseInt(dados.bonusDano) ? ' · Bônus de dano +' + parseInt(dados.bonusDano) : ''} ${(dados.duasMaos === true || dados.duasMaos === 'true' || dados.duasmaos === 'true') ? '(2 Mãos)' : ''}`;
+    else if(dados.categoria === 'armadura') displayStats = `Def. Física: ${dados.extra || 0}` + (parseInt(dados.bonusDano) ? ' · Bônus de dano +' + parseInt(dados.bonusDano) : '');
+    else if(dados.categoria === 'objeto') displayStats = 'Objeto · só descrição';
+    else if(dados.categoria === 'consumivel') displayStats = 'Consumível';
+    else if(dados.categoria === 'acessorio') displayStats = 'Acessório mágico' + (parseInt(dados.bonusDano) ? ' · Bônus de dano +' + parseInt(dados.bonusDano) : '');
     else displayStats = dados.categoria.charAt(0).toUpperCase() + dados.categoria.slice(1);
+    const rotuloRaridade = dados.categoria === 'objeto' ? 'Objeto' : escaparHtml(dados.raridade || '');
     
     const colorRaridade = CORES_TEXTO_RARIDADE[dados.raridade] || '#333'; let imgHtml = ''; if (dados.imagem) { imgHtml = `<img src="${escaparHtml(dados.imagem)}" class="inv-item-real-img">`; } else { imgHtml = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#777;">S/ IMG</div>`; }
-    div.innerHTML = ` <div class="inv-main-row"> <div class="inv-img-wrapper" onclick="this.querySelector('input[type=file]').click()" title="Alterar Imagem"> ${imgHtml} <div class="inv-img-upload-icon">Trocar</div> <input type="file" accept="image/*" style="display:none;" onchange="uploadImagemItemInventario(event, this)"> </div> <div class="inv-info-col"> <div class="inv-nome-linha"> ${escaparHtml(dados.nome)} <span style="color:#aaa;">|</span> <span class="inv-raridade-text" style="color:${colorRaridade};">${dados.raridade}</span> </div> <div class="inv-stats-text">${escaparHtml(displayStats)}</div> </div> <div class="inv-contador-absolute"> <button onclick="alterarQtdInventario(this.closest('.inv-item'), 1)" class="btn-qtd-mini">+</button> <span class="inv-qtd-display">x${dados.qtd}</span> <button onclick="alterarQtdInventario(this.closest('.inv-item'), -1)" class="btn-qtd-mini">-</button> </div> </div> <div class="inv-desc-display">${escaparHtml(dados.desc || '')}</div> <div class="inv-footer"> <button type="button" onclick="removerItemInventario(this)" class="btn-remover-mini">Remover item</button> </div> `; 
+    div.innerHTML = ` <div class="inv-main-row"> <div class="inv-img-wrapper" onclick="this.querySelector('input[type=file]').click()" title="Alterar Imagem"> ${imgHtml} <div class="inv-img-upload-icon">Trocar</div> <input type="file" accept="image/*" style="display:none;" onchange="uploadImagemItemInventario(event, this)"> </div> <div class="inv-info-col"> <div class="inv-nome-linha"> ${escaparHtml(dados.nome)} <span style="color:#aaa;">|</span> <span class="inv-raridade-text" style="color:${colorRaridade};">${rotuloRaridade}</span> </div> <div class="inv-stats-text">${escaparHtml(displayStats)}</div> </div> <div class="inv-contador-absolute"> <button onclick="alterarQtdInventario(this.closest('.inv-item'), 1)" class="btn-qtd-mini">+</button> <span class="inv-qtd-display">x${dados.qtd}</span> <button onclick="alterarQtdInventario(this.closest('.inv-item'), -1)" class="btn-qtd-mini">-</button> </div> </div> <div class="inv-desc-display">${escaparHtml(dados.desc || '')}</div> <div class="inv-footer"> <button type="button" onclick="removerItemInventario(this)" class="btn-remover-mini">Remover item</button> </div> `; 
     container.appendChild(div); return div;
 }
 
 function uploadImagemItemInventario(event, inputEl) {
-    const file = event.target.files[0];
-    if (file) {
-        redimensionarImagem(file, 150, (base64) => {
-            const itemDiv = inputEl.closest('.inv-item'); const wrapper = inputEl.closest('.inv-img-wrapper'); itemDiv.dataset.imagem = base64; 
+    const file = event.target.files[0]; event.target.value = '';
+    if (!file) return;
+    const itemDiv = inputEl.closest('.inv-item'); const wrapper = inputEl.closest('.inv-img-wrapper');
+    redimensionarImagem(file, 700, (base64) => abrirRecorteImagem(base64, null, wrapper, {
+        aspectRatio: 1, titulo: 'Recortar imagem do item',
+        aoConfirmar: (recortada) => {
+            itemDiv.dataset.imagem = recortada;
             const oldImg = wrapper.querySelector('img'); const oldDiv = wrapper.querySelector('div:not(.inv-img-upload-icon)'); if(oldImg) oldImg.remove(); if(oldDiv) oldDiv.remove();
-            const newImg = document.createElement('img'); newImg.src = base64; newImg.className = 'inv-item-real-img'; newImg.style.width = '100%'; newImg.style.height = '100%'; newImg.style.objectFit = 'cover'; wrapper.insertBefore(newImg, wrapper.firstChild);
+            const newImg = document.createElement('img'); newImg.src = recortada; newImg.className = 'inv-item-real-img'; newImg.style.width = '100%'; newImg.style.height = '100%'; newImg.style.objectFit = 'cover'; wrapper.insertBefore(newImg, wrapper.firstChild);
             for (const [id, nome] of Object.entries(slotAssignments)) { if(nome === itemDiv.dataset.nome) { renderizarSlot(id, nome); } }
             salvarAutomaticamente();
-        });
-    }
+        }
+    }));
 }
 
 function removerItemInventario(btn) {
@@ -2348,7 +2659,7 @@ function removerItemInventario(btn) {
             { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
             { rotulo: 'Remover item', classe: 'grim-btn-perigo', acao: () => {
                 for (let slot in slotAssignments) { if (slotAssignments[slot] === nome) { slotAssignments[slot] = ''; renderizarSlot(slot, ''); } }
-                itemDiv.remove(); salvarAutomaticamente(); mudarAbaInventario(currentInvTab);
+                itemDiv.remove(); atualizarCarga(); salvarAutomaticamente(); mudarAbaInventario(currentInvTab);
             } }
         ]
     });
@@ -2370,7 +2681,7 @@ function alterarQtdInventario(itemDiv, valor) {
                 } },
                 { rotulo: 'Remover item', classe: 'grim-btn-perigo', acao: () => {
                     for (let slot in slotAssignments) { if (slotAssignments[slot] === nome) { slotAssignments[slot] = ''; renderizarSlot(slot, ''); } }
-                    itemDiv.remove(); salvarAutomaticamente(); mudarAbaInventario(currentInvTab);
+                    itemDiv.remove(); atualizarCarga(); salvarAutomaticamente(); mudarAbaInventario(currentInvTab);
                 } }
             ]
         });
@@ -2448,20 +2759,119 @@ function fecharSelecaoSlot(semDevolverFoco) {
 // Recorte de imagem (retrato/corpo): usa Cropper.js quando o CDN carrega;
 // sem ele, aplica a imagem redimensionada direto, sem travar o fluxo.
 let recortePendente = null;
-function abrirRecorteImagem(dataUrl, destinoId, origem) {
-    recortePendente = { destinoId };
+function abrirRecorteImagem(dataUrl, destinoId, origem, opcoes) {
+    opcoes = opcoes || {};
+    recortePendente = { destinoId, aoConfirmar: opcoes.aoConfirmar || null };
     ultimoFocoModal = origem || document.activeElement;
+    const titulo = document.getElementById('cropper-titulo');
+    if (titulo) titulo.textContent = opcoes.titulo || 'Ajustar imagem';
     const img = document.getElementById('image-to-crop');
     img.src = dataUrl;
     document.getElementById('cropper-modal').style.display = 'flex';
     if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
-    if (typeof Cropper !== 'undefined') {
-        cropperInstance = new Cropper(img, { aspectRatio: destinoId === 'char-image-display' ? 1 : NaN, viewMode: 1, autoCropArea: 0.9 });
-    }
+    const iniciar = () => {
+        if (!recortePendente) return;
+        if (typeof Cropper !== 'undefined') {
+            cropperInstance = new Cropper(img, {
+                aspectRatio: opcoes.aspectRatio || NaN, viewMode: 1, autoCropArea: 0.9,
+                dragMode: 'move', zoomable: true, zoomOnWheel: true, zoomOnTouch: true,
+                movable: true, cropBoxMovable: true, cropBoxResizable: true
+            });
+        } else {
+            iniciarRecorteProprio(img, opcoes.aspectRatio || 1);
+        }
+    };
+    if (img.complete && img.naturalWidth) iniciar(); else img.onload = iniciar;
     setTimeout(() => { const b = document.querySelector('#cropper-modal .grim-btn-primario'); if (b) b.focus(); }, 30);
+}
+function zoomRecorte(delta) {
+    if (cropperInstance) cropperInstance.zoom(delta);
+    else if (recorteProprio) aplicarZoomRecorteProprio(1 + delta);
+}
+// Recorte próprio (sem CDN): moldura fixa no centro, imagem arrasta e dá zoom.
+let recorteProprio = null;
+function iniciarRecorteProprio(img, aspectRatio) {
+    const caixa = img.closest('.img-container-crop');
+    if (!caixa || !img.naturalWidth) return;
+    caixa.classList.add('recorte-proprio');
+    let moldura = caixa.querySelector('.recorte-moldura');
+    if (!moldura) { moldura = document.createElement('div'); moldura.className = 'recorte-moldura'; caixa.appendChild(moldura); }
+    const larguraCaixa = caixa.clientWidth || 560, alturaCaixa = caixa.clientHeight || 420;
+    let frameW = Math.min(larguraCaixa * 0.82, alturaCaixa * 0.9 * aspectRatio);
+    let frameH = frameW / aspectRatio;
+    const frameX = (larguraCaixa - frameW) / 2, frameY = (alturaCaixa - frameH) / 2;
+    moldura.style.cssText = `left:${frameX}px;top:${frameY}px;width:${frameW}px;height:${frameH}px;`;
+    const escalaMin = Math.max(frameW / img.naturalWidth, frameH / img.naturalHeight);
+    recorteProprio = { img, caixa, aspectRatio, frameW, frameH, frameX, frameY,
+        escala: escalaMin, escalaMin, x: 0, y: 0 };
+    recorteProprio.x = frameX + (frameW - img.naturalWidth * escalaMin) / 2;
+    recorteProprio.y = frameY + (frameH - img.naturalHeight * escalaMin) / 2;
+    desenharRecorteProprio();
+    if (!caixa.dataset.recorteLigado) {
+        caixa.dataset.recorteLigado = '1';
+        let arrastando = null;
+        caixa.addEventListener('pointerdown', e => {
+            if (!recorteProprio) return;
+            arrastando = { px: e.clientX, py: e.clientY, x: recorteProprio.x, y: recorteProprio.y };
+            caixa.setPointerCapture(e.pointerId);
+        });
+        caixa.addEventListener('pointermove', e => {
+            if (!arrastando || !recorteProprio) return;
+            recorteProprio.x = arrastando.x + (e.clientX - arrastando.px);
+            recorteProprio.y = arrastando.y + (e.clientY - arrastando.py);
+            desenharRecorteProprio();
+        });
+        const soltar = () => { arrastando = null; };
+        caixa.addEventListener('pointerup', soltar);
+        caixa.addEventListener('pointercancel', soltar);
+        caixa.addEventListener('wheel', e => {
+            if (!recorteProprio) return;
+            e.preventDefault();
+            aplicarZoomRecorteProprio(e.deltaY < 0 ? 1.1 : 0.9);
+        }, { passive: false });
+    }
+}
+function desenharRecorteProprio() {
+    const r = recorteProprio; if (!r) return;
+    const w = r.img.naturalWidth * r.escala, h = r.img.naturalHeight * r.escala;
+    r.x = Math.min(r.frameX, Math.max(r.frameX + r.frameW - w, r.x));
+    r.y = Math.min(r.frameY, Math.max(r.frameY + r.frameH - h, r.y));
+    r.img.style.cssText = `position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;` +
+        `width:${r.img.naturalWidth}px;height:${r.img.naturalHeight}px;` +
+        `transform:translate(${r.x}px,${r.y}px) scale(${r.escala});`;
+}
+function aplicarZoomRecorteProprio(fator) {
+    const r = recorteProprio; if (!r) return;
+    const nova = Math.min(r.escalaMin * 6, Math.max(r.escalaMin, r.escala * fator));
+    const cx = r.frameX + r.frameW / 2, cy = r.frameY + r.frameH / 2;
+    r.x = cx - (cx - r.x) * (nova / r.escala);
+    r.y = cy - (cy - r.y) * (nova / r.escala);
+    r.escala = nova;
+    desenharRecorteProprio();
+}
+function resultadoRecorteProprio() {
+    const r = recorteProprio; if (!r) return null;
+    const sx = (r.frameX - r.x) / r.escala, sy = (r.frameY - r.y) / r.escala;
+    const sw = r.frameW / r.escala, sh = r.frameH / r.escala;
+    const canvas = document.createElement('canvas');
+    canvas.width = 720; canvas.height = Math.round(720 / r.aspectRatio);
+    canvas.getContext('2d').drawImage(r.img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.85);
+}
+function limparRecorteProprio() {
+    const caixa = document.querySelector('.img-container-crop');
+    if (caixa) {
+        caixa.classList.remove('recorte-proprio');
+        const moldura = caixa.querySelector('.recorte-moldura');
+        if (moldura) moldura.remove();
+    }
+    const img = document.getElementById('image-to-crop');
+    if (img) img.removeAttribute('style');
+    recorteProprio = null;
 }
 function fecharRecorte() {
     if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+    limparRecorteProprio();
     recortePendente = null;
     document.getElementById('cropper-modal').style.display = 'none';
     if (ultimoFocoModal && document.contains(ultimoFocoModal) && typeof ultimoFocoModal.focus === 'function') ultimoFocoModal.focus();
@@ -2469,15 +2879,21 @@ function fecharRecorte() {
 function cancelarRecorte() { fecharRecorte(); }
 function confirmarRecorte() {
     if (!recortePendente) { fecharRecorte(); return; }
-    const destino = document.getElementById(recortePendente.destinoId);
-    if (cropperInstance && destino) {
+    const pendente = recortePendente;
+    let resultado = document.getElementById('image-to-crop').src;
+    if (recorteProprio) {
+        resultado = resultadoRecorteProprio() || resultado;
+    } else if (cropperInstance) {
         const canvas = cropperInstance.getCroppedCanvas({ maxWidth: 900, maxHeight: 900 });
-        if (canvas) destino.src = canvas.toDataURL('image/jpeg', 0.85);
-    } else if (destino) {
-        destino.src = document.getElementById('image-to-crop').src;
+        if (canvas) resultado = canvas.toDataURL('image/jpeg', 0.85);
     }
     fecharRecorte();
-    salvarAutomaticamente();
+    if (pendente.aoConfirmar) pendente.aoConfirmar(resultado);
+    else {
+        const destino = pendente.destinoId ? document.getElementById(pendente.destinoId) : null;
+        if (destino) destino.src = resultado;
+        salvarAutomaticamente();
+    }
 }
 
 function confirmarSelecaoSlot(nomeItem) {
@@ -2488,12 +2904,12 @@ function confirmarSelecaoSlot(nomeItem) {
             if (slotAssignments['slot-arma2'] && slotAssignments['slot-arma2'] !== 'BLOQUEADO (2 Mãos)') { avisoGrimorio('Mão esquerda ocupada', '<p>Desequipe a <strong>Mão Esquerda</strong> antes de usar uma arma de duas mãos.</p>'); return; }
             slotAssignments['slot-arma1'] = nomeItem; slotAssignments['slot-arma2'] = 'BLOQUEADO (2 Mãos)';
             renderizarSlot('slot-arma1', nomeItem); renderizarSlot('slot-arma2', 'BLOQUEADO (2 Mãos)');
-            fecharSelecaoSlot(true); salvarAutomaticamente(); return;
+            fecharSelecaoSlot(true); atualizarCarga(); salvarAutomaticamente(); return;
         } 
         if (slotAssignments['slot-arma2'] === 'BLOQUEADO (2 Mãos)') { slotAssignments['slot-arma2'] = ''; renderizarSlot('slot-arma2', ''); }
     }
     if (slotAtualParaSelecao === 'slot-arma2') { if (slotAssignments['slot-arma1']) { const arma1 = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === slotAssignments['slot-arma1']); if (arma1 && arma1.dataset.duasmaos === "true") { avisoGrimorio('Arma de duas mãos', '<p>A <strong>Mão Direita</strong> está com uma arma de duas mãos, então a esquerda fica bloqueada.</p>'); return; } } }
-    slotAssignments[slotAtualParaSelecao] = nomeItem; renderizarSlot(slotAtualParaSelecao, nomeItem); fecharSelecaoSlot(true); salvarAutomaticamente();
+    slotAssignments[slotAtualParaSelecao] = nomeItem; renderizarSlot(slotAtualParaSelecao, nomeItem); fecharSelecaoSlot(true); atualizarCarga(); salvarAutomaticamente();
 }
 
 function rotuloDoSlot(idSlot) {
@@ -2539,6 +2955,7 @@ function gerarObjetoFicha() {
         docId: docIdAtual,
         nome: document.getElementById('nome-personagem-input').value,
         cabecalho: {
+            titulo: document.getElementById('cabecalho-titulo') ? document.getElementById('cabecalho-titulo').value : '',
             talento: document.getElementById('cabecalho-talento').value,
             ascensao: document.getElementById('cabecalho-ascensao').value,
             racial: document.getElementById('cabecalho-racial').value,
@@ -2559,7 +2976,7 @@ function gerarObjetoFicha() {
         stAtual: document.getElementById('st-atual').innerText, maxST: document.getElementById('st-max').innerText,
         psiAtual: document.getElementById('psi-atual').innerText, maxPSI: document.getElementById('psi-max').innerText,
         iniciativa: (() => { let v = 0; document.querySelectorAll('.battle-group').forEach(g => { if (g.querySelector('label') && g.querySelector('label').innerText.includes('Iniciativa')) v = g.querySelector('input').value; }); return v; })(),
-        atributos: {}, batalha: {}, batalhaExtras: [], pericias: { principal: [], secundaria: [], terciaria: [] }, skills: [], inventario: [] 
+        atributos: {}, ordemAtributos: ordemAtualAtributos(), batalha: {}, batalhaExtras: [], pericias: { principal: [], secundaria: [], terciaria: [] }, skills: [], inventario: [] 
     };
     
     document.querySelectorAll('.atributo-row').forEach(row => { dados.atributos[row.dataset.nome] = { valor: parseInt(row.querySelector('.atributo-input').value) || 0, uso: parseInt(row.querySelector('.treino-contador').innerText) || 0 }; });
@@ -2576,26 +2993,26 @@ function gerarObjetoFicha() {
         const mods = []; 
         item.querySelectorAll('.modifier-entry').forEach(entry => { mods.push({ categoria: entry.dataset.category, nome: entry.dataset.modName, rep: parseInt(entry.dataset.repetitions), baseCost: entry.dataset.baseCost === '' ? null : parseFloat(entry.dataset.baseCost) }); }); 
         const isBuffAtivo = item.querySelector('.chk-buff-ativo') ? item.querySelector('.chk-buff-ativo').checked : false;
-        dados.skills.push({ nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao').value, modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1' }); 
+        let funcoesSalvas = []; try { funcoesSalvas = funcoesSkillValidas(JSON.parse(item.dataset.funcoes || '[]')); } catch(e) {}
+        dados.skills.push({ nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao-habilidade')?.value || '', descricaoTecnica: item.querySelector('.skill-descricao').value, funcoes: funcoesSalvas, dadosDano: item.querySelector('.skill-dados-dano')?.value.trim() || '', modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1' }); 
     });
     document.querySelectorAll('.inv-item').forEach(item => { 
-        dados.inventario.push({ categoria: item.dataset.categoria, raridade: item.dataset.raridade, nome: item.dataset.nome, qtd: item.dataset.qtd, desc: item.dataset.desc, extra: item.dataset.extra, imagem: item.dataset.imagem, duasMaos: item.dataset.duasmaos }); 
+        dados.inventario.push({ categoria: item.dataset.categoria, raridade: item.dataset.raridade, nome: item.dataset.nome, qtd: item.dataset.qtd, desc: item.dataset.desc, extra: item.dataset.extra, tipoDano: item.dataset.tipodano || '', bonusDano: parseInt(item.dataset.bonusdano) || 0, imagem: item.dataset.imagem, duasMaos: item.dataset.duasmaos }); 
     });
     return dados;
 }
 
 function aplicarDadosNaTela(dados) {
-    assinaturaUltimaSalvaNuvem = null; // quem abre da nuvem/salva marca a assinatura depois
     carregandoFicha = true;
     try {
     if (dados.docId) { docIdAtual = dados.docId; } else { docIdAtual = null; }
     document.getElementById('nome-personagem-input').value = dados.nome || '';
     document.getElementById('char-image-display').src = dados.imagem || 'https://via.placeholder.com/150/000000/FFFFFF?text=Avatar';
-    document.getElementById('full-body-img').src = dados.imagemCorpo || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E?%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E';
+    document.getElementById('full-body-img').src = dados.imagemCorpo || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3ES%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E';
     if(document.getElementById('titulo-principal')) document.getElementById('titulo-principal').value = (dados.titulosPericias && dados.titulosPericias.principal) || ''; if(document.getElementById('titulo-secundaria')) document.getElementById('titulo-secundaria').value = (dados.titulosPericias && dados.titulosPericias.secundaria) || ''; if(document.getElementById('titulo-terciaria')) document.getElementById('titulo-terciaria').value = (dados.titulosPericias && dados.titulosPericias.terciaria) || '';
-    { const cab = dados.cabecalho || {}; dados.cabecalho = cab; if(document.getElementById('cabecalho-talento')) document.getElementById('cabecalho-talento').value = dados.cabecalho.talento || ""; if(document.getElementById('cabecalho-ascensao')) document.getElementById('cabecalho-ascensao').value = dados.cabecalho.ascensao || ""; if(document.getElementById('cabecalho-racial')) document.getElementById('cabecalho-racial').value = dados.cabecalho.racial || ""; if(document.getElementById('cabecalho-info')) document.getElementById('cabecalho-info').value = dados.cabecalho.info || ""; document.querySelectorAll('.auto-resize').forEach(el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }); }
+    { const cab = dados.cabecalho || {}; dados.cabecalho = cab; if(document.getElementById('cabecalho-titulo')) document.getElementById('cabecalho-titulo').value = dados.cabecalho.titulo || ""; atualizarTituloPersonagem(); if(document.getElementById('cabecalho-talento')) document.getElementById('cabecalho-talento').value = dados.cabecalho.talento || ""; if(document.getElementById('cabecalho-ascensao')) document.getElementById('cabecalho-ascensao').value = dados.cabecalho.ascensao || ""; if(document.getElementById('cabecalho-racial')) document.getElementById('cabecalho-racial').value = dados.cabecalho.racial || ""; if(document.getElementById('cabecalho-info')) document.getElementById('cabecalho-info').value = dados.cabecalho.info || ""; document.querySelectorAll('.auto-resize').forEach(el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }); }
     if (dados.recursosAtuais) { window.recursosAtuais = dados.recursosAtuais; } else if (dados.hpAtual !== undefined) { window.recursosAtuais = { hp: parseInt(dados.hpAtual) || 0, st: parseInt(dados.stAtual) || 0, mp: parseInt(dados.mpAtual) || 0, psi: parseInt(dados.psiAtual) || 0 }; } else { window.recursosAtuais = null; }
-    if (Array.isArray(dados.atributos)) { const obj = {}; dados.atributos.forEach(a => { if (a && a.nome) obj[a.nome] = { valor: parseInt(a.valor) || 0, uso: parseInt(a.uso) || 0 }; }); dados.atributos = obj; } if (dados.atributos) { document.querySelectorAll('.atributo-row').forEach(row => { const nomeAttr = row.dataset.nome; if (dados.atributos[nomeAttr]) { let valor = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].valor : dados.atributos[nomeAttr]; let uso = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].uso : 0; row.querySelector('.atributo-input').value = valor; row.querySelector('.treino-contador').innerText = uso; } }); }
+    const ordemSalvaAtributos = Array.isArray(dados.ordemAtributos) ? dados.ordemAtributos : (Array.isArray(dados.atributos) ? dados.atributos.map(a => a && a.nome).filter(Boolean) : null); aplicarOrdemAtributos(ordemSalvaAtributos); if (Array.isArray(dados.atributos)) { const obj = {}; dados.atributos.forEach(a => { if (a && a.nome) obj[a.nome] = { valor: parseInt(a.valor) || 0, uso: parseInt(a.uso) || 0 }; }); dados.atributos = obj; } if (dados.atributos) { document.querySelectorAll('.atributo-row').forEach(row => { const nomeAttr = row.dataset.nome; if (dados.atributos[nomeAttr]) { let valor = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].valor : dados.atributos[nomeAttr]; let uso = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].uso : 0; row.querySelector('.atributo-input').value = valor; row.querySelector('.treino-contador').innerText = uso; } }); }
     ['principal', 'secundaria', 'terciaria'].forEach(cat => { const container = document.getElementById(`pericias-${cat}`); container.innerHTML = ''; if(dados.pericias && dados.pericias[cat]) dados.pericias[cat].forEach(p => { const novo = criarPericiaElement(cat, p); container.appendChild(novo); calcularCustoPericia(novo.querySelector('.pericia-raridade')); }); });
     document.getElementById('container-visualizacao').innerHTML = ''; document.getElementById('skills-storage').innerHTML = ''; const storage = document.getElementById('skills-storage'); if(dados.skills) dados.skills.forEach(s => storage.appendChild(criarSkillElement(s))); organizarSkillsVisualmente();
     const invContainer = document.getElementById('inventario-container'); invContainer.innerHTML = ''; if(dados.inventario) { dados.inventario.forEach(item => criarElementoItem(invContainer, item)); }
@@ -2758,6 +3175,7 @@ function fichaAtualTemAlteracoesNaoSalvas() {
 function nomeFichaAtual() {
     return (document.getElementById('nome-personagem-input').value || '').trim();
 }
+
 function popupPrecisaLogin(origem, acaoTexto) {
     mostrarPopUpGrimorio({
         titulo: 'Entrar para usar a nuvem',
@@ -2770,6 +3188,7 @@ function popupPrecisaLogin(origem, acaoTexto) {
         ]
     });
 }
+
 
 function salvarFichaAtual(origem, depois) {
     fecharMenuFicha();
@@ -2815,6 +3234,7 @@ function salvarFichaAtual(origem, depois) {
         const indice = listaNuvemCache.findIndex(f => f.id === id);
         if (indice >= 0) listaNuvemCache[indice] = registro; else listaNuvemCache.unshift(registro);
         renderizarListaNuvem();
+        atualizarCartaCompartilhadaNuvem();
         if (typeof depois === 'function') { depois(registro); return; }
         mostrarPopUpGrimorio({
             titulo: 'Ficha salva na nuvem',
@@ -2837,7 +3257,7 @@ function fichaEmBranco() {
     return {
         docId: null,
         nome: '',
-        cabecalho: { talento: '', ascensao: '', racial: '', info: '' },
+        cabecalho: { titulo: '', talento: '', ascensao: '', racial: '', info: '' },
         imagem: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect width=%22150%22 height=%22150%22 fill=%22%2326221d%22/%3E%3Ctext x=%2275%22 y=%2298%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E%3F%3C/text%3E%3C/svg%3E',
         imagemCorpo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E%3F%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E',
         titulosPericias: { principal: 'Perícias Principais', secundaria: 'Perícias Secundárias', terciaria: 'Perícias Terciárias' },
@@ -2924,6 +3344,61 @@ function listarFichasNuvem() {
                 .catch((e2) => { if (listaDiv) listaDiv.innerHTML = '<div class="nuvem-vazia">Erro ao listar: ' + escaparHtml(e2.message) + '</div>'; });
         });
 }
+function atualizarTituloPersonagem() {
+    const campo = document.getElementById('cabecalho-titulo');
+    const display = document.getElementById('titulo-personagem-display');
+    if (!display) return;
+    const titulo = campo ? campo.value.trim() : '';
+    display.textContent = titulo;
+    display.hidden = !titulo;
+}
+const FAIXAS_RARIDADE_PERSONAGEM = [
+    { minimo: 3.5, nome: 'Mítico', faixa: 'nível 3,5 ou mais' },
+    { minimo: 3.0, nome: 'Lendário', faixa: 'nível 3,0 até menos de 3,5' },
+    { minimo: 2.5, nome: 'Épico', faixa: 'nível 2,5 até menos de 3,0' },
+    { minimo: 2.0, nome: 'Raríssimo', faixa: 'nível 2,0 até menos de 2,5' },
+    { minimo: 1.5, nome: 'Raro', faixa: 'nível 1,5 até menos de 2,0' },
+    { minimo: 1.0, nome: 'Incomum', faixa: 'nível 1,0 até menos de 1,5' },
+    { minimo: 0.5, nome: 'Comum', faixa: 'nível 0,5 até menos de 1,0' }
+];
+function raridadeAutomaticaPersonagem(nivel) {
+    const n = Number(nivel);
+    if (!Number.isFinite(n) || n < 0.5) return null;
+    return FAIXAS_RARIDADE_PERSONAGEM.find(f => n >= f.minimo) || null;
+}
+function formatarNivelPersonagem(nivel) {
+    return Number(nivel).toFixed(2).replace('.', ',');
+}
+function atualizarRaridadePersonagemAuto(somaAtributos) {
+    const caixa = document.getElementById('raridade-personagem-auto');
+    const conta = document.getElementById('raridade-personagem-conta');
+    if (!caixa || !conta) return;
+    let soma = Number(somaAtributos);
+    if (!Number.isFinite(soma)) {
+        soma = 0;
+        document.querySelectorAll('.atributo-row .atributo-input').forEach(input => { soma += parseInt(input.value) || 0; });
+    }
+    const nivel = soma / PONTOS_POR_NIVEL_FLOAT;
+    const raridade = raridadeAutomaticaPersonagem(nivel);
+    caixa.textContent = raridade ? raridade.nome : 'Sem raridade ainda';
+    caixa.classList.toggle('sem-raridade', !raridade);
+    conta.textContent = raridade
+        ? `Automática: ${soma} de atributos ÷ 70 = nível ${formatarNivelPersonagem(nivel)} · faixa ${raridade.faixa}.`
+        : `Automática: ${soma} de atributos ÷ 70 = nível ${formatarNivelPersonagem(nivel)} · abaixo de 0,5 ainda não tem raridade.`;
+}
+function nivelDaFichaSalva(dados) {
+    const attrs = (dados && dados.atributos) || {};
+    let soma = 0;
+    Object.values(attrs).forEach(a => { soma += parseInt(a && typeof a === 'object' ? a.valor : a) || 0; });
+    if (!soma) return null;
+    return Math.max(0.01, soma / PONTOS_POR_NIVEL_FLOAT);
+}
+function retratoDaFichaSalva(dados) {
+    const img = dados && dados.imagem;
+    if (!img || typeof img !== 'string') return '';
+    if (img.includes('via.placeholder.com') || img.includes('%3E%3F%3C') || img.includes('>?<')) return '';
+    return img;
+}
 function renderizarListaNuvem() {
     const listaDiv = document.getElementById('lista-fichas-nuvem');
     if (!listaDiv) return;
@@ -2934,18 +3409,35 @@ function renderizarListaNuvem() {
             ? `Na tela agora: <strong>${escaparHtml(nome)}</strong>${fichaAtualTemAlteracoesNaoSalvas() ? ' · alterações ainda não salvas na nuvem' : ' · salva na nuvem'}`
             : 'Na tela agora: ficha nova, ainda sem nome.';
     }
+    const lista = listaNuvemCache;
     listaDiv.innerHTML = '';
-    if (!listaNuvemCache.length) {
+    if (!lista.length) {
         listaDiv.innerHTML = '<div class="nuvem-vazia">Nenhuma ficha salva ainda.<br>Use <strong>Salvar ficha atual</strong> para guardar a primeira.</div>';
         return;
     }
-    listaNuvemCache.forEach(registro => {
+    lista.forEach(registro => {
         const item = document.createElement('div');
         item.className = 'nuvem-item' + (registro.id === docIdAtual ? ' atual' : '');
         const data = registro.atualizadoEm ? new Date(registro.atualizadoEm).toLocaleString('pt-BR') : 'sem data';
+        let dadosSalvos = registro.dados || {};
+        if (typeof dadosSalvos === 'string') { try { dadosSalvos = JSON.parse(dadosSalvos); } catch (e) { dadosSalvos = {}; } }
+        const cabSalvo = dadosSalvos.cabecalho || {};
+        const tituloSalvo = (cabSalvo.titulo || '').trim();
+        const nivelSalvo = nivelDaFichaSalva(dadosSalvos);
+        const raridadeAutomatica = raridadeAutomaticaPersonagem(nivelSalvo);
+        const retratoSalvo = retratoDaFichaSalva(dadosSalvos);
+        const inicial = (registro.nome || '?').trim().charAt(0).toUpperCase() || '?';
         item.innerHTML = `
+            ${retratoSalvo
+                ? `<img class="nuvem-item-retrato" src="${escaparHtml(retratoSalvo)}" alt="Retrato de ${escaparHtml(registro.nome || 'personagem')}">`
+                : `<span class="nuvem-item-retrato nuvem-item-sem-retrato" aria-hidden="true">${escaparHtml(inicial)}</span>`}
             <div class="nuvem-item-info">
                 <span class="nuvem-item-nome">${escaparHtml(registro.nome || 'Sem nome')}${registro.id === docIdAtual ? '<span class="nuvem-selo-atual">Atual</span>' : ''}</span>
+                ${tituloSalvo ? `<span class="nuvem-item-titulo">${escaparHtml(tituloSalvo)}</span>` : '<span class="nuvem-item-titulo nuvem-item-sem-titulo">Sem título</span>'}
+                <span class="nuvem-item-selos">
+                    ${nivelSalvo !== null ? `<span class="nuvem-selo">Nv. ${nivelSalvo.toFixed(2)}</span>` : ''}
+                    ${raridadeAutomatica ? `<span class="nuvem-selo nuvem-selo-raridade">${escaparHtml(raridadeAutomatica.nome)}</span>` : ''}
+                </span>
                 <span class="nuvem-item-data">Salva em ${escaparHtml(data)}</span>
             </div>
             <div class="nuvem-item-acoes">
@@ -2973,6 +3465,7 @@ function abrirFichaSalva(registro) {
     salvarAutomaticamente();
     avisoGrimorio('Ficha aberta', `<p><strong>${escaparHtml(registro.nome || 'Ficha')}</strong> está na tela.</p>`, document.getElementById('btn-salvar-ficha-topo'));
 }
+
 function tentarAbrirFichaSalva(registro, origem) {
     if (registro.id === docIdAtual && !fichaAtualTemAlteracoesNaoSalvas()) { fecharModalNuvem(); return; }
     if (!fichaAtualTemAlteracoesNaoSalvas()) { abrirFichaSalva(registro); return; }
@@ -3092,7 +3585,7 @@ function fazerLogout(origem) {
     });
 })();
 
-window.addEventListener('DOMContentLoaded', () => { carregarDadosAutomaticos(); document.querySelectorAll('input, textarea, select').forEach(el => { el.addEventListener('input', salvarAutomaticamente); el.addEventListener('change', salvarAutomaticamente); }); document.querySelectorAll('.auto-resize').forEach(textarea => { textarea.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; }); }); organizarSkillsVisualmente(); atualizarSistemaCompleto(); });
+window.addEventListener('DOMContentLoaded', () => { carregarDadosAutomaticos(); document.querySelectorAll('input, textarea, select').forEach(el => { if (el.classList.contains('atributo-input')) return; el.addEventListener('input', salvarAutomaticamente); el.addEventListener('change', salvarAutomaticamente); }); document.querySelectorAll('.auto-resize').forEach(textarea => { textarea.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; }); }); organizarSkillsVisualmente(); atualizarSistemaCompleto(); });
 
 // --- EXPORTAR / IMPORTAR / D20 ---
 function baixarFicha() {
@@ -3109,7 +3602,7 @@ function aplicarFichaCarregada(dados) {
     aplicarDadosNaTela(dados);
     atualizarSistemaCompleto();
     salvarAutomaticamente();
-    avisoGrimorio('Ficha carregada', `<p><strong>${escaparHtml(dados.nome || 'Ficha')}</strong> foi carregada do arquivo e está na tela.</p><p>Para guardar na nuvem, use <strong>Salvar ficha</strong>.</p>`, document.getElementById('btn-menu-ficha'));
+    avisoGrimorio('Ficha carregada', `<p><strong>${escaparHtml(dados.nome || 'Ficha')}</strong> foi carregada do arquivo e está na tela.</p><p>Para guardar nas fichas salvas, use <strong>Salvar ficha</strong>.</p>`, document.getElementById('btn-menu-ficha'));
 }
 function carregarFicha(event) {
     const file = event.target.files[0];
@@ -3176,3 +3669,225 @@ function gerarPDF() {
         avisoGrimorio('Não deu para gerar o PDF', `<p>${escaparHtml(err && err.message ? err.message : 'Erro inesperado ao gerar o PDF.')}</p>`, document.getElementById('btn-menu-ficha'));
     });
 }
+
+// --- Compartilhar ficha como carta de perfil ---
+const ROTULOS_ATRIBUTOS_CARTA = { Forca:'Força', Destreza:'Destreza', Agilidade:'Agilidade', Resistencia:'Resistência', 'Espírito':'Espírito', Carisma:'Carisma', Inteligencia:'Inteligência' };
+function perfilCartaDaFichaAtual() {
+    const dados = gerarObjetoFicha();
+    const soma = Object.values(dados.atributos || {}).reduce((t,a)=>t+(parseInt(a&&a.valor)||0),0);
+    const nivel = soma ? soma / PONTOS_POR_NIVEL_FLOAT : null;
+    const raridade = raridadeAutomaticaPersonagem(nivel);
+    const ordem = (dados.ordemAtributos && dados.ordemAtributos.length) ? dados.ordemAtributos : ORDEM_PADRAO_ATRIBUTOS;
+    const defesasPorRotulo = {};
+    document.querySelectorAll('.battle-group').forEach(grupo=>{
+        const rotulo = grupo.querySelector('label')?.innerText.trim();
+        const valor = grupo.querySelector('.batalha-input')?.value;
+        if (rotulo && valor !== undefined && valor !== '') defesasPorRotulo[rotulo] = valor;
+    });
+    const equipados = [];
+    for (const [slot,nomeItem] of Object.entries(dados.slotAssignments || {})) {
+        if (!nomeItem || String(nomeItem).includes('BLOQUEADO') || slot.startsWith('slot-cons')) continue;
+        const item = (dados.inventario || []).find(i=>i.nome===nomeItem);
+        if (!item || item.categoria==='objeto' || item.categoria==='consumivel') continue;
+        const detalhes = [];
+        if (item.extra) detalhes.push(item.categoria==='arma' ? 'Dano '+item.extra : 'Extra '+item.extra);
+        if (item.tipoDano) detalhes.push(item.tipoDano);
+        if (parseInt(item.bonusDano)) detalhes.push('Bônus de dano +'+parseInt(item.bonusDano));
+        equipados.push({ nome:item.nome, raridade:item.raridade || '', detalhe:detalhes.join(' · ') });
+    }
+    const skills = Array.from(document.querySelectorAll('.skill-item')).map(item=>{
+        const nome = item.querySelector('.skill-nome')?.value || 'Skill';
+        const raridadeSkill = item.querySelector('.skill-raridade-select')?.value || '';
+        const custo = parseFloat(item.dataset.custo);
+        const recurso = item.dataset.recurso || 'ST';
+        let funcoes = [];
+        try { funcoes = funcoesSkillValidas(JSON.parse(item.dataset.funcoes || '[]')); } catch(e) {}
+        return {
+            nome, raridade:raridadeSkill,
+            custo: Number.isFinite(custo) ? 'Custo '+String(custo).replace('.',',')+' '+recurso : '',
+            dados:item.querySelector('.skill-dados-dano')?.value.trim() || '',
+            funcoes:funcoes.map(id=>(FUNCOES_SKILL.find(f=>f.id===id)||{}).rotulo || id),
+            iconesHtml:iconeFuncaoSkillHtml(funcoes),
+            detalhe:item.querySelector('.skill-descricao')?.value.trim() || ''
+        };
+    });
+    const recursos = window.recursosAtuais || {};
+    return {
+        nome:dados.nome || 'Sem nome',
+        titulo:(dados.cabecalho && dados.cabecalho.titulo) || '',
+        imagem:retratoDaFichaSalva(dados),
+        nivel, raridade:raridade ? raridade.nome : '',
+        atributos:ordem.filter(nome=>dados.atributos[nome]).map(nome=>({ nome:ROTULOS_ATRIBUTOS_CARTA[nome]||nome, valor:String(parseInt(dados.atributos[nome].valor)||0) })),
+        defesas:[
+            { nome:'Física', valor:String(defesasPorRotulo['Defesa Física'] ?? getAttrValue('Resistencia')) },
+            { nome:'Mágica', valor:String(defesasPorRotulo['Defesa Mágica'] ?? getAttrValue('Espírito')) },
+            { nome:'Psíquica', valor:String(defesasPorRotulo['Defesa Psíquica'] ?? getAttrValue('Inteligencia')) }
+        ],
+        recursos:[
+            { rotulo:'HP', atual:recursos.hp||0, max:parseInt(document.getElementById('hp-max')?.innerText)||0, extra:(recursos.sobrevida?' + '+recursos.sobrevida+' Sobrevida':'') },
+            { rotulo:'ST', atual:recursos.st||0, max:parseInt(document.getElementById('st-max')?.innerText)||0 },
+            { rotulo:'Mana (MP)', atual:recursos.mp||0, max:parseInt(document.getElementById('mp-max')?.innerText)||0 },
+            { rotulo:'PSI', atual:recursos.psi||0, max:parseInt(document.getElementById('psi-max')?.innerText)||0 }
+        ],
+        pericias:((dados.pericias && dados.pericias.principal) || []).map(p=>({ nome:p.nome, valor:p.raridade || '' })),
+        equipados,
+        carga:calcularCarga(),
+        skills
+    };
+}
+// Carta compartilhada de verdade: coleção `compartilhamentos/{codigo}`
+// guarda SÓ o perfil filtrado (sem Anotações/inventário completo).
+// Quem tem o link lê sem login (regra: get só se não revogado);
+// só o dono cria/atualiza/revoga. Sem as regras novas no Console,
+// o Firestore nega e a tela avisa o passo que falta.
+const CARTA_CODIGOS_KEY = 'grimorio_carta_codigos'; // { fichaDocId: codigo }
+let cartaEstadoAtual = null; // { codigo, revogado } da ficha aberta
+let cartaTimerAtualizar = null;
+function lerCodigosCarta() {
+    try { return JSON.parse(localStorage.getItem(CARTA_CODIGOS_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function gravarCodigoCarta(fichaDocId, codigo) {
+    const mapa = lerCodigosCarta();
+    if (codigo) mapa[fichaDocId] = codigo; else delete mapa[fichaDocId];
+    try { localStorage.setItem(CARTA_CODIGOS_KEY, JSON.stringify(mapa)); } catch (e) {}
+}
+function codigoCartaDaFichaAtual() {
+    return docIdAtual ? (lerCodigosCarta()[docIdAtual] || null) : null;
+}
+function linkCartaCompartilhada(codigo) {
+    return location.href.split(/[?#]/)[0] + '?carta=' + encodeURIComponent(codigo);
+}
+function gerarCodigoCarta() {
+    const alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let codigo = '';
+    for (let i = 0; i < 10; i++) codigo += alfabeto[Math.floor(Math.random() * alfabeto.length)];
+    return codigo;
+}
+function erroCartaTexto(e) {
+    const msg = (e && e.message) || String(e || '');
+    if ((e && e.code === 'permission-denied') || /permission|insufficient/i.test(msg))
+        return 'O Firestore ainda não liberou os compartilhamentos: falta colar as regras novas no Console do Firebase (Firestore → Regras) e publicar. O código já está pronto; assim que as regras entrarem, o link funciona.';
+    return msg || 'Erro inesperado.';
+}
+async function gravarCartaNuvem(codigo, revogado) {
+    const perfil = revogado ? null : perfilCartaDaFichaAtual();
+    const perfilJson = perfil ? JSON.stringify(perfil) : null;
+    if (perfilJson && new Blob([perfilJson]).size > 900000)
+        throw new Error('A carta ficou grande demais para a nuvem (provavelmente o retrato). Troque por uma imagem menor e tente de novo.');
+    await db.collection('compartilhamentos').doc(codigo).set({
+        uid_dono: usuarioAtual.uid,
+        fichaDocId: docIdAtual,
+        nome_personagem: nomeFichaAtual(),
+        perfil: perfilJson,
+        revogado: !!revogado,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+}
+function agendarAtualizarCartaCompartilhada() {
+    clearTimeout(cartaTimerAtualizar);
+    cartaTimerAtualizar = setTimeout(atualizarCartaCompartilhadaNuvem, 3000);
+}
+async function atualizarCartaCompartilhadaNuvem() {
+    const codigo = codigoCartaDaFichaAtual();
+    if (!codigo || !db || !usuarioAtual || !docIdAtual) return;
+    if (cartaEstadoAtual && cartaEstadoAtual.codigo === codigo && cartaEstadoAtual.revogado) return;
+    try { await gravarCartaNuvem(codigo, false); }
+    catch (e) { console.warn('Carta compartilhada não atualizou:', e); }
+}
+function htmlPainelCompartilhamentoCarta() {
+    const codigo = codigoCartaDaFichaAtual();
+    const ativo = codigo && !(cartaEstadoAtual && cartaEstadoAtual.codigo === codigo && cartaEstadoAtual.revogado);
+    const link = ativo ? linkCartaCompartilhada(codigo) : '';
+    const podeGerar = !!(db && usuarioAtual && docIdAtual);
+    return '<section class="carta-compartilhar-painel" aria-label="Compartilhar carta de perfil">' +
+      '<h3>Link da carta de perfil</h3>' +
+      '<p>Quem abrir vê só o resumo necessário, em somente leitura, sem precisar de login. Anotações de Aventura e inventário completo ficam privados.</p>' +
+      (ativo
+        ? '<p class="carta-status">Link ativo · código ' + escaparHtml(codigo) + ' · atualiza quando a ficha salva.</p>' +
+          '<div class="carta-link-linha"><input id="carta-link-compartilhado" readonly value="' + escaparHtml(link) + '" aria-label="Link de compartilhamento">' +
+          '<button type="button" class="primario" onclick="copiarLinkCarta(this)">Copiar link</button></div>' +
+          '<div class="carta-acoes"><button type="button" class="primario" onclick="baixarCartaImagem(this)">Baixar imagem PNG</button>' +
+          '<button type="button" onclick="verCartaComoVisitante()">Ver como visitante</button>' +
+          '<button type="button" onclick="revogarCartaCompartilhada()">Revogar link</button></div>'
+        : '<p class="carta-status">' + (codigo ? 'Link revogado. Gere um novo quando quiser compartilhar de novo.' : 'Nenhum link ativo ainda.') + '</p>' +
+          (podeGerar ? '' : '<p class="carta-status">Para gerar o link, entre na sua conta e salve a ficha na nuvem primeiro. Baixar a imagem funciona sem isso.</p>') +
+          '<div class="carta-acoes"><button type="button" class="primario" onclick="gerarLinkCarta()"' + (podeGerar ? '' : ' disabled') + '>Gerar link de compartilhamento</button>' +
+          '<button type="button" onclick="baixarCartaImagem(this)">Baixar imagem PNG</button></div>') +
+      '<p id="carta-compartilhar-aviso" aria-live="polite"></p></section>';
+}
+function abrirCompartilhamentoCarta(origem) {
+    fecharMenuFicha();
+    const perfil = perfilCartaDaFichaAtual();
+    CartaPerfil.abrirHtml(htmlPainelCompartilhamentoCarta() + CartaPerfil.html(perfil), 'Prévia do que o mestre e os jogadores veem');
+}
+async function gerarLinkCarta() {
+    const aviso = document.getElementById('carta-compartilhar-aviso');
+    if (!db || !usuarioAtual || !docIdAtual) { if (aviso) aviso.textContent = 'Entre na conta e salve a ficha na nuvem primeiro.'; return; }
+    const codigo = gerarCodigoCarta();
+    try {
+        await gravarCartaNuvem(codigo, false);
+        gravarCodigoCarta(docIdAtual, codigo);
+        cartaEstadoAtual = { codigo, revogado: false };
+        abrirCompartilhamentoCarta();
+    } catch (e) { if (aviso) aviso.textContent = erroCartaTexto(e); }
+}
+async function revogarCartaCompartilhada() {
+    const codigo = codigoCartaDaFichaAtual();
+    const aviso = document.getElementById('carta-compartilhar-aviso');
+    if (!codigo || !db || !usuarioAtual) return;
+    try {
+        await gravarCartaNuvem(codigo, true);
+        cartaEstadoAtual = { codigo, revogado: true };
+        abrirCompartilhamentoCarta();
+    } catch (e) { if (aviso) aviso.textContent = erroCartaTexto(e); }
+}
+async function copiarLinkCarta(btn) {
+    const input = document.getElementById('carta-link-compartilhado');
+    const aviso = document.getElementById('carta-compartilhar-aviso');
+    if (!input) return;
+    input.select();
+    let copiou = false;
+    try { await navigator.clipboard.writeText(input.value); copiou = true; }
+    catch (e) { try { copiou = document.execCommand('copy'); } catch (_) {} }
+    if (aviso) aviso.textContent = copiou ? 'Link copiado.' : 'Link selecionado: copie com Ctrl+C.';
+    if (btn && copiou) { const texto = btn.textContent; btn.textContent = 'Copiado'; setTimeout(() => { btn.textContent = texto; }, 1600); }
+}
+async function baixarCartaImagem(btn) {
+    const aviso = document.getElementById('carta-compartilhar-aviso');
+    const texto = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Gerando imagem...'; }
+    try {
+        const r = await CartaPerfil.baixarImagem(perfilCartaDaFichaAtual());
+        if (aviso) aviso.textContent = 'Imagem baixada: ' + r.nome;
+    } catch (e) {
+        if (aviso) aviso.textContent = 'Não deu para gerar a imagem agora. Tenta de novo.';
+    }
+    if (btn) { btn.disabled = false; btn.textContent = texto; }
+}
+function verCartaComoVisitante() {
+    CartaPerfil.abrir(perfilCartaDaFichaAtual(), 'Visão de quem abriu o link · somente leitura');
+}
+async function abrirCartaPeloLink() {
+    const codigo = new URLSearchParams(location.search).get('carta');
+    if (!codigo) return false;
+    if (!db) { CartaPerfil.abrirInvalida(); return true; }
+    try {
+        const doc = await db.collection('compartilhamentos').doc(codigo).get();
+        const dados = doc.exists ? (doc.data() || {}) : null;
+        if (!dados || dados.revogado || !dados.perfil) { CartaPerfil.abrirInvalida(); return true; }
+        const perfil = (typeof dados.perfil === 'string') ? JSON.parse(dados.perfil) : dados.perfil;
+        CartaPerfil.abrir(perfil, 'Carta compartilhada · somente leitura');
+    } catch (e) {
+        console.warn('Carta pelo link:', e);
+        CartaPerfil.abrirInvalida();
+    }
+    return true;
+}
+window.perfilCartaDaFichaAtual = perfilCartaDaFichaAtual;
+window.abrirCompartilhamentoCarta = abrirCompartilhamentoCarta;
+window.gerarLinkCarta = gerarLinkCarta;
+window.revogarCartaCompartilhada = revogarCartaCompartilhada;
+window.copiarLinkCarta = copiarLinkCarta;
+window.verCartaComoVisitante = verCartaComoVisitante;
+window.baixarCartaImagem = baixarCartaImagem;
+setTimeout(abrirCartaPeloLink, 800);

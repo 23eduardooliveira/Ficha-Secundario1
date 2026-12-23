@@ -400,17 +400,22 @@
       var item = x.item;
       var nome = (item.querySelector('.skill-nome') || {}).value || 'Habilidade';
       var desc = (item.querySelector('.skill-descricao') || {}).value || '';
+      var descricaoHabilidade = (item.querySelector('.skill-descricao-habilidade') || {}).value || '';
+      var funcoes = [];
+      try { funcoes = JSON.parse(item.dataset.funcoes || '[]'); } catch (e) {}
+      var icones = window.iconeFuncaoSkillHtml ? window.iconeFuncaoSkillHtml(funcoes) : '';
       var raridade = item.dataset.raridade || 'Comum';
       var tipo = item.dataset.tipo === 'P' ? 'Passiva' : 'Ativa';
       var custo = parseFloat(item.dataset.custo) || 0;
       return '<article class="fixada-card">' +
-        '<div class="fixada-topo"><strong>' + esc(nome) + '</strong>' +
+        '<div class="fixada-topo"><strong>' + esc(nome) + '</strong>' + icones +
         '<button type="button" class="btn-fixar-skill ativo" onclick="desafixarSkillPorIndice(' + x.i + ')" ' +
         'aria-pressed="true" title="Desafixar do Combate" aria-label="Desafixar ' + esc(nome) + ' do Combate">' + PIN + '</button></div>' +
         '<div class="fixada-meta"><span class="fixada-raridade">' + esc(raridade) + '</span>' +
         '<span>' + tipo + ' · ' + esc(item.dataset.recurso || '') + '</span>' +
         '<span class="fixada-custo">Custo ' + custo.toFixed(1) + '</span></div>' +
         (desc ? '<p>' + esc(desc) + '</p>' : '') +
+        (descricaoHabilidade ? '<p class="fixada-descricao">“' + esc(descricaoHabilidade) + '”</p>' : '') +
         '<button type="button" class="fixada-abrir-btn" onclick="abrirSkillNoCapitulo(' + x.i + ')">Abrir no Capítulo III</button>' +
         '</article>';
     }).join('');
