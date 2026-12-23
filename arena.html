@@ -68,11 +68,22 @@ input[type=file]{font-weight:500}
 .ficha-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--panel-2)}
 .ficha-item img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid var(--line)}
 .ficha-item .info{flex:1}
-.sala-recente{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;margin:8px 0;background:rgba(0,0,0,.35);border:1px solid rgba(255,179,71,.28);border-radius:3px}
-.sala-recente .info{flex:1;min-width:180px}
-.sala-recente .codigo{font-weight:800;letter-spacing:.12em;color:#ffb347}
-.sala-recente small{color:var(--muted)}
-.sala-recente .btn{flex:none}
+.sala-recente{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;margin:5px 0;background:rgba(0,0,0,.35);border:1px solid rgba(255,179,71,.28);border-radius:3px}
+.sala-recente .info{flex:1 1 170px;min-width:0;line-height:1.25}
+.sala-recente .nome{display:block;font-weight:800;color:#ffb347;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sala-recente .codigo{font-weight:800;letter-spacing:.1em}
+.sala-recente small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sala-recente .acoes{display:flex;gap:5px;flex-wrap:wrap}
+.sala-recente .btn{flex:none;min-height:30px;padding:3px 9px;font-size:.86rem}
+#modal-sala-backdrop{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:14px}
+#modal-sala-backdrop.aberto{display:flex}
+#modal-sala-caixa{width:min(460px,96vw);background:linear-gradient(165deg,#262019,#171310);border:1px solid rgba(255,179,71,.5);border-radius:4px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.85)}
+#modal-sala-caixa h2{margin:0 0 8px;color:#ffb347;font-size:1.3rem}
+#modal-sala-caixa p{margin:0 0 6px;line-height:1.45}
+#modal-sala-caixa label{display:block;font-weight:800;margin:10px 0 4px}
+#modal-sala-caixa input{width:100%}
+.sala-modal-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.sala-modal-acoes .btn{flex:1 1 150px;min-height:44px}
 .codigo-sala{font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:1.25rem;letter-spacing:3px;color:var(--gold)}
 #tela-arena{display:none}
 .arena-layout{max-width:1380px;margin:0 auto;display:flex;gap:16px;align-items:flex-start}
@@ -1132,12 +1143,14 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
 <section id="tela-lobby" class="painel oculto">
   <h2>Como você vai jogar?</h2>
   <h3 style="margin-top:16px">Mestre</h3>
+  <label for="nome-sala-input">Nome da sala (opcional)</label>
+  <input type="text" id="nome-sala-input" maxlength="60" placeholder="Ex.: Forja do Sologom">
   <div class="linha">
     <button class="btn" id="btn-criar-sala">Criar sala online (código de convite)</button>
     <button class="btn secundario" id="btn-modo-local">Mesa local / presencial (um aparelho)</button>
   </div>
   <h3 style="margin-top:20px">Minhas salas recentes</h3>
-  <p><small>Sair da sala não apaga nada: ela continua salva e você volta por aqui, como mestre ou jogador. Tirar da lista não apaga a sala.</small></p>
+  <p><small>Sair não apaga a sala. Tirar da lista só esconde neste aparelho; apagar a sala é definitivo e só o mestre dono pode.</small></p>
   <div id="lista-salas-recentes"><p>Carregando salas…</p></div>
   <h3 style="margin-top:20px">Entrar com código (sala antiga ou convite)</h3>
   <label for="codigo-input">Código da sala</label>
@@ -1192,6 +1205,10 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
               <span class="menu-item-texto"><span>Voltar para a ficha</span><small>Retornar ao Grimório</small></span>
               <span class="menu-seta" aria-hidden="true">›</span>
             </a>
+            <button class="menu-item oculto" id="btn-renomear-sala" role="menuitem">
+              <span class="menu-item-texto"><span>Renomear sala</span><small id="menu-nome-sala">Só o mestre</small></span>
+              <span class="menu-seta" aria-hidden="true">›</span>
+            </button>
             <button class="menu-item" id="btn-sair-sala" role="menuitem">
               <span class="menu-item-texto"><span>Sair da sala</span><small>A sala continua salva; volte pelo lobby</small></span>
               <span class="menu-seta" aria-hidden="true">›</span>
@@ -1298,6 +1315,11 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
 <div id="modal-remover-peao-backdrop">
   <div id="modal-remover-peao-caixa" role="alertdialog" aria-modal="true"
        aria-labelledby="modal-remover-peao-titulo" aria-describedby="modal-remover-peao-texto"></div>
+</div>
+
+<!-- Apagar/renomear sala (só mestre dono) -->
+<div id="modal-sala-backdrop">
+  <div id="modal-sala-caixa" role="alertdialog" aria-modal="true" aria-labelledby="modal-sala-titulo"></div>
 </div>
 
 <!-- Criar item na arena (mesmo método da ficha; só mestre) -->
@@ -5843,7 +5865,10 @@ function render(){
     (papel==='mestre'?'Você é o mestre.':'Você é jogador.')+
     (modo==='online'?' Sala online sincronizada.':' Mesa local (um aparelho).')+
     (estado.presencial?'Mesa presencial sem mapa.':'');
-  $('sala-info').innerHTML = codigoSala ? 'Código da sala: <span class="codigo-sala">'+escaparHtml(codigoSala)+'</span>' : '';
+  $('sala-info').innerHTML = codigoSala ? '<strong>'+escaparHtml(nomeSalaExibicao(codigoSala, estado.nomeSala))+'</strong> · Código: <span class="codigo-sala">'+escaparHtml(codigoSala)+'</span>' : '';
+  const btnRenomear=$('btn-renomear-sala');
+  if (btnRenomear){ btnRenomear.classList.toggle('oculto', !(papel==='mestre' && modo==='online' && codigoSala));
+    const rot=$('menu-nome-sala'); if (rot) rot.textContent = codigoSala ? nomeSalaExibicao(codigoSala, estado.nomeSala)+' · '+codigoSala : 'Só o mestre'; }
   $('btn-iniciar').style.display = (papel==='mestre' && estado.fase==='preparacao') ? '' : 'none';
   $('btn-proximo-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
   $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ▸' : 'Próximo turno ▸';
@@ -6004,6 +6029,72 @@ function erroPermissaoSala(e){
    mestreUid == uid, e salas de jogador por jogadoresUid (gravado ao
    entrar, sem quebrar salas antigas que não têm o campo). */
 const CHAVE_SALAS_RECENTES = 'grimorio-salas-recentes';
+const CHAVE_SALAS_OCULTAS = 'grimorio-salas-ocultas';
+function nomeSalaExibicao(codigo, nome){
+  const n=String(nome||'').trim();
+  return n || ('Sala '+String(codigo||'').toUpperCase());
+}
+function normalizarNomeSala(nome){ return String(nome||'').trim().slice(0,60); }
+function listarSalasOcultas(){
+  try { const l=JSON.parse(localStorage.getItem(CHAVE_SALAS_OCULTAS)||'[]');
+    return Array.isArray(l)?l.filter(r=>r&&r.codigo&&(!r.uid||!usuarioAtual||r.uid===usuarioAtual.uid)).map(r=>r.codigo):[]; }
+  catch(e){ return []; }
+}
+function ocultarSalaNaLista(codigo){
+  try { const l=JSON.parse(localStorage.getItem(CHAVE_SALAS_OCULTAS)||'[]').filter(r=>r&&r.codigo!==codigo);
+    l.push({codigo, uid:usuarioAtual?usuarioAtual.uid:null});
+    localStorage.setItem(CHAVE_SALAS_OCULTAS, JSON.stringify(l.slice(-60))); } catch(e){}
+}
+function desocultarSalaNaLista(codigo){
+  try { const l=JSON.parse(localStorage.getItem(CHAVE_SALAS_OCULTAS)||'[]').filter(r=>r&&r.codigo!==codigo);
+    localStorage.setItem(CHAVE_SALAS_OCULTAS, JSON.stringify(l)); } catch(e){}
+}
+let modalSalaPendente=null;
+function fecharModalSala(devolverFoco){
+  const foco=modalSalaPendente&&modalSalaPendente.focoAnterior; modalSalaPendente=null;
+  const f=$('modal-sala-backdrop'); if(f)f.classList.remove('aberto');
+  const c=$('modal-sala-caixa'); if(c)c.innerHTML='';
+  if(devolverFoco&&foco&&foco.isConnected&&foco.focus)foco.focus();
+}
+function pedirApagarSala(codigo, nome, botao){
+  modalSalaPendente={tipo:'apagar',codigo,nome,focoAnterior:botao||document.activeElement};
+  const caixa=$('modal-sala-caixa');
+  caixa.innerHTML='<h2 id="modal-sala-titulo">Apagar a sala '+escaparHtml(nomeSalaExibicao(codigo,nome))+'?</h2>'+
+    '<p id="modal-sala-texto">Isso apaga de vez a sala <strong>'+escaparHtml(codigo)+'</strong> para todo mundo: mapa, combatentes, registro e baú somem e ninguém mais entra com esse código.</p>'+
+    '<p>Não dá para desfazer. As fichas dos personagens não são apagadas.</p>'+
+    '<div class="sala-modal-acoes"><button type="button" class="btn secundario" id="btn-cancelar-modal-sala">Cancelar</button>'+
+    '<button type="button" class="btn perigo" id="btn-confirmar-apagar-sala">Apagar sala de vez</button></div>';
+  $('modal-sala-backdrop').classList.add('aberto');
+  $('btn-cancelar-modal-sala').onclick=()=>fecharModalSala(true);
+  $('btn-confirmar-apagar-sala').onclick=async()=>{
+    const cod=codigo; fecharModalSala(false);
+    try { await apagarSala(cod); }
+    catch(e){ $('lobby-erro').textContent=e.message||e; }
+  };
+  $('btn-cancelar-modal-sala').focus();
+  return true;
+}
+function pedirRenomearSala(){
+  if(papel!=='mestre'||modo!=='online'||!codigoSala) return false;
+  fecharMenuArena(false);
+  modalSalaPendente={tipo:'renomear',codigo:codigoSala,focoAnterior:$('btn-menu-arena')};
+  const caixa=$('modal-sala-caixa');
+  caixa.innerHTML='<h2 id="modal-sala-titulo">Renomear sala</h2>'+
+    '<p>Código continua <strong>'+escaparHtml(codigoSala)+'</strong>. Deixe vazio para voltar a “Sala '+escaparHtml(codigoSala)+'”.</p>'+
+    '<label for="renomear-sala-input">Nome da sala</label>'+
+    '<input type="text" id="renomear-sala-input" maxlength="60" value="'+escaparHtml(estado.nomeSala||'')+'">'+
+    '<div class="sala-modal-acoes"><button type="button" class="btn secundario" id="btn-cancelar-modal-sala">Cancelar</button>'+
+    '<button type="button" class="btn" id="btn-confirmar-renomear-sala">Salvar nome</button></div>';
+  $('modal-sala-backdrop').classList.add('aberto');
+  $('btn-cancelar-modal-sala').onclick=()=>fecharModalSala(true);
+  $('btn-confirmar-renomear-sala').onclick=async()=>{
+    const nome=normalizarNomeSala($('renomear-sala-input').value);
+    fecharModalSala(false);
+    try { await renomearSala(nome); } catch(e){ aviso('Não foi possível renomear: '+escaparHtml(e.message||e)); }
+  };
+  $('renomear-sala-input').focus(); $('renomear-sala-input').select();
+  return true;
+}
 let salasConta = [];
 let salasContaCarregando = false;
 let salasContaErro = '';
@@ -6014,15 +6105,18 @@ function listarSalasRecentes(){
       (!r.uid || !usuarioAtual || r.uid===usuarioAtual.uid)) : [];
   } catch(e){ return []; }
 }
-function registrarSalaRecente(codigo, papelSala, fichaDocId){
+function registrarSalaRecente(codigo, papelSala, fichaDocId, nome){
   if (!codigo) return;
+  desocultarSalaNaLista(codigo);
+  const anterior = listarSalasRecentes().find(r=>r.codigo===codigo);
   const lista = listarSalasRecentes().filter(r=>r.codigo!==codigo);
-  lista.unshift({ codigo, papel:papelSala, ultimaVez:Date.now(),
-    uid: usuarioAtual ? usuarioAtual.uid : null, fichaDocId: fichaDocId || null });
+  lista.unshift({ codigo, papel:papelSala, ultimaVez:Date.now(), nome: normalizarNomeSala(nome!==undefined?nome:(anterior?anterior.nome:'')),
+    uid: usuarioAtual ? usuarioAtual.uid : null, fichaDocId: fichaDocId || (anterior?anterior.fichaDocId:null) });
   try { localStorage.setItem(CHAVE_SALAS_RECENTES, JSON.stringify(lista.slice(0,12))); } catch(e){}
 }
 function removerSalaRecente(codigo){
   // Só sai da lista deste aparelho; a sala continua salva no Firestore.
+  ocultarSalaNaLista(codigo);
   const lista = listarSalasRecentes().filter(r=>r.codigo!==codigo);
   try { localStorage.setItem(CHAVE_SALAS_RECENTES, JSON.stringify(lista)); } catch(e){}
   salasConta = salasConta.filter(r=>r.codigo!==codigo);
@@ -6053,7 +6147,9 @@ async function carregarSalasConta(){
       if (snap.erro && i===0) salasContaErro = snap.erro.message || String(snap.erro);
       snap.forEach(doc=>{
         const d = doc.data() || {};
-        achadas.set(doc.id, { codigo:doc.id,
+        let nomeDoc = d.nomeSala || '';
+        if (!nomeDoc) { try { nomeDoc = JSON.parse(d.estado||'{}').nomeSala || ''; } catch(e){} }
+        achadas.set(doc.id, { codigo:doc.id, nome: normalizarNomeSala(nomeDoc),
           papel: d.mestreUid===usuarioAtual.uid ? 'mestre' : 'jogador',
           ultimaVez: d.atualizadoEm || 0, minha:true });
       });
@@ -6069,32 +6165,66 @@ function renderSalasRecentes(buscarConta){
   const recentes = listarSalasRecentes();
   const conhecidas = new Set(recentes.map(r=>r.codigo));
   const daConta = salasConta.filter(r=>!conhecidas.has(r.codigo));
-  const todas = recentes.concat(daConta).sort((a,b)=>(b.ultimaVez||0)-(a.ultimaVez||0));
+  const ocultas = new Set(listarSalasOcultas());
+  const todas = recentes.concat(daConta).filter(r=>!ocultas.has(r.codigo)).sort((a,b)=>(b.ultimaVez||0)-(a.ultimaVez||0));
   if (!todas.length){
     caixa.innerHTML = '<p>'+(salasContaCarregando ? 'Procurando suas salas…' :
       'Nenhuma sala recente ainda. Crie uma sala ou entre com um código.')+'</p>'+
       (salasContaErro ? '<p class="erro">Não foi possível listar salas da conta: '+
         escaparHtml(salasContaErro)+'</p>' : '');
   } else {
-    caixa.innerHTML = todas.map(r=>
-      '<div class="sala-recente"><div class="info">'+
-      '<span class="codigo">'+escaparHtml(r.codigo)+'</span> '+
-      '<small>'+(r.papel==='mestre'?'você é o mestre':'você é jogador')+
-      ' · última vez '+formatarUltimaVez(r.ultimaVez)+
-      (r.minha?' · achada na sua conta':'')+'</small></div>'+
-      '<button class="btn pequeno" data-voltar-sala="'+escaparHtml(r.codigo)+'">Voltar</button>'+
-      '<button class="btn secundario pequeno" data-remover-recente="'+escaparHtml(r.codigo)+
-      '" title="Tirar da lista (não apaga a sala)">Tirar da lista</button></div>').join('')+
+    caixa.innerHTML = todas.map(r=>{
+    const existe = true;
+    const nome = nomeSalaExibicao(r.codigo, r.nome);
+    return '<div class="sala-recente"><div class="info">'+
+      '<span class="nome">'+escaparHtml(nome)+'</span>'+
+      '<small><span class="codigo">'+escaparHtml(r.codigo)+'</span> · '+(r.papel==='mestre'?'mestre':'jogador')+
+      ' · '+formatarUltimaVez(r.ultimaVez)+(r.minha?' · da conta':'')+
+      (existe?'':' · sala não existe mais')+'</small></div>'+
+      '<div class="acoes">'+
+      (existe?'<button class="btn pequeno" data-voltar-sala="'+escaparHtml(r.codigo)+'">Voltar</button>':'')+
+      '<button class="btn secundario pequeno" data-remover-recente="'+escaparHtml(r.codigo)+'" title="Tirar da lista (não apaga a sala)">Tirar da lista</button>'+
+      (existe&&r.papel==='mestre'?'<button class="btn perigo pequeno" data-apagar-sala="'+escaparHtml(r.codigo)+'" data-nome-sala="'+escaparHtml(r.nome||'')+'" title="Apagar a sala de vez (só mestre dono)">Apagar sala</button>':'')+
+      '</div></div>';
+  }).join('')+
       (salasContaErro ? '<p class="erro">Não foi possível listar salas da conta: '+
         escaparHtml(salasContaErro)+'</p>' : '');
     caixa.querySelectorAll('[data-voltar-sala]').forEach(b=>
       b.onclick = ()=>voltarSalaRecente(b.getAttribute('data-voltar-sala')));
     caixa.querySelectorAll('[data-remover-recente]').forEach(b=>
       b.onclick = ()=>removerSalaRecente(b.getAttribute('data-remover-recente')));
+    caixa.querySelectorAll('[data-apagar-sala]').forEach(b=>
+      b.onclick = ()=>pedirApagarSala(b.getAttribute('data-apagar-sala'), b.getAttribute('data-nome-sala'), b));
   }
   if (buscarConta !== false && usuarioAtual && db && !salasContaCarregando){
     carregarSalasConta().then(()=>renderSalasRecentes(false));
   }
+}
+async function apagarSala(codigo){
+  const cod=String(codigo||'').trim().toUpperCase();
+  if (!db || !usuarioAtual) throw new Error('Entre com sua conta para apagar a sala.');
+  const ref=db.collection('arenas').doc(cod);
+  const doc=await ref.get();
+  if (!doc.exists) throw new Error('Sala não encontrada: ela já pode ter sido apagada.');
+  if ((doc.data()||{}).mestreUid!==usuarioAtual.uid)
+    throw new Error('Só o mestre dono pode apagar esta sala.');
+  await ref.delete();
+  ocultarSalaNaLista(cod);
+  try { const lista=listarSalasRecentes().filter(r=>r.codigo!==cod);
+    localStorage.setItem(CHAVE_SALAS_RECENTES, JSON.stringify(lista)); } catch(e){}
+  salasConta=salasConta.filter(r=>r.codigo!==cod);
+  if (codigoSala===cod){ if(unsubscribeSala){unsubscribeSala();unsubscribeSala=null;}
+    papel=null; modo=null; codigoSala=null; meuCombatenteId=null; }
+  renderSalasRecentes(false);
+  return true;
+}
+async function renomearSala(nome){
+  if (papel!=='mestre'||modo!=='online'||!codigoSala) throw new Error('Só o mestre pode renomear a sala.');
+  estado.nomeSala=normalizarNomeSala(nome);
+  await gravarSala();
+  registrarSalaRecente(codigoSala,'mestre',null,estado.nomeSala);
+  render();
+  return estado.nomeSala;
 }
 async function voltarSalaRecente(codigo){
   $('lobby-erro').textContent = '';
@@ -6114,7 +6244,7 @@ function sairDaSala(){
   if (modo==='online' && codigoSala){
     registrarSalaRecente(codigoSala, papel,
       papel==='jogador' && estado.combatentes[meuCombatenteId]
-        ? estado.combatentes[meuCombatenteId].fichaDocId : null);
+        ? estado.combatentes[meuCombatenteId].fichaDocId : null, estado.nomeSala);
     gravarSala().catch(()=>{});
   }
   if (unsubscribeSala){ unsubscribeSala(); unsubscribeSala = null; }
@@ -6126,12 +6256,14 @@ function sairDaSala(){
 async function criarSalaOnline(){
   papel='mestre'; modo='online'; codigoSala=gerarCodigoSala();
   estado=estadoInicial();
+  estado.nomeSala=normalizarNomeSala(($('nome-sala-input')||{}).value);
   try {
     await db.collection('arenas').doc(codigoSala).set({
-      estado: JSON.stringify(estado), mestreUid: usuarioAtual.uid, jogadoresUid: [],
+      estado: JSON.stringify(estado), nomeSala: estado.nomeSala,
+      mestreUid: usuarioAtual.uid, jogadoresUid: [],
       rev: ++revLocal, atualizadoEm: Date.now()
     });
-    registrarSalaRecente(codigoSala, 'mestre');
+    registrarSalaRecente(codigoSala, 'mestre', null, estado.nomeSala);
     ouvirSala();
   } catch(e){
     modo='local'; codigoSala=null; erroPermissaoSala(e);
@@ -6146,11 +6278,12 @@ async function entrarSalaOnline(codigo, ficha){
   if (!doc.exists) throw new Error('Sala não encontrada. Confira o código: ela pode ter sido apagada ou o código está errado.');
   const dadosSala = doc.data() || {};
   estado = normalizarEstado(JSON.parse(dadosSala.estado||'{}'));
+  estado.nomeSala = normalizarNomeSala(dadosSala.nomeSala!==undefined?dadosSala.nomeSala:estado.nomeSala);
   codigoSala = cod; modo='online';
   if (usuarioAtual && dadosSala.mestreUid===usuarioAtual.uid){
     // Sala sua: volta como mestre, sem precisar de ficha.
     papel='mestre'; meuCombatenteId=null;
-    registrarSalaRecente(cod, 'mestre');
+    registrarSalaRecente(cod, 'mestre', null, estado.nomeSala);
   } else {
     if (!ficha) throw new Error('Essa sala é de outro mestre: escolha um personagem pra entrar como jogador.');
     papel='jogador';
@@ -6165,7 +6298,7 @@ async function entrarSalaOnline(codigo, ficha){
       registrar(c.nome+' entrou na sala.');
     }
     selecionadoId = meuCombatenteId;
-    registrarSalaRecente(cod, 'jogador', ficha.docId);
+    registrarSalaRecente(cod, 'jogador', ficha.docId, estado.nomeSala);
     await gravarSala(); // grava estado + jogadoresUid (recupera em outro aparelho)
   }
   ouvirSala(); render();
@@ -6178,7 +6311,8 @@ async function gravarSala(){
   if (papel==='jogador' && usuarioAtual && !jogadoresUid.includes(usuarioAtual.uid))
     jogadoresUid.push(usuarioAtual.uid);
   await db.collection('arenas').doc(codigoSala).update({
-    estado: JSON.stringify(estado), rev: ++revLocal, atualizadoEm: Date.now(),
+    estado: JSON.stringify(estado), nomeSala: normalizarNomeSala(estado.nomeSala),
+    rev: ++revLocal, atualizadoEm: Date.now(),
     jogadoresUid, ultimoEditor: usuarioAtual ? usuarioAtual.uid : null
   });
 }
@@ -6195,6 +6329,7 @@ function ouvirSala(){
     if (dados.ultimoEditor && usuarioAtual && dados.ultimoEditor===usuarioAtual.uid && dados.rev===revLocal) return;
     try {
       estado = normalizarEstado(JSON.parse(dados.estado||'{}'));
+      if (dados.nomeSala!==undefined) estado.nomeSala=normalizarNomeSala(dados.nomeSala);
       if (papel==='jogador' && !estado.combatentes[meuCombatenteId]){
         const meu = Object.values(estado.combatentes)
           .find(c=>c.tipo==='jogador' && usuarioAtual && c.uidDono===usuarioAtual.uid);
@@ -6233,6 +6368,8 @@ function ligarEventos(){
   $('btn-modo-local-sem-login').onclick = ()=>{ aviso('Modo local sem login: você controla os monstros neste aparelho. Para usar personagens da ficha, entre com sua conta.'); entrarModoLocal(); };
   $('btn-sair').onclick = async ()=>{ fecharMenuArena(false); if (auth) await auth.signOut(); location.reload(); };
   $('btn-sair-sala').onclick = sairDaSala;
+  $('btn-renomear-sala').onclick = pedirRenomearSala;
+  $('modal-sala-backdrop').onclick = e=>{ if(e.target.id==='modal-sala-backdrop') fecharModalSala(true); };
   $('btn-criar-sala').onclick = ()=>criarSalaOnline().catch(e=>{ $('lobby-erro').textContent=e.message||e; });
   $('btn-modo-local').onclick = entrarModoLocal;
   $('btn-entrar-sala').onclick = async ()=>{
@@ -6384,7 +6521,7 @@ window.Arena = {
   confirmarImportacao, cancelarImportacao, normalizarEstado, normalizarCombatente,
   carregarFichasNuvem, salvarRecursosNaFicha, criarSalaOnline,
   entrarSalaOnline, entrarModoLocal, sairDaSala, voltarSalaRecente,
-  listarSalasRecentes, removerSalaRecente, registrarSalaRecente,
+  listarSalasRecentes, removerSalaRecente, registrarSalaRecente, apagarSala, renomearSala, pedirApagarSala, pedirRenomearSala, fecharModalSala, nomeSalaExibicao, listarSalasOcultas,
   carregarSalasConta, renderSalasRecentes, renderLobby,
   get codigoSala(){ return codigoSala; },
   get salasConta(){ return salasConta; },
