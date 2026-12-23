@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v5'; // v5: rodada do feedback + carta de perfil
+const CACHE_NAME = 'grimorio-obsidiana-v6'; // v6: inventario buffs, editar item e alcance
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

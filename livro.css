@@ -1317,6 +1317,7 @@ body.livro-body .dice-btn:hover{filter:brightness(1.2)}
 
 /* pop-ups: um padrão só */
 body.livro-body .grim-modal-overlay{background:rgba(3,2,1,.78);backdrop-filter:blur(3px);z-index:500;padding:16px;box-sizing:border-box}
+body.livro-body #cropper-modal{z-index:2000} /* recorte sempre acima do modal de item (1200) */
 body.livro-body .grim-modal-generico{z-index:700}
 body.livro-body .grim-modal{width:min(520px,100%);max-width:520px;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:left;background:linear-gradient(165deg,#262019,#17120d 60%,#120d09);border:1px solid rgba(255,179,71,.55);border-radius:4px;box-shadow:0 24px 70px rgba(0,0,0,.85),0 0 26px rgba(255,122,26,.16);padding:20px 22px;color:#f3e9dc}
 body.livro-body .grim-modal-largo{width:min(640px,100%);max-width:640px}
@@ -1755,3 +1756,15 @@ body.livro-body .skill-edicao[hidden],
 body.livro-body .mod-seletor[hidden]{display:none!important}
 body.livro-body .item-modal-grade-arma{grid-template-columns:1.1fr 1fr .8fr auto}
 @media (max-width:640px){body.livro-body .item-modal-grade-arma{grid-template-columns:1fr 1fr}}
+
+/* Buffs de acessório + editar item + alcance (simulação) */
+body.livro-body .item-buffs-box{border:1px solid rgba(255,179,71,.35);border-radius:3px;padding:12px;background:rgba(255,179,71,.05)}
+body.livro-body .item-buffs-topo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:10px}
+body.livro-body .item-buffs-topo strong{color:#ffb347}
+body.livro-body .item-buffs-topo span{color:#c9a876;font-size:.95rem}
+body.livro-body .item-buff-linha{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:end;margin-bottom:10px}
+body.livro-body .item-buff-remover,body.livro-body .item-buff-adicionar,body.livro-body .btn-editar-item{min-height:44px;padding:8px 14px;border-radius:3px;border:1px solid rgba(255,179,71,.55);background:rgba(255,122,26,.14);color:#ffd9a0;font:inherit;font-weight:700;cursor:pointer}
+body.livro-body .item-buff-adicionar{width:100%}
+body.livro-body .inv-footer{gap:8px;align-items:center}
+body.livro-body .btn-editar-item{min-height:36px;padding:5px 14px}
+@media (max-width:640px){body.livro-body .item-buff-linha{grid-template-columns:1fr 92px}body.livro-body .item-buff-remover{grid-column:1/-1}}

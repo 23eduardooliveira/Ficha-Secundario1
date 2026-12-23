@@ -441,7 +441,7 @@ input,select,textarea{font-weight:600;border-radius:3px;background:#14110d}
 .hex-custo{fill:#ffe3b3;font-family:'Crimson Pro',Georgia,serif;font-size:13px}
 .hex-rotulo{fill:#f3e9dc;font-family:'Crimson Pro',Georgia,serif}
 </style>
-<link rel="stylesheet" href="livro.css?v=20261223d">
+<link rel="stylesheet" href="livro.css?v=20261223e">
 <style id="arena-capitulos-css">
 /* ===== Arena reorganizada: ordem no topo, mapa grande, abas-capítulo =====
    Só layout/organização: regras, dados e fluxos da arena intactos. */
@@ -928,6 +928,12 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
 .inventario-arena ul{margin:4px 0 2px 18px}
 .inventario-arena li{overflow-wrap:anywhere}
 /* modal de criar item: mesmo desenho do modal da ficha */
+.item-buffs-box{border:1px solid var(--line);border-radius:3px;padding:12px;background:rgba(255,179,71,.05)}
+.item-buffs-topo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:10px}
+.item-buffs-topo strong{color:var(--cor-titulo,#ffb347)}
+.item-buffs-topo span{color:var(--muted,#cbb694);font-size:.92rem}
+.item-buff-linha{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:end;margin-bottom:10px}
+@media (max-width:640px){.item-buff-linha{grid-template-columns:1fr 92px}.item-buff-linha .btn{grid-column:1/-1}}
 #modal-item-arena-backdrop{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.74);
   display:none;align-items:center;justify-content:center;padding:14px}
 #modal-item-arena-backdrop.aberto{display:flex}
@@ -1118,7 +1124,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   body.papel-jogador #btn-lista-capitulos{display:none}
 }
 </style>
-<link rel="stylesheet" href="carta-perfil.css?v=20261223d">
+<link rel="stylesheet" href="carta-perfil.css?v=20261223e">
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -1337,7 +1343,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   <div id="modal-item-arena-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-item-arena-titulo"></div>
 </div>
 
-<script src="carta-perfil.js?v=20261223d"></script>
+<script src="carta-perfil.js?v=20261223e"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -1642,6 +1648,57 @@ function textoParcelaDados(parcela){
       (parcela.bonus?(parcela.bonus>0?'+'+parcela.bonus:String(parcela.bonus)):'')+') = '+fmt(parcela.total);
   return (parcela.rotulo?parcela.rotulo+' ':'')+base+' = '+fmt(parcela.total);
 }
+
+/* Buffs de item equipado (acessório mágico da ficha/baú; legado preservado) */
+const TIPOS_BUFF_ITEM = [
+  ['forca','Força'],['destreza','Destreza'],['agilidade','Agilidade'],['resistencia','Resistência'],
+  ['espirito','Espírito'],['carisma','Carisma'],['inteligencia','Inteligência'],
+  ['precisao','Precisão'],['acertoMagico','Acerto Mágico'],['acertoPsiquico','Acerto Psíquico'],
+  ['dano','Dano (geral)'],['danoFisico','Dano Físico'],['danoMagico','Dano Mágico'],['danoPsiquico','Dano Psíquico'],
+  ['defesaFisica','Defesa Física'],['defesaMagica','Defesa Mágica'],['defesaPsiquica','Defesa Psíquica'],['defesaReal','Defesa Real'],
+  ['hpMax','HP máximo'],['stMax','ST máximo'],['mpMax','MP máximo (Mana)'],['psiMax','PSI máximo'],
+  ['iniciativa','Iniciativa'],['esquiva','Esquiva'],['aparo','Aparo'],['areaCritica','Área Crítica'],
+  ['deslocamento','Deslocamento'],['percepcao','Percepção'],['vontade','Vontade'],['influencia','Influência'],['resistirMagia','Resistir Magia']
+];
+const ROTULO_BUFF_ITEM = Object.fromEntries(TIPOS_BUFF_ITEM);
+function normalizarBuffsItem(buffs){
+  if (!Array.isArray(buffs)) return [];
+  const soma={};
+  buffs.forEach(b=>{ if(b && ROTULO_BUFF_ITEM[b.tipo]){ const v=parseInt(b.valor)||0; if(v) soma[b.tipo]=(soma[b.tipo]||0)+v; } });
+  return Object.entries(soma).filter(([,v])=>v!==0).map(([tipo,valor])=>({tipo,valor}));
+}
+function buffsLegadosItemArena(item){
+  const buffs=[]; if(num(item&&item.bonusDano)) buffs.push({tipo:'dano',valor:num(item.bonusDano)});
+  [['defesaFisica','defesa fisica'],['defesaMagica','defesa magica'],['defesaPsiquica','defesa psiquica']]
+    .forEach(([tipo,nome])=>{ const v=bonusDefesaDescricao(item&&item.desc,nome); if(v) buffs.push({tipo,valor:v}); });
+  return normalizarBuffsItem(buffs);
+}
+function textoBuffsItemArena(item){
+  const explicitos=normalizarBuffsItem(item&&item.buffs);
+  const lista=explicitos.length?explicitos:buffsLegadosItemArena(item);
+  return lista.map(b=>(ROTULO_BUFF_ITEM[b.tipo]||b.tipo)+' '+(b.valor>0?'+':'')+fmt(b.valor)).join(' · ');
+}
+function somaBuffEquipamentos(equipamentos,tipo){
+  let total=0;
+  (equipamentos||[]).forEach(eq=>{
+    if(!eq || ['consumivel','objeto'].includes(semAcentos(eq.categoria||''))) return;
+    const explicita=normalizarBuffsItem(eq.buffs).filter(b=>b.tipo===tipo).reduce((t,b)=>t+b.valor,0);
+    total+=explicita;
+    if(tipo==='dano' && !explicita) total+=num(eq.bonusDano);
+  });
+  return total;
+}
+function somaBuffCombatente(c,tipo){ return somaBuffEquipamentos(c&&c.equipamentos,tipo); }
+const BUFF_POR_ATRIBUTO_ARENA={Forca:'forca',Destreza:'destreza',Agilidade:'agilidade',Resistencia:'resistencia','Espírito':'espirito',Carisma:'carisma',Inteligencia:'inteligencia'};
+function atributoEfetivoArena(c,nome){ return num(c&&c.atributos&&c.atributos[nome])+somaBuffCombatente(c,BUFF_POR_ATRIBUTO_ARENA[nome]||''); }
+function valorAcertoArena(c,atributo){
+  let total=atributoEfetivoArena(c,atributo);
+  if(atributo==='Destreza') total+=somaBuffCombatente(c,'precisao');
+  if(atributo==='Espírito') total+=somaBuffCombatente(c,'acertoMagico');
+  if(atributo==='Inteligencia') total+=somaBuffCombatente(c,'acertoPsiquico');
+  return total;
+}
+
 function bonusItensEquipados(c){
   return (c.equipamentos||[]).filter(eq=>{
     if (!eq || ['consumivel','objeto'].includes(semAcentos(eq.categoria||''))) return false;
@@ -1666,10 +1723,17 @@ function atributo(dados, nome){
   if (!chave) return 0;
   const v = a[chave]; return num(v && typeof v==='object' ? v.valor : v);
 }
-function maximosDaFicha(dados){
-  const F=atributo(dados,'Forca'), R=atributo(dados,'Resistencia'),
-        E=atributo(dados,'Espírito'), I=atributo(dados,'Inteligencia'), C=atributo(dados,'Carisma');
-  const m = { hp:R*4, st:R*2+F, mp:E*2+I, psi:I*2+C };
+function maximosDaFicha(dados, equipados){
+  const eq = equipados || equipamentosDaFicha(dados);
+  const F=atributo(dados,'Forca')+somaBuffEquipamentos(eq,'forca'),
+        R=atributo(dados,'Resistencia')+somaBuffEquipamentos(eq,'resistencia'),
+        E=atributo(dados,'Espírito')+somaBuffEquipamentos(eq,'espirito'),
+        I=atributo(dados,'Inteligencia')+somaBuffEquipamentos(eq,'inteligencia'),
+        C=atributo(dados,'Carisma')+somaBuffEquipamentos(eq,'carisma');
+  const m = { hp:Math.max(0,R*4+somaBuffEquipamentos(eq,'hpMax')),
+    st:Math.max(0,R*2+F+somaBuffEquipamentos(eq,'stMax')),
+    mp:Math.max(0,E*2+I+somaBuffEquipamentos(eq,'mpMax')),
+    psi:Math.max(0,I*2+C+somaBuffEquipamentos(eq,'psiMax')) };
   if (!m.hp && dados) { m.hp=num(dados.maxHP); m.st=num(dados.maxST); m.mp=num(dados.maxMP); m.psi=num(dados.maxPSI); }
   return m;
 }
@@ -1804,8 +1868,8 @@ function equipamentosDaFicha(dados){
     const item = inventario.find(i=>i && i.nome===nomeItem);
     if (item) equipados.push({ slot, nome:item.nome, categoria:item.categoria||'',
       desc:item.desc||'', extra:item.extra==null?'':item.extra, raridade:item.raridade||'',
-        tipoDano:item.tipoDano||'', bonusDano:num(item.bonusDano),
-        duasMaos:!!item.duasMaos, imagem:item.imagem||'', qtd:Math.max(1,parseInt(item.qtd)||1) });
+        tipoDano:item.tipoDano||'', bonusDano:num(item.bonusDano), buffs:normalizarBuffsItem(item.buffs),
+        alcance:parseInt(item.alcance)||'', duasMaos:!!item.duasMaos, imagem:item.imagem||'', qtd:Math.max(1,parseInt(item.qtd)||1) });
   });
   return equipados;
 }
@@ -1814,7 +1878,8 @@ function equipamentosDaFicha(dados){
 const CARGA_BASE_PERICIA = { 'comum':3,'incomum':5,'raro':7,'rarissimo':9,'rarissima':9,'epico':13,'lendario':15,'mitico':17 };
 const CARGA_CUSTO_RARIDADE = { 'comum':1,'incomum':2,'raro':3,'rarissimo':4,'rarissima':4,'epico':5,'lendario':6,'mitico':7 };
 function custoCargaEquipamento(eq){
-  if (!eq || ['consumivel','objeto'].includes(semAcentos(eq.categoria||''))) return 0;
+  // Só arma e equipamento/armadura contam; acessório, consumível e objeto fora.
+  if (!eq || !['arma','armadura'].includes(semAcentos(eq.categoria||''))) return 0;
   return CARGA_CUSTO_RARIDADE[semAcentos(eq.raridade||'')] || 0;
 }
 function ehPericiaEquipamentosArena(nomeBruto){
@@ -1837,7 +1902,7 @@ function periciaEquipamentosDaFicha(dados){
 }
 function cargaDaFicha(dados, equipados){
   const pericia = periciaEquipamentosDaFicha(dados);
-  const forca = atributo(dados,'Forca');
+  const forca = atributo(dados,'Forca')+somaBuffEquipamentos(equipados,'forca');
   const bonusForca = Math.floor(forca * 0.10);
   const base = pericia ? pericia.base : 0;
   const maxima = base + bonusForca;
@@ -1906,16 +1971,16 @@ function skillDaFicha(s){
 }
 function combatenteDaFicha(ficha, uidDono){
   const dados = ficha.dados || {};
-  const maximos = maximosDaFicha(dados);
-  const iniciativaFicha = num(dados.iniciativa);
   const equipados = equipamentosDaFicha(dados);
+  const maximos = maximosDaFicha(dados, equipados);
+  const iniciativaFicha = num(dados.iniciativa);
   return normalizarCombatente({
     id: novoId('jog'), tipo:'jogador', nome: dados.nome || ficha.nome || 'Sem Nome',
     titulo: String((dados.cabecalho&&dados.cabecalho.titulo)||'').slice(0,80),
     periciasPrincipais: (((dados.pericias||{}).principal)||[]).slice(0,20).map(per=>({ nome:String(per.nome||'').slice(0,60), raridade:String(per.raridade||'').slice(0,30) })),
     imagem: dados.imagem || '', uidDono: uidDono || null, fichaDocId: ficha.docId || null,
-    iniciativa: iniciativaFicha > 0 ? iniciativaFicha : atributo(dados,'Agilidade'),
-    movimentoMax: 6, movimentoRestante: 6, q: 1, r: 4, oculto: false,
+    iniciativa: (iniciativaFicha > 0 ? iniciativaFicha : atributo(dados,'Agilidade')) + somaBuffEquipamentos(equipados,'iniciativa'),
+    movimentoMax: Math.max(0,6+somaBuffEquipamentos(equipados,'deslocamento')), movimentoRestante: Math.max(0,6+somaBuffEquipamentos(equipados,'deslocamento')), q: 1, r: 4, oculto: false,
     recursos: recursosDaFicha(dados, maximos), maximos,
     atributos: { Forca:atributo(dados,'Forca'), Destreza:atributo(dados,'Destreza'),
       Agilidade:atributo(dados,'Agilidade'), Resistencia:atributo(dados,'Resistencia'),
@@ -2032,7 +2097,7 @@ function normalizarCombatente(c){
   if (!c.atributos) c.atributos = { Forca:0,Destreza:0,Agilidade:0,Resistencia:0,'Espírito':0,Carisma:0,Inteligencia:0 };
   ['Forca','Destreza','Agilidade','Resistencia','Espírito','Carisma','Inteligencia'].forEach(k=>{ c.atributos[k]=num(c.atributos[k]); });
   c.skills = (Array.isArray(c.skills)?c.skills:[]).map(s=>{ const sk=skillDaFicha(s); return sk; });
-  c.equipamentos = (Array.isArray(c.equipamentos) ? c.equipamentos.slice(0,30) : []).map(eq=>Object.assign({}, eq, { bonusDano:num(eq&&eq.bonusDano), tipoDano:(eq&&eq.tipoDano)||'' }));
+  c.equipamentos = (Array.isArray(c.equipamentos) ? c.equipamentos.slice(0,30) : []).map(eq=>Object.assign({}, eq, { bonusDano:num(eq&&eq.bonusDano), buffs:normalizarBuffsItem(eq&&eq.buffs), alcance:parseInt(eq&&eq.alcance)||'', tipoDano:(eq&&eq.tipoDano)||'' }));
   c.inventario = (Array.isArray(c.inventario) ? c.inventario.slice(0,60) : [])
     .map(i=>normalizarItemArena(i)).filter(i=>i.nome);
   c.ataqueBasicoAtributos = (c.ataqueBasicoAtributos && typeof c.ataqueBasicoAtributos==='object') ? c.ataqueBasicoAtributos : {};
@@ -2109,7 +2174,7 @@ function normalizarEstado(e){
 /* ---------- Defesas e armadura ---------- */
 function defesas(c){
   const a = c.atributos || {};
-  const res = num(a.Resistencia), esp = num(a['Espírito']), intel = num(a.Inteligencia);
+  const res = atributoEfetivoArena(c,'Resistencia'), esp = atributoEfetivoArena(c,'Espírito'), intel = atributoEfetivoArena(c,'Inteligencia');
   const skill = { fisica:0, magica:0, psiquica:0 };
   (c.skills||[]).forEach(s=>{
     if (!(s.tipo==='P' || s.isBuffAtivo)) return; // passivas + buffs ativos, como na ficha
@@ -2126,10 +2191,12 @@ function defesas(c){
   (c.equipamentos||[]).forEach(eq=>{
     const ehArmadura = eq.slot==='slot-armadura';
     if (ehArmadura && !(c.armadura && c.armadura.equipada)) return; // desequipada não conta
-    // Física da armadura entra pelo valor da armadura (sem duplicar a descrição)
-    if (!ehArmadura) item.fisica += bonusDefesaDescricao(eq.desc,'defesa fisica');
-    item.magica += bonusDefesaDescricao(eq.desc,'defesa magica');
-    item.psiquica += bonusDefesaDescricao(eq.desc,'defesa psiquica');
+    // Buff explícito manda; descrição legada só entra se não houver buff daquele tipo.
+    const buffDef = tipo=>normalizarBuffsItem(eq.buffs).filter(b=>b.tipo===tipo).reduce((t,b)=>t+b.valor,0);
+    if (!ehArmadura) item.fisica += buffDef('defesaFisica') || bonusDefesaDescricao(eq.desc,'defesa fisica');
+    else item.fisica += buffDef('defesaFisica');
+    item.magica += buffDef('defesaMagica') || bonusDefesaDescricao(eq.desc,'defesa magica');
+    item.psiquica += buffDef('defesaPsiquica') || bonusDefesaDescricao(eq.desc,'defesa psiquica');
     if (!ehArmadura && eq.categoria==='armadura' && !bonusDefesaDescricao(eq.desc,'defesa fisica'))
       item.fisica += Math.max(0,num(eq.extra));
   });
@@ -2314,7 +2381,9 @@ function tipoDanoArma(eq){
   return 'generico';
 }
 function alcanceArma(eq){
-  // Sem campo de alcance na ficha: adjacente (1). "alcance N" na descrição manda.
+  // Campo Alcance da arma manda; legado "alcance N" na descrição; padrão adjacente (1).
+  const campo = parseInt(eq&&eq.alcance);
+  if (Number.isFinite(campo) && campo>=1) return Math.min(99,campo);
   const m = semAcentos(((eq&&eq.desc)||'')+' '+((eq&&eq.extra)||'')).match(/alcance\s*(?:de\s*)?(\d+)/);
   return m ? Math.max(1, parseInt(m[1])) : 1;
 }
@@ -4054,7 +4123,7 @@ function previaPainelAtaque(c, st){
     bonusItens ? textoBonusItens(c) : '',
     bonusBuff ? 'buff +'+fmt(bonusBuff) : ''
   ].filter(Boolean);
-  let texto = 'Acerto com '+rotuloAtributo+' '+fmt(c.atributos[st.atributo]);
+  let texto = 'Acerto com '+rotuloAtributo+' '+fmt(valorAcertoArena(c,st.atributo));
   if (st.aba==='basico' && arma) texto += ' · alcance '+alcanceArma(arma.eq);
   if (info && info.alcanceMax) texto += ' · alcance '+info.alcanceMax;
   if (info && (info.alcanceTipo==='raio'||info.alcanceTipo==='cone'))
@@ -4596,7 +4665,7 @@ function ligarCards(){
         const bonusItens = somaBonusItens(c);
         const dano = parcela ? Math.max(0, parcela.total + bonusItens) : 0;
         const validacao = validarAtaqueBasico(c, arma, alvo);
-        let texto = 'Acerto com '+rotulo+' '+fmt(c.atributos[atributo])+
+        let texto = 'Acerto com '+rotulo+' '+fmt(valorAcertoArena(c,atributo))+
           ' · alcance '+alcanceArma(arma.eq)+(estado.presencial?' (presencial: conferir no tabuleiro)':'');
         if (!parseDadosDano(arma.eq.extra) || parseDadosDano(arma.eq.extra).invalido)
           texto += ' · dano da arma não definido: digite o resultado';
@@ -4698,7 +4767,9 @@ function perfilCartaDoCombatente(c){
       const detalhes=[];
       if (eq.extra!=='' && eq.extra!=null) detalhes.push((semAcentos(eq.categoria)==='arma'?'Dano ':'Extra ')+eq.extra);
       if (eq.tipoDano) detalhes.push(eq.tipoDano);
-      if (num(eq.bonusDano)) detalhes.push('Bônus de dano +'+fmt(num(eq.bonusDano)));
+      if (semAcentos(eq.categoria)==='arma') detalhes.push('Alcance '+alcanceArma(eq));
+      if (textoBuffsItemArena(eq)) detalhes.push(textoBuffsItemArena(eq));
+      else if (num(eq.bonusDano)) detalhes.push('Bônus de dano +'+fmt(num(eq.bonusDano)));
       return { nome:eq.nome, raridade:eq.raridade||'', detalhe:detalhes.join(' · ') };
     }),
     carga:c.carga || null,
@@ -4916,6 +4987,8 @@ function renderModalMonstro(focar){
     '<label class="mm-campo">Extra / dano (ex.: 2d6)<input type="text" value="'+escaparHtml(eq.extra==null?'':eq.extra)+'" data-equip="'+i+'" data-equip-campo="extra"></label>'+
     '<label class="mm-campo">Tipo de dano<select data-equip="'+i+'" data-equip-campo="tipoDano">'+opcoesTipoDano(eq.tipoDano||'generico')+'</select></label>'+
     '<label class="mm-campo">Bônus de dano<input type="number" value="'+fmt(eq.bonusDano||0)+'" data-equip="'+i+'" data-equip-campo="bonusDano"></label>'+
+    '<label class="mm-campo">Alcance (espaços)<input type="number" min="1" max="99" value="'+fmt(alcanceArma(eq))+'" data-equip="'+i+'" data-equip-campo="alcance"></label>'+
+    (textoBuffsItemArena(eq)?'<span class="mm-selo">Buffs: '+escaparHtml(textoBuffsItemArena(eq))+'</span>':'')+
     '<button type="button" class="btn perigo pequeno so-editar" data-mm-acao="remover-equip" data-idx="'+i+'">Tirar</button></div>'+
     '<label class="mm-campo" style="margin-top:8px">Descrição (ex.: Defesa Mágica +2)<textarea data-equip="'+i+'" data-equip-campo="desc">'+escaparHtml(eq.desc||'')+'</textarea></label>'+
     (eq.slot?'<small style="color:var(--muted)">slot da ficha: '+escaparHtml(eq.slot)+'</small>':'')+
@@ -5129,7 +5202,7 @@ function ligarModalMonstro(){
       s[k] = k==='isBuffAtivo' ? el.checked : el.value;
     }
     else if (el.dataset.equip!==undefined && el.dataset.equipCampo)
-      d.equipamentos[parseInt(el.dataset.equip)][el.dataset.equipCampo] = el.dataset.equipCampo==='bonusDano' ? num(el.value) : el.value;
+      d.equipamentos[parseInt(el.dataset.equip)][el.dataset.equipCampo] = ['bonusDano','alcance'].includes(el.dataset.equipCampo) ? num(el.value) : el.value;
     atualizarPreviewModalMonstro();
   });
   caixa.addEventListener('change', e=>{
@@ -5160,7 +5233,7 @@ function ligarModalMonstro(){
       ['hp','st','mp','psi'].forEach(k=>{ d.recursos[k]=clamp(d.recursos[k],0,d.maximos[k]); });
       renderModalMonstro(false);
     }
-    else if (acao==='add-equip'){ d.equipamentos.push({ slot:'', nome:'', categoria:'arma', desc:'', extra:'', raridade:'', tipoDano:'generico', bonusDano:0 }); renderModalMonstro(false); }
+    else if (acao==='add-equip'){ d.equipamentos.push({ slot:'', nome:'', categoria:'arma', desc:'', extra:'', raridade:'', tipoDano:'generico', bonusDano:0, buffs:[], alcance:1 }); renderModalMonstro(false); }
     else if (acao==='remover-equip'){ d.equipamentos.splice(idx,1); renderModalMonstro(false); }
     else if (acao==='add-skill'){
       d.skills.push(skillDaFicha({ nome:'Nova skill', raridade:'Comum', tipo:'A', custoRecurso:'ST', modificadores:[] }));
@@ -5231,6 +5304,8 @@ function normalizarItemArena(d){
     extra: d.extra==null ? '' : String(d.extra).slice(0,40),
     tipoDano: TIPOS_DANO.some(([t])=>t===d.tipoDano) ? d.tipoDano : '',
     bonusDano: num(d.bonusDano),
+    buffs: normalizarBuffsItem(d.buffs),
+    alcance: parseInt(d.alcance)||'',
     duasMaos: !!d.duasMaos,
     imagem: typeof d.imagem==='string' ? d.imagem : '',
     liberado: !!d.liberado
@@ -5248,8 +5323,10 @@ function itemResumoTexto(item){
   if (item.categoria==='arma' && item.extra) partes.push('Dano '+item.extra+
     (item.tipoDano ? ' '+tipoDanoRotulo(item.tipoDano).toLowerCase() : '')+
     (item.duasMaos ? ' · 2 mãos' : ''));
+  if (item.categoria==='arma') partes.push('Alcance '+alcanceArma(item));
   if (item.categoria==='armadura' && item.extra!=='') partes.push('Def. Física '+item.extra);
-  if (num(item.bonusDano)) partes.push('Bônus de dano '+(item.bonusDano>0?'+':'')+fmt(item.bonusDano));
+  if (textoBuffsItemArena(item)) partes.push(textoBuffsItemArena(item));
+  else if (num(item.bonusDano)) partes.push('Bônus de dano '+(item.bonusDano>0?'+':'')+fmt(item.bonusDano));
   partes.push('x'+item.qtd);
   return partes.join(' · ');
 }
@@ -5260,15 +5337,18 @@ function mesclarItemLista(lista, item, separarLiberado){
     i.categoria===item.categoria && (i.raridade||'')===(item.raridade||'') &&
     (!separarLiberado || !!i.liberado===!!item.liberado));
   if (igual){ igual.qtd += item.qtd; if (item.desc) igual.desc = item.desc;
-    if (item.imagem) igual.imagem = item.imagem; return igual; }
+    if (item.imagem) igual.imagem = item.imagem;
+    if (normalizarBuffsItem(item.buffs).length) igual.buffs = normalizarBuffsItem(item.buffs);
+    if (parseInt(item.alcance)) igual.alcance = parseInt(item.alcance);
+    igual.bonusDano = num(item.bonusDano); return igual; }
   lista.push(item); return item;
 }
 function equiparItemNoMonstro(c, item){
   c.equipamentos = c.equipamentos || [];
   c.equipamentos.push({ slot:'', nome:item.nome, categoria:item.categoria,
     desc:item.desc||'', extra:item.extra, raridade:item.raridade||'',
-    tipoDano:item.tipoDano||'', bonusDano:num(item.bonusDano),
-    duasMaos:!!item.duasMaos, imagem:item.imagem||'', qtd:1 });
+    tipoDano:item.tipoDano||'', bonusDano:num(item.bonusDano), buffs:normalizarBuffsItem(item.buffs),
+    alcance:parseInt(item.alcance)||'', duasMaos:!!item.duasMaos, imagem:item.imagem||'', qtd:1 });
   if (item.categoria==='armadura'){
     const daDesc = bonusDefesaDescricao(item.desc, 'defesa fisica');
     c.armadura = { nome:item.nome, valor: daDesc>0 ? daDesc : Math.max(0,num(item.extra)),
@@ -5397,7 +5477,8 @@ function equiparItemJogador(idItem){
   if (item.qtd>1) item.qtd -= 1; else meu.inventario.splice(idx,1);
   meu.equipamentos.push({ slot, nome:item.nome, categoria:item.categoria, desc:item.desc||'',
     extra:item.extra, raridade:item.raridade||'', tipoDano:item.tipoDano||'',
-    bonusDano:num(item.bonusDano), duasMaos:!!item.duasMaos, imagem:item.imagem||'', qtd:1 });
+    bonusDano:num(item.bonusDano), buffs:normalizarBuffsItem(item.buffs), alcance:parseInt(item.alcance)||'',
+    duasMaos:!!item.duasMaos, imagem:item.imagem||'', qtd:1 });
   recalcularEquipadosJogador(meu);
   registrar(meu.nome+' equipou '+item.nome+'.');
   salvarEquipamentosNaFicha(meu).catch(e=>aviso('Equipado na arena, mas não refletiu na ficha salva: '+escaparHtml(e.message||e)));
@@ -5561,21 +5642,50 @@ function destinosItemArena(selecionado, categoria){
   });
   return h;
 }
+function linhaBuffItemArena(tipo, valor){
+  return '<div class="item-buff-linha"><label class="mm-campo">Tipo de buff<select class="item-arena-buff-tipo">'+
+    TIPOS_BUFF_ITEM.map(([v,t])=>'<option value="'+v+'"'+(v===tipo?' selected':'')+'>'+t+'</option>').join('')+
+    '</select></label><label class="mm-campo">Pontos<input type="number" class="item-arena-buff-valor" value="'+(valor==null?'':valor)+'" placeholder="Ex: 2" inputmode="numeric"></label>'+
+    '<button type="button" class="btn secundario pequeno" onclick="this.closest(\'.item-buff-linha\').remove()">Remover</button></div>';
+}
+function adicionarBuffItemArena(){
+  const lista=$('item-arena-buffs-lista'); if(!lista) return;
+  lista.insertAdjacentHTML('beforeend', linhaBuffItemArena('precisao',''));
+  const linhas=lista.querySelectorAll('.item-buff-linha');
+  linhas[linhas.length-1].querySelector('.item-arena-buff-valor').focus();
+}
+function lerBuffsItemArena(){
+  const buffs=[]; let invalido=false;
+  document.querySelectorAll('#item-arena-buffs-lista .item-buff-linha').forEach(linha=>{
+    const bruto=linha.querySelector('.item-arena-buff-valor').value.trim();
+    const valor=parseInt(bruto,10);
+    if(!bruto || !Number.isFinite(valor) || valor===0){ invalido=true; return; }
+    buffs.push({tipo:linha.querySelector('.item-arena-buff-tipo').value, valor});
+  });
+  return { buffs:normalizarBuffsItem(buffs), invalido };
+}
 function camposExtrasItemArena(categoria){
   if (categoria==='arma')
     return '<div class="item-arena-grade">'+
       '<label class="mm-campo">Dano (dados)<input type="text" id="item-arena-dano" placeholder="Ex: 2d6 ou 1d8+3"></label>'+
       '<label class="mm-campo">Tipo de dano<select id="item-arena-tipo-dano">'+opcoesTipoDano('generico')+'</select></label>'+
       '<label class="mm-campo">Bônus de dano<input type="number" id="item-arena-bonus-dano" placeholder="0" inputmode="numeric"></label>'+
+      '<label class="mm-campo">Alcance (espaços)<input type="number" id="item-arena-alcance" value="1" min="1" max="99" step="1" inputmode="numeric"></label>'+
       '<label class="mm-check"><input type="checkbox" id="item-arena-duas-maos"> Duas mãos</label></div>'+
-      '<p class="item-arena-dica">Dano em dados: 2d6, 1d8+3. Bônus de dano soma enquanto equipado.</p>';
-  if (categoria==='armadura' || categoria==='acessorio')
+      '<p class="item-arena-dica">Alcance 1 = adjacente. Arco/lança longa usam o alcance em espaços no ataque básico.</p>';
+  if (categoria==='armadura')
     return '<div class="item-arena-grade">'+
       '<label class="mm-campo">Def. Física<input type="number" id="item-arena-def-fis" placeholder="0" inputmode="numeric"></label>'+
       '<label class="mm-campo">Def. Mágica<input type="number" id="item-arena-def-mag" placeholder="0" inputmode="numeric"></label>'+
       '<label class="mm-campo">Def. Psíquica<input type="number" id="item-arena-def-psi" placeholder="0" inputmode="numeric"></label>'+
       '<label class="mm-campo">Bônus de dano<input type="number" id="item-arena-bonus-dano" placeholder="0" inputmode="numeric"></label></div>'+
-      '<p class="item-arena-dica">Bônus de dano soma no ataque enquanto o item estiver equipado.</p>';
+      '<p class="item-arena-dica">Armadura conta na carga. Bônus de dano soma no ataque enquanto equipada.</p>';
+  if (categoria==='acessorio')
+    return '<div class="item-buffs-box"><div class="item-buffs-topo"><strong>Buffs do acessório</strong>'+
+      '<span>Escolha o tipo e os pontos. Pode adicionar vários.</span></div>'+
+      '<div id="item-arena-buffs-lista">'+linhaBuffItemArena('precisao','')+'</div>'+
+      '<button type="button" class="btn secundario" style="width:100%" onclick="adicionarBuffItemArena()">+ Adicionar buff</button></div>'+
+      '<p class="item-arena-dica">Buffs valem enquanto equipado. Acessório não conta na carga.</p>';
   if (categoria==='consumivel')
     return '<p class="item-arena-dica">Consumível entra com quantidade para usar e repor. Não conta carga nem equipa.</p>';
   return '<p class="item-arena-dica">Objeto é só nome, quantidade, imagem e descrição: sem raridade, sem dano/defesa, não equipa e não conta carga.</p>';
@@ -5685,13 +5795,14 @@ function salvarModalItemArena(){
   const qtd = parseInt($('item-arena-qtd').value, 10);
   if (!Number.isFinite(qtd) || qtd<1){ erroModalItemArena('Quantidade precisa ser 1 ou mais.'); return; }
   let desc = $('item-arena-desc').value;
-  let extra = '', tipoDano = '', bonusDano = 0, duasMaos = false;
+  let extra = '', tipoDano = '', bonusDano = 0, duasMaos = false, buffs = [], alcance = '';
   if (categoria==='arma'){
     extra = ($('item-arena-dano')||{}).value || '';
     tipoDano = ($('item-arena-tipo-dano')||{}).value || 'generico';
     bonusDano = parseInt(($('item-arena-bonus-dano')||{}).value) || 0;
+    alcance = Math.max(1, Math.min(99, parseInt(($('item-arena-alcance')||{}).value,10) || 1));
     duasMaos = !!($('item-arena-duas-maos')||{}).checked;
-  } else if (categoria==='armadura' || categoria==='acessorio'){
+  } else if (categoria==='armadura'){
     bonusDano = parseInt(($('item-arena-bonus-dano')||{}).value) || 0;
     const defFis = parseInt(($('item-arena-def-fis')||{}).value) || 0;
     const defMag = parseInt(($('item-arena-def-mag')||{}).value) || 0;
