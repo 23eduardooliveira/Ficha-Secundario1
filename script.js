@@ -1895,6 +1895,7 @@ function prepararAtributosEditaveis() {
                 input.blur();
             }
         });
+        input.addEventListener('input', () => { atualizarCarga(); });
         input.addEventListener('blur', () => {
             if (input.dataset.cancelando) { input.dataset.cancelando = ''; return; }
             const bruto = String(input.value).trim();
@@ -2054,11 +2055,11 @@ function alterarRecurso(tipo, multiplicador) { const inputId = `mod-${tipo}`; co
 function alterarSobrevida(multiplicador) { const valorDigitado = Math.abs(parseInt(document.getElementById('mod-hp').value) || 0); if (valorDigitado === 0) return; if (!window.recursosAtuais) window.recursosAtuais = { hp:0, st:0, mp:0, psi:0, sobrevida:0 }; window.recursosAtuais.sobrevida = Math.max(0, (window.recursosAtuais.sobrevida || 0) + (valorDigitado * multiplicador)); document.getElementById('mod-hp').value = ''; calcularRecursos(); salvarAutomaticamente(); }
 
 // --- PERÍCIAS ---
-function calcularCustoPericia(elemento) { const item = elemento.closest('.pericia-item'); const raridade = item.querySelector('.pericia-raridade').value; item.dataset.custo = CUSTO_RARIDADE[raridade] || 0; calcularPericias(); salvarAutomaticamente(); }
+function calcularCustoPericia(elemento) { const item = elemento.closest('.pericia-item'); const raridade = item.querySelector('.pericia-raridade').value; item.dataset.custo = CUSTO_RARIDADE[raridade] || 0; calcularPericias(); atualizarCarga(); salvarAutomaticamente(); }
 function calcularPericias() { const nivel = window.regra.nivelAtual || 0.01; const ptsBase = Math.floor(nivel * 10); const ptsPrincipal = ptsBase; const ptsSecundaria = Math.max(0, ptsBase - 5); const ptsTerciaria = Math.max(0, ptsBase - 10); document.getElementById('pericia-principal-pts').innerText = ptsPrincipal; document.getElementById('pericia-secundaria-pts').innerText = ptsSecundaria; document.getElementById('pericia-terciaria-pts').innerText = ptsTerciaria; atualizarDisplayGastos('principal', somarGastosPericia('principal'), ptsPrincipal); atualizarDisplayGastos('secundaria', somarGastosPericia('secundaria'), ptsSecundaria); atualizarDisplayGastos('terciaria', somarGastosPericia('terciaria'), ptsTerciaria); }
 function somarGastosPericia(cat) { const container = document.getElementById(`pericias-${cat}`); let total = 0; if (container) container.querySelectorAll('.pericia-item').forEach(item => total += parseInt(item.dataset.custo) || 0); return total; }
 function atualizarDisplayGastos(cat, gastos, limite) { const display = document.getElementById(`pericia-${cat}-gastos`); if (display) { display.innerText = gastos; display.style.color = (gastos > limite) ? 'var(--cor-perigo)' : 'var(--cor-sucesso)'; } }
-function criarPericiaElement(categoria, dados) { const item = document.createElement('div'); item.className = 'pericia-item'; item.dataset.categoria = categoria; item.dataset.custo = dados.custo || CUSTO_RARIDADE[dados.raridade] || 1; const raridade = dados.raridade || 'Comum'; const raridadeOptions = Object.keys(CUSTO_RARIDADE).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); item.innerHTML = ` <input type="text" class="pericia-nome" value="${escaparHtml(dados.nome || 'Nova Perícia')}" placeholder="Nome"> <select class="pericia-raridade" onchange="calcularCustoPericia(this)">${raridadeOptions}</select> <button onclick="removerPericia(this)" class="remover-pericia-btn">X</button> `; item.querySelector('.pericia-nome').addEventListener('input', () => { calcularPericias(); atualizarCarga(); salvarAutomaticamente(); }); item.querySelector('.pericia-raridade').addEventListener('change', () => { atualizarCarga(); salvarAutomaticamente(); }); return item; }
+function criarPericiaElement(categoria, dados) { const item = document.createElement('div'); item.className = 'pericia-item'; item.dataset.categoria = categoria; item.dataset.custo = dados.custo || CUSTO_RARIDADE[dados.raridade] || 1; const raridade = Object.keys(CUSTO_RARIDADE).find(r => removerAcentos(r) === removerAcentos(dados.raridade || '')) || 'Comum'; const raridadeOptions = Object.keys(CUSTO_RARIDADE).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r}</option>`).join(''); item.innerHTML = ` <input type="text" class="pericia-nome" value="${escaparHtml(dados.nome || 'Nova Perícia')}" placeholder="Nome"> <select class="pericia-raridade" onchange="calcularCustoPericia(this)">${raridadeOptions}</select> <button onclick="removerPericia(this)" class="remover-pericia-btn">X</button> `; item.querySelector('.pericia-nome').addEventListener('input', () => { calcularPericias(); atualizarCarga(); salvarAutomaticamente(); }); item.querySelector('.pericia-raridade').addEventListener('change', () => { atualizarCarga(); salvarAutomaticamente(); }); return item; }
 function adicionarPericia(cat) { const container = document.getElementById(`pericias-${cat}`); const item = criarPericiaElement(cat, { nome: 'Nova Perícia', raridade: 'Comum' }); container.appendChild(item); calcularCustoPericia(item.querySelector('.pericia-raridade')); salvarAutomaticamente(); }
 function removerPericia(btn) { btn.closest('.pericia-item').remove(); calcularPericias(); atualizarCarga(); salvarAutomaticamente(); }
 
@@ -2408,11 +2409,17 @@ function custoCargaItem(categoria, raridade) {
     if (!CATEGORIAS_CARGA.includes(categoria)) return 0;
     return CARGA_CUSTO_RARIDADE[removerAcentos(raridade || '')] || 0;
 }
+function ehPericiaEquipamentos(nomeBruto) {
+    // Reconhece variações: Equipamento(s), com acento/caixa/espaços,
+    // sufixo entre parênteses ou depois de hífen/dois-pontos.
+    const nome = removerAcentos(String(nomeBruto || '')).trim()
+        .replace(/\s*\([^)]*\)\s*$/, '').replace(/\s*[-:].*$/, '').trim();
+    return nome === 'equipamentos' || nome === 'equipamento';
+}
 function calcularCarga() {
     let pericia = null;
     document.querySelectorAll('.pericia-item').forEach(item => {
-        const nome = removerAcentos(item.querySelector('.pericia-nome')?.value || '');
-        if (nome === 'equipamentos' || nome === 'equipamento') {
+        if (ehPericiaEquipamentos(item.querySelector('.pericia-nome')?.value || '')) {
             const raridade = item.querySelector('.pericia-raridade')?.value || '';
             const base = CARGA_BASE_PERICIA[removerAcentos(raridade)] || 0;
             if (!pericia || base > pericia.base) pericia = { raridade, base };

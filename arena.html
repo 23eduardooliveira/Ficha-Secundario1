@@ -1807,13 +1807,17 @@ function custoCargaEquipamento(eq){
   if (!eq || ['consumivel','objeto'].includes(semAcentos(eq.categoria||''))) return 0;
   return CARGA_CUSTO_RARIDADE[semAcentos(eq.raridade||'')] || 0;
 }
+function ehPericiaEquipamentosArena(nomeBruto){
+  const nome = semAcentos(String(nomeBruto||'')).trim()
+    .replace(/\s*\([^)]*\)\s*$/,'').replace(/\s*[-:].*$/,'').trim();
+  return nome==='equipamentos' || nome==='equipamento';
+}
 function periciaEquipamentosDaFicha(dados){
   const grupos = (dados && dados.pericias) || {};
   let achada = null;
   Object.values(grupos).forEach(lista=>{
     (Array.isArray(lista)?lista:[]).forEach(per=>{
-      const nome = semAcentos(per && per.nome);
-      if (nome==='equipamentos' || nome==='equipamento'){
+      if (ehPericiaEquipamentosArena(per && per.nome)){
         const base = CARGA_BASE_PERICIA[semAcentos(per.raridade||'')] || 0;
         if (!achada || base > achada.base) achada = { raridade: raridadeNorm(per.raridade), base };
       }
@@ -1850,7 +1854,7 @@ function normalizarCarga(carga, equipamentos, atributos){
     : (Array.isArray(carga.itens)?carga.itens:[]).slice(0,30)
         .map(i=>({ nome:String(i.nome||'').slice(0,80), custo:Math.max(0,num(i.custo)) }));
   const usada = itens.reduce((t,i)=>t+i.custo,0);
-  const base = Math.max(0,num(carga.base));
+  const base = carga.periciaRaridade ? (CARGA_BASE_PERICIA[semAcentos(carga.periciaRaridade)] || Math.max(0,num(carga.base))) : Math.max(0,num(carga.base));
   const forca = atributos && atributos.Forca!==undefined ? num(atributos.Forca) : num(carga.forca);
   const bonusForca = Math.floor(forca*0.10);
   const maxima = base + bonusForca;
