@@ -59,7 +59,7 @@ input[type=file]{font-weight:500}
 .painel label{display:block;margin:10px 0 4px;font-weight:800}
 .painel input,.painel select{width:100%}
 .painel .linha{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-#tela-login,#tela-lobby{max-width:640px;margin:24px auto}
+#tela-login,#tela-lobby,#tela-auth-carregando{max-width:640px;margin:24px auto}
 #tela-login p,#tela-lobby p{color:var(--muted)}
 .erro{color:var(--red);font-weight:800;margin-top:8px;min-height:1.2em}
 .aviso{max-width:1380px;margin:0 auto 16px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--ink);border-radius:14px;padding:10.4px 16px;box-shadow:var(--shadow)}
@@ -437,7 +437,7 @@ input,select,textarea{font-weight:600;border-radius:3px;background:#14110d}
 .hex-custo{fill:#ffe3b3;font-family:'Crimson Pro',Georgia,serif;font-size:13px}
 .hex-rotulo{fill:#f3e9dc;font-family:'Crimson Pro',Georgia,serif}
 </style>
-<link rel="stylesheet" href="livro.css">
+<link rel="stylesheet" href="livro.css?v=20261223b">
 <style id="arena-capitulos-css">
 /* ===== Arena reorganizada: ordem no topo, mapa grande, abas-capítulo =====
    Só layout/organização: regras, dados e fluxos da arena intactos. */
@@ -977,8 +977,8 @@ th{color:#ffb347;background:rgba(255,122,26,.10)}
 #aviso-global .aviso-fechar{position:absolute;top:8px;right:8px;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid rgba(255,179,71,.45);border-radius:3px;color:#ffb347;font-size:1.3rem;line-height:1}
 #aviso-global .aviso-fechar:hover{background:rgba(255,122,26,.18);border-color:#ff7a1a}
 /* entrada e lobby no mesmo padrão dos modais */
-#tela-login,#tela-lobby{background:linear-gradient(165deg,#262019,#17120d 60%,#120d09);border:1px solid rgba(255,179,71,.5);border-radius:4px;box-shadow:0 24px 70px rgba(0,0,0,.8);padding:24px 26px}
-#tela-login h2,#tela-lobby h2{color:#ffb347;margin-top:0}
+#tela-login,#tela-lobby,#tela-auth-carregando{background:linear-gradient(165deg,#262019,#17120d 60%,#120d09);border:1px solid rgba(255,179,71,.5);border-radius:4px;box-shadow:0 24px 70px rgba(0,0,0,.8);padding:24px 26px}
+#tela-login h2,#tela-lobby h2,#tela-auth-carregando h2{color:#ffb347;margin-top:0}
 #tela-login label,#tela-lobby label{display:block;color:#ffb347;font-weight:800;margin:12px 0 5px}
 #tela-login input,#tela-lobby input,#tela-lobby select{width:100%;box-sizing:border-box;min-height:46px;background:rgba(0,0,0,.48);border:1px solid rgba(255,179,71,.4);border-radius:3px;color:#f3e9dc;font-size:1.08rem;padding:9px 12px}
 .erro{color:#ff9a7a}
@@ -1113,7 +1113,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   body.papel-jogador #btn-lista-capitulos{display:none}
 }
 </style>
-<link rel="stylesheet" href="carta-perfil.css">
+<link rel="stylesheet" href="carta-perfil.css?v=20261223b">
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -1125,7 +1125,12 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
 
 <div id="aviso-global" class="aviso oculto"></div>
 
-<section id="tela-login" class="painel">
+<section id="tela-auth-carregando" class="painel" aria-live="polite">
+  <h2>Entrando…</h2>
+  <p>Conferindo sua sessão da ficha.</p>
+</section>
+
+<section id="tela-login" class="painel oculto">
   <h2>Entrar com a conta da ficha</h2>
   <p>Use o mesmo e-mail e senha do site da ficha. A Arena puxa seus personagens salvos na nuvem.</p>
   <label for="email-input">E-mail</label>
@@ -1327,7 +1332,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   <div id="modal-item-arena-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-item-arena-titulo"></div>
 </div>
 
-<script src="carta-perfil.js"></script>
+<script src="carta-perfil.js?v=20261223b"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -5930,6 +5935,7 @@ async function carregarFichasNuvem(){
   } finally { fichasCarregando = false; }
 }
 function renderLobby(){
+  const _ac=$('tela-auth-carregando'); if(_ac) _ac.classList.add('oculto');
   $('tela-login').classList.add('oculto');
   $('tela-arena').style.display='none';
   $('tela-lobby').classList.remove('oculto');
@@ -6014,7 +6020,7 @@ function regrasSugeridas(){
 "      allow read, write: if request.auth != null;\n" +
 "    }\n" +
 "    match /compartilhamentos/{codigo} {\n" +
-"      allow get: if resource.data.revogado == false;\n" +
+"      allow get: if resource != null && resource.data.revogado == false;\n" +
 "      allow create: if request.auth != null && request.resource.data.uid_dono == request.auth.uid;\n" +
 "      allow update, delete: if request.auth != null && resource.data.uid_dono == request.auth.uid;\n" +
 "    }\n" +
@@ -6217,6 +6223,9 @@ async function apagarSala(codigo){
   try { const lista=listarSalasRecentes().filter(r=>r.codigo!==cod);
     localStorage.setItem(CHAVE_SALAS_RECENTES, JSON.stringify(lista)); } catch(e){}
   salasConta=salasConta.filter(r=>r.codigo!==cod);
+  const _nomeSala=$('nome-sala-input'); if(_nomeSala) _nomeSala.value='';
+  const _codSala=$('codigo-input'); if(_codSala && _codSala.value.trim().toUpperCase()===cod) _codSala.value='';
+  const _erroLobby=$('lobby-erro'); if(_erroLobby) _erroLobby.textContent='';
   if (codigoSala===cod){ if(unsubscribeSala){unsubscribeSala();unsubscribeSala=null;}
     papel=null; modo=null; codigoSala=null; meuCombatenteId=null; }
   renderSalasRecentes(false);
@@ -6256,7 +6265,7 @@ function sairDaSala(){
   papel = null; modo = null; codigoSala = null; meuCombatenteId = null;
   aviso(''); const _le=$('login-erro'); if(_le) _le.textContent='';
   if (usuarioAtual) renderLobby();
-  else { $('tela-arena').style.display='none'; $('tela-login').classList.remove('oculto'); }
+  else { $('tela-arena').style.display='none'; const _ac=$('tela-auth-carregando'); if(_ac) _ac.classList.add('oculto'); $('tela-login').classList.remove('oculto'); }
 }
 async function criarSalaOnline(){
   papel='mestre'; modo='online'; codigoSala=gerarCodigoSala();
@@ -6483,11 +6492,22 @@ function salaPeloLink(){
 }
 ligarEventos();
 salaPeloLink();
-if (auth) auth.onAuthStateChanged(user=>{
-  usuarioAtual = user || null;
-  if (user) aposLogin(); else mostrarUsuario();
-});
-else aviso('Firebase não carregou (sem internet?). Você ainda pode usar o modo local sem login.');
+let authInicialResolvida = false;
+function resolverAuthInicial(user){
+  const carregando=$('tela-auth-carregando'); if(carregando) carregando.classList.add('oculto');
+  if (user) { aposLogin(); return; }
+  mostrarUsuario();
+  if (!papel) { $('tela-arena').style.display='none'; $('tela-lobby').classList.add('oculto'); $('tela-login').classList.remove('oculto'); }
+}
+if (auth) {
+  auth.onAuthStateChanged(user=>{
+    usuarioAtual = user || null;
+    if (!authInicialResolvida) { authInicialResolvida = true; resolverAuthInicial(user); }
+    else if (user) aposLogin(); else mostrarUsuario();
+  });
+  setTimeout(()=>{ if (!authInicialResolvida) { authInicialResolvida = true; resolverAuthInicial(usuarioAtual); } }, 5000);
+}
+else { resolverAuthInicial(null); aviso('Firebase não carregou (sem internet?). Você ainda pode usar o modo local sem login.'); }
 
 
 // API exposta para testes automatizados

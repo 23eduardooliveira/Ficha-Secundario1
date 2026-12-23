@@ -7,7 +7,9 @@ if (typeof tippy === 'undefined') { window.tippy = function(){ return [{destroy:
 // --- VARIÁVEIS GLOBAIS ---
 window.recursosAtuais = null; 
 window.regra = {};             
-let docIdAtual = null; 
+let docIdAtual = null;
+let assinaturaUltimaSalvaNuvem = null; // assinatura da ficha como está salva na nuvem
+const ASSINATURA_NUVEM_KEY = 'grimorio_assinatura_nuvem';
 let carregandoFicha = false; // trava o autosave enquanto uma ficha esta sendo aplicada na tela
 function escaparHtml(texto) { return String(texto ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
@@ -1769,14 +1771,21 @@ function redimensionarImagem(file, maxWidth, callback) {
 function salvarAutomaticamente() {
     if (carregandoFicha) return; // nao grava ficha parcial no meio do carregamento
     const dados = gerarObjetoFicha();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); }
-    catch (e) { console.warn("Erro no Auto-Save Local:", e); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); } catch (e) { console.warn("Erro no Auto-Save Local:", e); }
+    try {
+        if (docIdAtual && assinaturaUltimaSalvaNuvem)
+            localStorage.setItem(ASSINATURA_NUVEM_KEY, JSON.stringify({ docId: docIdAtual, assinatura: assinaturaUltimaSalvaNuvem }));
+        else localStorage.removeItem(ASSINATURA_NUVEM_KEY);
+    } catch (e) {}
     agendarAtualizarCartaCompartilhada();
 }
 function carregarDadosAutomaticos() {
     const dadosSalvos = localStorage.getItem(STORAGE_KEY);
     if (dadosSalvos) {
-        try { const dados = JSON.parse(dadosSalvos); aplicarDadosNaTela(dados); salvarAutomaticamente(); }
+        try { const dados = JSON.parse(dadosSalvos); aplicarDadosNaTela(dados);
+            try { const reg = JSON.parse(localStorage.getItem(ASSINATURA_NUVEM_KEY) || 'null');
+                if (reg && reg.docId && reg.docId === docIdAtual) assinaturaUltimaSalvaNuvem = reg.assinatura || null; } catch (e) {}
+            salvarAutomaticamente(); }
         catch (e) { console.error("Erro ao carregar auto-save", e); }
     }
 }
@@ -3013,6 +3022,7 @@ function aplicarDadosNaTela(dados) {
     carregandoFicha = true;
     try {
     if (dados.docId) { docIdAtual = dados.docId; } else { docIdAtual = null; }
+    assinaturaUltimaSalvaNuvem = null; // quem abre/salva define a assinatura certa depois
     document.getElementById('nome-personagem-input').value = dados.nome || '';
     if (typeof atualizarInicialAvatar === 'function') atualizarInicialAvatar();
     document.getElementById('char-image-display').src = dados.imagem || 'https://via.placeholder.com/150/000000/FFFFFF?text=Avatar';
@@ -3051,7 +3061,6 @@ if (typeof firebase !== 'undefined') {
 }
 let ultimoFocoModal = null;
 let listaNuvemCache = []; // fichas da conta: [{ id, nome, atualizadoEm, dados }]
-let assinaturaUltimaSalvaNuvem = null; // assinatura da ficha como está salva na nuvem
 
 function fecharMenuFicha() {
     const menu = document.getElementById('menu-dropdown');
@@ -3159,12 +3168,38 @@ function avisoGrimorio(titulo, mensagemHtml, origem) {
 }
 
 // ---------- Fichas salvas na nuvem (Firestore) ----------
+function normalizarParaAssinatura(valor, chave) {
+    if (valor === null || valor === undefined) return null;
+    if (Array.isArray(valor)) return valor.map(v => normalizarParaAssinatura(v, chave));
+    if (typeof valor === 'object') {
+        const saida = {};
+        Object.keys(valor).sort().forEach(k => {
+            if (['docId','hpAtual','maxHP','mpAtual','maxMP','stAtual','maxST','psiAtual','maxPSI'].includes(k)) return;
+            saida[k] = normalizarParaAssinatura(valor[k], k);
+        });
+        return saida;
+    }
+    if (typeof valor === 'string') {
+        let s = valor.trim();
+        // placeholder de retrato/corpo muda de forma ao abrir (relativo/absoluto/inicial): não é alteração
+        if ((chave === 'imagem' || chave === 'imagemCorpo') &&
+            (s.includes('via.placeholder.com') || s.startsWith('data:image/svg+xml'))) return '';
+        if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+        if (s === 'true') return true;
+        if (s === 'false') return false;
+        return s;
+    }
+    return valor;
+}
 function assinaturaFicha(dados) {
-    const copia = Object.assign({}, dados);
-    delete copia.docId;
-    // displays derivados recalculam ao abrir; não contam como alteração
-    ['hpAtual','maxHP','mpAtual','maxMP','stAtual','maxST','psiAtual','maxPSI'].forEach(k => delete copia[k]);
-    return JSON.stringify(copia);
+    let obj = dados;
+    if (typeof obj === 'string') { try { obj = JSON.parse(obj); } catch (e) { return obj; } }
+    return JSON.stringify(normalizarParaAssinatura(obj || {}));
+}
+function fichaAtualConfereComRegistro(registro) {
+    if (!registro || registro.id !== docIdAtual) return false;
+    try { return assinaturaFicha(gerarObjetoFicha()) === assinaturaFicha(registro.dados); }
+    catch (e) { return false; }
 }
 function fichaAtualEstaLimpa() {
     const nome = (document.getElementById('nome-personagem-input').value || '').trim();
@@ -3177,8 +3212,15 @@ function fichaAtualEstaLimpa() {
 function fichaAtualTemAlteracoesNaoSalvas() {
     if (fichaAtualEstaLimpa()) return false;
     if (!docIdAtual) return true;
-    if (!assinaturaUltimaSalvaNuvem) return true;
-    return assinaturaFicha(gerarObjetoFicha()) !== assinaturaUltimaSalvaNuvem;
+    const atual = assinaturaFicha(gerarObjetoFicha());
+    if (assinaturaUltimaSalvaNuvem) return atual !== assinaturaUltimaSalvaNuvem;
+    const registro = (typeof listaNuvemCache !== 'undefined' ? listaNuvemCache : []).find(f => f.id === docIdAtual);
+    if (registro && atual === assinaturaFicha(registro.dados)) {
+        assinaturaUltimaSalvaNuvem = atual;
+        try { localStorage.setItem(ASSINATURA_NUVEM_KEY, JSON.stringify({ docId: docIdAtual, assinatura: atual })); } catch (e) {}
+        return false;
+    }
+    return true;
 }
 function nomeFichaAtual() {
     return (document.getElementById('nome-personagem-input').value || '').trim();
@@ -3773,6 +3815,7 @@ function perfilCartaDaFichaAtual() {
 // só o dono cria/atualiza/revoga. Sem as regras novas no Console,
 // o Firestore nega e a tela avisa o passo que falta.
 const CARTA_CODIGOS_KEY = 'grimorio_carta_codigos'; // { fichaDocId: codigo }
+const CARTA_REVOGADAS_KEY = 'grimorio_carta_revogadas'; // códigos mortos neste aparelho: nunca ressuscitar
 let cartaEstadoAtual = null; // { codigo, revogado } da ficha aberta
 let cartaTimerAtualizar = null;
 function lerCodigosCarta() {
@@ -3785,6 +3828,34 @@ function gravarCodigoCarta(fichaDocId, codigo) {
 }
 function codigoCartaDaFichaAtual() {
     return docIdAtual ? (lerCodigosCarta()[docIdAtual] || null) : null;
+}
+function lerCartasRevogadas() {
+    try { const l = JSON.parse(localStorage.getItem(CARTA_REVOGADAS_KEY) || '[]'); return Array.isArray(l) ? l : []; }
+    catch (e) { return []; }
+}
+function cartaEstaRevogadaLocal(codigo) { return !!codigo && lerCartasRevogadas().includes(codigo); }
+function marcarCartaRevogadaLocal(codigo) {
+    if (!codigo) return;
+    clearTimeout(cartaTimerAtualizar);
+    try {
+        const lista = lerCartasRevogadas().filter(c => c !== codigo);
+        lista.push(codigo);
+        localStorage.setItem(CARTA_REVOGADAS_KEY, JSON.stringify(lista.slice(-80)));
+    } catch (e) {}
+    const mapa = lerCodigosCarta();
+    Object.keys(mapa).forEach(id => { if (mapa[id] === codigo) delete mapa[id]; });
+    try { localStorage.setItem(CARTA_CODIGOS_KEY, JSON.stringify(mapa)); } catch (e) {}
+    if (cartaEstadoAtual && cartaEstadoAtual.codigo === codigo) cartaEstadoAtual = { codigo, revogado: true };
+}
+async function apagarCartaNuvem(codigo) {
+    const ref = db.collection('compartilhamentos').doc(codigo);
+    try { await ref.delete(); return; }
+    catch (eDelete) {
+        // Regra antiga pode negar delete: marcar revogado + apagar perfil também bloqueia o visitante.
+        try { await ref.set({ revogado: true, perfil: null,
+            atualizadoEm: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); }
+        catch (eSet) { throw eDelete; }
+    }
 }
 function linkCartaCompartilhada(codigo) {
     return location.href.split(/[?#]/)[0] + '?carta=' + encodeURIComponent(codigo);
@@ -3822,13 +3893,28 @@ function agendarAtualizarCartaCompartilhada() {
 async function atualizarCartaCompartilhadaNuvem() {
     const codigo = codigoCartaDaFichaAtual();
     if (!codigo || !db || !usuarioAtual || !docIdAtual) return;
-    if (cartaEstadoAtual && cartaEstadoAtual.codigo === codigo && cartaEstadoAtual.revogado) return;
-    try { await gravarCartaNuvem(codigo, false); }
-    catch (e) { console.warn('Carta compartilhada não atualizou:', e); }
+    if (cartaEstaRevogadaLocal(codigo) ||
+        (cartaEstadoAtual && cartaEstadoAtual.codigo === codigo && cartaEstadoAtual.revogado)) {
+        marcarCartaRevogadaLocal(codigo); return;
+    }
+    try {
+        // Confere no servidor antes de gravar: link revogado/apagado NUNCA volta
+        // só porque a ficha salvou (era o bug: salvar ressuscitava o link).
+        const doc = await db.collection('compartilhamentos').doc(codigo).get({ source: 'server' });
+        const dados = doc.exists ? (doc.data() || {}) : null;
+        if (!dados || dados.revogado || !dados.perfil || dados.uid_dono !== usuarioAtual.uid) {
+            marcarCartaRevogadaLocal(codigo); return;
+        }
+        await gravarCartaNuvem(codigo, false);
+    } catch (e) {
+        if (e && (e.code === 'permission-denied' || /permission|insufficient/i.test(e.message || '')))
+            marcarCartaRevogadaLocal(codigo); // visitante já não lê: não recriar
+        else console.warn('Carta compartilhada não atualizou:', e);
+    }
 }
 function htmlPainelCompartilhamentoCarta() {
     const codigo = codigoCartaDaFichaAtual();
-    const ativo = codigo && !(cartaEstadoAtual && cartaEstadoAtual.codigo === codigo && cartaEstadoAtual.revogado);
+    const ativo = codigo && !cartaEstaRevogadaLocal(codigo) && !(cartaEstadoAtual && cartaEstadoAtual.codigo === codigo && cartaEstadoAtual.revogado);
     const link = ativo ? linkCartaCompartilhada(codigo) : '';
     const podeGerar = !!(db && usuarioAtual && docIdAtual);
     return '<section class="carta-compartilhar-painel" aria-label="Compartilhar carta de perfil">' +
@@ -3855,8 +3941,11 @@ function abrirCompartilhamentoCarta(origem) {
 async function gerarLinkCarta() {
     const aviso = document.getElementById('carta-compartilhar-aviso');
     if (!db || !usuarioAtual || !docIdAtual) { if (aviso) aviso.textContent = 'Entre na conta e salve a ficha na nuvem primeiro.'; return; }
-    const codigo = gerarCodigoCarta();
+    let codigo = gerarCodigoCarta();
+    while (cartaEstaRevogadaLocal(codigo)) codigo = gerarCodigoCarta();
     try {
+        const anterior = codigoCartaDaFichaAtual();
+        if (anterior && anterior !== codigo) { await apagarCartaNuvem(anterior); marcarCartaRevogadaLocal(anterior); }
         await gravarCartaNuvem(codigo, false);
         gravarCodigoCarta(docIdAtual, codigo);
         cartaEstadoAtual = { codigo, revogado: false };
@@ -3868,7 +3957,9 @@ async function revogarCartaCompartilhada() {
     const aviso = document.getElementById('carta-compartilhar-aviso');
     if (!codigo || !db || !usuarioAtual) return;
     try {
-        await gravarCartaNuvem(codigo, true);
+        clearTimeout(cartaTimerAtualizar);
+        await apagarCartaNuvem(codigo);
+        marcarCartaRevogadaLocal(codigo);
         cartaEstadoAtual = { codigo, revogado: true };
         abrirCompartilhamentoCarta();
     } catch (e) { if (aviso) aviso.textContent = erroCartaTexto(e); }
@@ -3904,7 +3995,7 @@ async function abrirCartaPeloLink() {
     if (!codigo) return false;
     if (!db) { CartaPerfil.abrirInvalida(); return true; }
     try {
-        const doc = await db.collection('compartilhamentos').doc(codigo).get();
+        const doc = await db.collection('compartilhamentos').doc(codigo).get({ source: 'server' });
         const dados = doc.exists ? (doc.data() || {}) : null;
         if (!dados || dados.revogado || !dados.perfil) { CartaPerfil.abrirInvalida(); return true; }
         const perfil = (typeof dados.perfil === 'string') ? JSON.parse(dados.perfil) : dados.perfil;
@@ -3919,6 +4010,8 @@ window.perfilCartaDaFichaAtual = perfilCartaDaFichaAtual;
 window.abrirCompartilhamentoCarta = abrirCompartilhamentoCarta;
 window.gerarLinkCarta = gerarLinkCarta;
 window.revogarCartaCompartilhada = revogarCartaCompartilhada;
+window.atualizarCartaCompartilhadaNuvem = atualizarCartaCompartilhadaNuvem;
+window.cartaEstaRevogadaLocal = cartaEstaRevogadaLocal;
 window.copiarLinkCarta = copiarLinkCarta;
 window.verCartaComoVisitante = verCartaComoVisitante;
 window.baixarCartaImagem = baixarCartaImagem;
