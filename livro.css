@@ -1766,5 +1766,13 @@ body.livro-body .item-buff-linha{display:grid;grid-template-columns:1fr 110px au
 body.livro-body .item-buff-remover,body.livro-body .item-buff-adicionar,body.livro-body .btn-editar-item{min-height:44px;padding:8px 14px;border-radius:3px;border:1px solid rgba(255,179,71,.55);background:rgba(255,122,26,.14);color:#ffd9a0;font:inherit;font-weight:700;cursor:pointer}
 body.livro-body .item-buff-adicionar{width:100%}
 body.livro-body .inv-footer{gap:8px;align-items:center}
-body.livro-body .btn-editar-item{min-height:36px;padding:5px 14px}
+/* Botão Editar item bem visível: gradiente laranja igual ao Adicionar item, alvo de toque de 44px */
+body.livro-body .btn-editar-item{min-height:44px;padding:8px 18px;font-size:1.05rem;font-weight:800;letter-spacing:.02em;color:#1c0e02;background:linear-gradient(180deg,#ffb347,#ff7a1a);border:1px solid #ffd28a;box-shadow:0 3px 10px rgba(255,122,26,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+body.livro-body .btn-editar-item:hover{filter:brightness(1.07)}
+body.livro-body .btn-editar-item:active{transform:translateY(1px)}
+body.livro-body .btn-editar-item:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
+body.livro-body .item-selecao-linha{display:flex;gap:8px;align-items:stretch}
+body.livro-body .item-selecao-linha .item-selecao-row{flex:1 1 auto;width:auto;min-width:0;cursor:pointer}
+body.livro-body .btn-editar-item-slot{flex:0 0 auto;align-self:center}
+@media (max-width:640px){body.livro-body .item-selecao-linha{flex-wrap:wrap}body.livro-body .btn-editar-item-slot{flex:1 1 100%}}
 @media (max-width:640px){body.livro-body .item-buff-linha{grid-template-columns:1fr 92px}body.livro-body .item-buff-remover{grid-column:1/-1}}

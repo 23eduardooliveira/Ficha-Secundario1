@@ -441,7 +441,7 @@ input,select,textarea{font-weight:600;border-radius:3px;background:#14110d}
 .hex-custo{fill:#ffe3b3;font-family:'Crimson Pro',Georgia,serif;font-size:13px}
 .hex-rotulo{fill:#f3e9dc;font-family:'Crimson Pro',Georgia,serif}
 </style>
-<link rel="stylesheet" href="livro.css?v=20261223e">
+<link rel="stylesheet" href="livro.css?v=20261223f">
 <style id="arena-capitulos-css">
 /* ===== Arena reorganizada: ordem no topo, mapa grande, abas-capítulo =====
    Só layout/organização: regras, dados e fluxos da arena intactos. */
@@ -927,6 +927,7 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
 .inventario-arena strong{color:#ffb347}
 .inventario-arena ul{margin:4px 0 2px 18px}
 .inventario-arena li{overflow-wrap:anywhere}
+.inventario-arena li .btn{min-height:30px;padding:2px 9px;font-size:.85rem;margin-left:4px}
 /* modal de criar item: mesmo desenho do modal da ficha */
 .item-buffs-box{border:1px solid var(--line);border-radius:3px;padding:12px;background:rgba(255,179,71,.05)}
 .item-buffs-topo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:10px}
@@ -1124,7 +1125,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   body.papel-jogador #btn-lista-capitulos{display:none}
 }
 </style>
-<link rel="stylesheet" href="carta-perfil.css?v=20261223e">
+<link rel="stylesheet" href="carta-perfil.css?v=20261223f">
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -1343,7 +1344,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   <div id="modal-item-arena-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-item-arena-titulo"></div>
 </div>
 
-<script src="carta-perfil.js?v=20261223e"></script>
+<script src="carta-perfil.js?v=20261223f"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -5437,6 +5438,107 @@ function removerItemBau(id){
   sincronizar(); render();
   return true;
 }
+/* ---------- Editar item existente (mesmo modal de criar) ----------
+   Edita NO LUGAR, sem duplicar nem mesclar pilhas: id, quantidade,
+   destino e liberado/guardado (baú) ficam como estavam; equipado
+   mantém o slot e a categoria (trocar de categoria = desequipar
+   antes, como na ficha). Quem pode:
+   - mestre: itens do baú e inventário/equipados dos monstros dele;
+   - jogador: só inventário/equipados do PRÓPRIO personagem (e a
+     edição reflete na ficha salva dele);
+   - mestre NÃO edita inventário do jogador (somente leitura) e
+     jogador não edita baú nem item de outro combatente. */
+function localizarItemArena(origem){
+  const texto = String(origem||'');
+  let m = /^bau:(.+)$/.exec(texto);
+  if (m){
+    const item = estado.bau.itens.find(i=>i.id===m[1]);
+    return item ? { tipo:'bau', dono:null, item, indice:estado.bau.itens.indexOf(item) } : null;
+  }
+  m = /^(inv|equip):([^:]+):(.+)$/.exec(texto);
+  if (!m) return null;
+  const dono = estado.combatentes[m[2]];
+  if (!dono) return null;
+  if (m[1]==='inv'){
+    const item = (dono.inventario||[]).find(i=>i.id===m[3]);
+    return item ? { tipo:'inv', dono, item, indice:dono.inventario.indexOf(item) } : null;
+  }
+  const indice = parseInt(m[3],10);
+  const item = (dono.equipamentos||[])[indice];
+  return item ? { tipo:'equip', dono, item, indice } : null;
+}
+function podeEditarItemArena(ref){
+  if (!ref || !ref.item) return false;
+  if (ref.tipo==='bau') return papel==='mestre';
+  if (!ref.dono) return false;
+  if (papel==='mestre') return ref.dono.tipo==='monstro';
+  return papel==='jogador' && ref.dono.tipo==='jogador' &&
+    ref.dono.id===meuCombatenteId && podeControlar(ref.dono);
+}
+function erroEdicaoItemArena(ref){
+  if (!ref) return 'Item não encontrado. Ele pode ter sido removido ou pego.';
+  if (ref.tipo==='bau') return 'Jogador não edita o Baú de Espólios: quem monta e edita o baú é o mestre.';
+  if (papel==='mestre') return 'O mestre não edita o inventário do jogador (somente leitura): quem edita é o próprio jogador.';
+  return 'Você só edita itens do seu próprio personagem.';
+}
+function rotuloDestinoEdicaoItem(ref){
+  if (!ref) return 'Editar item';
+  if (ref.tipo==='bau') return 'Baú de Espólios — '+(ref.item.liberado?'liberado':'guardado');
+  if (ref.tipo==='equip') return 'Equipado em '+ref.dono.nome;
+  return 'Inventário de '+ref.dono.nome;
+}
+function editarItemArena(origem, dados){
+  const ref = localizarItemArena(origem);
+  if (!podeEditarItemArena(ref)) return { ok:false, erro:erroEdicaoItemArena(ref) };
+  const antigo = JSON.parse(JSON.stringify(ref.item));
+  const novo = normalizarItemArena(Object.assign({}, dados, {
+    id: antigo.id || (dados && dados.id),
+    qtd: Math.max(1, parseInt(antigo.qtd)||1),
+    liberado: !!antigo.liberado
+  }));
+  if (!novo.nome) return { ok:false, erro:'Dê um nome ao item para salvar.', campo:'nome' };
+  if (novo.categoria==='arma' && novo.extra && parseDadosDano(novo.extra).invalido)
+    return { ok:false, erro:'Dano da arma em formato não reconhecido. Use 2d6, 1d8+3 ou deixe vazio.', campo:'dano' };
+  if (novo.categoria==='arma' && novo.extra) novo.extra = parseDadosDano(novo.extra).texto;
+  if (ref.tipo==='equip'){
+    if (['consumivel','objeto'].includes(novo.categoria))
+      return { ok:false, erro:rotuloCategoriaItem(novo.categoria)+' não equipa. Desequipe o item antes de trocar para essa categoria.' };
+    if (novo.categoria !== antigo.categoria)
+      return { ok:false, erro:'Item equipado não troca de categoria na edição. Desequipe antes, edite no inventário e equipe de novo.' };
+    if (novo.duasMaos && antigo.slot==='slot-arma2')
+      return { ok:false, erro:'Arma de duas mãos não fica na mão secundária. Desequipe e equipe na mão principal.' };
+    if (novo.duasMaos && antigo.slot==='slot-arma1' &&
+        (ref.dono.equipamentos||[]).some(eq=>eq!==ref.item && eq.slot==='slot-arma2'))
+      return { ok:false, erro:'Arma de duas mãos precisa da mão secundária livre. Desequipe o item da outra mão antes.' };
+  }
+  Object.assign(ref.item, novo);
+  if (ref.tipo==='equip'){
+    ref.item.slot = antigo.slot || '';
+    delete ref.item.liberado;
+    if (ref.dono.tipo==='jogador') recalcularEquipadosJogador(ref.dono);
+    else {
+      if (novo.categoria==='armadura'){
+        const daDesc = bonusDefesaDescricao(novo.desc, 'defesa fisica');
+        ref.dono.armadura = { nome:novo.nome, valor: daDesc>0 ? daDesc : Math.max(0,num(novo.extra)),
+          equipada: (ref.dono.armadura && ref.dono.armadura.nome===antigo.nome)
+            ? ref.dono.armadura.equipada : true,
+          resistencias:resistenciasDaDescricao(novo.desc), desc:novo.desc||'' };
+      }
+      ref.dono.carga = normalizarCarga(ref.dono.carga, ref.dono.equipamentos, ref.dono.atributos);
+    }
+  }
+  if (papel==='jogador' && ref.dono)
+    salvarEdicaoItemNaFicha(ref.dono, antigo, Object.assign({}, ref.item), ref.tipo)
+      .catch(e=>aviso('Item editado na arena, mas não refletiu na ficha salva: '+escaparHtml(e.message||e)));
+  if (ref.tipo==='bau')
+    registrar('Mestre editou '+novo.nome+' no Baú de Espólios.', true);
+  else if (papel==='jogador')
+    registrar(ref.dono.nome+' editou '+novo.nome+(ref.tipo==='equip'?' (equipado)':' no inventário')+'.');
+  else
+    registrar('Mestre editou '+novo.nome+' '+(ref.tipo==='equip'?'equipado em ':'no inventário de ')+ref.dono.nome+'.', true);
+  sincronizar(); render();
+  return { ok:true, item:ref.item, antigo, destino:rotuloDestinoEdicaoItem(ref) };
+}
 /* Jogador equipa/desequipa item do PRÓPRIO inventário (ex.: pego no baú).
    Mestre nunca equipa pelo jogador. Slot real igual ao da ficha. */
 function recalcularEquipadosJogador(c){
@@ -5526,6 +5628,7 @@ function itemBauHtml(item, paraMestre){
   let acoes = '';
   if (paraMestre){
     acoes = '<div class="bau-item-acoes">'+
+      '<button class="btn secundario pequeno" data-bau-editar="'+item.id+'">Editar</button>'+
       '<button class="btn '+(item.liberado?'secundario':'')+' pequeno" data-bau-alternar="'+item.id+'">'+
         (item.liberado?'Esconder':'Liberar')+'</button>'+
       '<span class="bau-qtd"><button class="btn secundario pequeno" data-bau-qtd="-1" data-bau-id="'+item.id+'" aria-label="Diminuir quantidade">−</button>'+
@@ -5549,17 +5652,22 @@ function inventarioHtml(c, proprio){
   const equipados = c.equipamentos || [];
   if (!itens.length && !equipados.length) return '';
   const podeMexer = !!proprio && papel==='jogador' && c.id===meuCombatenteId;
+  // Editar: jogador no PRÓPRIO inventário/equipados; mestre nos
+  // monstros dele. Inventário do jogador pro mestre é somente leitura.
+  const podeEditar = podeMexer || (papel==='mestre' && c.tipo==='monstro');
   let h = '<div class="inventario-arena"><strong>Inventário</strong>';
   if (equipados.length) h += '<div><small>Equipados</small><ul>' +
-    equipados.map(eq=>'<li>'+escaparHtml(eq.nome)+' <small>('+
+    equipados.map((eq,idx)=>'<li>'+escaparHtml(eq.nome)+' <small>('+
       escaparHtml(itemResumoTexto(normalizarItemArena(eq)))+')</small>'+
       (podeMexer && eq.slot ? ' <button class="btn secundario pequeno" data-desequipar-item="'+escaparHtml(eq.slot)+'">Desequipar</button>' : '')+
+      (podeEditar ? ' <button class="btn secundario pequeno" data-editar-item="equip:'+c.id+':'+idx+'">Editar</button>' : '')+
       '</li>').join('') + '</ul></div>';
   if (itens.length) h += '<ul>' +
     itens.map(i=>'<li>'+escaparHtml(i.nome)+' <small>('+
       escaparHtml(itemResumoTexto(normalizarItemArena(i)))+')</small>'+
       (podeMexer && !['consumivel','objeto'].includes(i.categoria)
         ? ' <button class="btn pequeno" data-equipar-item="'+escaparHtml(i.id)+'">Equipar</button>' : '')+
+      (podeEditar ? ' <button class="btn secundario pequeno" data-editar-item="inv:'+c.id+':'+escaparHtml(i.id)+'">Editar</button>' : '')+
       '</li>').join('') + '</ul>';
   return h + '</div>';
 }
@@ -5567,6 +5675,7 @@ function ligarInventarioArena(raiz){
   if (!raiz) return;
   raiz.querySelectorAll('[data-equipar-item]').forEach(b=>b.onclick=()=>equiparItemJogador(b.dataset.equiparItem));
   raiz.querySelectorAll('[data-desequipar-item]').forEach(b=>b.onclick=()=>desequiparItemJogador(b.dataset.desequiparItem));
+  raiz.querySelectorAll('[data-editar-item]').forEach(b=>b.onclick=()=>abrirModalEditarItemArena(b.dataset.editarItem, b));
 }
 function renderEspolios(){
   const el = $('area-espolios'); if (!el) return;
@@ -5618,6 +5727,7 @@ function renderEspolios(){
   if (btnLiberar) btnLiberar.onclick=()=>definirBauLiberado(true);
   const btnEsconder = $('btn-bau-esconder');
   if (btnEsconder) btnEsconder.onclick=()=>definirBauLiberado(false);
+  el.querySelectorAll('[data-bau-editar]').forEach(b=>b.onclick=()=>abrirModalEditarItemArena('bau:'+b.dataset.bauEditar, b));
   el.querySelectorAll('[data-bau-alternar]').forEach(b=>b.onclick=()=>alternarItemBau(b.dataset.bauAlternar));
   el.querySelectorAll('[data-bau-remover]').forEach(b=>b.onclick=()=>removerItemBau(b.dataset.bauRemover));
   el.querySelectorAll('[data-bau-qtd]').forEach(b=>b.onclick=()=>
@@ -5690,13 +5800,28 @@ function camposExtrasItemArena(categoria){
     return '<p class="item-arena-dica">Consumível entra com quantidade para usar e repor. Não conta carga nem equipa.</p>';
   return '<p class="item-arena-dica">Objeto é só nome, quantidade, imagem e descrição: sem raridade, sem dano/defesa, não equipa e não conta carga.</p>';
 }
-function abrirModalItemArena(destinoPadrao, botao){
-  if (papel!=='mestre') return;
-  modalItemArena = { imagem:'', focoAnterior: botao || document.activeElement };
+function abrirModalEditarItemArena(origem, botao){
+  const ref = localizarItemArena(origem);
+  if (!podeEditarItemArena(ref)){
+    aviso('<strong>Editar item:</strong> '+escaparHtml(erroEdicaoItemArena(ref)));
+    return false;
+  }
+  abrirModalItemArena(null, botao, { origem:String(origem) });
+  return true;
+}
+function abrirModalItemArena(destinoPadrao, botao, edicao){
+  const refEdicao = edicao ? localizarItemArena(edicao.origem) : null;
+  if (edicao && !podeEditarItemArena(refEdicao)) return;
+  if (!edicao && papel!=='mestre') return;
+  const itemEdicao = refEdicao ? normalizarItemArena(refEdicao.item) : null;
+  modalItemArena = { imagem:itemEdicao ? (itemEdicao.imagem||'') : '',
+    focoAnterior: botao || document.activeElement, edicao: edicao || null };
   const caixa = $('modal-item-arena-caixa');
   caixa.innerHTML =
-    '<div class="mm-cabecalho"><h2 id="modal-item-arena-titulo">Criar item na arena</h2>'+
-    '<span class="mm-selo">mesmo método da ficha</span>'+
+    '<div class="mm-cabecalho"><h2 id="modal-item-arena-titulo">'+
+      (itemEdicao ? 'Editar item' : 'Criar item na arena')+'</h2>'+
+    '<span class="mm-selo">'+(itemEdicao
+      ? escaparHtml(rotuloDestinoEdicaoItem(refEdicao)) : 'mesmo método da ficha')+'</span>'+
     '<button type="button" id="btn-fechar-modal-item-arena" aria-label="Fechar">✕</button></div>'+
     '<div class="item-arena-corpo">'+
       '<label class="mm-campo">Nome do item *<input type="text" id="item-arena-nome" placeholder="Ex: Machado de Guerra" autocomplete="off"></label>'+
@@ -5705,14 +5830,22 @@ function abrirModalItemArena(destinoPadrao, botao){
           CATEGORIAS_ITEM_ARENA.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>'+
         '<label class="mm-campo" id="item-arena-raridade-campo">Raridade<select id="item-arena-raridade">'+
           RARIDADES.map(r=>'<option value="'+r+'">'+r+'</option>').join('')+'</select></label>'+
-        '<label class="mm-campo">Quantidade<input type="number" id="item-arena-qtd" value="1" min="1" step="1" inputmode="numeric"></label>'+
+        '<label class="mm-campo">Quantidade<input type="number" id="item-arena-qtd" value="1" min="1" step="1" inputmode="numeric"'+
+          (itemEdicao ? ' disabled title="Quantidade não muda na edição"' : '')+'></label>'+
       '</div>'+
       '<div id="item-arena-extra"></div>'+
       '<label class="mm-campo">Descrição (opcional)<textarea id="item-arena-desc" rows="2" placeholder="Descrição, efeito, origem..."></textarea></label>'+
-      '<label class="mm-campo">Destino<select id="item-arena-destino">'+
-        destinosItemArena(destinoPadrao || 'bau-guardado', 'arma')+'</select></label>'+
-      '<p class="item-arena-dica">Item pra jogador vai pro Baú de Espólios: você decide o drop, '+
-      'libera o baú e o próprio jogador pega pro inventário dele.</p>'+
+      '<label class="mm-campo">Destino<select id="item-arena-destino"'+(itemEdicao?' disabled':'')+'>'+
+        (itemEdicao
+          ? '<option value="edicao" selected>'+escaparHtml(rotuloDestinoEdicaoItem(refEdicao))+'</option>'
+          : destinosItemArena(destinoPadrao || 'bau-guardado', 'arma'))+'</select></label>'+
+      (itemEdicao
+        ? '<p class="item-arena-dica">Editando no lugar, sem duplicar: quantidade, destino'+
+          (refEdicao.tipo==='bau' ? ' e liberado/guardado' : '')+' não mudam'+
+          (refEdicao.tipo==='equip' ? '; item equipado mantém slot e categoria' : '')+'.'+
+          (papel==='jogador' ? ' A edição reflete na sua ficha salva.' : '')+'</p>'
+        : '<p class="item-arena-dica">Item pra jogador vai pro Baú de Espólios: você decide o drop, '+
+          'libera o baú e o próprio jogador pega pro inventário dele.</p>')+
       '<details><summary>Imagem do item (opcional)</summary>'+
         '<div class="item-arena-grade" style="margin-top:8px">'+
           '<label class="mm-campo">URL da imagem<input type="text" id="item-arena-img-url" placeholder="https://..."></label>'+
@@ -5725,25 +5858,70 @@ function abrirModalItemArena(destinoPadrao, botao){
     '</div>'+
     '<div class="mm-rodape"><span class="mm-espaco"></span>'+
       '<button type="button" class="btn secundario" id="btn-cancelar-item-arena">Cancelar</button>'+
-      '<button type="button" class="btn" id="btn-salvar-item-arena">Criar item</button></div>';
+      '<button type="button" class="btn" id="btn-salvar-item-arena">'+
+        (itemEdicao ? 'Salvar alterações' : 'Criar item')+'</button></div>';
   const atualizarCategoria = ()=>{
     const categoria = $('item-arena-categoria').value;
     $('item-arena-raridade-campo').style.display = categoria==='objeto' ? 'none' : '';
     $('item-arena-extra').innerHTML = camposExtrasItemArena(categoria);
-    const destinoAtual = $('item-arena-destino').value;
-    $('item-arena-destino').innerHTML = destinosItemArena(destinoAtual, categoria);
-    if ($('item-arena-destino').value !== destinoAtual)
-      $('item-arena-destino').value = 'bau-guardado';
+    if (!itemEdicao){
+      const destinoAtual = $('item-arena-destino').value;
+      $('item-arena-destino').innerHTML = destinosItemArena(destinoAtual, categoria);
+      if ($('item-arena-destino').value !== destinoAtual)
+        $('item-arena-destino').value = 'bau-guardado';
+    }
   };
   $('item-arena-categoria').onchange = atualizarCategoria;
+  if (itemEdicao){
+    $('item-arena-categoria').value = itemEdicao.categoria;
+    if (refEdicao.tipo==='equip'){
+      $('item-arena-categoria').disabled = true;
+      $('item-arena-categoria').title = 'Item equipado não troca de categoria: desequipe antes';
+    }
+  }
   atualizarCategoria();
   if (destinoPadrao && [...$('item-arena-destino').options].some(o=>o.value===destinoPadrao))
     $('item-arena-destino').value = destinoPadrao;
+  if (itemEdicao){
+    $('item-arena-nome').value = itemEdicao.nome || '';
+    if (itemEdicao.raridade) $('item-arena-raridade').value = itemEdicao.raridade;
+    $('item-arena-qtd').value = Math.max(1, parseInt(itemEdicao.qtd)||1);
+    // Descrição legada de defesa vira campo/buff na tela; tira o colchete pra não duplicar ao salvar.
+    $('item-arena-desc').value = String(itemEdicao.desc||'')
+      .replace(/\s*\[(?:Defesa (?:Física|Mágica|Psíquica) \+\d+(?: \| )?)+\]\s*$/,'').trim();
+    if (itemEdicao.categoria==='arma'){
+      $('item-arena-dano').value = itemEdicao.extra || '';
+      $('item-arena-tipo-dano').value = itemEdicao.tipoDano || 'generico';
+      $('item-arena-bonus-dano').value = itemEdicao.bonusDano || '';
+      $('item-arena-alcance').value = parseInt(itemEdicao.alcance) || 1;
+      $('item-arena-duas-maos').checked = !!itemEdicao.duasMaos;
+    } else if (itemEdicao.categoria==='armadura'){
+      const defFis = itemEdicao.extra!=='' && itemEdicao.extra!=null
+        ? itemEdicao.extra : (bonusDefesaDescricao(itemEdicao.desc,'defesa fisica') || '');
+      $('item-arena-def-fis').value = defFis;
+      $('item-arena-def-mag').value = bonusDefesaDescricao(itemEdicao.desc,'defesa magica') || '';
+      $('item-arena-def-psi').value = bonusDefesaDescricao(itemEdicao.desc,'defesa psiquica') || '';
+      $('item-arena-bonus-dano').value = itemEdicao.bonusDano || '';
+    } else if (itemEdicao.categoria==='acessorio'){
+      const lista = $('item-arena-buffs-lista');
+      const buffs = normalizarBuffsItem(itemEdicao.buffs).length
+        ? normalizarBuffsItem(itemEdicao.buffs) : buffsLegadosItemArena(itemEdicao);
+      lista.innerHTML = buffs.length
+        ? buffs.map(b=>linhaBuffItemArena(b.tipo, b.valor)).join('')
+        : linhaBuffItemArena('precisao','');
+    }
+    if (itemEdicao.imagem && /^https?:\/\//.test(itemEdicao.imagem))
+      $('item-arena-img-url').value = itemEdicao.imagem;
+  }
   const mostrarPrevia = src=>{
     modalItemArena.imagem = src || '';
     $('item-arena-previa').hidden = !src;
     if (src) $('item-arena-previa-img').src = src;
   };
+  if (itemEdicao && itemEdicao.imagem){
+    mostrarPrevia(itemEdicao.imagem);
+    const det = caixa.querySelector('details'); if (det) det.open = true;
+  }
   $('item-arena-img-url').oninput = e=>mostrarPrevia(e.target.value.trim());
   $('item-arena-img-upload').onchange = e=>{
     const arquivo = e.target.files && e.target.files[0]; e.target.value='';
@@ -5812,17 +5990,26 @@ function salvarModalItemArena(){
     if (defMag>0) bonusTexto.push('Defesa Mágica +'+defMag);
     if (defPsi>0) bonusTexto.push('Defesa Psíquica +'+defPsi);
     if (bonusTexto.length) desc += (desc ? '\n' : '') + '[' + bonusTexto.join(' | ') + ']';
-    if (categoria==='armadura') extra = defFis>0 ? String(defFis) : '';
+    extra = defFis>0 ? String(defFis) : '';
+  } else if (categoria==='acessorio'){
+    const lidos = lerBuffsItemArena();
+    if (lidos.invalido){ erroModalItemArena('Preencha os pontos de cada buff (ou remova a linha vazia).'); return; }
+    buffs = lidos.buffs;
+    bonusDano = buffs.filter(b=>b.tipo==='dano').reduce((t,b)=>t+b.valor,0);
   }
-  const destino = $('item-arena-destino').value;
-  const r = criarItemArena({
+  const edicao = modalItemArena.edicao;
+  const destino = edicao ? null : $('item-arena-destino').value;
+  const dadosItem = {
     categoria, raridade: categoria==='objeto' ? '' : $('item-arena-raridade').value,
-    nome: $('item-arena-nome').value, qtd, desc, extra, tipoDano, bonusDano, duasMaos,
+    nome: $('item-arena-nome').value, qtd, desc, extra, tipoDano, bonusDano, buffs, alcance, duasMaos,
     imagem: modalItemArena.imagem
-  }, destino);
+  };
+  const r = edicao ? editarItemArena(edicao.origem, dadosItem)
+                   : criarItemArena(dadosItem, destino);
   if (!r.ok){ erroModalItemArena(r.erro, r.campo); return; }
   fecharModalItemArena(true);
-  if (destino.startsWith('bau-')) abrirCapitulo('espolios');
+  if (edicao ? edicao.origem.startsWith('bau:') : destino.startsWith('bau-'))
+    abrirCapitulo('espolios');
 }
 
 function renderFerramentasMestre(){
@@ -6171,7 +6358,10 @@ function render(){
   document.body.classList.toggle('papel-jogador', papel==='jogador');
   if (papel!=='mestre' && modalMonstro) fecharModalMonstro(false);
   if (papel!=='mestre' && removerPeaoPendente) fecharRemoverPeao(false);
-  if (papel!=='mestre' && modalItemArena) fecharModalItemArena(false);
+  if (modalItemArena && papel!=='mestre' &&
+      !(modalItemArena.edicao &&
+        podeEditarItemArena(localizarItemArena(modalItemArena.edicao.origem))))
+    fecharModalItemArena(false);
   $('tela-login').classList.add('oculto');
   $('tela-lobby').classList.add('oculto');
   $('tela-arena').style.display='block';
@@ -6368,7 +6558,45 @@ async function salvarItemBauNaFichaAgora(c, item){
   else dados.inventario.push({ categoria:item.categoria, raridade:item.raridade||'',
     nome:item.nome, qtd:1, desc:item.desc||'', extra:item.extra||'',
     tipoDano:item.tipoDano||'', bonusDano:num(item.bonusDano),
+    buffs:normalizarBuffsItem(item.buffs), alcance:parseInt(item.alcance)||'',
     duasMaos:!!item.duasMaos, imagem:item.imagem||'' });
+  const atualizacao = { dados: (typeof bruto==='string') ? JSON.stringify(dados) : dados };
+  if (typeof firebase!=='undefined' && firebase.firestore && firebase.firestore.FieldValue)
+    atualizacao.data_atualizacao = firebase.firestore.FieldValue.serverTimestamp();
+  await ref.update(atualizacao);
+  return true;
+}
+/* Edição de item do PRÓPRIO jogador reflete no inventário da ficha
+   salva: acha a entrada pelo nome/categoria/raridade antigos, atualiza
+   os campos e preserva a quantidade da ficha (a pilha da ficha pode
+   ser maior que a da arena). Equipado renomeia no slot. Só roda na
+   conta dele: uidDono precisa ser o usuário logado. */
+function salvarEdicaoItemNaFicha(c, antigo, novo, tipoOrigem){ return enfileirarSalvarFicha(c, ()=>salvarEdicaoItemNaFichaAgora(c, antigo, novo, tipoOrigem)); }
+async function salvarEdicaoItemNaFichaAgora(c, antigo, novo, tipoOrigem){
+  if (!db || !usuarioAtual || !c.fichaDocId) return false;
+  if (c.uidDono && c.uidDono !== usuarioAtual.uid) return false;
+  const ref = db.collection('fichas').doc(c.fichaDocId);
+  const doc = await ref.get();
+  if (!doc.exists) return false;
+  const bruto = doc.data().dados;
+  const dados = parseDadosFicha(bruto);
+  dados.inventario = Array.isArray(dados.inventario) ? dados.inventario : [];
+  const igual = dados.inventario.find(i=>i && String(i.nome||'').toLowerCase()===String(antigo.nome||'').toLowerCase() &&
+    i.categoria===antigo.categoria && (i.raridade||'')===(antigo.raridade||''));
+  const campos = { categoria:novo.categoria, raridade:novo.raridade||'', nome:novo.nome,
+    desc:novo.desc||'', extra:novo.extra||'', tipoDano:novo.tipoDano||'',
+    bonusDano:num(novo.bonusDano), buffs:normalizarBuffsItem(novo.buffs),
+    alcance:parseInt(novo.alcance)||'', duasMaos:!!novo.duasMaos, imagem:novo.imagem||'' };
+  if (igual) Object.assign(igual, campos);
+  else dados.inventario.push(Object.assign(
+    { qtd: tipoOrigem==='equip' ? 1 : Math.max(1,parseInt(novo.qtd)||1) }, campos));
+  if (tipoOrigem==='equip' && novo.slot){
+    const slots = Object.assign({}, dados.slotAssignments||{});
+    Object.keys(slots).forEach(slot=>{ if (slots[slot]===antigo.nome) slots[slot]=novo.nome; });
+    slots[novo.slot] = novo.nome;
+    if (novo.slot==='slot-arma1' && novo.duasMaos) slots['slot-arma2']='BLOQUEADO (2 Mãos)';
+    dados.slotAssignments = slots;
+  }
   const atualizacao = { dados: (typeof bruto==='string') ? JSON.stringify(dados) : dados };
   if (typeof firebase!=='undefined' && firebase.firestore && firebase.firestore.FieldValue)
     atualizacao.data_atualizacao = firebase.firestore.FieldValue.serverTimestamp();
@@ -6392,8 +6620,9 @@ async function salvarEquipamentosNaFichaAgora(c){
       i.categoria===eq.categoria && (i.raridade||'')===(eq.raridade||''));
     if (!igual) dados.inventario.push({ categoria:eq.categoria, raridade:eq.raridade||'',
       nome:eq.nome, qtd:1, desc:eq.desc||'', extra:eq.extra||'',
-      tipoDano:eq.tipoDano||'', bonusDano:num(eq.bonusDano),
-      duasMaos:!!eq.duasMaos, imagem:eq.imagem||'' });
+      tipoDano:eq.tipoDano||'', bonusDano:num(eq.bonusDano), buffs:normalizarBuffsItem(eq.buffs),
+      alcance:parseInt(eq.alcance)||'', duasMaos:!!eq.duasMaos, imagem:eq.imagem||'' });
+    else { igual.buffs = normalizarBuffsItem(eq.buffs); igual.alcance = parseInt(eq.alcance)||igual.alcance||''; igual.bonusDano = num(eq.bonusDano); }
   });
   const slots = Object.assign({}, dados.slotAssignments||{});
   ['slot-arma1','slot-arma2','slot-armadura','slot-acessorio','slot-magico1','slot-magico2','slot-magico3','slot-magico4','slot-magico5']
@@ -6967,9 +7196,11 @@ window.Arena = {
   get modalMonstro(){ return modalMonstro; },
   aplicarCondicao, removerCondicao, clicarHex, passarHex, render,
   pedirRemoverPeao, fecharRemoverPeao, confirmarRemoverPeao, removerCombatente,
-  criarItemArena, adicionarExistenteAoBau, definirBauLiberado, alternarItemBau,
+  criarItemArena, editarItemArena, localizarItemArena, podeEditarItemArena,
+  adicionarExistenteAoBau, definirBauLiberado, alternarItemBau,
   ajustarQtdItemBau, removerItemBau, pegarItemBau, equiparItemJogador, desequiparItemJogador, movimentoExibicao, sincronizarRetratoMeuCombatente, normalizarItemArena, normalizarBau,
-  abrirModalItemArena, fecharModalItemArena, salvarModalItemArena, renderEspolios,
+  abrirModalItemArena, abrirModalEditarItemArena, fecharModalItemArena, salvarModalItemArena,
+  salvarEdicaoItemNaFicha, inventarioHtml, itemBauHtml, renderEspolios,
   get bau(){ return estado.bau; },
   get modalItemArena(){ return modalItemArena; },
   get removerPeaoPendente(){ return removerPeaoPendente; },

@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v6'; // v6: inventario buffs, editar item e alcance
+const CACHE_NAME = 'grimorio-obsidiana-v7'; // v7: botao editar item visivel ficha e arena
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
