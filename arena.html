@@ -68,6 +68,11 @@ input[type=file]{font-weight:500}
 .ficha-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--panel-2)}
 .ficha-item img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid var(--line)}
 .ficha-item .info{flex:1}
+.sala-recente{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;margin:8px 0;background:rgba(0,0,0,.35);border:1px solid rgba(255,179,71,.28);border-radius:3px}
+.sala-recente .info{flex:1;min-width:180px}
+.sala-recente .codigo{font-weight:800;letter-spacing:.12em;color:#ffb347}
+.sala-recente small{color:var(--muted)}
+.sala-recente .btn{flex:none}
 .codigo-sala{font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:1.25rem;letter-spacing:3px;color:var(--gold)}
 #tela-arena{display:none}
 .arena-layout{max-width:1380px;margin:0 auto;display:flex;gap:16px;align-items:flex-start}
@@ -1131,13 +1136,17 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
     <button class="btn" id="btn-criar-sala">Criar sala online (código de convite)</button>
     <button class="btn secundario" id="btn-modo-local">Mesa local / presencial (um aparelho)</button>
   </div>
-  <h3 style="margin-top:20px">Jogador</h3>
+  <h3 style="margin-top:20px">Minhas salas recentes</h3>
+  <p><small>Sair da sala não apaga nada: ela continua salva e você volta por aqui, como mestre ou jogador. Tirar da lista não apaga a sala.</small></p>
+  <div id="lista-salas-recentes"><p>Carregando salas…</p></div>
+  <h3 style="margin-top:20px">Entrar com código (sala antiga ou convite)</h3>
   <label for="codigo-input">Código da sala</label>
   <input type="text" id="codigo-input" maxlength="8" style="text-transform:uppercase" placeholder="Ex.: K7X2P9">
   <label for="ficha-jogador-select">Seu personagem (ficha salva na nuvem)</label>
   <select id="ficha-jogador-select"></select>
   <div class="linha">
-    <button class="btn magia" id="btn-entrar-sala">Entrar na sala como jogador</button>
+    <button class="btn magia" id="btn-entrar-sala">Entrar na sala</button>
+    <small>Se a sala for sua, você volta como mestre. Se for de outro mestre, entra como jogador com o personagem escolhido.</small>
   </div>
   <p class="erro" id="lobby-erro"></p>
   <h3 style="margin-top:20px">Suas fichas na nuvem</h3>
@@ -1183,6 +1192,10 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
               <span class="menu-item-texto"><span>Voltar para a ficha</span><small>Retornar ao Grimório</small></span>
               <span class="menu-seta" aria-hidden="true">›</span>
             </a>
+            <button class="menu-item" id="btn-sair-sala" role="menuitem">
+              <span class="menu-item-texto"><span>Sair da sala</span><small>A sala continua salva; volte pelo lobby</small></span>
+              <span class="menu-seta" aria-hidden="true">›</span>
+            </button>
             <button class="menu-item menu-item-sair oculto" id="btn-sair" role="menuitem">
               <span class="menu-item-texto"><span>Sair</span><small>Encerrar a sessão neste aparelho</small></span>
               <span class="menu-seta" aria-hidden="true">›</span>
@@ -5897,6 +5910,7 @@ function renderLobby(){
         '<div class="info"><strong>'+escaparHtml(f.nome)+'</strong><br><small>'+
         (f.dados.skills?f.dados.skills.length:0)+' skill(s) · iniciativa da ficha: '+fmt(num(f.dados.iniciativa))+'</small></div></div>').join('')
     : '<p>Nenhuma ficha encontrada na sua conta. Salve uma ficha na nuvem pelo site da ficha primeiro.</p>';
+  renderSalasRecentes();
   $('ficha-jogador-select').innerHTML = fichasNuvem.map((f,i)=>
     '<option value="'+i+'">'+escaparHtml(f.nome)+'</option>').join('');
 }
@@ -5984,14 +5998,140 @@ function erroPermissaoSala(e){
     'o dono do projeto precisa adicionar esta regra no Console do Firebase → Firestore → Regras (sem apagar as regras das fichas):'+
     '<pre>'+escaparHtml(regrasSugeridas())+'</pre>');
 }
+/* ---------- Salas recentes / recuperar sala antiga ----------
+   A sala continua na coleção `arenas` ao sair. Recentes ficam neste
+   aparelho; salas do mestre também são achadas na conta por
+   mestreUid == uid, e salas de jogador por jogadoresUid (gravado ao
+   entrar, sem quebrar salas antigas que não têm o campo). */
+const CHAVE_SALAS_RECENTES = 'grimorio-salas-recentes';
+let salasConta = [];
+let salasContaCarregando = false;
+let salasContaErro = '';
+function listarSalasRecentes(){
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_SALAS_RECENTES) || '[]');
+    return Array.isArray(lista) ? lista.filter(r=>r && r.codigo &&
+      (!r.uid || !usuarioAtual || r.uid===usuarioAtual.uid)) : [];
+  } catch(e){ return []; }
+}
+function registrarSalaRecente(codigo, papelSala, fichaDocId){
+  if (!codigo) return;
+  const lista = listarSalasRecentes().filter(r=>r.codigo!==codigo);
+  lista.unshift({ codigo, papel:papelSala, ultimaVez:Date.now(),
+    uid: usuarioAtual ? usuarioAtual.uid : null, fichaDocId: fichaDocId || null });
+  try { localStorage.setItem(CHAVE_SALAS_RECENTES, JSON.stringify(lista.slice(0,12))); } catch(e){}
+}
+function removerSalaRecente(codigo){
+  // Só sai da lista deste aparelho; a sala continua salva no Firestore.
+  const lista = listarSalasRecentes().filter(r=>r.codigo!==codigo);
+  try { localStorage.setItem(CHAVE_SALAS_RECENTES, JSON.stringify(lista)); } catch(e){}
+  salasConta = salasConta.filter(r=>r.codigo!==codigo);
+  renderSalasRecentes(false);
+}
+function formatarUltimaVez(ts){
+  if (!ts) return 'sem registro';
+  const min = Math.floor((Date.now()-ts)/60000);
+  if (min < 1) return 'agora há pouco';
+  if (min < 60) return 'há '+min+' min';
+  const h = Math.floor(min/60);
+  if (h < 24) return 'há '+h+' h';
+  const d = Math.floor(h/24);
+  return d===1 ? 'ontem' : 'há '+d+' dias';
+}
+async function carregarSalasConta(){
+  salasConta = []; salasContaErro = '';
+  if (!db || !usuarioAtual) return salasConta;
+  salasContaCarregando = true;
+  try {
+    const achadas = new Map();
+    const consultas = [
+      db.collection('arenas').where('mestreUid','==',usuarioAtual.uid).get(),
+      db.collection('arenas').where('jogadoresUid','array-contains',usuarioAtual.uid).get()
+    ];
+    const snaps = await Promise.all(consultas.map(q=>q.catch(e=>({ erro:e, forEach(){} }))));
+    snaps.forEach((snap, i)=>{
+      if (snap.erro && i===0) salasContaErro = snap.erro.message || String(snap.erro);
+      snap.forEach(doc=>{
+        const d = doc.data() || {};
+        achadas.set(doc.id, { codigo:doc.id,
+          papel: d.mestreUid===usuarioAtual.uid ? 'mestre' : 'jogador',
+          ultimaVez: d.atualizadoEm || 0, minha:true });
+      });
+    });
+    salasConta = [...achadas.values()];
+  } catch(e){ salasContaErro = e.message || String(e); }
+  finally { salasContaCarregando = false; }
+  return salasConta;
+}
+function renderSalasRecentes(buscarConta){
+  const caixa = $('lista-salas-recentes');
+  if (!caixa) return;
+  const recentes = listarSalasRecentes();
+  const conhecidas = new Set(recentes.map(r=>r.codigo));
+  const daConta = salasConta.filter(r=>!conhecidas.has(r.codigo));
+  const todas = recentes.concat(daConta).sort((a,b)=>(b.ultimaVez||0)-(a.ultimaVez||0));
+  if (!todas.length){
+    caixa.innerHTML = '<p>'+(salasContaCarregando ? 'Procurando suas salas…' :
+      'Nenhuma sala recente ainda. Crie uma sala ou entre com um código.')+'</p>'+
+      (salasContaErro ? '<p class="erro">Não foi possível listar salas da conta: '+
+        escaparHtml(salasContaErro)+'</p>' : '');
+  } else {
+    caixa.innerHTML = todas.map(r=>
+      '<div class="sala-recente"><div class="info">'+
+      '<span class="codigo">'+escaparHtml(r.codigo)+'</span> '+
+      '<small>'+(r.papel==='mestre'?'você é o mestre':'você é jogador')+
+      ' · última vez '+formatarUltimaVez(r.ultimaVez)+
+      (r.minha?' · achada na sua conta':'')+'</small></div>'+
+      '<button class="btn pequeno" data-voltar-sala="'+escaparHtml(r.codigo)+'">Voltar</button>'+
+      '<button class="btn secundario pequeno" data-remover-recente="'+escaparHtml(r.codigo)+
+      '" title="Tirar da lista (não apaga a sala)">Tirar da lista</button></div>').join('')+
+      (salasContaErro ? '<p class="erro">Não foi possível listar salas da conta: '+
+        escaparHtml(salasContaErro)+'</p>' : '');
+    caixa.querySelectorAll('[data-voltar-sala]').forEach(b=>
+      b.onclick = ()=>voltarSalaRecente(b.getAttribute('data-voltar-sala')));
+    caixa.querySelectorAll('[data-remover-recente]').forEach(b=>
+      b.onclick = ()=>removerSalaRecente(b.getAttribute('data-remover-recente')));
+  }
+  if (buscarConta !== false && usuarioAtual && db && !salasContaCarregando){
+    carregarSalasConta().then(()=>renderSalasRecentes(false));
+  }
+}
+async function voltarSalaRecente(codigo){
+  $('lobby-erro').textContent = '';
+  try {
+    const recente = listarSalasRecentes().find(r=>r.codigo===codigo);
+    let ficha = recente && recente.fichaDocId
+      ? fichasNuvem.find(f=>f.docId===recente.fichaDocId) : null;
+    if (!ficha) ficha = fichasNuvem[parseInt(($('ficha-jogador-select')||{}).value)];
+    await entrarSalaOnline(codigo, ficha);
+  } catch(e){
+    if (e && (e.code==='permission-denied' || /permission/i.test(e.message||''))) erroPermissaoSala(e);
+    $('lobby-erro').textContent = e.message || e;
+  }
+}
+function sairDaSala(){
+  // A sala continua salva; só volta pro lobby neste aparelho.
+  if (modo==='online' && codigoSala){
+    registrarSalaRecente(codigoSala, papel,
+      papel==='jogador' && estado.combatentes[meuCombatenteId]
+        ? estado.combatentes[meuCombatenteId].fichaDocId : null);
+    gravarSala().catch(()=>{});
+  }
+  if (unsubscribeSala){ unsubscribeSala(); unsubscribeSala = null; }
+  fecharMenuArena(false);
+  papel = null; modo = null; codigoSala = null; meuCombatenteId = null;
+  if (usuarioAtual) renderLobby();
+  else { $('tela-arena').style.display='none'; $('tela-login').classList.remove('oculto'); }
+}
 async function criarSalaOnline(){
   papel='mestre'; modo='online'; codigoSala=gerarCodigoSala();
   estado=estadoInicial();
   try {
     await db.collection('arenas').doc(codigoSala).set({
-      estado: JSON.stringify(estado), mestreUid: usuarioAtual.uid, rev: ++revLocal,
-      atualizadoEm: Date.now()
+      estado: JSON.stringify(estado), mestreUid: usuarioAtual.uid, jogadoresUid: [],
+      rev: ++revLocal, atualizadoEm: Date.now()
     });
+    registrarSalaRecente(codigoSala, 'mestre');
     ouvirSala();
   } catch(e){
     modo='local'; codigoSala=null; erroPermissaoSala(e);
@@ -5999,32 +6139,47 @@ async function criarSalaOnline(){
   render();
 }
 async function entrarSalaOnline(codigo, ficha){
-  codigoSala = String(codigo||'').trim().toUpperCase();
-  if (!codigoSala || !ficha) throw new Error('Informe o código da sala e escolha um personagem.');
-  const ref = db.collection('arenas').doc(codigoSala);
+  const cod = String(codigo||'').trim().toUpperCase();
+  if (!cod) throw new Error('Informe o código da sala.');
+  const ref = db.collection('arenas').doc(cod);
   const doc = await ref.get();
-  if (!doc.exists) throw new Error('Sala não encontrada. Confira o código com o mestre.');
-  estado = normalizarEstado(JSON.parse(doc.data().estado||'{}'));
-  papel='jogador'; modo='online';
-  const existente = Object.values(estado.combatentes)
-    .find(c=>c.tipo==='jogador' && c.uidDono===usuarioAtual.uid && c.fichaDocId===ficha.docId);
-  if (existente) meuCombatenteId = existente.id;
-  else {
-    const c = combatenteDaFicha(ficha, usuarioAtual.uid);
-    outer: for (let q=0;q<cols();q++) for (let r=0;r<rows();r++)
-      if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
-    estado.combatentes[c.id]=c; meuCombatenteId=c.id; ordenar();
-    registrar(c.nome+' entrou na sala.');
-    await gravarSala();
+  if (!doc.exists) throw new Error('Sala não encontrada. Confira o código: ela pode ter sido apagada ou o código está errado.');
+  const dadosSala = doc.data() || {};
+  estado = normalizarEstado(JSON.parse(dadosSala.estado||'{}'));
+  codigoSala = cod; modo='online';
+  if (usuarioAtual && dadosSala.mestreUid===usuarioAtual.uid){
+    // Sala sua: volta como mestre, sem precisar de ficha.
+    papel='mestre'; meuCombatenteId=null;
+    registrarSalaRecente(cod, 'mestre');
+  } else {
+    if (!ficha) throw new Error('Essa sala é de outro mestre: escolha um personagem pra entrar como jogador.');
+    papel='jogador';
+    const existente = Object.values(estado.combatentes)
+      .find(c=>c.tipo==='jogador' && c.uidDono===usuarioAtual.uid && c.fichaDocId===ficha.docId);
+    if (existente) meuCombatenteId = existente.id;
+    else {
+      const c = combatenteDaFicha(ficha, usuarioAtual.uid);
+      outer: for (let q=0;q<cols();q++) for (let r=0;r<rows();r++)
+        if (!ocupanteEm(q,r) && !(terrenoEm(q,r)&&['bloqueado','recortado'].includes(terrenoEm(q,r).tipo))){ c.q=q;c.r=r;break outer; }
+      estado.combatentes[c.id]=c; meuCombatenteId=c.id; ordenar();
+      registrar(c.nome+' entrou na sala.');
+    }
+    selecionadoId = meuCombatenteId;
+    registrarSalaRecente(cod, 'jogador', ficha.docId);
+    await gravarSala(); // grava estado + jogadoresUid (recupera em outro aparelho)
   }
-  selecionadoId = meuCombatenteId;
   ouvirSala(); render();
 }
 async function gravarSala(){
   if (modo!=='online' || !db || !codigoSala) return;
+  const jogadoresUid = [...new Set(Object.values(estado.combatentes)
+    .filter(c=>c.tipo==='jogador' && c.uidDono && !ehFichaInimigo(c))
+    .map(c=>c.uidDono))];
+  if (papel==='jogador' && usuarioAtual && !jogadoresUid.includes(usuarioAtual.uid))
+    jogadoresUid.push(usuarioAtual.uid);
   await db.collection('arenas').doc(codigoSala).update({
     estado: JSON.stringify(estado), rev: ++revLocal, atualizadoEm: Date.now(),
-    ultimoEditor: usuarioAtual ? usuarioAtual.uid : null
+    jogadoresUid, ultimoEditor: usuarioAtual ? usuarioAtual.uid : null
   });
 }
 function sincronizar(){
@@ -6077,6 +6232,7 @@ function ligarEventos(){
   $('btn-voltar-arena').onclick = ()=>{ if (papel) render(); };
   $('btn-modo-local-sem-login').onclick = ()=>{ aviso('Modo local sem login: você controla os monstros neste aparelho. Para usar personagens da ficha, entre com sua conta.'); entrarModoLocal(); };
   $('btn-sair').onclick = async ()=>{ fecharMenuArena(false); if (auth) await auth.signOut(); location.reload(); };
+  $('btn-sair-sala').onclick = sairDaSala;
   $('btn-criar-sala').onclick = ()=>criarSalaOnline().catch(e=>{ $('lobby-erro').textContent=e.message||e; });
   $('btn-modo-local').onclick = entrarModoLocal;
   $('btn-entrar-sala').onclick = async ()=>{
@@ -6227,7 +6383,11 @@ window.Arena = {
   exportarArena, exportarMapa, baixarJson, validarImportacao, prepararImportacao,
   confirmarImportacao, cancelarImportacao, normalizarEstado, normalizarCombatente,
   carregarFichasNuvem, salvarRecursosNaFicha, criarSalaOnline,
-  entrarSalaOnline, entrarModoLocal,
+  entrarSalaOnline, entrarModoLocal, sairDaSala, voltarSalaRecente,
+  listarSalasRecentes, removerSalaRecente, registrarSalaRecente,
+  carregarSalasConta, renderSalasRecentes, renderLobby,
+  get codigoSala(){ return codigoSala; },
+  get salasConta(){ return salasConta; },
   setSelecionado(id){ selecionadoId=id; },
   setFichasNuvem(v){ fichasNuvem=v||[]; },
   setUsuarioAtual(v){ usuarioAtual=v; },
