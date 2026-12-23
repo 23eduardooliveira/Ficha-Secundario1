@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v7'; // v7: botao editar item visivel ficha e arena
+const CACHE_NAME = 'grimorio-obsidiana-v8'; // v8: duracao progressiva compacta
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

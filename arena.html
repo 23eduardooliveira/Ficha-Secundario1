@@ -441,7 +441,7 @@ input,select,textarea{font-weight:600;border-radius:3px;background:#14110d}
 .hex-custo{fill:#ffe3b3;font-family:'Crimson Pro',Georgia,serif;font-size:13px}
 .hex-rotulo{fill:#f3e9dc;font-family:'Crimson Pro',Georgia,serif}
 </style>
-<link rel="stylesheet" href="livro.css?v=20261223f">
+<link rel="stylesheet" href="livro.css?v=20261223g">
 <style id="arena-capitulos-css">
 /* ===== Arena reorganizada: ordem no topo, mapa grande, abas-capítulo =====
    Só layout/organização: regras, dados e fluxos da arena intactos. */
@@ -1125,7 +1125,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   body.papel-jogador #btn-lista-capitulos{display:none}
 }
 </style>
-<link rel="stylesheet" href="carta-perfil.css?v=20261223f">
+<link rel="stylesheet" href="carta-perfil.css?v=20261223g">
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -1344,7 +1344,7 @@ body.papel-jogador #tela-arena.presencial #registro-lateral{height:calc(100dvh -
   <div id="modal-item-arena-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-item-arena-titulo"></div>
 </div>
 
-<script src="carta-perfil.js?v=20261223f"></script>
+<script src="carta-perfil.js?v=20261223g"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -1756,12 +1756,13 @@ function normalizarRecursos(r, maximos){
 // Custo da skill como na ficha nova: baseCost salvo × repetições;
 // mecânica especial (baseCost null) não entra na conta automática.
 function ehNerf(m){ return /nerfs/.test(semAcentos(m && m.categoria)); }
-// Duração de buff (regra do Dudu): 1-3 turnos = 1 UP; do 4 em diante
-// cada turno extra custa o número dele (4=7, 5=12, 6=18). rep = turnos.
+// Duração de buff (regra do Dudu): primeiros 3 turnos = 1 UP cada
+// (1=1, 2=2, 3=3); do 4 em diante cada turno extra custa o número
+// dele sobre o total anterior (4=7, 5=12, 6=18). rep = turnos.
 function custoDuracaoBuff(turnos){
   const n = Math.max(1, parseInt(turnos)||1);
-  if (n <= 3) return 1;
-  let total = 0; for (let i=3;i<=n;i++) total += i;
+  if (n <= 3) return n;
+  let total = 3; for (let i=4;i<=n;i++) total += i;
   return total;
 }
 function ehDuracaoBuff(m){ return semAcentos(m && m.nome) === 'duracao de aprimoramento'; }

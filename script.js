@@ -484,7 +484,7 @@ const MOD_CATALOGO = [
     "nome": "Duração de Aprimoramento",
     "custo": null,
     "unidade": "turnos de duração",
-    "ajuda": "Determina a duração de todos os aprimoramentos desta divisão. Custo automático: 1 a 3 turnos = 1 UP; do 4º em diante cada turno extra custa o número dele (4 turnos = 7 UPs, 5 = 12, 6 = 18). Escolha os turnos nas repetições.",
+    "ajuda": "Determina a duração de todos os aprimoramentos desta divisão. Custo progressivo: os 3 primeiros turnos custam 1 UP cada (1 turno = 1 UP, 2 = 2, 3 = 3); do 4º em diante cada turno extra custa o número dele (4 turnos = 7 UPs, 5 = 12, 6 = 18). Escolha os turnos e veja a escala abaixo.",
     "duracaoBuff": true
    },
    {
@@ -1763,15 +1763,28 @@ function alternarFuncaoSkill(btn){
   atualizarResumoSkill(item); salvarAutomaticamente();
   if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas();
 }
-// Duração de buff (regra do Dudu): 1-3 turnos = 1 UP; do 4 em diante
-// cada turno extra custa o número dele (4=7, 5=12, 6=18...).
+// Duração de buff (regra do Dudu): primeiros 3 turnos = 1 UP cada
+// (1=1, 2=2, 3=3); do 4 em diante cada turno extra custa o número
+// dele sobre o total anterior (4=3+4=7, 5=12, 6=18...).
 function custoDuracaoBuff(turnos){
   const n = Math.max(1, parseInt(turnos) || 1);
-  if (n <= 3) return 1;
-  let total = 0; for (let i=3;i<=n;i++) total += i;
+  if (n <= 3) return n;
+  let total = 3; for (let i=4;i<=n;i++) total += i;
   return total;
 }
 window.custoDuracaoBuff = custoDuracaoBuff;
+function escalaDuracaoBuffHtml(turnos){
+  const atual = Math.max(1, parseInt(turnos) || 1);
+  const ate = Math.max(8, atual);
+  const chips = [];
+  for (let t=1;t<=ate;t++){
+    const ups = custoDuracaoBuff(t);
+    chips.push('<span class="duracao-escala-item'+(t===atual?' atual':'')+'"'+(t===atual?' aria-current="true"':'')+' title="'+t+' '+(t===1?'turno':'turnos')+' = '+ups+' '+(ups===1?'UP':'UPs')+'" aria-label="'+t+' '+(t===1?'turno':'turnos')+' = '+ups+' '+(ups===1?'UP':'UPs')+'"><strong>'+t+'</strong> = <strong>'+ups+'</strong></span>');
+  }
+  return '<span class="duracao-escala-titulo">Turnos = UPs</span>' +
+    '<span class="duracao-escala-itens">' + chips.join('') + '</span>';
+}
+window.escalaDuracaoBuffHtml = escalaDuracaoBuffHtml;
 // --- Dados de dano/cura: notação 2d6, 1d8+3, d6, 2d6-1 (vazio = sem dados) ---
 function parseDadosDano(texto){
   const t = String(texto||'').trim().toLowerCase().replace(/\s+/g,'');
@@ -1795,7 +1808,7 @@ function custoTotalModificador(nome, baseCost, rep){
 
 function modCustoLabel(item){
   if (!item) return 'legado';
-  if (item.duracaoBuff) return '1 UP até 3 turnos; 4=7, 5=12, 6=18 UPs';
+  if (item.duracaoBuff) return 'progressivo';
   if (item.custo === null) return 'mecânica especial';
   if (item.custo === 0) return 'sem custo';
   return fmtCustoMod(item.custo) + ' UP/' + item.unidade;
@@ -2431,6 +2444,7 @@ function criarModificadorEntryHTML(modEntryData = {}) {
     <div class="skill-mod-group"><label>${item && item.duracaoBuff ? 'turnos' : 'x'}</label><input type="number" class="skill-input-num mod-repetitions-input" value="${rep}" min="1" ${item && item.fixo ? 'max="1"' : ''} oninput="handleModifierChange(this)" aria-label="${item && item.duracaoBuff ? 'Turnos de duração' : 'Repetições'}"></div>
     <div class="skill-mod-group mod-ups-group"><label>UPs:</label><span class="skill-input-num mod-total-cost">${totalLabel}</span></div>
     <button type="button" onclick="removerModificador(this)" class="remover-modificador-btn" aria-label="Remover modificador">X</button>
+    ${item && item.duracaoBuff ? '<div class="duracao-escala" aria-live="polite">'+escalaDuracaoBuffHtml(rep)+'</div>' : ''}
     <p class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(modKey, modNome))}</p>`;
   return entry;
 }
@@ -2531,7 +2545,7 @@ function escolherModificador(btn){
   const repInput = entry.querySelector('.mod-repetitions-input');
   if(repInput) repInput.focus();
 }
-function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.category, entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === '' && !ehDuracaoBuff(entry.dataset.modName); const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); if (ehDuracaoBuff(entry.dataset.modName)) entry.dataset.baseCost = custoDuracaoBuff(rep); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : custoTotalModificador(entry.dataset.modName, baseCost, rep).toFixed(1); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.category, entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === '' && !ehDuracaoBuff(entry.dataset.modName); const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); if (ehDuracaoBuff(entry.dataset.modName)) entry.dataset.baseCost = custoDuracaoBuff(rep); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : custoTotalModificador(entry.dataset.modName, baseCost, rep).toFixed(1); const escala = entry.querySelector('.duracao-escala'); if (escala) escala.innerHTML = escalaDuracaoBuffHtml(rep); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function adicionarModificador(btn) { abrirSeletorModificadores(btn, false); }
 function removerModificador(btn) { const item = btn.closest('.skill-item'); btn.closest('.modifier-entry').remove(); calcularCustoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } { const inpDados=item.querySelector('.skill-dados-dano'); const erroDados=item.querySelector('.skill-dados-erro'); if(inpDados&&erroDados){ const ok=dadosDanoValidos(inpDados.value); erroDados.hidden=ok; inpDados.setAttribute('aria-invalid', ok?'false':'true'); } } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }

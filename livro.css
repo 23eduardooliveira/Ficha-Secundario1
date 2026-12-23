@@ -1776,3 +1776,12 @@ body.livro-body .item-selecao-linha .item-selecao-row{flex:1 1 auto;width:auto;m
 body.livro-body .btn-editar-item-slot{flex:0 0 auto;align-self:center}
 @media (max-width:640px){body.livro-body .item-selecao-linha{flex-wrap:wrap}body.livro-body .btn-editar-item-slot{flex:1 1 100%}}
 @media (max-width:640px){body.livro-body .item-buff-linha{grid-template-columns:1fr 92px}body.livro-body .item-buff-remover{grid-column:1/-1}}
+
+/* Escala progressiva da Duração de Aprimoramento: quadro compacto, só turnos = UPs */
+body.livro-body .duracao-escala{flex:1 1 100%;display:grid;gap:4px;padding:6px 8px;border:1px solid rgba(255,179,71,.42);border-radius:3px;background:rgba(255,122,26,.07);color:#e8dcc4}
+body.livro-body .duracao-escala-titulo{color:#ffb347;font-size:.82rem;font-weight:900;letter-spacing:.02em;line-height:1.15}
+body.livro-body .duracao-escala-itens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+body.livro-body .duracao-escala-item{padding:2px 4px;border:1px solid rgba(201,168,106,.45);border-radius:999px;background:rgba(0,0,0,.25);color:#cbb694;font-size:.86rem;line-height:1.25;text-align:center;white-space:nowrap}
+body.livro-body .duracao-escala-item strong{color:#f3e6cf}
+body.livro-body .duracao-escala-item.atual{border-color:#ffe9b8;background:linear-gradient(180deg,#ffb347,#ff7a1a);color:#1c0e02;box-shadow:0 2px 8px rgba(255,122,26,.35)}
+body.livro-body .duracao-escala-item.atual strong{color:#1c0e02}
