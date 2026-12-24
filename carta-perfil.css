@@ -1,4 +1,4 @@
-/* Carta de perfil compartilhável — simulação, tema Forja Obsidiana */
+/* Carta de perfil compartilhável — tema Forja Obsidiana */
 .carta-perfil-backdrop{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:22px 14px;box-sizing:border-box}
 .carta-perfil-backdrop.aberto{display:flex}
 .carta-perfil-caixa{width:min(920px,100%);box-sizing:border-box}
@@ -36,6 +36,8 @@
 .carta-perfil-item-topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .carta-perfil-item strong{color:#fff3df}
 .carta-perfil-meta{color:#cbb99f;font-size:.96rem}
+.carta-perfil-detalhe-tecnico{margin-top:3px;color:#f3e9dc;line-height:1.35}
+.carta-perfil-descricao-habilidade{margin:5px 0 0;color:#ffd9a0;font-style:italic;line-height:1.4;overflow-wrap:anywhere}
 .carta-perfil-carga{margin-top:10px;font-weight:800;color:#ffb347}
 .carta-perfil-carga.excedeu{color:#ff6b5e}
 .carta-perfil-vazio{color:#cbb99f;font-style:italic}

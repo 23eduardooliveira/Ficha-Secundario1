@@ -1,5 +1,5 @@
 /* ============================================================
-   GRIMÓRIO COMO LIVRO — simulação (Forja Obsidiana + Crimson Pro)
+   GRIMÓRIO COMO LIVRO (Forja Obsidiana + Crimson Pro)
    Camada sobre stilus.css: capa, páginas, vinco e marcadores.
    Não muda regras nem campos; só a forma de navegar.
    ============================================================ */
@@ -297,7 +297,6 @@ body.arena-livro .arena-principal{
 }
 
 /* refinamentos pós-captura */
-body.livro-body .sim-badge{transform:none;line-height:1.6}
 .book-stage{margin-top:12px}
 .book{height:calc(100dvh - 106px)}
 .page-head{padding-top:11px;padding-bottom:8px}
@@ -323,7 +322,6 @@ body.livro-body hr{margin:12px 0}
   .book-marcadores .tab-principal-btn{flex:1 1 44%;min-width:0}
   .page-right::after{font-size:7rem;right:14px}
 }
-body.livro-body .sim-badge{font-size:.68rem;line-height:1.35;padding:3px 8px;vertical-align:middle}
 @media (max-width:1180px) and (min-width:1025px){
   body.livro-body .header-split-container{flex-direction:row;align-items:flex-start;text-align:left}
   body.livro-body .nome-input-group input{text-align:left}
@@ -334,7 +332,6 @@ body.livro-body .sim-badge{font-size:.68rem;line-height:1.35;padding:3px 8px;ver
   .page-scroll{display:block;flex:none;min-height:0}
 }
 @media (max-width:820px){ .book{height:auto;min-height:0} }
-body.livro-body .sim-badge{font-size:.66rem;padding:5px 9px}
 @media (max-width:820px){ .book-marcadores{top:112px} }
 
 /* ============================================================
@@ -842,7 +839,6 @@ body.livro-body .fixadas-lista{grid-template-columns:minmax(0,1fr)}
     font-size:.98rem;line-height:1.15;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;
   }
-  body.livro-body .main-header .sim-badge{display:none}
   body.livro-body .dropdown-menu-container{
     grid-area:controles;display:flex;align-items:center;gap:6px;
   }
@@ -1273,7 +1269,6 @@ body.livro-body th,body.livro-body td{border:1px solid rgba(255,179,71,.25);padd
 body.livro-body th{color:#ffb347;background:rgba(255,122,26,.10)}
 body.livro-body a{color:#ffb347}
 body.livro-body .main-header h1{text-shadow:none;line-height:1.25}
-body.livro-body .sim-badge{transform:none;line-height:1.35;vertical-align:middle}
 
 /* topo: Salvar / Criar / Arena / Menu */
 body.livro-body .header-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -1583,7 +1578,7 @@ body.livro-body .painel-itens .cons-qtd-badge{z-index:4}
 body.livro-body .painel-itens .consumivel-compacto .slot-caption{max-width:92px}
 body.livro-body .painel-itens .consumivel-compacto .slot-label{font-size:.54rem;letter-spacing:.03em}
 
-/* ---------- Feedback: card da ficha salva + título/raridade (simulação) ---------- */
+/* ---------- Feedback: card da ficha salva + título/raridade ---------- */
 body.livro-body .titulo-personagem-display{
   margin:2px 0 0;color:#ffb347;font-size:1.12rem;font-style:italic;font-weight:700;
   overflow-wrap:anywhere;
@@ -1694,6 +1689,13 @@ body.livro-body .reset-treino-btn:disabled{opacity:.3;cursor:default}
   body.livro-body .reset-treino-btn{width:36px;height:36px}
 }
 
+body.livro-body .trava-ordem-btn{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;min-height:42px;padding:8px 12px;border-radius:3px;background:rgba(255,179,71,.10);border:1px solid rgba(255,179,71,.55);color:#ffb347;font-family:inherit;font-size:.95rem;font-weight:900;cursor:pointer}
+body.livro-body .trava-ordem-btn svg{width:19px;height:19px}
+body.livro-body .trava-ordem-btn:not(.travada){background:rgba(255,122,26,.22);color:#ffe3b3}
+body.livro-body .trava-ordem-btn:not(.travada) .trava-arco{transform:translateX(3px) rotate(18deg);transform-origin:8px 10px}
+body.livro-body #view-atributos.ordem-atributos-travada .attr-ordem-controles{opacity:.16}
+@media (max-width:820px){body.livro-body .atributos-acoes{flex-wrap:wrap}body.livro-body .trava-ordem-btn{min-height:44px}body.livro-body #pericias-principal .pericia-item{flex-wrap:wrap}body.livro-body #pericias-principal .pericia-nome{flex:1 1 58%}body.livro-body #pericias-principal .pericia-raridade{flex:1 1 32%;min-width:0}}
+
 /* --- Feedback item 3: carga, objeto e recorte com zoom --- */
 body.livro-body .carga-box{
   display:inline-block;margin:0 0 8px;padding:3px 10px;border:1px solid rgba(201,168,106,.45);
@@ -1757,7 +1759,7 @@ body.livro-body .mod-seletor[hidden]{display:none!important}
 body.livro-body .item-modal-grade-arma{grid-template-columns:1.1fr 1fr .8fr auto}
 @media (max-width:640px){body.livro-body .item-modal-grade-arma{grid-template-columns:1fr 1fr}}
 
-/* Buffs de acessório + editar item + alcance (simulação) */
+/* Buffs de acessório + editar item + alcance */
 body.livro-body .item-buffs-box{border:1px solid rgba(255,179,71,.35);border-radius:3px;padding:12px;background:rgba(255,179,71,.05)}
 body.livro-body .item-buffs-topo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:10px}
 body.livro-body .item-buffs-topo strong{color:#ffb347}
@@ -1785,3 +1787,125 @@ body.livro-body .duracao-escala-item{padding:2px 4px;border:1px solid rgba(201,1
 body.livro-body .duracao-escala-item strong{color:#f3e6cf}
 body.livro-body .duracao-escala-item.atual{border-color:#ffe9b8;background:linear-gradient(180deg,#ffb347,#ff7a1a);color:#1c0e02;box-shadow:0 2px 8px rgba(255,122,26,.35)}
 body.livro-body .duracao-escala-item.atual strong{color:#1c0e02}
+
+body.livro-body .pontos-modo{flex:1 1 100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border:1px solid rgba(255,179,71,.42);border-radius:3px;background:rgba(255,122,26,.07)}
+body.livro-body .pontos-modo-btn{min-height:40px;padding:6px 16px;border:1px solid rgba(201,168,106,.55);border-radius:3px;background:rgba(0,0,0,.3);color:#e8dcc4;font:inherit;font-weight:800;cursor:pointer}
+body.livro-body .pontos-modo-btn.ativa{border-color:#ffe9b8;background:linear-gradient(180deg,#ffb347,#ff7a1a);color:#1c0e02}
+body.livro-body .pontos-conversao{color:#ffb347;font-weight:900}
+@media (max-width:640px){body.livro-body .pontos-modo-btn{flex:1;min-height:44px}body.livro-body .pontos-conversao{flex:1 1 100%;text-align:center}}
+body.livro-body .recurso-mesa .rec-nota{margin:6px 0 0;font-size:.82rem;opacity:.8}
+body.livro-body .recurso-mesa .rec-controls{flex-wrap:wrap}
+body.livro-body .recurso-mesa{grid-column:1/-1}
+body.livro-body .recurso-mesa .rec-controls{flex-wrap:wrap}
+body.livro-body .mesa-dupla{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){body.livro-body .mesa-dupla{grid-template-columns:1fr}}
+body.livro-body .mesa-personagem{margin-top:18px}
+body.livro-body .mesa-personagem h2{margin-bottom:8px}
+body.livro-body .mesa-personagem .recurso-mesa{grid-column:auto}
+
+/* Treino completo: INSPIRADO em destaque na ficha */
+body.livro-body .atributo-row.inspirado{outline:2px solid #f2c14e;box-shadow:0 0 14px rgba(242,193,78,.35)}
+body.livro-body .atributo-row.inspirado .msg-status{width:auto!important;color:#f2c14e!important;font-size:.82rem!important;letter-spacing:.04em;text-shadow:0 0 8px rgba(242,193,78,.5)}
+body.livro-body .atributo-row.inspirado .treinar-btn{background:#f2c14e;color:#241a05;font-weight:900}
+
+body.livro-body .treinar-btn{white-space:nowrap;min-width:86px;font-size:.78rem}
+
+/* Atributos: grade estável — nome nunca quebra por causa do treino/INSPIRADO */
+body.livro-body #view-atributos .atributo-row{
+  display:grid;
+  grid-template-columns:26px minmax(112px,1fr) auto auto;
+  grid-template-areas:"ordem nome valor treino";
+  align-items:center;
+  column-gap:8px;
+  row-gap:6px;
+  padding:14px;
+  box-sizing:border-box;
+  max-width:100%;
+}
+body.livro-body #view-atributos .attr-ordem-controles{grid-area:ordem}
+body.livro-body #view-atributos .atributo-row>label{
+  grid-area:nome;
+  width:auto;
+  min-width:112px;
+  font-size:1.16rem;
+  line-height:1.1;
+  white-space:nowrap;
+  overflow:visible;
+}
+body.livro-body #view-atributos .atributo-input-group{
+  grid-area:valor;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex:none;
+}
+body.livro-body #view-atributos .atributo-input{width:42px;font-size:1.55rem}
+body.livro-body #view-atributos .atributo-input-group .compact-btn{
+  min-width:26px;
+  padding:4px 6px;
+}
+body.livro-body #view-atributos .treino-info{
+  grid-area:treino;
+  display:grid;
+  grid-template-columns:36px 82px 88px 30px;
+  align-items:center;
+  gap:6px;
+  margin-left:0;
+  font-size:.95rem;
+}
+body.livro-body #view-atributos .treino-info>span:first-child{
+  text-align:center;
+  white-space:nowrap;
+}
+body.livro-body #view-atributos .treino-info .msg-status{
+  width:auto!important;
+  min-height:1em;
+  text-align:center;
+  white-space:nowrap;
+  font-size:.72rem!important;
+  letter-spacing:0!important;
+}
+body.livro-body #view-atributos .treino-info .treinar-btn{
+  width:88px;
+  min-width:88px;
+  padding:6px 8px;
+  font-size:.74rem;
+  white-space:nowrap;
+}
+body.livro-body #view-atributos .treino-info .reset-treino-btn{
+  width:30px;
+  height:30px;
+  justify-self:end;
+}
+@media (max-width:1180px){
+  body.livro-body #view-atributos .atributo-row{
+    grid-template-columns:30px minmax(116px,1fr) auto;
+    grid-template-areas:"ordem nome valor" "ordem treino treino";
+    column-gap:10px;
+    row-gap:8px;
+    padding:12px;
+  }
+  body.livro-body #view-atributos .atributo-row>label{font-size:1.14rem}
+  body.livro-body #view-atributos .treino-info{
+    justify-self:end;
+    grid-template-columns:38px 86px 92px 34px;
+    gap:8px;
+  }
+  body.livro-body #view-atributos .treino-info .treinar-btn{width:92px;min-width:92px}
+  body.livro-body #view-atributos .treino-info .reset-treino-btn{width:34px;height:34px}
+}
+@media (max-width:420px){
+  body.livro-body #view-atributos .atributo-row{
+    grid-template-columns:30px minmax(104px,1fr) auto;
+    column-gap:7px;
+    padding:11px 10px;
+  }
+  body.livro-body #view-atributos .atributo-row>label{min-width:104px;font-size:1.05rem}
+  body.livro-body #view-atributos .atributo-input{width:40px;font-size:1.45rem}
+  body.livro-body #view-atributos .treino-info{
+    grid-template-columns:34px 78px 84px 32px;
+    gap:5px;
+  }
+  body.livro-body #view-atributos .treino-info .treinar-btn{width:84px;min-width:84px}
+  body.livro-body #view-atributos .treino-info .reset-treino-btn{width:32px;height:32px}
+}

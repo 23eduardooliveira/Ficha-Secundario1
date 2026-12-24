@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v8'; // v8: duracao progressiva compacta
+const CACHE_NAME = 'grimorio-obsidiana-v9'; // v9: rodada 2026-12-24 ficha+arena (Layout C, mapa desgarrado, duelo, biblioteca)
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

@@ -121,6 +121,9 @@ function somaBuffEquipado(tipo){
 }
 const BUFF_POR_ATRIBUTO={Forca:'forca',Destreza:'destreza',Agilidade:'agilidade',Resistencia:'resistencia','Espírito':'espirito',Carisma:'carisma',Inteligencia:'inteligencia'};
 function getAttrEfetivo(name){ return getAttrValue(name)+somaBuffEquipado(BUFF_POR_ATRIBUTO[name]||''); }
+const ATRIBUTOS_DOMINANTE_ARMA=[['','Automático (maior Força/Destreza)'],['Forca','Força'],['Destreza','Destreza'],['Agilidade','Agilidade'],['Resistencia','Resistência'],['Espírito','Espírito'],['Carisma','Carisma'],['Inteligencia','Inteligência']];
+function atributoDominanteItem(dados){ const v=String((dados&&(dados.atributoDominante||dados.atributoAcerto))||''); return ATRIBUTOS_DOMINANTE_ARMA.some(([k])=>k===v)?v:''; }
+function rotuloDominanteItem(dados){ const v=atributoDominanteItem(dados); return v?((ATRIBUTOS_DOMINANTE_ARMA.find(([k])=>k===v)||[])[1]||v):'Automático'; }
 function alcanceItem(dados){
   const n=parseInt(dados&&dados.alcance);
   if(Number.isFinite(n)&&n>=1) return Math.min(99,n);
@@ -269,9 +272,9 @@ const MOD_CATALOGO = [
    {
     "nome": "Ataques Extras",
     "custo": 12,
-    "unidade": "fixo",
-    "ajuda": "Vários ataques normais: máximo de 2 extras + o básico, distribuíveis entre alvos; pode se mover entre ataques se tiver deslocamento.",
-    "fixo": true
+    "unidade": "por ataque extra (máx. 2)",
+    "ajuda": "Ataques separados: repetições = ataques extras (máximo de 2), total de 1 + extras; recurso da skill paga uma vez e cada ataque tem duelo, defesa e dano próprios.",
+    "maxRep": 2
    },
    {
     "nome": "Efeito Sustentado",
@@ -296,13 +299,19 @@ const MOD_CATALOGO = [
     "nome": "Dano",
     "custo": 1,
     "unidade": "dano",
-    "ajuda": "Causa dano ao alvo; em Stamina, dano bônus vira dados. Escolher Dano Real ou Resistido. É o dano do golpe — Dano em Buff/Debuff é bônus temporário."
+    "ajuda": "Causa dano ao alvo. 1 UP = 1 ponto de dano; na caixinha do efeito você escolhe receber fixo ou em dados (2=d4, 3=d6, 4=d8, 5=d10, 6=d12, acima de 6 começa outro dado com o resto). Escolher Dano Real ou Resistido. É o dano do golpe — Dano em Buff/Debuff é bônus temporário."
+   },
+   {
+    "nome": "Cura",
+    "custo": 1,
+    "unidade": "cura",
+    "ajuda": "Cura o alvo na hora. 1 UP = 1 ponto de cura; na caixinha do efeito você escolhe receber fixo ou em dados (2=d4, 3=d6, 4=d8, 5=d10, 6=d12, acima de 6 começa outro dado com o resto). Diferente de Regeneração, que cura por turno."
    },
    {
     "nome": "Dano Real",
     "custo": null,
     "unidade": "tipo do Dano",
-    "ajuda": "Ignora totalmente as defesas e não considera atributos, bônus ou equipamentos do usuário.",
+    "ajuda": "Ignora defesas e armadura; consome a Sobrevida primeiro e depois o HP.",
     "especial": true
    },
    {
@@ -1711,14 +1720,31 @@ function modAcharItem(categoria, nome){
   return sec ? (sec.itens.find(i => i.nome === nome) || null) : null;
 }
 function resolverModificador(categoria, nome, baseCostSalvo){
+  // Nome/categoria salvos são a identidade do efeito: nunca renomear nem
+  // colapsar tipo (Defesa Física continua Defesa Física). O item da lista
+  // atual entra só como equivalente p/ custo/ajuda, em campos separados.
   let item = modAcharItem(categoria, nome);
-  if (item) return { categoria, nome, item, legado:false, sinonimo:false };
+  if (item) return { categoria, nome, categoriaResolvida:categoria, nomeResolvido:nome, item, legado:false, sinonimo:false };
   const sin = MOD_SINONIMOS_LEGADO[categoria + '|' + nome];
-  if (sin) { item = modAcharItem(sin[0], sin[1]); if (item) return { categoria:sin[0], nome:sin[1], item, legado:false, sinonimo:true }; }
-  // mesmo nome em outra divisão da lista (ex.: categoria antiga renomeada)
-  for (const sec of MOD_CATALOGO) { const achado = sec.itens.find(i => i.nome === nome); if (achado) return { categoria:sec.categoria, nome, item:achado, legado:false, sinonimo:true }; }
-  return { categoria, nome, item:null, legado:true, sinonimo:false,
+  if (sin) { item = modAcharItem(sin[0], sin[1]); if (item) return { categoria, nome, categoriaResolvida:sin[0], nomeResolvido:sin[1], item, legado:false, sinonimo:true }; }
+  for (const sec of MOD_CATALOGO) { const achado = sec.itens.find(i => i.nome === nome); if (achado) return { categoria, nome, categoriaResolvida:sec.categoria, nomeResolvido:nome, item:achado, legado:false, sinonimo:true }; }
+  return { categoria, nome, categoriaResolvida:categoria, nomeResolvido:nome, item:null, legado:true, sinonimo:false,
            custoSalvo: (baseCostSalvo === null || baseCostSalvo === undefined || isNaN(parseFloat(baseCostSalvo))) ? 0 : parseFloat(baseCostSalvo) };
+}
+function descricaoHabilidadeSalva(dados){
+  const atual = dados.descricao || '', poetica = dados.descricaoPoetica || '';
+  if (atual && poetica && atual !== poetica) return atual + '\n' + poetica;
+  return atual || poetica || '';
+}
+let sequenciaIdSkill = 0;
+function novoIdSkill(){
+  sequenciaIdSkill++;
+  return 'skill-' + Date.now().toString(36) + '-' + sequenciaIdSkill.toString(36) + '-' + Math.random().toString(36).slice(2,8);
+}
+function ordemSkill(item){ const n = parseFloat(item && item.dataset && item.dataset.ordem); return Number.isFinite(n) ? n : 0; }
+function skillsOrdenadas(itens){
+  return Array.from(itens || document.querySelectorAll('.skill-item'))
+    .map((item,i)=>({item,i})).sort((a,b)=>ordemSkill(a.item)-ordemSkill(b.item) || a.i-b.i).map(x=>x.item);
 }
 function getAllModifierCategories() { return MOD_CATALOGO.map(c => c.categoria); }
 function getEffectsForCategory(categoryName) { const sec = MOD_CATALOGO.find(c => c.categoria === categoryName); return sec ? sec.itens : []; }
@@ -1732,6 +1758,7 @@ const FUNCOES_SKILL = [
   { id:'defesa', rotulo:'Defesa', svg:'<path d="M12 3.5 L19 6 v6 c0 4.5-3 7.5-7 9 c-4-1.5-7-4.5-7-9 V6 z"/>' },
   { id:'controle', rotulo:'Controle', svg:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>' },
   { id:'movimento', rotulo:'Movimento', svg:'<path d="M3 12 h13 M11 5.5 L17.5 12 L11 18.5 M20.5 5 v14"/>' },
+  { id:'preparacao', rotulo:'Preparação', svg:'<path d="M7 3.5h10M7 20.5h10M8.5 3.5c0 5 7 5 7 8.5s-7 3.5-7 8.5M15.5 3.5c0 5-7 5-7 8.5s7 3.5 7 8.5"/>' },
   { id:'utilidade', rotulo:'Utilidade', svg:'<circle cx="8" cy="15.5" r="4.5"/><path d="M11.5 12 L20 3.5 M16.5 7 l3 3 M13.5 10 l2.5 2.5"/>' }
 ];
 function funcoesSkillValidas(funcoes){
@@ -1789,18 +1816,115 @@ window.escalaDuracaoBuffHtml = escalaDuracaoBuffHtml;
 function parseDadosDano(texto){
   const t = String(texto||'').trim().toLowerCase().replace(/\s+/g,'');
   if (!t) return null;
-  const m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(t);
-  if (!m) return { invalido:true, texto:t };
-  const qtd = m[1]==='' ? 1 : parseInt(m[1],10);
-  const lados = parseInt(m[2],10);
-  const bonus = m[3] ? parseInt(m[3],10) : 0;
-  if (!(qtd>=1 && qtd<=20 && lados>=2 && lados<=1000 && Math.abs(bonus)<=99))
-    return { invalido:true, texto:t };
-  return { qtd, lados, bonus, texto:qtd+'d'+lados+(bonus?(bonus>0?'+'+bonus:String(bonus)):'') };
+  const partes = t.match(/[+-]?[^+-]+/g) || [];
+  if (partes.join('') !== t) return { invalido:true, texto:t };
+  const dados = []; let bonus = 0;
+  for (const parte of partes){
+    const sinal = parte.startsWith('-') ? -1 : 1;
+    const corpo = parte.replace(/^[+-]/,'');
+    const m = /^(\d*)d(\d+)$/.exec(corpo);
+    if (m){
+      if (sinal < 0) return { invalido:true, texto:t };
+      const qtd = m[1]==='' ? 1 : parseInt(m[1],10);
+      const lados = parseInt(m[2],10);
+      if (!(qtd>=1 && qtd<=20 && lados>=2 && lados<=1000)) return { invalido:true, texto:t };
+      dados.push({ qtd, lados });
+    } else if (/^\d+$/.test(corpo)){
+      bonus += sinal * parseInt(corpo,10);
+    } else return { invalido:true, texto:t };
+  }
+  if (!dados.length || Math.abs(bonus)>99) return { invalido:true, texto:t };
+  const textoNorm = dados.map(d=>d.qtd+'d'+d.lados).join('+') + (bonus ? (bonus>0?'+'+bonus:String(bonus)) : '');
+  return { dados, qtd:dados.reduce((n,d)=>n+d.qtd,0), lados:dados[0].lados, bonus, texto:textoNorm };
 }
+// Conversão pontos -> dados (regra do Dudu): dado só a partir do 2º
+// ponto — 2=d4, 3=d6, 4=d8, 5=d10, 6=d12; acima de 6, novo dado com
+// o resto (7=1d12+1, 8=1d12+1d4, 10=1d12+1d8, 12=2d12).
+function pontosParaDados(pontos){
+  let resto = Math.max(0, parseInt(pontos)||0);
+  if (!resto) return '';
+  const contagem = {}; let fixo = 0;
+  const ladosPorPontos = {2:4,3:6,4:8,5:10,6:12};
+  while (resto > 6){ contagem[12]=(contagem[12]||0)+1; resto -= 6; }
+  if (resto === 1) fixo = 1;
+  else if (resto >= 2) contagem[ladosPorPontos[resto]] = (contagem[ladosPorPontos[resto]]||0)+1;
+  const partes = Object.keys(contagem).map(Number).sort((x,y)=>y-x)
+    .map(lados=>contagem[lados]+'d'+lados);
+  if (fixo) partes.push(String(fixo));
+  return partes.join('+');
+}
+function ehPontosDanoCura(nome, categoria){
+  return (nome==='Dano' || nome==='Cura') && categoria==='Efeitos Imediatos';
+}
+function textoConversaoPontos(nome, pontos, modo){
+  const pts = Math.max(1, parseInt(pontos)||1);
+  const rotulo = nome==='Cura' ? 'de cura' : 'de dano';
+  if (modo==='dados' && pts>=2) return pts+' UPs = '+pontosParaDados(pts)+' '+rotulo;
+  if (modo==='dados') return '1 UP = 1 '+rotulo+' fixo (dado só a partir de 2 UPs)';
+  return pts+' UPs = '+pts+' '+rotulo+' fixo';
+}
+window.pontosParaDados = pontosParaDados;
+
+// Migração do antigo campo manual de dados: só converte para a caixinha
+// Dano/Cura quando a notação é exatamente a conversão dos pontos
+// (1d8 -> Dano/Cura 4 em dados; 1d12+1d8 -> 10). Notação sem equivalente
+// exato (2d6, 1d20, bônus que muda a distribuição) fica preservada em
+// dadosDano, sem caixa editável, para não perder nem trocar o efeito.
+function pontosExatosDaNotacaoDados(texto){
+  const d = parseDadosDano(texto);
+  if (!d || d.invalido || d.bonus < 0) return null;
+  const pontosPorLados = {4:2,6:3,8:4,10:5,12:6};
+  let pontos = d.bonus;
+  for (const grupo of d.dados){
+    if (!pontosPorLados[grupo.lados]) return null;
+    pontos += grupo.qtd * pontosPorLados[grupo.lados];
+  }
+  if (pontos < 1 || pontosParaDados(pontos) !== d.texto) return null;
+  return pontos;
+}
+function migrarDadosManuaisSkill(dados){
+  const bruto = String((dados && dados.dadosDano) || '').trim();
+  const modificadores = Array.isArray(dados && dados.modificadores)
+    ? dados.modificadores.map(m=>Object.assign({}, m)) : [];
+  if (!bruto) return { dadosDano:'', modificadores };
+  const pontos = pontosExatosDaNotacaoDados(bruto);
+  if (!pontos) return { dadosDano:bruto, modificadores };
+  const imediatos = modificadores.filter(m =>
+    (m.nomeResolvido || m.nome) === 'Dano' || (m.nomeResolvido || m.nome) === 'Cura');
+  const temDano = imediatos.some(m=>(m.nomeResolvido || m.nome)==='Dano');
+  const temCura = imediatos.some(m=>(m.nomeResolvido || m.nome)==='Cura');
+  const funcoes = funcoesSkillValidas(dados.funcoes);
+  let alvo = null;
+  if (temDano && !temCura) alvo = 'Dano';
+  else if (temCura && !temDano) alvo = 'Cura';
+  else if (!temDano && !temCura && funcoes.includes('cura') && !funcoes.includes('dano')) alvo = 'Cura';
+  else if (!temDano && !temCura && funcoes.includes('dano') && !funcoes.includes('cura')) alvo = 'Dano';
+  if (!alvo) return { dadosDano:bruto, modificadores };
+  let aplicado = false;
+  const migrados = [];
+  for (const m of modificadores){
+    const nome = m.nomeResolvido || m.nome;
+    if (nome === alvo && ((m.categoriaResolvida || m.categoria) === 'Efeitos Imediatos' || !m.categoria)){
+      if (!aplicado){
+        migrados.push(Object.assign({}, m, { categoria:'Efeitos Imediatos', nome:alvo,
+          categoriaResolvida:'Efeitos Imediatos', nomeResolvido:alvo,
+          rep:pontos, baseCost:1, modo:pontos>=2 ? 'dados' : 'fixo' }));
+        aplicado = true;
+      }
+      continue; // duplicado do mesmo efeito: o campo manual valia sozinho
+    }
+    migrados.push(m);
+  }
+  if (!aplicado) migrados.push({ categoria:'Efeitos Imediatos', nome:alvo,
+    categoriaResolvida:'Efeitos Imediatos', nomeResolvido:alvo,
+    rep:pontos, baseCost:1, modo:pontos>=2 ? 'dados' : 'fixo' });
+  return { dadosDano:'', modificadores:migrados };
+}
+window.migrarDadosManuaisSkill = migrarDadosManuaisSkill;
+window.textoConversaoPontos = textoConversaoPontos;
 function dadosDanoValidos(texto){ const d=parseDadosDano(texto); return !d || !d.invalido; }
 window.parseDadosDano = parseDadosDano;
-const TIPOS_DANO_ITEM = [['generico','Genérico'],['cortante','Cortante'],['perfurante','Perfurante'],['contusao','Contusão'],['magico','Mágico'],['psiquico','Psíquico']];
+const TIPOS_DANO_ITEM = [['generico','Genérico'],['cortante','Cortante'],['perfurante','Perfurante'],['contusao','Contusão'],['magico','Mágico'],['psiquico','Psíquico'],['real','Real']];
 function ehDuracaoBuff(nome){ return nome === 'Duração de Aprimoramento'; }
 function custoTotalModificador(nome, baseCost, rep){
   return ehDuracaoBuff(nome) ? custoDuracaoBuff(rep) : (parseFloat(baseCost)||0) * rep;
@@ -1906,13 +2030,36 @@ function maximosHPST() { const R = getAttrValue('Resistencia'); const F = getAtt
 function mudarAtributoComRecursos(mutacao) { const antes = maximosHPST(); mutacao(); const depois = maximosHPST(); if (window.recursosAtuais) { const hpAntes = window.recursosAtuais.hp || 0; if (hpAntes > 0) window.recursosAtuais.hp = hpAntes + (depois.hp - antes.hp); window.recursosAtuais.st = (window.recursosAtuais.st || 0) + (depois.st - antes.st); } atualizarSistemaCompleto(); salvarAutomaticamente(); }
 function incrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); mudarAtributoComRecursos(() => { input.value = (parseInt(input.value) || 0) + 1; }); }
 function decrementAttr(button) { const input = button.closest('.atributo-input-group').querySelector('.atributo-input'); let value = parseInt(input.value) || 0; if (value > 0) mudarAtributoComRecursos(() => { input.value = value - 1; }); }
-function gerenciarClickTreino(btn) { const row = btn.closest('.atributo-row'); const contadorSpan = row.querySelector('.treino-contador'); const inputAttr = row.querySelector('.atributo-input'); let usoAtual = parseInt(contadorSpan.innerText) || 0; let valorAtributo = parseInt(inputAttr.value) || 0; if (valorAtributo > 0 && usoAtual >= valorAtributo) { aplicarTreino(btn); } else { alterarUsoAtributo(row, 1); } }
+function gerenciarClickTreino(btn) { const row = btn.closest('.atributo-row'); const contadorSpan = row.querySelector('.treino-contador'); const inputAttr = row.querySelector('.atributo-input'); let usoAtual = parseInt(contadorSpan.innerText) || 0; let valorAtributo = parseInt(inputAttr.value) || 0; if (valorAtributo > 0 && usoAtual >= valorAtributo) { avisoGrimorio('INSPIRADO','<p> rerole o dado relacionado na arena/teste e pegue o melhor resultado. Usar consome o inspirado; o atributo não sobe sozinho.</p>'); } else { alterarUsoAtributo(row, 1); } }
 function alterarUsoAtributo(row, valor) { const contadorSpan = row.querySelector('.treino-contador'); if (!contadorSpan) return; let usoAtual = parseInt(contadorSpan.innerText) || 0; usoAtual += valor; contadorSpan.innerText = Math.max(0, usoAtual); verificarTreinoAtributo(row); salvarAutomaticamente(); }
-function verificarTreinoAtributo(row) { const inputAttr = row.querySelector('.atributo-input'); const valorAtributo = parseInt(inputAttr.value) || 0; const contadorSpan = row.querySelector('.treino-contador'); const usoAtributo = parseInt(contadorSpan.innerText) || 0; const atributoValorDisplay = row.querySelector('.atributo-valor-display'); const statusSpan = row.querySelector('.msg-status'); const treinarBtn = row.querySelector('.treinar-btn'); if (atributoValorDisplay) atributoValorDisplay.innerText = valorAtributo; if (!treinarBtn) return; if (usoAtributo >= valorAtributo && valorAtributo > 0) { row.classList.add('inspirado'); if (statusSpan) { statusSpan.textContent = 'INSPIRADO!'; statusSpan.style.color = 'var(--cor-alerta)'; } treinarBtn.innerText = "UP"; treinarBtn.classList.add('aplicar-pontos-btn'); treinarBtn.disabled = false; } else { row.classList.remove('inspirado'); if (statusSpan) { statusSpan.textContent = ''; } treinarBtn.innerText = "Treinar"; treinarBtn.classList.remove('aplicar-pontos-btn'); treinarBtn.disabled = false; } const resetBtn = row.querySelector('.reset-treino-btn'); if (resetBtn) resetBtn.disabled = usoAtributo === 0; }
+function verificarTreinoAtributo(row) { const inputAttr = row.querySelector('.atributo-input'); const valorAtributo = parseInt(inputAttr.value) || 0; const contadorSpan = row.querySelector('.treino-contador'); const usoAtributo = parseInt(contadorSpan.innerText) || 0; const atributoValorDisplay = row.querySelector('.atributo-valor-display'); const statusSpan = row.querySelector('.msg-status'); const treinarBtn = row.querySelector('.treinar-btn'); if (atributoValorDisplay) atributoValorDisplay.innerText = valorAtributo; if (!treinarBtn) return; if (usoAtributo >= valorAtributo && valorAtributo > 0) { row.classList.add('inspirado'); if (statusSpan) { statusSpan.textContent = 'INSPIRADO!'; statusSpan.style.color = 'var(--cor-alerta)'; } treinarBtn.innerText = "INSPIRADO"; treinarBtn.title = "Rerolar o dado relacionado e pegar o melhor (consome o inspirado)"; treinarBtn.classList.add('aplicar-pontos-btn'); treinarBtn.disabled = false; } else { row.classList.remove('inspirado'); if (statusSpan) { statusSpan.textContent = ''; } treinarBtn.innerText = "Treinar"; treinarBtn.classList.remove('aplicar-pontos-btn'); treinarBtn.disabled = false; } const resetBtn = row.querySelector('.reset-treino-btn'); if (resetBtn) resetBtn.disabled = usoAtributo === 0; }
 function aplicarTreino(btn) { const row = btn.closest('.atributo-row'); const inputAttr = row.querySelector('.atributo-input'); const contadorSpan = row.querySelector('.treino-contador'); let valorAtual = parseInt(inputAttr.value) || 0; mudarAtributoComRecursos(() => { inputAttr.value = valorAtual + 1; contadorSpan.innerText = '0'; }); }
 
 // --- Feedback item 2: valor digitável, ordem com setinhas e reset de treinos ---
 const ORDEM_PADRAO_ATRIBUTOS = ['Forca','Destreza','Agilidade','Resistencia','Espírito','Carisma','Inteligencia'];
+let ordemAtributosTravada = true;
+function aplicarTravaOrdemAtributos(travada) {
+    ordemAtributosTravada = travada !== false;
+    const view = document.getElementById('view-atributos');
+    if (view) view.classList.toggle('ordem-atributos-travada', ordemAtributosTravada);
+    const btn = document.getElementById('btn-trava-ordem-atributos');
+    if (btn) {
+        btn.classList.toggle('travada', ordemAtributosTravada);
+        btn.setAttribute('aria-pressed', ordemAtributosTravada ? 'true' : 'false');
+        btn.title = ordemAtributosTravada ? 'Destravar para reordenar os atributos' : 'Travar a ordem dos atributos';
+        const rotulo = btn.querySelector('span'); if (rotulo) rotulo.textContent = ordemAtributosTravada ? 'Ordem travada' : 'Ordem destravada';
+    }
+    const ajuda = document.getElementById('atributos-ordem-ajuda');
+    if (ajuda) ajuda.textContent = ordemAtributosTravada
+        ? 'Clique no número para digitar o valor. A ordem dos atributos está travada.'
+        : 'Clique no número para digitar o valor. Use as setinhas para deixar os atributos na sua ordem.';
+    atualizarSetinhasAtributos();
+}
+function alternarTravaOrdemAtributos(btn) {
+    aplicarTravaOrdemAtributos(!ordemAtributosTravada);
+    salvarAutomaticamente();
+    if (btn) btn.focus();
+}
 function ordemAtualAtributos() {
     return Array.from(document.querySelectorAll('#atributos-container .atributo-row')).map(row => row.dataset.nome);
 }
@@ -1921,8 +2068,8 @@ function atualizarSetinhasAtributos() {
     rows.forEach((row, i) => {
         const subir = row.querySelector('.attr-mover-cima');
         const descer = row.querySelector('.attr-mover-baixo');
-        if (subir) subir.disabled = i === 0;
-        if (descer) descer.disabled = i === rows.length - 1;
+        if (subir) subir.disabled = ordemAtributosTravada || i === 0;
+        if (descer) descer.disabled = ordemAtributosTravada || i === rows.length - 1;
     });
 }
 function aplicarOrdemAtributos(ordem) {
@@ -1939,6 +2086,7 @@ function aplicarOrdemAtributos(ordem) {
     atualizarSetinhasAtributos();
 }
 function moverAtributo(btn, direcao) {
+    if (ordemAtributosTravada) return;
     const row = btn.closest('.atributo-row');
     if (!row) return;
     const irmao = direcao < 0 ? row.previousElementSibling : row.nextElementSibling;
@@ -2033,6 +2181,7 @@ function prepararAtributosEditaveis() {
     atualizarSetinhasAtributos();
 }
 prepararAtributosEditaveis();
+aplicarTravaOrdemAtributos(true);
 
 function calcularNivelBaseadoEmPontos(gastos) { let nivelBruto = gastos / PONTOS_POR_NIVEL_FLOAT; if (nivelBruto < 0.01) nivelBruto = 0.01; return parseFloat(nivelBruto.toFixed(2)); }
 
@@ -2193,28 +2342,37 @@ function mudarSubAba(tipo) { currentSkillType = tipo; document.querySelectorAll(
 function organizarSkillsVisualmente() {
     const containerVisualizacao = document.getElementById('container-visualizacao');
     const containerStorage = document.getElementById('skills-storage');
-    const todasSkills = document.querySelectorAll('.skill-item');
+    if (!containerVisualizacao) return;
+    if (containerStorage) containerStorage.innerHTML = '';
+    // Todas as skills moram num container só, na ordem fixa salva.
+    // Trocar de aba só mostra/esconde: nenhum nó muda de lugar, então
+    // salvar depois de navegar não embaralha a ordem nem os efeitos.
+    const todasSkills = skillsOrdenadas();
+    const ordemAtual = Array.from(containerVisualizacao.querySelectorAll(':scope > .skill-item'));
+    if (ordemAtual.length !== todasSkills.length || ordemAtual.some((item,i)=>item!==todasSkills[i])) {
+        todasSkills.forEach(item => containerVisualizacao.appendChild(item));
+    }
     const displayCounter = document.getElementById('skill-rarity-counters');
     let raridadeCount = {}; let visiveis = 0;
     todasSkills.forEach(item => {
         const recurso = item.dataset.recurso; const tipo = item.dataset.tipo;
         const raridade = item.dataset.raridade || 'Comum';
         if (recurso === currentSkillTab) { if (!raridadeCount[raridade]) raridadeCount[raridade] = 0; raridadeCount[raridade]++; }
-        const pertenceAba = (recurso === currentSkillTab); const pertenceTipo = (tipo === currentSkillType);
-        if (pertenceAba && pertenceTipo) { containerVisualizacao.appendChild(item); visiveis++; }
-        else containerStorage.appendChild(item);
+        const mostrar = (recurso === currentSkillTab) && (tipo === currentSkillType);
+        item.hidden = !mostrar;
+        item.style.display = mostrar ? '' : 'none';
+        if (mostrar) visiveis++;
     });
+    if (!displayCounter) return;
     displayCounter.innerHTML = '';
     const raridadesEncontradas = Object.keys(raridadeCount);
     if (raridadesEncontradas.length === 0) {
-        // sem skill neste recurso: se há em outro, dizer onde procurar
         const dica = todasSkills.length
             ? ` Há ${todasSkills.length} em outro recurso — troque a aba ST/MP/PSI acima.`
             : '';
         displayCounter.innerHTML = `<span style="color:#666;">Nenhuma habilidade neste recurso.${dica}</span>`;
     } else {
         raridadesEncontradas.forEach(rar => { displayCounter.innerHTML += `<span class="rarity-tag" style="background-color:${CORES_TEXTO_RARIDADE[rar]}; color:#fff; padding:2px 5px; border-radius:3px; margin-right:5px;">${rar}: ${raridadeCount[rar]}</span>`; });
-        // há skill neste recurso, mas só do outro tipo (Ativas x Passivas)
         if (visiveis === 0) displayCounter.innerHTML += `<span style="color:#666;"> Nenhuma ${currentSkillType === 'A' ? 'ativa' : 'passiva'} aqui — veja a sub-aba ${currentSkillType === 'A' ? 'Passivas' : 'Ativas'}.</span>`;
     }
 }
@@ -2224,15 +2382,16 @@ function toggleSkill(btn) { editarSkill(btn); }
 function criarSkillElement(dados) {
     const item = document.createElement('div'); item.className = 'skill-item';
     const raridade = dados.raridade || 'Comum'; const tipo = dados.tipo || currentSkillType; const custoRecurso = dados.custoRecurso || currentSkillTab;
-    item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; item.dataset.fixada = dados.fixada ? '1' : ''; if (dados.fixada) item.classList.add('fixada');
+    item.dataset.skillId = dados.id || novoIdSkill(); item.dataset.ordem = Number.isFinite(parseFloat(dados.ordem)) ? parseFloat(dados.ordem) : 0; item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; item.dataset.fixada = dados.fixada ? '1' : ''; if (dados.fixada) item.classList.add('fixada');
     const funcoesSkill = funcoesSkillValidas(dados.funcoes);
     item.dataset.funcoes = JSON.stringify(funcoesSkill);
     const descricaoTecnica = dados.descricaoTecnica || '';
-    const dadosDanoSkill = dados.dadosDano || '';
+    const migracaoDados = migrarDadosManuaisSkill(dados);
+    const dadosDanoSkill = migracaoDados.dadosDano;
+    item.dataset.dadosDanoLegado = dadosDanoSkill;
     // Migração: texto da antiga descrição poética vira a descrição da
     // habilidade; skill antiga só com descricao mantém o texto nela.
-    const descricaoHabilidade = dados.descricaoPoetica ||
-      ((dados.descricao && dados.descricao !== dados.descricaoTecnica) ? dados.descricao : '');
+    const descricaoHabilidade = descricaoHabilidadeSalva(dados);
     const isBuffAtivo = dados.isBuffAtivo ? 'checked' : '';
     const raridadeOptions = Object.keys(CUSTO_BASE_SKILL_ATIVA).map(r => `<option value="${r}" ${r === raridade ? 'selected' : ''}>${r} — ${CUSTO_BASE_SKILL_ATIVA[r]} UPs</option>`).join('');
     const buffHtml = (tipo === 'A') ? `<label class="skill-buff-label" title="Buff ativo: os bônus desta skill somam nas defesas"><input type="checkbox" class="chk-buff-ativo" ${isBuffAtivo} disabled onchange="calcularStatusDerivados(); salvarAutomaticamente()"> Buff</label>` : '';
@@ -2296,10 +2455,6 @@ function criarSkillElement(dados) {
         <label class="skill-desc-rotulo">Efeito técnico
           <textarea class="skill-descricao skill-descricao-tecnica" placeholder="O que a habilidade faz na regra: dano, alcance, condição..." oninput="handleSkillChange(this)">${escaparHtml(descricaoTecnica)}</textarea>
         </label>
-        <label class="skill-desc-rotulo">Dados de dano/cura <span class="skill-desc-dica">(ex.: 4d6, 2d8+2 — a arena rola ou você digita o dado físico)</span>
-          <input type="text" class="skill-dados-dano" value="${escaparHtml(dadosDanoSkill)}" placeholder="Ex.: 4d6" oninput="handleSkillChange(this)">
-          <span class="skill-dados-erro" hidden>Notação não reconhecida. Use o formato 2d6, 1d8+3 ou deixe vazio.</span>
-        </label>
         <label class="skill-desc-rotulo">Descrição da habilidade <span class="skill-desc-dica">(aparece no registro da arena ao usar)</span>
           <textarea class="skill-descricao-habilidade" placeholder="Descreva a habilidade: a frase que a mesa lê quando ela é usada..." oninput="handleSkillChange(this)">${escaparHtml(descricaoHabilidade)}</textarea>
         </label>
@@ -2310,7 +2465,7 @@ function criarSkillElement(dados) {
       </div>
     </div>`;
     const modListContainer = item.querySelector('.modifier-list');
-    if (dados.modificadores) { dados.modificadores.forEach(modData => { modListContainer.appendChild(criarModificadorEntryHTML({ key: modData.categoria, nome: modData.nome, rep: modData.rep, baseCost: modData.baseCost })); }); }
+    if (migracaoDados.modificadores) { migracaoDados.modificadores.forEach(modData => { modListContainer.appendChild(criarModificadorEntryHTML({ key: modData.categoria, nome: modData.nome, rep: modData.rep, baseCost: modData.baseCost, modo: modData.modo, categoriaResolvida: modData.categoriaResolvida, nomeResolvido: modData.nomeResolvido })); }); }
     if (typeof tippy !== 'undefined') tippy(item.querySelector('.skill-nome'), { theme: 'translucent', animation: 'scale', placement: 'top' });
     setTimeout(() => { calcularCustoSkill(item); calcularSkills(); }, 0);
     return item;
@@ -2321,16 +2476,18 @@ function atualizarResumoSkill(item, upsOcupados, limit, finalCost) {
     if (upsOcupados === undefined) { upsOcupados = parseFloat(item.dataset.upsOcupados) || 0; limit = parseFloat(item.dataset.limite) || 0; finalCost = parseFloat(item.dataset.custo) || 0; }
     const desc = item.querySelector('.skill-descricao')?.value || '';
     const descricaoHabilidade = item.querySelector('.skill-descricao-habilidade')?.value || '';
-    const dadosDanoResumo = item.querySelector('.skill-dados-dano')?.value.trim() || '';
+    const dadosDanoResumo = item.dataset.dadosDanoLegado || '';
     const mods = [...item.querySelectorAll('.modifier-entry')];
     const chips = mods.map(e => {
         const nome = e.dataset.modName, rep = parseInt(e.dataset.repetitions) || 1;
-        const especial = e.dataset.baseCost === '' && !ehDuracaoBuff(nome);
+        const nomeResolvido = e.dataset.nomeResolvido || nome; const especial = e.dataset.baseCost === '' && !ehDuracaoBuff(nomeResolvido);
         const base = especial ? 0 : (parseFloat(e.dataset.baseCost) || 0);
         const nerf = e.dataset.category === 'Efeitos Adversos (Nerfs)';
-        const rotulo = especial ? 'mecânica especial' : nerf ? `+${fmtCustoMod(base * rep)} no limite` : `${fmtCustoMod(nome === 'Redução de custo' ? 2 * rep : custoTotalModificador(nome, base, rep))} UP`;
-        const etiqueta = e.dataset.legado === '1' ? ' <span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : '';
-        return `<span class="skill-resumo-chip${nerf ? ' chip-nerf' : ''}${especial ? ' chip-especial' : ''}" title="${escaparHtml(e.dataset.category)}">${escaparHtml(nome)}${ehDuracaoBuff(nome) ? ' · ' + rep + (rep===1?' turno':' turnos') : (rep > 1 ? ' x' + rep : '')} <em>${rotulo}</em>${etiqueta}</span>`;
+        const rotulo = especial ? 'mecânica especial' : nerf ? `+${fmtCustoMod(base * rep)} no limite` : `${fmtCustoMod(nome === 'Redução de custo' ? 2 * rep : custoTotalModificador(nomeResolvido, base, rep))} UP`;
+        const etiqueta = e.dataset.legado === '1' ? ' <span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : (e.dataset.sinonimo === '1' ? ' <span class="mod-etiqueta etiqueta-legado">nome antigo preservado</span>' : '');
+        const conversao = ehPontosDanoCura(nomeResolvido, e.dataset.categoriaResolvida || e.dataset.category)
+          ? ' · ' + textoConversaoPontos(nomeResolvido, rep, e.dataset.modoPontos || 'fixo') : '';
+        return `<span class="skill-resumo-chip${nerf ? ' chip-nerf' : ''}${especial ? ' chip-especial' : ''}" title="${escaparHtml(e.dataset.category)}">${escaparHtml(nome)}${ehDuracaoBuff(nome) ? ' · ' + rep + (rep===1?' turno':' turnos') : (rep > 1 ? ' x' + rep : '')}${escaparHtml(conversao)} <em>${rotulo}</em>${etiqueta}</span>`;
     }).join('');
     const acima = upsOcupados > limit;
     const bonusNerfs = parseFloat(item.dataset.bonusNerfs) || 0;
@@ -2338,7 +2495,7 @@ function atualizarResumoSkill(item, upsOcupados, limit, finalCost) {
     const nerfAcima = !isNaN(tetoNerfs) && bonusNerfs > tetoNerfs;
     resumo.innerHTML = `
       ${desc ? `<p class="skill-resumo-desc"><span class="skill-resumo-desc-rotulo">Efeito técnico:</span> ${escaparHtml(desc)}</p>` : ''}
-      ${dadosDanoResumo ? `<p class="skill-resumo-desc"><span class="skill-resumo-desc-rotulo">Dados de dano/cura:</span> ${escaparHtml(dadosDanoResumo)}</p>` : ''}
+      ${dadosDanoResumo ? `<p class="skill-resumo-desc"><span class="skill-resumo-desc-rotulo">Dados legados preservados:</span> ${escaparHtml(dadosDanoResumo)}</p>` : ''}
       ${descricaoHabilidade ? `<p class="skill-resumo-descricao">“${escaparHtml(descricaoHabilidade)}”</p>` : ''}
       <div class="skill-resumo-mods">${chips || '<span class="skill-resumo-sem">Sem modificadores — toque em Editar para montar.</span>'}</div>
       <div class="skill-resumo-meta">${escaparHtml(item.querySelector('.skill-raridade-select')?.value || '')} dá <strong>${fmtCustoMod(CUSTO_BASE_SKILL_ATIVA[item.querySelector('.skill-raridade-select')?.value] || 0)} UPs</strong> · Usados <strong>${fmtCustoMod(upsOcupados)}/${fmtCustoMod(limit)}</strong> · ${limit - upsOcupados < 0 ? `<span class="skill-resumo-alerta">Saldo: excesso de ${fmtCustoMod(upsOcupados - limit)} UPs</span>` : `Saldo: restam <strong>${fmtCustoMod(limit - upsOcupados)} UPs</strong>`} · Custo final <strong>${fmtCustoMod(finalCost)} ${escaparHtml(item.dataset.recurso || '')}</strong>
@@ -2387,8 +2544,6 @@ function fecharEdicaoSkill(btn, silencioso) {
     const bonusNerfs = parseFloat(item.dataset.bonusNerfs) || 0;
     const tetoNerfs = parseFloat(item.dataset.tetoNerfs);
     const problemas = [];
-    const inpDadosFeito = item.querySelector('.skill-dados-dano');
-    if (inpDadosFeito && !dadosDanoValidos(inpDadosFeito.value)) { const avisoDados=item.querySelector('.skill-feito-aviso'); if(avisoDados){avisoDados.hidden=false; avisoDados.textContent='Dados de dano/cura em formato não reconhecido. Use 2d6, 1d8+3 ou deixe vazio.';} inpDadosFeito.focus(); return; }
     if (upsOcupados > limit) problemas.push(`está ${fmtCustoMod(upsOcupados - limit)} UP acima do limite (${fmtCustoMod(upsOcupados)}/${fmtCustoMod(limit)})`);
     if (!isNaN(tetoNerfs) && bonusNerfs > tetoNerfs) problemas.push(`tem nerfs acima do teto de 50% (${fmtCustoMod(bonusNerfs)}/${fmtCustoMod(tetoNerfs)})`);
     if (!silencioso && problemas.length && item.dataset.confirmarFeito !== '1') {
@@ -2410,10 +2565,10 @@ function fecharEdicaoSkill(btn, silencioso) {
 }
 // --- Organização dos modificadores: divisões e explicações da lista de regras ---
 function modTituloCategoria(categoria){ return categoria; }
-function modAjudaItem(categoria, nome){
-  const item = modAcharItem(categoria, nome);
+function modAjudaItem(categoria, nome, categoriaResolvida, nomeResolvido){
+  const item = modAcharItem(categoriaResolvida || categoria, nomeResolvido || nome);
   if (!item) return 'Modificador legado, fora da lista atual de regras. Continua valendo pelo custo salvo; para trocar, use Trocar e escolha um item da lista.';
-  let texto = item.ajuda;
+  let texto = ((nomeResolvido && nomeResolvido !== nome) ? 'Nome antigo preservado; na lista atual equivale a ' + nomeResolvido + '. ' : '') + item.ajuda;
   const outras = MOD_CATALOGO.filter(c => c.categoria !== categoria && c.itens.some(i => i.nome === nome)).map(c => c.categoria);
   if (outras.length) texto += ` Também existe em: ${outras.join(', ')} — aqui está em ${categoria} pelo papel descrito acima.`;
   if (item.especial) texto += ' Mecânica especial — conferir com o mestre.';
@@ -2425,15 +2580,19 @@ function criarModificadorEntryHTML(modEntryData = {}) {
   const modKey = resolvido.categoria, modNome = resolvido.nome, item = resolvido.item;
   let rep = parseInt(modEntryData.rep) || 1;
   if (item && item.fixo) rep = 1;
+  if (item && item.maxRep) rep = Math.min(item.maxRep, Math.max(1, rep));
   const especial = !!(item && item.custo === null && !item.duracaoBuff);
   const baseCost = item ? item.custo : resolvido.custoSalvo;
   const entry = document.createElement('div'); entry.className = 'modifier-entry';
   entry.dataset.category = modKey; entry.dataset.modName = modNome; entry.dataset.repetitions = rep;
   entry.dataset.baseCost = especial ? '' : (item && item.duracaoBuff ? custoDuracaoBuff(rep) : baseCost);
-  entry.dataset.legado = resolvido.legado ? '1' : '';
+  entry.dataset.legado = resolvido.legado ? '1' : ''; entry.dataset.sinonimo = resolvido.sinonimo ? '1' : ''; entry.dataset.categoriaResolvida = resolvido.categoriaResolvida; entry.dataset.nomeResolvido = resolvido.nomeResolvido;
   entry.dataset.especial = (item && item.especial) ? '1' : '';
+  const pontosDanoCura = ehPontosDanoCura(resolvido.nomeResolvido, resolvido.categoriaResolvida);
+  const modoPontos = modEntryData.modo === 'dados' ? 'dados' : 'fixo';
+  if (pontosDanoCura) entry.dataset.modoPontos = modoPontos;
   const custoLabel = resolvido.legado ? fmtCustoMod(baseCost) + ' UP/rep (salvo)' : modCustoLabel(item);
-  const etiquetas = (resolvido.legado ? '<span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : '')
+  const etiquetas = (resolvido.legado ? '<span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : (resolvido.sinonimo ? '<span class="mod-etiqueta etiqueta-legado">nome antigo preservado</span>' : ''))
     + ((item && item.especial) ? '<span class="mod-etiqueta etiqueta-especial">mecânica especial — conferir com mestre</span>' : '');
   const totalLabel = especial ? 'especial' : custoTotalModificador(modNome, baseCost, rep).toFixed(1);
   entry.innerHTML = `
@@ -2441,11 +2600,15 @@ function criarModificadorEntryHTML(modEntryData = {}) {
     <span class="mod-entry-nome">${escaparHtml(modNome)} <span class="mod-entry-custo">${escaparHtml(custoLabel)}</span></span>${etiquetas}</span>
     <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(modNome)} está nesta categoria?" onclick="alternarAjudaModificador(this)">?</button>
     <button type="button" class="mod-trocar-btn" onclick="abrirSeletorModificadores(this,true)">Trocar</button>
-    <div class="skill-mod-group"><label>${item && item.duracaoBuff ? 'turnos' : 'x'}</label><input type="number" class="skill-input-num mod-repetitions-input" value="${rep}" min="1" ${item && item.fixo ? 'max="1"' : ''} oninput="handleModifierChange(this)" aria-label="${item && item.duracaoBuff ? 'Turnos de duração' : 'Repetições'}"></div>
+    <div class="skill-mod-group"><label>${item && item.duracaoBuff ? 'turnos' : 'x'}</label><input type="number" class="skill-input-num mod-repetitions-input" value="${rep}" min="1" ${item && item.fixo ? 'max="1"' : (item && item.maxRep ? 'max="'+item.maxRep+'"' : '')} oninput="handleModifierChange(this)" aria-label="${item && item.duracaoBuff ? 'Turnos de duração' : 'Repetições'}"></div>
     <div class="skill-mod-group mod-ups-group"><label>UPs:</label><span class="skill-input-num mod-total-cost">${totalLabel}</span></div>
     <button type="button" onclick="removerModificador(this)" class="remover-modificador-btn" aria-label="Remover modificador">X</button>
     ${item && item.duracaoBuff ? '<div class="duracao-escala" aria-live="polite">'+escalaDuracaoBuffHtml(rep)+'</div>' : ''}
-    <p class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(modKey, modNome))}</p>`;
+    ${pontosDanoCura ? '<div class="pontos-modo" role="group" aria-label="Receber '+escaparHtml(modNome)+' fixo ou em dados">' +
+      '<button type="button" class="pontos-modo-btn'+(modoPontos==='fixo'?' ativa':'')+'" data-modo-pontos="fixo" aria-pressed="'+(modoPontos==='fixo')+'" onclick="alternarModoPontos(this)">Fixo</button>' +
+      '<button type="button" class="pontos-modo-btn'+(modoPontos==='dados'?' ativa':'')+'" data-modo-pontos="dados" aria-pressed="'+(modoPontos==='dados')+'" onclick="alternarModoPontos(this)">Dados</button>' +
+      '<span class="pontos-conversao" aria-live="polite">'+escaparHtml(textoConversaoPontos(resolvido.nomeResolvido, rep, modoPontos))+'</span></div>' : ''}
+    <p class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(modKey, modNome, resolvido.categoriaResolvida, resolvido.nomeResolvido))}</p>`;
   return entry;
 }
 function alternarAjudaModificador(btn){
@@ -2532,7 +2695,7 @@ function escolherModificador(btn){
   let entry;
   if(painel._entryAlvo && document.contains(painel._entryAlvo)){
     const rep = parseInt(painel._entryAlvo.dataset.repetitions) || 1;
-    entry = criarModificadorEntryHTML({ key: categoria, nome, rep });
+    entry = criarModificadorEntryHTML({ key: categoria, nome, rep, modo: painel._entryAlvo.dataset.modoPontos });
     painel._entryAlvo.replaceWith(entry);
   } else {
     entry = criarModificadorEntryHTML({ key: categoria, nome, rep: 1 });
@@ -2545,12 +2708,26 @@ function escolherModificador(btn){
   const repInput = entry.querySelector('.mod-repetitions-input');
   if(repInput) repInput.focus();
 }
-function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.category, entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === '' && !ehDuracaoBuff(entry.dataset.modName); const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); if (ehDuracaoBuff(entry.dataset.modName)) entry.dataset.baseCost = custoDuracaoBuff(rep); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : custoTotalModificador(entry.dataset.modName, baseCost, rep).toFixed(1); const escala = entry.querySelector('.duracao-escala'); if (escala) escala.innerHTML = escalaDuracaoBuffHtml(rep); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+function alternarModoPontos(btn){
+  const entry = btn.closest('.modifier-entry'); if (!entry) return;
+  entry.dataset.modoPontos = btn.dataset.modoPontos === 'dados' ? 'dados' : 'fixo';
+  entry.querySelectorAll('.pontos-modo-btn').forEach(b=>{
+    const ativa = b.dataset.modoPontos === entry.dataset.modoPontos;
+    b.classList.toggle('ativa', ativa); b.setAttribute('aria-pressed', String(ativa));
+  });
+  const conv = entry.querySelector('.pontos-conversao');
+  if (conv) conv.textContent = textoConversaoPontos(entry.dataset.nomeResolvido || entry.dataset.modName,
+    parseInt(entry.dataset.repetitions)||1, entry.dataset.modoPontos);
+  const skillItem = entry.closest('.skill-item');
+  if (skillItem) { calcularCustoSkill(skillItem); atualizarResumoSkill(skillItem); }
+  salvarAutomaticamente();
+}
+function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.categoriaResolvida || entry.dataset.category, entry.dataset.nomeResolvido || entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } if (item && item.maxRep && rep > item.maxRep) { rep = item.maxRep; entry.querySelector('.mod-repetitions-input').value = rep; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === '' && !ehDuracaoBuff(entry.dataset.nomeResolvido || entry.dataset.modName); const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); if (ehDuracaoBuff(entry.dataset.nomeResolvido || entry.dataset.modName)) entry.dataset.baseCost = custoDuracaoBuff(rep); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : custoTotalModificador(entry.dataset.nomeResolvido || entry.dataset.modName, baseCost, rep).toFixed(1); const escala = entry.querySelector('.duracao-escala'); if (escala) escala.innerHTML = escalaDuracaoBuffHtml(rep); const convPontos = entry.querySelector('.pontos-conversao'); if (convPontos) convPontos.textContent = textoConversaoPontos(entry.dataset.nomeResolvido || entry.dataset.modName, rep, entry.dataset.modoPontos || 'fixo'); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function adicionarModificador(btn) { abrirSeletorModificadores(btn, false); }
 function removerModificador(btn) { const item = btn.closest('.skill-item'); btn.closest('.modifier-entry').remove(); calcularCustoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
-function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } { const inpDados=item.querySelector('.skill-dados-dano'); const erroDados=item.querySelector('.skill-dados-erro'); if(inpDados&&erroDados){ const ok=dadosDanoValidos(inpDados.value); erroDados.hidden=ok; inpDados.setAttribute('aria-invalid', ok?'false':'true'); } } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
-function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.category; const nome = e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = custoTotalModificador(nome, baseCost, reps); if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limiteBase = (tipo === 'P' ? Math.ceil(base / 2) : base); const limit = limiteBase + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); item.dataset.upsOcupados = upsOcupados; item.dataset.limite = limit; item.dataset.bonusNerfs = bonusLimiteNerfs; item.dataset.tetoNerfs = limiteBase / 2; item.dataset.limiteBase = limiteBase; item.dataset.confirmarFeito = ''; const aviso = item.querySelector('.skill-feito-aviso'); if (aviso) aviso.hidden = true; const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } atualizarMedidorSkill(item, upsOcupados, limit, finalCost, limiteBase, bonusLimiteNerfs); atualizarResumoSkill(item, upsOcupados, limit, finalCost); }
-function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType }); novaSkill._criandoSkill = true; container.appendChild(novaSkill); organizarSkillsVisualmente(); calcularCustoSkill(novaSkill); salvarAutomaticamente(); editarSkill(novaSkill.querySelector('.btn-editar-skill')); }
+function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.categoriaResolvida || e.dataset.category; const nome = e.dataset.nomeResolvido || e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = custoTotalModificador(nome, baseCost, reps); if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limiteBase = (tipo === 'P' ? Math.ceil(base / 2) : base); const limit = limiteBase + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); item.dataset.upsOcupados = upsOcupados; item.dataset.limite = limit; item.dataset.bonusNerfs = bonusLimiteNerfs; item.dataset.tetoNerfs = limiteBase / 2; item.dataset.limiteBase = limiteBase; item.dataset.confirmarFeito = ''; const aviso = item.querySelector('.skill-feito-aviso'); if (aviso) aviso.hidden = true; const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } atualizarMedidorSkill(item, upsOcupados, limit, finalCost, limiteBase, bonusLimiteNerfs); atualizarResumoSkill(item, upsOcupados, limit, finalCost); }
+function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const ordemNova = skillsOrdenadas().reduce((m,i)=>Math.max(m,ordemSkill(i)),-1)+1; const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType, ordem: ordemNova }); novaSkill._criandoSkill = true; container.appendChild(novaSkill); organizarSkillsVisualmente(); calcularCustoSkill(novaSkill); salvarAutomaticamente(); editarSkill(novaSkill.querySelector('.btn-editar-skill')); }
 function removerSkill(btn) { btn.closest('.skill-item').remove(); calcularSkills(); organizarSkillsVisualmente(); if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas(); salvarAutomaticamente(); } 
 function calcularSkills() { let total = 0; document.querySelectorAll('.skill-item').forEach(i => total += parseFloat(i.dataset.custo) || 0); }
 
@@ -2694,7 +2871,7 @@ function abrirEditarItem(btn) {
     const dados = { categoria:item.dataset.categoria, raridade:item.dataset.raridade, nome:item.dataset.nome,
         qtd:item.dataset.qtd, desc:item.dataset.desc||'', extra:item.dataset.extra||'',
         tipoDano:item.dataset.tipodano||'', bonusDano:parseInt(item.dataset.bonusdano)||0,
-        buffs:buffsDatasetItem(item), alcance:parseInt(item.dataset.alcance)||'', imagem:item.dataset.imagem||'',
+        buffs:buffsDatasetItem(item), alcance:parseInt(item.dataset.alcance)||'', atributoDominante:item.dataset.atributodominante||'', imagem:item.dataset.imagem||'',
         duasMaos:item.dataset.duasmaos==='true' };
     document.getElementById('item-modal-titulo').textContent = 'Editar item';
     document.querySelector('#item-modal .item-btn-salvar').textContent = 'Salvar alterações';
@@ -2716,6 +2893,7 @@ function abrirEditarItem(btn) {
         document.getElementById('modal-inv-tipo-dano').value = dados.tipoDano || 'generico';
         document.getElementById('modal-inv-bonus-dano').value = dados.bonusDano || '';
         document.getElementById('modal-inv-alcance').value = dados.alcance || 1;
+        document.getElementById('modal-inv-atributo-dominante').value = atributoDominanteItem(dados);
         document.getElementById('modal-inv-duas-maos').checked = !!dados.duasMaos;
     } else if (dados.categoria === 'armadura') {
         const legados = buffsLegadosItem(dados);
@@ -2766,9 +2944,10 @@ function handleModalCategoryChange() {
             <div class="item-campo"><label for="modal-inv-tipo-dano">Tipo de dano</label><select id="modal-inv-tipo-dano">${TIPOS_DANO_ITEM.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
             <div class="item-campo"><label for="modal-inv-bonus-dano">Bônus de dano</label><input type="number" id="modal-inv-bonus-dano" placeholder="0" inputmode="numeric"></div>
             <div class="item-campo"><label for="modal-inv-alcance">Alcance (espaços)</label><input type="number" id="modal-inv-alcance" value="1" min="1" max="99" step="1" inputmode="numeric"></div>
+            <div class="item-campo"><label for="modal-inv-atributo-dominante">Atributo dominante</label><select id="modal-inv-atributo-dominante">${ATRIBUTOS_DOMINANTE_ARMA.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
             <label class="item-duas-maos" for="modal-inv-duas-maos"><input type="checkbox" id="modal-inv-duas-maos"> <span>Duas mãos</span></label>
         </div>
-        <p class="item-modal-dica">Alcance 1 = adjacente (corpo a corpo). Arco, lança longa e afins usam o alcance em espaços na arena.</p>`;
+        <p class="item-modal-dica">O valor do atributo dominante soma junto com os dados da arma no dano. Automático usa o maior entre Força e Destreza.</p>`;
     }
     else if (categoria === 'armadura') {
         html = `
@@ -2822,7 +3001,7 @@ function adicionarItemInventario() {
     if (!nome) { mostrarErroModalItem('Dê um nome ao item para salvar.', 'modal-inv-nome'); return; }
     if (!Number.isFinite(qtd) || qtd < 1) { mostrarErroModalItem('Quantidade precisa ser 1 ou mais.', 'modal-inv-qtd'); return; }
     mostrarErroModalItem('');
-    let extraVal = '', isDuasMaos = false, tipoDanoItem = '', bonusDanoItem = 0, buffsItem = [], alcanceArmaItem = '';
+    let extraVal = '', isDuasMaos = false, tipoDanoItem = '', bonusDanoItem = 0, buffsItem = [], alcanceArmaItem = '', atributoDominanteArmaItem = '';
     if (categoria === 'arma') {
         extraVal = document.getElementById('modal-inv-dano') ? document.getElementById('modal-inv-dano').value.trim() : '';
         if (extraVal && !dadosDanoValidos(extraVal)) { mostrarErroModalItem('Dano da arma em formato não reconhecido. Use 2d6, 1d8+3 ou deixe vazio.', 'modal-inv-dano'); return; }
@@ -2830,6 +3009,7 @@ function adicionarItemInventario() {
         tipoDanoItem = document.getElementById('modal-inv-tipo-dano') ? document.getElementById('modal-inv-tipo-dano').value : 'generico';
         bonusDanoItem = parseInt(document.getElementById('modal-inv-bonus-dano')?.value) || 0;
         alcanceArmaItem = Math.max(1, Math.min(99, parseInt(document.getElementById('modal-inv-alcance')?.value,10) || 1));
+        atributoDominanteArmaItem = atributoDominanteItem({atributoDominante:document.getElementById('modal-inv-atributo-dominante')?.value});
         isDuasMaos = document.getElementById('modal-inv-duas-maos') ? document.getElementById('modal-inv-duas-maos').checked : false;
     }
     else if (categoria === 'armadura') {
@@ -2854,7 +3034,7 @@ function adicionarItemInventario() {
     }
     const container = document.getElementById('inventario-container');
     const dadosNovos = { categoria, raridade, nome, qtd, desc, extra: extraVal, tipoDano: tipoDanoItem,
-        bonusDano: bonusDanoItem, buffs: buffsItem, alcance: alcanceArmaItem, duasMaos: isDuasMaos, imagem: tempItemImage };
+        bonusDano: bonusDanoItem, buffs: buffsItem, alcance: alcanceArmaItem, atributoDominante: atributoDominanteArmaItem, duasMaos: isDuasMaos, imagem: tempItemImage };
     let itemResultante;
     if (itemEditandoRef && document.contains(itemEditandoRef)) {
         const antigo = itemEditandoRef, nomeAntigo = antigo.dataset.nome, categoriaAntiga = antigo.dataset.categoria;
@@ -2878,7 +3058,7 @@ function adicionarItemInventario() {
                 qtd:(parseInt(itemDuplicado.dataset.qtd)||0)+qtd,
                 desc: desc || itemDuplicado.dataset.desc, extra: extraVal !== '' ? extraVal : itemDuplicado.dataset.extra,
                 tipoDano: tipoDanoItem, bonusDano: bonusDanoItem, buffs: buffsItem,
-                alcance: alcanceArmaItem, duasMaos: isDuasMaos,
+                alcance: alcanceArmaItem, atributoDominante: atributoDominanteArmaItem, duasMaos: isDuasMaos,
                 imagem: tempItemImage || itemDuplicado.dataset.imagem };
             itemResultante = criarElementoItem(container, dados);
             container.replaceChild(itemResultante, itemDuplicado);
@@ -2895,10 +3075,10 @@ function adicionarItemInventario() {
 
 function criarElementoItem(container, dados) { 
     const div = document.createElement('div'); div.className = 'inv-item'; 
-    div.dataset.categoria = dados.categoria; div.dataset.raridade = dados.raridade; div.dataset.nome = dados.nome; div.dataset.qtd = dados.qtd; div.dataset.desc = dados.desc; div.dataset.extra = dados.extra; div.dataset.imagem = dados.imagem || ''; div.dataset.tipodano = dados.tipoDano || ''; div.dataset.bonusdano = (dados.bonusDano==null?'':dados.bonusDano); div.dataset.buffs = JSON.stringify(normalizarBuffsItem(dados.buffs)); div.dataset.alcance = dados.alcance==null?'':dados.alcance; div.dataset.duasmaos = (dados.duasMaos !== undefined ? dados.duasMaos : dados.duasmaos);
+    div.dataset.categoria = dados.categoria; div.dataset.raridade = dados.raridade; div.dataset.nome = dados.nome; div.dataset.qtd = dados.qtd; div.dataset.desc = dados.desc; div.dataset.extra = dados.extra; div.dataset.imagem = dados.imagem || ''; div.dataset.tipodano = dados.tipoDano || ''; div.dataset.bonusdano = (dados.bonusDano==null?'':dados.bonusDano); div.dataset.buffs = JSON.stringify(normalizarBuffsItem(dados.buffs)); div.dataset.alcance = dados.alcance==null?'':dados.alcance; div.dataset.atributodominante = atributoDominanteItem(dados); div.dataset.duasmaos = (dados.duasMaos !== undefined ? dados.duasMaos : dados.duasmaos);
     
     let displayStats = '';
-    if(dados.categoria === 'arma') displayStats = `Dano: ${dados.extra || '—'}${dados.tipoDano ? ' · ' + ((TIPOS_DANO_ITEM.find(([v])=>v===dados.tipoDano)||[])[1]||dados.tipoDano) : ''} · Alcance ${alcanceItem(dados)}${parseInt(dados.bonusDano) ? ' · Bônus de dano +' + parseInt(dados.bonusDano) : ''} ${(dados.duasMaos === true || dados.duasMaos === 'true' || dados.duasmaos === 'true') ? '(2 Mãos)' : ''}`;
+    if(dados.categoria === 'arma') displayStats = `Dano: ${dados.extra || '—'}${dados.tipoDano ? ' · ' + ((TIPOS_DANO_ITEM.find(([v])=>v===dados.tipoDano)||[])[1]||dados.tipoDano) : ''} · Alcance ${alcanceItem(dados)} · Dominante ${rotuloDominanteItem(dados)}${parseInt(dados.bonusDano) ? ' · Bônus de dano +' + parseInt(dados.bonusDano) : ''} ${(dados.duasMaos === true || dados.duasMaos === 'true' || dados.duasmaos === 'true') ? '(2 Mãos)' : ''}`;
     else if(dados.categoria === 'armadura') displayStats = `Def. Física: ${dados.extra || 0}` + (parseInt(dados.bonusDano) ? ' · Bônus de dano +' + parseInt(dados.bonusDano) : '');
     else if(dados.categoria === 'objeto') displayStats = 'Objeto · só descrição';
     else if(dados.categoria === 'consumivel') displayStats = 'Consumível';
@@ -3021,7 +3201,7 @@ function abrirSelecaoSlot(tipoFiltro, idSlot) {
         if (cat === tipoFiltro || (tipoFiltro === 'arma' && cat === 'arma') || (tipoFiltro === 'consumivel' && cat === 'consumivel') || (tipoFiltro === 'acessorio' && (cat === 'acessorio' || cat === 'acessorio'))) {
             const nome = divItem.dataset.nome; const img = divItem.dataset.imagem; const qtd = divItem.dataset.qtd;
             const row = document.createElement('button'); row.type = 'button'; row.className = 'item-selecao-row'; let imgTag = img ? `<img src="${escaparHtml(img)}" class="item-selecao-img" alt="">` : `<span class="item-selecao-img" aria-hidden="true"></span>`;
-            const detalheSel = divItem.dataset.categoria==='arma' ? 'Alcance '+alcanceItem({alcance:divItem.dataset.alcance,desc:divItem.dataset.desc}) : textoBuffsItem({buffs:buffsDatasetItem(divItem),bonusDano:divItem.dataset.bonusdano,desc:divItem.dataset.desc}); row.innerHTML = `${imgTag} <div><strong>${escaparHtml(nome)}</strong> <span style="font-size:0.8rem;">(x${qtd})</span>${detalheSel?`<div style="font-size:0.8rem;color:#c9a876;">${escaparHtml(detalheSel)}</div>`:''}</div>`; row.setAttribute('aria-label', 'Equipar ' + nome); row.onclick = () => confirmarSelecaoSlot(nome); const btnEditarSlot = document.createElement('button'); btnEditarSlot.type = 'button'; btnEditarSlot.className = 'btn-editar-item btn-editar-item-slot'; btnEditarSlot.textContent = 'Editar item'; btnEditarSlot.setAttribute('aria-label', 'Editar item ' + nome); btnEditarSlot.onclick = (ev) => { ev.stopPropagation(); fecharSelecaoSlot(true); abrirEditarItem(divItem.querySelector('.btn-editar-item')); ultimoFocoModalItem = document.getElementById(idSlot) || ultimoFocoModalItem; }; const linhaSelecao = document.createElement('div'); linhaSelecao.className = 'item-selecao-linha'; linhaSelecao.appendChild(row); linhaSelecao.appendChild(btnEditarSlot); listaDiv.appendChild(linhaSelecao); encontrou = true;
+            const detalheSel = divItem.dataset.categoria==='arma' ? 'Alcance '+alcanceItem({alcance:divItem.dataset.alcance,desc:divItem.dataset.desc})+' · Dominante '+rotuloDominanteItem({atributoDominante:divItem.dataset.atributodominante}) : textoBuffsItem({buffs:buffsDatasetItem(divItem),bonusDano:divItem.dataset.bonusdano,desc:divItem.dataset.desc}); row.innerHTML = `${imgTag} <div><strong>${escaparHtml(nome)}</strong> <span style="font-size:0.8rem;">(x${qtd})</span>${detalheSel?`<div style="font-size:0.8rem;color:#c9a876;">${escaparHtml(detalheSel)}</div>`:''}</div>`; row.setAttribute('aria-label', 'Equipar ' + nome); row.onclick = () => confirmarSelecaoSlot(nome); const btnEditarSlot = document.createElement('button'); btnEditarSlot.type = 'button'; btnEditarSlot.className = 'btn-editar-item btn-editar-item-slot'; btnEditarSlot.textContent = 'Editar item'; btnEditarSlot.setAttribute('aria-label', 'Editar item ' + nome); btnEditarSlot.onclick = (ev) => { ev.stopPropagation(); fecharSelecaoSlot(true); abrirEditarItem(divItem.querySelector('.btn-editar-item')); ultimoFocoModalItem = document.getElementById(idSlot) || ultimoFocoModalItem; }; const linhaSelecao = document.createElement('div'); linhaSelecao.className = 'item-selecao-linha'; linhaSelecao.appendChild(row); linhaSelecao.appendChild(btnEditarSlot); listaDiv.appendChild(linhaSelecao); encontrou = true;
         }
     });
     if (!encontrou) { const vazio = document.createElement('div'); vazio.className = 'selecao-vazia'; vazio.textContent = 'Nenhum item deste tipo no inventário ainda.'; listaDiv.appendChild(vazio); }
@@ -3211,7 +3391,7 @@ function renderizarSlot(idSlot, nomeItem) {
     if (!nomeItem) { imgEl.style.display = 'none'; imgEl.removeAttribute('src'); placeholderEl.textContent = ''; placeholderEl.style.display = 'block'; slotEl.classList.add('slot-vazio'); slotEl.classList.remove('slot-sem-imagem'); slotEl.title = rotuloDoSlot(idSlot) + ' (vazio)'; slotEl.setAttribute('aria-label', slotEl.title); if(nameDisplay) { nameDisplay.innerText = '-'; nameDisplay.title = ''; } if(qtdDisplay) qtdDisplay.innerText = '0'; return; }
     const itemInv = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === nomeItem);
     if (itemInv) {
-        const imgSrc = itemInv.dataset.imagem; const qtd = itemInv.dataset.qtd; const desc = itemInv.dataset.desc || "Sem descrição"; const raridade = itemInv.dataset.raridade || "Comum"; const extra = [itemInv.dataset.extra ? `(${itemInv.dataset.extra})` : '', itemInv.dataset.categoria==='arma' ? 'Alcance '+alcanceItem({alcance:itemInv.dataset.alcance,desc:itemInv.dataset.desc}) : '', textoBuffsItem({buffs:buffsDatasetItem(itemInv),bonusDano:itemInv.dataset.bonusdano,desc:itemInv.dataset.desc})].filter(Boolean).join(' · '); const corRaridade = CORES_TEXTO_RARIDADE[raridade] || '#fff';
+        const imgSrc = itemInv.dataset.imagem; const qtd = itemInv.dataset.qtd; const desc = itemInv.dataset.desc || "Sem descrição"; const raridade = itemInv.dataset.raridade || "Comum"; const extra = [itemInv.dataset.extra ? `(${itemInv.dataset.extra})` : '', itemInv.dataset.categoria==='arma' ? 'Alcance '+alcanceItem({alcance:itemInv.dataset.alcance,desc:itemInv.dataset.desc})+' · Dominante '+rotuloDominanteItem({atributoDominante:itemInv.dataset.atributodominante}) : '', textoBuffsItem({buffs:buffsDatasetItem(itemInv),bonusDano:itemInv.dataset.bonusdano,desc:itemInv.dataset.desc})].filter(Boolean).join(' · '); const corRaridade = CORES_TEXTO_RARIDADE[raridade] || '#fff';
         placeholderEl.textContent = ''; placeholderEl.removeAttribute('title');
         if (imgSrc) { imgEl.src = imgSrc; imgEl.alt = nomeItem; imgEl.style.display = 'block'; placeholderEl.style.display = 'none'; slotEl.classList.remove('slot-vazio','slot-sem-imagem'); } else { imgEl.style.display = 'none'; imgEl.removeAttribute('src'); placeholderEl.style.display = 'block'; slotEl.classList.add('slot-sem-imagem'); slotEl.classList.remove('slot-vazio'); }
         slotEl.title = nomeItem; slotEl.setAttribute('aria-label', nomeItem);
@@ -3227,6 +3407,51 @@ function usarConsumivel(idSlot) {
     const nomeItem = slotAssignments[idSlot]; if (!nomeItem) { avisoGrimorio('Slot vazio', '<p>Este atalho ainda não tem item. Toque no slot para escolher um consumível.</p>'); return; }
     const itemInv = Array.from(document.querySelectorAll('.inv-item')).find(i => i.dataset.nome === nomeItem);
     if (itemInv) { alterarQtdInventario(itemInv, -1); setTimeout(() => renderizarSlot(idSlot, nomeItem), 100); } else { avisoGrimorio('Item não encontrado', '<p>Este consumível não está mais no inventário.</p>'); }
+}
+
+// --- INSPIRAÇÃO E DADO DO DIA ---
+// Inspiração: presente do mestre por interpretação/ideia boa; usa como
+// quiser, só avisar. Dado do dia: 1 rerolagem ou gastar num teste;
+// renova depois de 24h ou na próxima sessão (botão Renovar).
+window.inspiracaoAtual = 0;
+window.dadoDiaUsadoEm = 0;
+const DADO_DIA_MS_FICHA = 24*60*60*1000;
+function dadoDiaDisponivelFicha(agora){
+    return !window.dadoDiaUsadoEm || (agora==null?Date.now():agora) - window.dadoDiaUsadoEm >= DADO_DIA_MS_FICHA;
+}
+function atualizarInspiracaoDadoDia(){
+    const el = document.getElementById('inspiracao-atual');
+    if (el) el.innerText = Math.max(0, parseInt(window.inspiracaoAtual)||0);
+    const disp = dadoDiaDisponivelFicha();
+    const estado = document.getElementById('dado-dia-estado');
+    if (estado) estado.innerText = disp ? 'disponível' : 'usado (renova em 24h/sessão)';
+    const btn = document.getElementById('btn-usar-dado-dia');
+    if (btn) btn.disabled = !disp;
+}
+function alterarInspiracao(delta){
+    window.inspiracaoAtual = Math.max(0, (parseInt(window.inspiracaoAtual)||0) + delta);
+    atualizarInspiracaoDadoDia();
+    if (typeof salvarAutomaticamente === 'function') salvarAutomaticamente();
+}
+function usarInspiracaoFicha(){
+    if (!(parseInt(window.inspiracaoAtual)>0)) return false;
+    window.inspiracaoAtual = parseInt(window.inspiracaoAtual)-1;
+    atualizarInspiracaoDadoDia();
+    if (typeof salvarAutomaticamente === 'function') salvarAutomaticamente();
+    return true;
+}
+function usarDadoDiaFicha(){
+    if (!dadoDiaDisponivelFicha()) return false;
+    window.dadoDiaUsadoEm = Date.now();
+    atualizarInspiracaoDadoDia();
+    if (typeof salvarAutomaticamente === 'function') salvarAutomaticamente();
+    return true;
+}
+function renovarDadoDiaFicha(){
+    window.dadoDiaUsadoEm = 0;
+    atualizarInspiracaoDadoDia();
+    if (typeof salvarAutomaticamente === 'function') salvarAutomaticamente();
+    return true;
 }
 
 // --- GERAR E APLICAR DADOS ---
@@ -3251,12 +3476,14 @@ function gerarObjetoFicha() {
             terciaria: document.getElementById('titulo-terciaria').value
         },
         recursosAtuais: window.recursosAtuais,
+        inspiracao: Math.max(0, parseInt(window.inspiracaoAtual)||0),
+        dadoDia: { usadoEm: Math.max(0, parseFloat(window.dadoDiaUsadoEm)||0) },
         hpAtual: document.getElementById('hp-atual').innerText, maxHP: document.getElementById('hp-max').innerText,
         mpAtual: document.getElementById('mp-atual').innerText, maxMP: document.getElementById('mp-max').innerText,
         stAtual: document.getElementById('st-atual').innerText, maxST: document.getElementById('st-max').innerText,
         psiAtual: document.getElementById('psi-atual').innerText, maxPSI: document.getElementById('psi-max').innerText,
         iniciativa: (() => { let v = 0; document.querySelectorAll('.battle-group').forEach(g => { if (g.querySelector('label') && g.querySelector('label').innerText.includes('Iniciativa')) v = g.querySelector('input').value; }); return v; })(),
-        atributos: {}, ordemAtributos: ordemAtualAtributos(), batalha: {}, batalhaExtras: [], pericias: { principal: [], secundaria: [], terciaria: [] }, skills: [], inventario: [] 
+        atributos: {}, ordemAtributos: ordemAtualAtributos(), ordemAtributosTravada, batalha: {}, batalhaExtras: [], pericias: { principal: [], secundaria: [], terciaria: [] }, skills: [], inventario: [] 
     };
     
     document.querySelectorAll('.atributo-row').forEach(row => { dados.atributos[row.dataset.nome] = { valor: parseInt(row.querySelector('.atributo-input').value) || 0, uso: parseInt(row.querySelector('.treino-contador').innerText) || 0 }; });
@@ -3269,15 +3496,15 @@ function gerarObjetoFicha() {
         dados.batalhaExtras.push({ nome, valor });
     });
     ['principal', 'secundaria', 'terciaria'].forEach(cat => { document.getElementById(`pericias-${cat}`).querySelectorAll('.pericia-item').forEach(item => { dados.pericias[cat].push({ nome: item.querySelector('.pericia-nome').value, raridade: item.querySelector('.pericia-raridade').value, custo: item.dataset.custo }); }); });
-    document.querySelectorAll('.skill-item').forEach(item => { 
+    skillsOrdenadas().forEach(item => { 
         const mods = []; 
-        item.querySelectorAll('.modifier-entry').forEach(entry => { mods.push({ categoria: entry.dataset.category, nome: entry.dataset.modName, rep: parseInt(entry.dataset.repetitions), baseCost: entry.dataset.baseCost === '' ? null : parseFloat(entry.dataset.baseCost) }); }); 
+        item.querySelectorAll('.modifier-entry').forEach(entry => { mods.push(Object.assign({ categoria: entry.dataset.category, nome: entry.dataset.modName, categoriaResolvida: entry.dataset.categoriaResolvida || entry.dataset.category, nomeResolvido: entry.dataset.nomeResolvido || entry.dataset.modName, rep: parseInt(entry.dataset.repetitions), baseCost: entry.dataset.baseCost === '' ? null : parseFloat(entry.dataset.baseCost) }, entry.dataset.modoPontos ? { modo: entry.dataset.modoPontos } : {})); }); 
         const isBuffAtivo = item.querySelector('.chk-buff-ativo') ? item.querySelector('.chk-buff-ativo').checked : false;
         let funcoesSalvas = []; try { funcoesSalvas = funcoesSkillValidas(JSON.parse(item.dataset.funcoes || '[]')); } catch(e) {}
-        dados.skills.push({ nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao-habilidade')?.value || '', descricaoTecnica: item.querySelector('.skill-descricao').value, funcoes: funcoesSalvas, dadosDano: item.querySelector('.skill-dados-dano')?.value.trim() || '', modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1' }); 
+        dados.skills.push({ id: item.dataset.skillId || novoIdSkill(), ordem: ordemSkill(item), nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao-habilidade')?.value || '', descricaoTecnica: item.querySelector('.skill-descricao').value, funcoes: funcoesSalvas, dadosDano: item.dataset.dadosDanoLegado || '', modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1' }); 
     });
     document.querySelectorAll('.inv-item').forEach(item => { 
-        dados.inventario.push({ categoria: item.dataset.categoria, raridade: item.dataset.raridade, nome: item.dataset.nome, qtd: item.dataset.qtd, desc: item.dataset.desc, extra: item.dataset.extra, tipoDano: item.dataset.tipodano || '', bonusDano: parseInt(item.dataset.bonusdano) || 0, buffs: buffsDatasetItem(item), alcance: parseInt(item.dataset.alcance) || '', imagem: item.dataset.imagem, duasMaos: item.dataset.duasmaos }); 
+        dados.inventario.push({ categoria: item.dataset.categoria, raridade: item.dataset.raridade, nome: item.dataset.nome, qtd: item.dataset.qtd, desc: item.dataset.desc, extra: item.dataset.extra, tipoDano: item.dataset.tipodano || '', bonusDano: parseInt(item.dataset.bonusdano) || 0, buffs: buffsDatasetItem(item), alcance: parseInt(item.dataset.alcance) || '', atributoDominante: item.dataset.atributodominante || '', imagem: item.dataset.imagem, duasMaos: item.dataset.duasmaos }); 
     });
     return dados;
 }
@@ -3293,10 +3520,13 @@ function aplicarDadosNaTela(dados) {
     document.getElementById('full-body-img').src = dados.imagemCorpo || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3ES%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E';
     if(document.getElementById('titulo-principal')) document.getElementById('titulo-principal').value = (dados.titulosPericias && dados.titulosPericias.principal) || ''; if(document.getElementById('titulo-secundaria')) document.getElementById('titulo-secundaria').value = (dados.titulosPericias && dados.titulosPericias.secundaria) || ''; if(document.getElementById('titulo-terciaria')) document.getElementById('titulo-terciaria').value = (dados.titulosPericias && dados.titulosPericias.terciaria) || '';
     { const cab = dados.cabecalho || {}; dados.cabecalho = cab; if(document.getElementById('cabecalho-titulo')) document.getElementById('cabecalho-titulo').value = dados.cabecalho.titulo || ""; atualizarTituloPersonagem(); if(document.getElementById('cabecalho-talento')) document.getElementById('cabecalho-talento').value = dados.cabecalho.talento || ""; if(document.getElementById('cabecalho-ascensao')) document.getElementById('cabecalho-ascensao').value = dados.cabecalho.ascensao || ""; if(document.getElementById('cabecalho-racial')) document.getElementById('cabecalho-racial').value = dados.cabecalho.racial || ""; if(document.getElementById('cabecalho-info')) document.getElementById('cabecalho-info').value = dados.cabecalho.info || ""; document.querySelectorAll('.auto-resize').forEach(el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }); }
+    window.inspiracaoAtual = Math.max(0, parseInt(dados.inspiracao)||0);
+    window.dadoDiaUsadoEm = Math.max(0, parseFloat(dados.dadoDia && dados.dadoDia.usadoEm)||0);
+    atualizarInspiracaoDadoDia();
     if (dados.recursosAtuais) { window.recursosAtuais = dados.recursosAtuais; } else if (dados.hpAtual !== undefined) { window.recursosAtuais = { hp: parseInt(dados.hpAtual) || 0, st: parseInt(dados.stAtual) || 0, mp: parseInt(dados.mpAtual) || 0, psi: parseInt(dados.psiAtual) || 0 }; } else { window.recursosAtuais = null; }
-    const ordemSalvaAtributos = Array.isArray(dados.ordemAtributos) ? dados.ordemAtributos : (Array.isArray(dados.atributos) ? dados.atributos.map(a => a && a.nome).filter(Boolean) : null); aplicarOrdemAtributos(ordemSalvaAtributos); if (Array.isArray(dados.atributos)) { const obj = {}; dados.atributos.forEach(a => { if (a && a.nome) obj[a.nome] = { valor: parseInt(a.valor) || 0, uso: parseInt(a.uso) || 0 }; }); dados.atributos = obj; } if (dados.atributos) { document.querySelectorAll('.atributo-row').forEach(row => { const nomeAttr = row.dataset.nome; if (dados.atributos[nomeAttr]) { let valor = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].valor : dados.atributos[nomeAttr]; let uso = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].uso : 0; row.querySelector('.atributo-input').value = valor; row.querySelector('.treino-contador').innerText = uso; } }); }
+    const ordemSalvaAtributos = Array.isArray(dados.ordemAtributos) ? dados.ordemAtributos : (Array.isArray(dados.atributos) ? dados.atributos.map(a => a && a.nome).filter(Boolean) : null); aplicarOrdemAtributos(ordemSalvaAtributos); aplicarTravaOrdemAtributos(dados.ordemAtributosTravada !== false); if (Array.isArray(dados.atributos)) { const obj = {}; dados.atributos.forEach(a => { if (a && a.nome) obj[a.nome] = { valor: parseInt(a.valor) || 0, uso: parseInt(a.uso) || 0 }; }); dados.atributos = obj; } if (dados.atributos) { document.querySelectorAll('.atributo-row').forEach(row => { const nomeAttr = row.dataset.nome; if (dados.atributos[nomeAttr]) { let valor = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].valor : dados.atributos[nomeAttr]; let uso = typeof dados.atributos[nomeAttr] === 'object' ? dados.atributos[nomeAttr].uso : 0; row.querySelector('.atributo-input').value = valor; row.querySelector('.treino-contador').innerText = uso; } }); }
     ['principal', 'secundaria', 'terciaria'].forEach(cat => { const container = document.getElementById(`pericias-${cat}`); container.innerHTML = ''; if(dados.pericias && dados.pericias[cat]) dados.pericias[cat].forEach(p => { const novo = criarPericiaElement(cat, p); container.appendChild(novo); calcularCustoPericia(novo.querySelector('.pericia-raridade')); }); });
-    document.getElementById('container-visualizacao').innerHTML = ''; document.getElementById('skills-storage').innerHTML = ''; const storage = document.getElementById('skills-storage'); if(dados.skills) dados.skills.forEach(s => storage.appendChild(criarSkillElement(s))); organizarSkillsVisualmente();
+    document.getElementById('container-visualizacao').innerHTML = ''; document.getElementById('skills-storage').innerHTML = ''; const containerSkills = document.getElementById('container-visualizacao'); const idsSkills = new Set(); if(dados.skills) dados.skills.forEach((s,indice) => { const copia = Object.assign({}, s); if (!copia.id || idsSkills.has(copia.id)) copia.id = novoIdSkill(); idsSkills.add(copia.id); if (!Number.isFinite(parseFloat(copia.ordem))) copia.ordem = indice; containerSkills.appendChild(criarSkillElement(copia)); }); organizarSkillsVisualmente();
     const invContainer = document.getElementById('inventario-container'); invContainer.innerHTML = ''; if(dados.inventario) { dados.inventario.forEach(item => criarElementoItem(invContainer, item)); }
     if (Array.isArray(dados.batalha) && !dados.batalhaExtras) { dados.batalhaExtras = dados.batalha; dados.batalha = {}; } document.querySelectorAll('.batalha-input').forEach(input => { if(input.dataset.id && !input.closest('.status-extra-wrapper')) input.value = (dados.batalha && dados.batalha[input.dataset.id]) || ''; });
     
@@ -3577,6 +3807,9 @@ function fichaEmBranco() {
         cabecalho: { titulo: '', talento: '', ascensao: '', racial: '', info: '' },
         imagem: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect width=%22150%22 height=%22150%22 fill=%22%2326221d%22/%3E%3Ctext x=%2275%22 y=%2298%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E%3F%3C/text%3E%3C/svg%3E',
         imagemCorpo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E%3F%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E',
+        ordemAtributosTravada: true,
+        inspiracao: 0,
+        dadoDia: { usadoEm: 0 },
         titulosPericias: { principal: 'Perícias Principais', secundaria: 'Perícias Secundárias', terciaria: 'Perícias Terciárias' },
         recursosAtuais: null,
         iniciativa: '',
@@ -4035,10 +4268,12 @@ function perfilCartaDaFichaAtual() {
         const detalhes = [];
         if (item.extra) detalhes.push(item.categoria==='arma' ? 'Dano '+item.extra : 'Extra '+item.extra);
         if (item.tipoDano) detalhes.push(item.tipoDano);
-        if (parseInt(item.bonusDano)) detalhes.push('Bônus de dano +'+parseInt(item.bonusDano));
+        if (item.categoria==='arma') detalhes.push('Alcance '+alcanceItem(item), 'Dominante '+rotuloDominanteItem(item));
+        if (textoBuffsItem(item)) detalhes.push(textoBuffsItem(item));
+        else if (parseInt(item.bonusDano)) detalhes.push('Bônus de dano +'+parseInt(item.bonusDano));
         equipados.push({ nome:item.nome, raridade:item.raridade || '', detalhe:detalhes.join(' · ') });
     }
-    const skills = Array.from(document.querySelectorAll('.skill-item')).map(item=>{
+    const skills = skillsOrdenadas().map(item=>{
         const nome = item.querySelector('.skill-nome')?.value || 'Skill';
         const raridadeSkill = item.querySelector('.skill-raridade-select')?.value || '';
         const custo = parseFloat(item.dataset.custo);
@@ -4048,10 +4283,13 @@ function perfilCartaDaFichaAtual() {
         return {
             nome, raridade:raridadeSkill,
             custo: Number.isFinite(custo) ? 'Custo '+String(custo).replace('.',',')+' '+recurso : '',
-            dados:item.querySelector('.skill-dados-dano')?.value.trim() || '',
+            dados:(()=>{ const legado=item.dataset.dadosDanoLegado || ''; if (legado) return legado;
+              const entradas=[...item.querySelectorAll('.modifier-entry')].filter(e=>ehPontosDanoCura(e.dataset.nomeResolvido || e.dataset.modName, e.dataset.categoriaResolvida || e.dataset.category) && e.dataset.modoPontos==='dados');
+              return entradas.map(e=>pontosParaDados(parseInt(e.dataset.repetitions)||1)).filter(Boolean).join(' + '); })(),
             funcoes:funcoes.map(id=>(FUNCOES_SKILL.find(f=>f.id===id)||{}).rotulo || id),
             iconesHtml:iconeFuncaoSkillHtml(funcoes),
-            detalhe:item.querySelector('.skill-descricao')?.value.trim() || ''
+            detalhe:item.querySelector('.skill-descricao')?.value.trim() || '',
+            descricao:item.querySelector('.skill-descricao-habilidade')?.value.trim() || ''
         };
     });
     const recursos = window.recursosAtuais || {};
@@ -4060,7 +4298,7 @@ function perfilCartaDaFichaAtual() {
         titulo:(dados.cabecalho && dados.cabecalho.titulo) || '',
         imagem:retratoDaFichaSalva(dados),
         nivel, raridade:raridade ? raridade.nome : '',
-        atributos:ordem.filter(nome=>dados.atributos[nome]).map(nome=>({ nome:ROTULOS_ATRIBUTOS_CARTA[nome]||nome, valor:String(parseInt(dados.atributos[nome].valor)||0) })),
+        atributos:ordem.filter(nome=>dados.atributos[nome]).map(nome=>({ nome:ROTULOS_ATRIBUTOS_CARTA[nome]||nome, valor:String(parseInt(dados.atributos[nome].valor)||0) })), // carta sem contador/progresso de treino (uso fica só na ficha)
         defesas:[
             { nome:'Física', valor:String(defesasPorRotulo['Defesa Física'] ?? getAttrValue('Resistencia')) },
             { nome:'Mágica', valor:String(defesasPorRotulo['Defesa Mágica'] ?? getAttrValue('Espírito')) },

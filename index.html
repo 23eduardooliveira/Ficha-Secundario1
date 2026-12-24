@@ -14,9 +14,9 @@
     <link rel="manifest" href="manifest.json">
     
         
-    <link rel="stylesheet" href="stilus.css?v=20261223g">
-    <link rel="stylesheet" href="livro.css?v=20261223g">
-    <link rel="stylesheet" href="carta-perfil.css?v=20261223g">
+    <link rel="stylesheet" href="stilus.css?v=20261224a">
+    <link rel="stylesheet" href="livro.css?v=20261224a">
+    <link rel="stylesheet" href="carta-perfil.css?v=20261224a">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -238,7 +238,8 @@
                                 </div>
                             </div>
                             <div class="atributos-acoes">
-                                <span>Clique no número para digitar o valor. Use as setinhas para deixar os atributos na sua ordem.</span>
+                                <span id="atributos-ordem-ajuda">Clique no número para digitar o valor. A ordem dos atributos está travada.</span>
+                                <button type="button" id="btn-trava-ordem-atributos" class="trava-ordem-btn travada" onclick="alternarTravaOrdemAtributos(this)" aria-pressed="true" title="Destravar para reordenar os atributos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path class="trava-arco" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Ordem travada</span></button>
                                 <button type="button" id="btn-resetar-treinos" class="resetar-treinos-btn" onclick="confirmarResetarTreinos(this)">Resetar treinos</button>
                             </div>
                             <div id="atributos-container">
@@ -458,6 +459,29 @@
                     <div id="espelho-conteudo" class="espelho-grid"></div>
                     <canvas id="graficoAtributos" hidden></canvas>
                 </section>
+                <hr>
+                <section class="mesa-personagem" id="mesa-personagem" aria-label="Inspiração e dado do dia">
+                    <h2>Mesa</h2>
+            <div class="recurso-row recurso-mesa">
+                <div class="mesa-dupla">
+                    <div>
+                        <div class="rec-header"><span class="rec-nome">Inspiração</span><span class="rec-values"><span id="inspiracao-atual">0</span> ponto(s)</span></div>
+                        <div class="rec-controls">
+                            <button class="rec-btn-mini" onclick="alterarInspiracao(1)" title="Ponto dado pelo mestre">+ Ganhar</button>
+                            <button class="rec-btn-mini" onclick="usarInspiracaoFicha()" title="Use como quiser, só avisar o mestre">Usar</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="rec-header"><span class="rec-nome">Dado do dia</span><span class="rec-values" id="dado-dia-estado">disponível</span></div>
+                        <div class="rec-controls">
+                            <button class="rec-btn-mini" id="btn-usar-dado-dia" onclick="usarDadoDiaFicha()" title="1 rerolagem ou gastar num teste">Usar</button>
+                            <button class="rec-btn-mini" onclick="renovarDadoDiaFicha()" title="Próxima sessão">Renovar</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="rec-nota">Inspiração: use como quiser, só avisar. Dado do dia renova em 24h ou na próxima sessão.</p>
+            </div>
+                </section>
             </div>
         </div>
             </div>
@@ -644,8 +668,8 @@
         <button type="button" onclick="rolarD20(this)" class="dice-btn" aria-label="Rolar um d20" title="Rolar um d20">d20</button>
     </div>
 
-    <script src="carta-perfil.js?v=20261223g"></script>
-    <script src="script.js?v=20261223g"></script>
-    <script src="livro.js?v=20261223g"></script>
+    <script src="carta-perfil.js?v=20261224a"></script>
+    <script src="script.js?v=20261224a"></script>
+    <script src="livro.js?v=20261224a"></script>
 </body>
 </html>

@@ -9,6 +9,16 @@ function nivelHtml(p){
   if(p.nivel==null||!Number.isFinite(Number(p.nivel)))return '';
   return '<span class="carta-perfil-selo">Nv. '+Number(p.nivel).toFixed(2).replace('.',',')+'</span>';
 }
+/* Atributo na carta é só o valor: contador/progresso de treino (uso)
+   fica na ficha e nunca aparece no card, nem vindo de perfil antigo. */
+function atributosSemTreino(atributos){
+  return (atributos||[]).map(function(a){
+    a=a||{};
+    var bruto=(a.valor&&typeof a.valor==='object')?a.valor.valor:a.valor;
+    var m=String(bruto==null?'':bruto).match(/-?\d+(?:[.,]\d+)?/);
+    return {nome:a.nome,valor:m?m[0]:''};
+  });
+}
 function linhas(itens){
   if(!itens||!itens.length)return '<div class="carta-perfil-vazio">Nada registrado.</div>';
   return itens.map(function(i){return '<div class="carta-perfil-linha"><span>'+esc(i.nome)+'</span><strong>'+esc(i.valor)+'</strong></div>';}).join('');
@@ -33,7 +43,7 @@ function skillsHtml(skills){
   return '<div class="carta-perfil-lista">'+skills.map(function(s){
     var meta=[s.raridade,s.custo,s.dados?'Dados '+s.dados:''].filter(Boolean).join(' · ');
     var funcoes=(s.funcoes&&s.funcoes.length)?'<div class="carta-perfil-meta">Funções: '+esc(s.funcoes.join(', '))+'</div>':'';
-    return '<div class="carta-perfil-item"><div class="carta-perfil-item-topo"><strong>'+esc(s.nome)+'</strong>'+(s.iconesHtml||'')+'</div>'+(meta?'<div class="carta-perfil-meta">'+esc(meta)+'</div>':'')+funcoes+(s.detalhe?'<div>'+esc(s.detalhe)+'</div>':'')+'</div>';
+    return '<div class="carta-perfil-item"><div class="carta-perfil-item-topo"><strong>'+esc(s.nome)+'</strong>'+(s.iconesHtml||'')+'</div>'+(meta?'<div class="carta-perfil-meta">'+esc(meta)+'</div>':'')+funcoes+(s.detalhe?'<div class="carta-perfil-detalhe-tecnico">'+esc(s.detalhe)+'</div>':'')+(s.descricao?'<p class="carta-perfil-descricao-habilidade">“'+esc(s.descricao)+'”</p>':'')+'</div>';
   }).join('')+'</div>';
 }
 function cartaHtml(p){
@@ -53,7 +63,7 @@ function cartaHtml(p){
     (p.titulo?'<p class="carta-perfil-titulo">'+esc(p.titulo)+'</p>':'<p class="carta-perfil-titulo">Sem título</p>')+
     '<div class="carta-perfil-selos">'+nivelHtml(p)+(p.raridade?'<span class="carta-perfil-selo">'+esc(p.raridade)+'</span>':'')+'<span class="carta-perfil-selo">Somente leitura</span></div></div></header>'+
     '<div class="carta-perfil-grid">'+
-      '<section class="carta-perfil-secao"><h3>Atributos</h3><div class="carta-perfil-atributos">'+linhas(p.atributos)+'</div></section>'+
+      '<section class="carta-perfil-secao"><h3>Atributos</h3><div class="carta-perfil-atributos">'+linhas(atributosSemTreino(p.atributos))+'</div></section>'+
       '<section class="carta-perfil-secao"><h3>Defesas</h3>'+linhas(p.defesas)+'</section>'+
       '<section class="carta-perfil-secao larga"><h3>Recursos</h3>'+recursosHtml(p.recursos)+'</section>'+
       '<section class="carta-perfil-secao"><h3>Perícias principais</h3>'+linhas(p.pericias)+'</section>'+
@@ -163,14 +173,25 @@ function retangulo(ctx,x,y,w,h,r){
 async function gerarCanvasImagem(p){
   p=p||{};
   var W=1080,PAD=56,GAP=24,COL=(W-PAD*2-GAP)/2;
-  var atributos=p.atributos||[],defesas=p.defesas||[],recursos=p.recursos||[],
+  var atributos=atributosSemTreino(p.atributos),defesas=p.defesas||[],recursos=p.recursos||[],
       pericias=p.pericias||[],equipados=p.equipados||[],skills=p.skills||[];
   var altCab=248;
   var altLinha1=Math.max(58+Math.ceil(Math.max(atributos.length,1)/2)*44,58+Math.max(defesas.length,1)*44)+16;
   var altRecursos=58+Math.ceil(Math.max(recursos.length,1)/2)*92+14;
   var altLinha2=Math.max(58+Math.max(pericias.length,1)*44,
     58+Math.max(equipados.length,1)*66+(p.carga?40:0))+16;
-  var altSkills=58+Math.max(skills.length,1)*104+14;
+  var medidor=document.createElement('canvas').getContext('2d');
+  var linhasSkills=skills.map(function(s){
+    var meta=[s.raridade,s.custo,s.dados?'Dados '+s.dados:'',
+      (s.funcoes&&s.funcoes.length)?s.funcoes.join(', '):''].filter(Boolean).join(' · ');
+    medidor.font=fonte(600,25);
+    var detalhe=s.detalhe?quebrarLinhas(medidor,s.detalhe,W-PAD*2-80,2):[];
+    medidor.font='italic '+fonte(600,25);
+    var descricao=s.descricao?quebrarLinhas(medidor,'“'+s.descricao+'”',W-PAD*2-80,3):[];
+    var altura=52+(meta?34:0)+detalhe.length*32+descricao.length*32;
+    return {meta:meta,detalhe:detalhe,descricao:descricao,altura:Math.max(76,altura)};
+  });
+  var altSkills=58+(skills.length?linhasSkills.reduce(function(t,l){return t+l.altura;},0):104)+14;
   var H=PAD+altCab+GAP+altLinha1+GAP+altRecursos+GAP+altLinha2+GAP+altSkills+64+PAD;
   var canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
   var ctx=canvas.getContext('2d');
@@ -306,18 +327,20 @@ async function gerarCanvasImagem(p){
   /* Habilidades resumidas */
   secao(PAD,y,W-PAD*2,altSkills,'Habilidades');
   if(!skills.length)vazio(PAD+22,y+104,'Nenhuma habilidade registrada.');
+  var cursorSkills=y+82;
   skills.forEach(function(s,idx){
-    var sy=y+82+idx*104;
-    ctx.fillStyle='#d9a441';ctx.fillRect(PAD+22,sy-28,5,86);
+    var linhas=linhasSkills[idx], sy=cursorSkills;
+    ctx.fillStyle='#d9a441';ctx.fillRect(PAD+22,sy-28,5,linhas.altura-18);
     ctx.textAlign='left';ctx.fillStyle='#fff3df';ctx.font=fonte(800,30);
     ctx.fillText(textoCortado(ctx,s.nome,W-PAD*2-80),PAD+42,sy);
-    var meta=[s.raridade,s.custo,s.dados?'Dados '+s.dados:'',
-      (s.funcoes&&s.funcoes.length)?s.funcoes.join(', '):''].filter(Boolean).join(' · ');
-    if(meta){ctx.fillStyle='#cbb99f';ctx.font=fonte(600,25);
-      ctx.fillText(textoCortado(ctx,meta,W-PAD*2-80),PAD+42,sy+34);}
-    if(s.detalhe){ctx.fillStyle='#e8dcc8';ctx.font=fonte(600,25);
-      quebrarLinhas(ctx,s.detalhe,W-PAD*2-80,1).forEach(function(l){
-        ctx.fillText(l,PAD+42,sy+68);});}
+    var ly=sy;
+    if(linhas.meta){ly+=34;ctx.fillStyle='#cbb99f';ctx.font=fonte(600,25);
+      ctx.fillText(textoCortado(ctx,linhas.meta,W-PAD*2-80),PAD+42,ly);}
+    if(linhas.detalhe.length){ctx.fillStyle='#e8dcc8';ctx.font=fonte(600,25);
+      linhas.detalhe.forEach(function(l){ly+=32;ctx.fillText(l,PAD+42,ly);});}
+    if(linhas.descricao.length){ctx.fillStyle='#ffd9a0';ctx.font='italic '+fonte(600,25);
+      linhas.descricao.forEach(function(l){ly+=32;ctx.fillText(l,PAD+42,ly);});}
+    cursorSkills+=linhas.altura;
   });
   y+=altSkills+40;
   ctx.fillStyle='#a9957c';ctx.font=fonte(600,25);ctx.textAlign='center';

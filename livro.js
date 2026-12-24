@@ -390,7 +390,8 @@
     if (!lista) return;
     sincronizarBotoes();
     var itens = Array.prototype.slice.call(document.querySelectorAll('.skill-item'));
-    var fixadas = itens.map(function (item, i) { return { item: item, i: i }; })
+    itens.sort(function(a,b){ return (parseFloat(a.dataset.ordem)||0)-(parseFloat(b.dataset.ordem)||0); });
+    var fixadas = itens.map(function (item, i) { return { item: item, i: i, id: item.dataset.skillId || '' }; })
       .filter(function (x) { return x.item.dataset.fixada === '1'; });
     if (!fixadas.length) {
       lista.innerHTML = '<div class="fixadas-vazio"><p>Nenhuma habilidade fixada ainda.</p>' +
@@ -411,14 +412,14 @@
       var custo = parseFloat(item.dataset.custo) || 0;
       return '<article class="fixada-card">' +
         '<div class="fixada-topo"><strong>' + esc(nome) + '</strong>' + icones +
-        '<button type="button" class="btn-fixar-skill ativo" onclick="desafixarSkillPorIndice(' + x.i + ')" ' +
+        '<button type="button" class="btn-fixar-skill ativo" onclick="desafixarSkillPorId(\'' + esc(x.id) + '\')" ' +
         'aria-pressed="true" title="Desafixar do Combate" aria-label="Desafixar ' + esc(nome) + ' do Combate">' + PIN + '</button></div>' +
         '<div class="fixada-meta"><span class="fixada-raridade">' + esc(raridade) + '</span>' +
         '<span>' + tipo + ' · ' + esc(item.dataset.recurso || '') + '</span>' +
         '<span class="fixada-custo">Custo ' + custo.toFixed(1) + '</span></div>' +
         (desc ? '<p>' + esc(desc) + '</p>' : '') +
         (descricaoHabilidade ? '<p class="fixada-descricao">“' + esc(descricaoHabilidade) + '”</p>' : '') +
-        '<button type="button" class="fixada-abrir-btn" onclick="abrirSkillNoCapitulo(' + x.i + ')">Abrir no Capítulo III</button>' +
+        '<button type="button" class="fixada-abrir-btn" onclick="abrirSkillNoCapitulo(\'' + esc(x.id) + '\')">Abrir no Capítulo III</button>' +
         '</article>';
     }).join('');
   }
@@ -431,15 +432,15 @@
     atualizarFixadas();
     if (window.salvarAutomaticamente) salvarAutomaticamente();
   };
-  window.desafixarSkillPorIndice = function (i) {
-    var item = document.querySelectorAll('.skill-item')[i];
+  window.desafixarSkillPorId = function (id) {
+    var item = document.querySelector('.skill-item[data-skill-id="' + id + '"]');
     if (!item) return;
     item.dataset.fixada = '';
     atualizarFixadas();
     if (window.salvarAutomaticamente) salvarAutomaticamente();
   };
-  window.abrirSkillNoCapitulo = function (i) {
-    var item = document.querySelectorAll('.skill-item')[i];
+  window.abrirSkillNoCapitulo = function (id) {
+    var item = document.querySelector('.skill-item[data-skill-id="' + id + '"]');
     if (!item) return;
     if (window.mudarAbaSkills) mudarAbaSkills(item.dataset.recurso || 'ST');
     if (window.mudarSubAba) mudarSubAba(item.dataset.tipo || 'A');
