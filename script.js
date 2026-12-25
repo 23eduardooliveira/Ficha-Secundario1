@@ -101,6 +101,32 @@ function buffsExibicaoItem(dados){
 function textoBuffsItem(dados){
   return buffsExibicaoItem(dados).map(b=>(ROTULO_BUFF_ITEM[b.tipo]||b.tipo)+' '+(b.valor>0?'+':'')+b.valor).join(' · ');
 }
+
+const TIPOS_EFEITO_CONSUMIVEL=[['','Sem efeito automático'],['hp','Curar HP'],['st','Recuperar ST'],['mp','Recuperar Mana (MP)'],['psi','Recuperar PSI'],['sobrevida','Ganhar Sobrevida'],['buff','Buff temporário'],['remover-status','Remover status negativo']];
+function normalizarEfeitoConsumivel(efeito, item){
+  let e=(efeito&&typeof efeito==='object')?efeito:null;
+  if(!e && item){
+    const texto=removerAcentos([item.nome,item.desc,item.extra].filter(Boolean).join(' '));
+    const m=texto.match(/(?:recupera|restaura|cura|ganha|devolve)\s*\+?\s*(\d+d\d+(?:[+-]\d+)?|\d+)\s*(?:de\s*)?(hp|vida|st|stamina|mp|mana|psi|sobrevida)\b/);
+    if(m){ const mapa={hp:'hp',vida:'hp',st:'st',stamina:'st',mp:'mp',mana:'mp',psi:'psi',sobrevida:'sobrevida'};
+      e={tipo:mapa[m[2]],valor:m[1]}; }
+  }
+  if(!e || !TIPOS_EFEITO_CONSUMIVEL.some(([v])=>v===e.tipo) || !e.tipo) return null;
+  return { tipo:e.tipo, valor:String(e.valor==null?'':e.valor).trim().slice(0,20),
+    buffTipo:ROTULO_BUFF_ITEM[e.buffTipo]?e.buffTipo:'precisao',
+    duracao:Math.max(1,Math.min(99,parseInt(e.duracao)||3)) };
+}
+function textoEfeitoConsumivel(item){
+  const e=normalizarEfeitoConsumivel(item&&item.efeitoConsumivel,item); if(!e) return '';
+  const rotulo=(TIPOS_EFEITO_CONSUMIVEL.find(([v])=>v===e.tipo)||[])[1]||e.tipo;
+  if(e.tipo==='buff') return rotulo+': '+(ROTULO_BUFF_ITEM[e.buffTipo]||e.buffTipo)+' +'+(e.valor||'?')+' por '+e.duracao+' turno(s)';
+  if(e.tipo==='remover-status') return rotulo;
+  return rotulo+' '+(e.valor||'?');
+}
+function efeitoDatasetItem(item){
+  try{ return normalizarEfeitoConsumivel(JSON.parse(item.dataset.efeitoConsumivel||'null'),
+    {nome:item.dataset.nome,desc:item.dataset.desc,extra:item.dataset.extra}); }catch(e){ return null; }
+}
 function buffsDatasetItem(item){
   try{ return normalizarBuffsItem(JSON.parse(item.dataset.buffs||'[]')); }catch(e){ return []; }
 }
@@ -293,13 +319,13 @@ const MOD_CATALOGO = [
  },
  {
   "categoria": "Efeitos Imediatos",
-  "ajuda": "Efeitos que se limitam ao momento da conjuração.",
+  "ajuda": "Acontece na hora de usar a skill. Ex.: Dano do golpe causa dano naquele uso; não fica ligado depois.",
   "itens": [
    {
     "nome": "Dano",
     "custo": 1,
     "unidade": "dano",
-    "ajuda": "Causa dano ao alvo. 1 UP = 1 ponto de dano; na caixinha do efeito você escolhe receber fixo ou em dados (2=d4, 3=d6, 4=d8, 5=d10, 6=d12, acima de 6 começa outro dado com o resto). Escolher Dano Real ou Resistido. É o dano do golpe — Dano em Buff/Debuff é bônus temporário."
+    "ajuda": "Causa dano ao alvo. 1 UP = 1 ponto de dano; na caixinha do efeito você escolhe receber fixo ou em dados (2=d4, 3=d6, 4=d8, 5=d10, 6=d12, acima de 6 começa outro dado com o resto). Escolher Dano Real ou Resistido. É o dano do golpe, na hora de usar — Dano em Buff/Debuff é bônus temporário e Dano em Habilidades Passivas vale de forma contínua."
    },
    {
     "nome": "Cura",
@@ -487,7 +513,7 @@ const MOD_CATALOGO = [
  },
  {
   "categoria": "Buff/Debuff — Aprimoramento",
-  "ajuda": "Efeitos duradouros que aprimoram ou reduzem as capacidades básicas do alvo.",
+  "ajuda": "Fica valendo pela duração do buff/debuff. Ex.: Dano do buff aumenta ou reduz o dano enquanto estiver ativo; não é o dano do golpe.",
   "itens": [
    {
     "nome": "Duração de Aprimoramento",
@@ -536,7 +562,7 @@ const MOD_CATALOGO = [
     "nome": "Dano",
     "custo": 1,
     "unidade": "ponto",
-    "ajuda": "Aumenta/diminui temporariamente o dano causado; tipo físico, mágico ou psíquico escolhido na criação. Não é o dano do golpe (Efeitos Imediatos). Pode ser fixo ou em dados (Fixo/Dados): na arena vale o conjunto mais forte entre o buff ativo e a skill usada, sem somar os dois."
+    "ajuda": "Aumenta/diminui temporariamente o dano causado; tipo físico, mágico ou psíquico escolhido na criação. Não é o dano do golpe (Efeitos Imediatos) nem o bônus contínuo de uma passiva. Pode ser fixo ou em dados (Fixo/Dados): na arena vale o conjunto mais forte entre o buff ativo e a skill usada, sem somar os dois."
    },
    {
     "nome": "Deslocamento",
@@ -1237,7 +1263,7 @@ const MOD_CATALOGO = [
  },
  {
   "categoria": "Habilidades Passivas",
-  "ajuda": "Qualquer habilidade pode ser passiva, com metade dos UPs normais da raridade.",
+  "ajuda": "Vale de forma contínua enquanto a passiva estiver ativa, com metade dos UPs normais da raridade. Ex.: Dano passivo altera o dano sempre que a passiva vale.",
   "itens": [
    {
     "nome": "Precisão",
@@ -1279,7 +1305,7 @@ const MOD_CATALOGO = [
     "nome": "Dano",
     "custo": 1,
     "unidade": "ponto",
-    "ajuda": "Dano causado alterado pela passiva; tipo escolhido na criação."
+    "ajuda": "Altera o dano de forma contínua enquanto a passiva estiver ativa; tipo físico, mágico ou psíquico escolhido na criação. Não causa um golpe sozinho: Dano do golpe fica em Efeitos Imediatos e Dano temporário fica em Buff/Debuff."
    },
    {
     "nome": "Recuperação de Stamina",
@@ -1754,6 +1780,7 @@ const FUNCOES_SKILL = [
   { id:'dano', rotulo:'Dano', svg:'<path d="M4 20 L15.5 8.5 M13 4 l7 7 -4.5 1.5 L14 8 z M4 20 l-1 1 M6.5 14.5 l3 3"/>' },
   { id:'cura', rotulo:'Cura', svg:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5 v9 M7.5 12 h9"/>' },
   { id:'suporte', rotulo:'Suporte', svg:'<path d="M12 20 v-9 M6.5 13.5 L12 8 l5.5 5.5 M5 4.5 h14"/>' },
+  { id:'buff', rotulo:'Buff', svg:'<path d="M12 20 v-8 M6.5 12.5 L12 7 l5.5 5.5 M12 3.5 v.1 M5 20.5 h14"/>' },
   { id:'debuff', rotulo:'Debuff', svg:'<path d="M12 4 v9 M6.5 10.5 L12 16 l5.5-5.5 M5 20.5 h14"/>' },
   { id:'defesa', rotulo:'Defesa', svg:'<path d="M12 3.5 L19 6 v6 c0 4.5-3 7.5-7 9 c-4-1.5-7-4.5-7-9 V6 z"/>' },
   { id:'controle', rotulo:'Controle', svg:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>' },
@@ -2417,7 +2444,7 @@ function criarSkillElement(dados) {
         <div class="header-cost-box"><span class="header-cost-label">Custo:</span> <span class="header-cost-val">0.0</span></div>
         <button type="button" class="btn-editar-skill" onclick="editarSkill(this)">Editar</button>
         <button type="button" class="btn-fixar-skill" onclick="alternarFixarSkill(this)" aria-pressed="${dados.fixada ? 'true' : 'false'}" title="${dados.fixada ? 'Desafixar do Combate' : 'Fixar no Combate'}" aria-label="${dados.fixada ? 'Desafixar do Combate' : 'Fixar no Combate'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5l6 6-2.2.7-3.4 3.4.6 4.4-2 2-3.2-5.6-5.1 5.1-1.4-1.4 5.1-5.1-5.6-3.2 2-2 4.4.6 3.4-3.4.7-2.2z"/></svg></button>
-        <button type="button" onclick="removerSkill(this)" class="remover-skill-btn" aria-label="Remover habilidade">✕</button>
+        <button type="button" onclick="removerSkill(this)" class="remover-skill-btn" title="Remover habilidade" aria-label="Remover habilidade ${escaparHtml(dados.nome || 'Nova Skill')}">✕</button>
       </div>
     </div>
     <div class="skill-resumo"></div>
@@ -2494,7 +2521,7 @@ function atualizarResumoSkill(item, upsOcupados, limit, finalCost) {
         const etiqueta = e.dataset.legado === '1' ? ' <span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : (e.dataset.sinonimo === '1' ? ' <span class="mod-etiqueta etiqueta-legado">nome antigo preservado</span>' : '');
         const conversao = ehPontosDanoCura(nomeResolvido, e.dataset.categoriaResolvida || e.dataset.category)
           ? ' · ' + textoConversaoPontos(nomeResolvido, rep, e.dataset.modoPontos || 'fixo', e.dataset.categoriaResolvida || e.dataset.category) : '';
-        return `<span class="skill-resumo-chip${nerf ? ' chip-nerf' : ''}${especial ? ' chip-especial' : ''}" title="${escaparHtml(e.dataset.category)}">${escaparHtml(nome)}${ehDuracaoBuff(nome) ? ' · ' + rep + (rep===1?' turno':' turnos') : (rep > 1 ? ' x' + rep : '')}${escaparHtml(conversao)} <em>${rotulo}</em>${etiqueta}</span>`;
+        return `<span class="skill-resumo-chip${nerf ? ' chip-nerf' : ''}${especial ? ' chip-especial' : ''}" title="${escaparHtml(e.dataset.category)}">${escaparHtml(rotuloModificador(e.dataset.categoriaResolvida || e.dataset.category, nomeResolvido))}${ehDuracaoBuff(nome) ? ' · ' + rep + (rep===1?' turno':' turnos') : (rep > 1 ? ' x' + rep : '')}${escaparHtml(conversao)} <em>${rotulo}</em>${etiqueta}</span>`;
     }).join('');
     const acima = upsOcupados > limit;
     const bonusNerfs = parseFloat(item.dataset.bonusNerfs) || 0;
@@ -2572,6 +2599,31 @@ function fecharEdicaoSkill(btn, silencioso) {
 }
 // --- Organização dos modificadores: divisões e explicações da lista de regras ---
 function modTituloCategoria(categoria){ return categoria; }
+/* Mesmo nome em categorias diferentes = papéis diferentes. O rótulo mostra
+   o papel sem trocar o nome interno salvo (a regra continua a mesma). */
+function rotuloModificador(categoria, nome){
+  const cat = String(categoria || '');
+  if (nome === 'Dano'){
+    if (cat === 'Efeitos Imediatos') return 'Dano do golpe (agora)';
+    if (cat === 'Buff/Debuff — Aprimoramento') return 'Dano do buff (temporário)';
+    if (cat === 'Habilidades Passivas') return 'Dano passivo (sempre ativo)';
+  }
+  if (nome === 'Deslocamento'){
+    if (cat === 'Efeitos Imediatos') return 'Deslocamento (mover agora)';
+    if (cat === 'Buff/Debuff — Aprimoramento') return 'Deslocamento do buff (temporário)';
+  }
+  if (nome === 'Atraso'){
+    if (cat === 'Status Negativos') return 'Atraso (turno do alvo)';
+    if (cat === 'Efeitos Adversos (Nerfs)') return 'Atraso (efeito da própria skill)';
+  }
+  if (cat === 'Buff/Debuff — Aprimoramento' &&
+      ['Precisão','Influência','Esquiva','Aparo','Proteção','Defesa'].includes(nome))
+    return nome + ' do buff (temporário)';
+  if (cat === 'Habilidades Passivas' &&
+      ['Precisão','Influência','Esquiva','Aparo','Proteção','Defesa'].includes(nome))
+    return nome + ' passivo (sempre ativo)';
+  return nome;
+}
 function modAjudaItem(categoria, nome, categoriaResolvida, nomeResolvido){
   const item = modAcharItem(categoriaResolvida || categoria, nomeResolvido || nome);
   if (!item) return 'Modificador legado, fora da lista atual de regras. Continua valendo pelo custo salvo; para trocar, use Trocar e escolha um item da lista.';
@@ -2604,14 +2656,14 @@ function criarModificadorEntryHTML(modEntryData = {}) {
   const totalLabel = especial ? 'especial' : custoTotalModificador(modNome, baseCost, rep).toFixed(1);
   entry.innerHTML = `
     <span class="mod-entry-info"><span class="mod-entry-categoria">${escaparHtml(modKey)}</span>
-    <span class="mod-entry-nome">${escaparHtml(modNome)} <span class="mod-entry-custo">${escaparHtml(custoLabel)}</span></span>${etiquetas}</span>
-    <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(modNome)} está nesta categoria?" onclick="alternarAjudaModificador(this)">?</button>
+    <span class="mod-entry-nome">${escaparHtml(rotuloModificador(resolvido.categoriaResolvida, resolvido.nomeResolvido))} <span class="mod-entry-custo">${escaparHtml(custoLabel)}</span></span>${etiquetas}</span>
+    <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(rotuloModificador(resolvido.categoriaResolvida, resolvido.nomeResolvido))} está nesta categoria?" onclick="alternarAjudaModificador(this)">?</button>
     <button type="button" class="mod-trocar-btn" onclick="abrirSeletorModificadores(this,true)">Trocar</button>
     <div class="skill-mod-group"><label>${item && item.duracaoBuff ? 'turnos' : 'x'}</label><input type="number" class="skill-input-num mod-repetitions-input" value="${rep}" min="1" ${item && item.fixo ? 'max="1"' : (item && item.maxRep ? 'max="'+item.maxRep+'"' : '')} oninput="handleModifierChange(this)" aria-label="${item && item.duracaoBuff ? 'Turnos de duração' : 'Repetições'}"></div>
     <div class="skill-mod-group mod-ups-group"><label>UPs:</label><span class="skill-input-num mod-total-cost">${totalLabel}</span></div>
     <button type="button" onclick="removerModificador(this)" class="remover-modificador-btn" aria-label="Remover modificador">X</button>
     ${item && item.duracaoBuff ? '<div class="duracao-escala" aria-live="polite">'+escalaDuracaoBuffHtml(rep)+'</div>' : ''}
-    ${pontosDanoCura ? '<div class="pontos-modo" role="group" aria-label="Receber '+escaparHtml(modNome)+' fixo ou em dados">' +
+    ${pontosDanoCura ? '<div class="pontos-modo" role="group" aria-label="Receber '+escaparHtml(rotuloModificador(resolvido.categoriaResolvida, resolvido.nomeResolvido))+' fixo ou em dados">' +
       '<button type="button" class="pontos-modo-btn'+(modoPontos==='fixo'?' ativa':'')+'" data-modo-pontos="fixo" aria-pressed="'+(modoPontos==='fixo')+'" onclick="alternarModoPontos(this)">Fixo</button>' +
       '<button type="button" class="pontos-modo-btn'+(modoPontos==='dados'?' ativa':'')+'" data-modo-pontos="dados" aria-pressed="'+(modoPontos==='dados')+'" onclick="alternarModoPontos(this)">Dados</button>' +
       '<span class="pontos-conversao" aria-live="polite">'+escaparHtml(textoConversaoPontos(resolvido.nomeResolvido, rep, modoPontos, resolvido.categoriaResolvida))+'</span></div>' : ''}
@@ -2643,9 +2695,9 @@ function abrirSeletorModificadores(btn, substituir){
   painel.dataset.alvo = entryAlvo ? 'trocar' : 'novo';
   painel._entryAlvo = entryAlvo;
   const secoes = MOD_CATALOGO.map((sec, idx) => {
-    const itens = sec.itens.map(mod => `<span class="mod-item-linha" data-busca="${escaparHtml((mod.nome+' '+sec.categoria+' '+(mod.ajuda||'')+sinonimosBuscaModificador(mod)).toLowerCase())}">
-        <button type="button" class="mod-item-btn" data-categoria="${escaparHtml(sec.categoria)}" data-nome="${escaparHtml(mod.nome)}" onclick="escolherModificador(this)"><span>${escaparHtml(mod.nome)}${mod.especial ? ' <span class="mod-etiqueta etiqueta-especial">especial</span>' : ''}</span><span class="mod-item-custo">${escaparHtml(modCustoLabel(mod))}</span></button>
-        <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(mod.nome)} está em ${escaparHtml(sec.categoria)}?" onclick="alternarAjudaItem(this)">?</button><span class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(sec.categoria, mod.nome))}</span>
+    const itens = sec.itens.map(mod => `<span class="mod-item-linha" data-busca="${escaparHtml((mod.nome+' '+rotuloModificador(sec.categoria, mod.nome)+' '+sec.categoria+' '+(mod.ajuda||'')+sinonimosBuscaModificador(mod)).toLowerCase())}">
+        <button type="button" class="mod-item-btn" data-categoria="${escaparHtml(sec.categoria)}" data-nome="${escaparHtml(mod.nome)}" onclick="escolherModificador(this)"><span>${escaparHtml(rotuloModificador(sec.categoria, mod.nome))}${mod.especial ? ' <span class="mod-etiqueta etiqueta-especial">especial</span>' : ''}</span><span class="mod-item-custo">${escaparHtml(modCustoLabel(mod))}</span></button>
+        <button type="button" class="mod-ajuda-btn" aria-expanded="false" aria-label="Por que ${escaparHtml(rotuloModificador(sec.categoria, mod.nome))} está em ${escaparHtml(sec.categoria)}?" onclick="alternarAjudaItem(this)">?</button><span class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(sec.categoria, mod.nome))}</span>
       </span>`).join('');
     return `<section class="mod-secao" data-categoria="${escaparHtml(sec.categoria)}">
       <div class="mod-secao-cabecalho">
@@ -2662,7 +2714,7 @@ function abrirSeletorModificadores(btn, substituir){
       <button type="button" class="mod-seletor-fechar" aria-label="Fechar seletor" onclick="this.closest('.mod-seletor').hidden=true">X</button>
     </div>
     <input type="search" class="mod-busca" placeholder="Buscar modificador..." aria-label="Buscar modificador" oninput="filtrarModificadores(this)">
-    <p class="mod-seletor-dica">Divisões, custos e unidades da lista de regras atual. Alcance base de toda habilidade: 1 espaço. O ? explica cada categoria e item; <strong>especial</strong> = mecânica especial, conferir com o mestre.</p>
+    <p class="mod-seletor-dica">Divisões, custos e unidades da lista de regras atual. Alcance base de toda habilidade: 1 espaço. Nome repetido muda de papel pela categoria: Dano do golpe é agora, Dano do buff é temporário e Dano passivo vale sempre. O ? explica cada categoria e item; <strong>especial</strong> = mecânica especial, conferir com o mestre.</p>
     ${secoes}`;
   painel.hidden = false;
   const busca = painel.querySelector('.mod-busca');
@@ -2735,7 +2787,30 @@ function removerModificador(btn) { const item = btn.closest('.skill-item'); btn.
 function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function calcularCustoSkill(item) { const raridade = item.querySelector('.skill-raridade-select').value; const tipo = item.dataset.tipo; let upsOcupados = 0; let upsReais = 0; let bonusLimiteNerfs = 0; item.querySelectorAll('.modifier-entry').forEach(e => { const cat = e.dataset.categoriaResolvida || e.dataset.category; const nome = e.dataset.nomeResolvido || e.dataset.modName; const baseCost = parseFloat(e.dataset.baseCost) || 0; const reps = parseInt(e.dataset.repetitions) || 1; const totalCostMod = custoTotalModificador(nome, baseCost, reps); if (cat === 'Efeitos Adversos (Nerfs)') { bonusLimiteNerfs += totalCostMod; } else { if (nome === 'Redução de custo') { upsOcupados += (2 * reps); upsReais -= (1 * reps); } else { upsOcupados += totalCostMod; upsReais += totalCostMod; } } }); const base = CUSTO_BASE_SKILL_ATIVA[raridade] || 0; const limiteBase = (tipo === 'P' ? Math.ceil(base / 2) : base); const limit = limiteBase + bonusLimiteNerfs; let finalCost = Math.max(0, upsReais); item.dataset.custo = finalCost.toFixed(1); item.dataset.upsOcupados = upsOcupados; item.dataset.limite = limit; item.dataset.bonusNerfs = bonusLimiteNerfs; item.dataset.tetoNerfs = limiteBase / 2; item.dataset.limiteBase = limiteBase; item.dataset.confirmarFeito = ''; const aviso = item.querySelector('.skill-feito-aviso'); if (aviso) aviso.hidden = true; const dispLimit = item.querySelector('.skill-limite-display'); if(dispLimit) dispLimit.innerText = limit.toFixed(1); const inputCusto = item.querySelector('.skill-custo-input'); if(inputCusto) { inputCusto.value = finalCost.toFixed(1); inputCusto.style.color = (upsOcupados > limit) ? 'red' : 'inherit'; } const headerRarity = item.querySelector('.header-rarity-display'); const headerCostVal = item.querySelector('.header-cost-val'); if (headerRarity) { headerRarity.innerText = raridade; headerRarity.style.color = CORES_TEXTO_RARIDADE[raridade] || '#333'; } if (headerCostVal) { headerCostVal.innerText = finalCost.toFixed(1); headerCostVal.style.color = (upsOcupados > limit) ? 'red' : '#2e8b57'; } atualizarMedidorSkill(item, upsOcupados, limit, finalCost, limiteBase, bonusLimiteNerfs); atualizarResumoSkill(item, upsOcupados, limit, finalCost); }
 function adicionarSkill() { const container = document.getElementById('container-visualizacao'); const ordemNova = skillsOrdenadas().reduce((m,i)=>Math.max(m,ordemSkill(i)),-1)+1; const novaSkill = criarSkillElement({ custoRecurso: currentSkillTab, tipo: currentSkillType, ordem: ordemNova }); novaSkill._criandoSkill = true; container.appendChild(novaSkill); organizarSkillsVisualmente(); calcularCustoSkill(novaSkill); salvarAutomaticamente(); editarSkill(novaSkill.querySelector('.btn-editar-skill')); }
-function removerSkill(btn) { btn.closest('.skill-item').remove(); calcularSkills(); organizarSkillsVisualmente(); if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas(); salvarAutomaticamente(); } 
+function removerSkill(btn) {
+    const item = btn && btn.closest ? btn.closest('.skill-item') : null;
+    if (!item) return;
+    const nome = (item.querySelector('.skill-nome')?.value || '').trim() || 'Nova Skill';
+    mostrarPopUpGrimorio({
+        titulo: 'Remover skill?',
+        mensagemHtml: '<p>Apagar <strong>' + escaparHtml(nome) + '</strong>?</p><p>Cancelar mantém a skill na ficha.</p>',
+        origem: btn,
+        botoes: [
+            { rotulo: 'Cancelar', classe: 'grim-btn-secundario', cancelar: true },
+            { rotulo: 'Remover skill', classe: 'grim-btn-perigo', acao: () => {
+                if (!item.isConnected) return;
+                item.remove();
+                calcularSkills();
+                organizarSkillsVisualmente();
+                if (window.atualizarHabilidadesFixadas) atualizarHabilidadesFixadas();
+                salvarAutomaticamente();
+                const proxima = document.querySelector('.skill-item:not([hidden]) .btn-editar-skill') ||
+                    document.querySelector('button[onclick="adicionarSkill()"]');
+                if (proxima) proxima.focus();
+            } }
+        ]
+    });
+}
 function calcularSkills() { let total = 0; document.querySelectorAll('.skill-item').forEach(i => total += parseFloat(i.dataset.custo) || 0); }
 
 // --- OUTROS ---
@@ -2879,7 +2954,7 @@ function abrirEditarItem(btn) {
         qtd:item.dataset.qtd, desc:item.dataset.desc||'', extra:item.dataset.extra||'',
         tipoDano:item.dataset.tipodano||'', bonusDano:parseInt(item.dataset.bonusdano)||0,
         buffs:buffsDatasetItem(item), alcance:parseInt(item.dataset.alcance)||'', atributoDominante:item.dataset.atributodominante||'', imagem:item.dataset.imagem||'',
-        duasMaos:item.dataset.duasmaos==='true' };
+        duasMaos:item.dataset.duasmaos==='true', efeitoConsumivel:efeitoDatasetItem(item) };
     document.getElementById('item-modal-titulo').textContent = 'Editar item';
     document.querySelector('#item-modal .item-btn-salvar').textContent = 'Salvar alterações';
     document.getElementById('modal-inv-nome').value = dados.nome || '';
@@ -2909,6 +2984,13 @@ function abrirEditarItem(btn) {
         document.getElementById('modal-inv-def-mag').value = def('defesaMagica');
         document.getElementById('modal-inv-def-psi').value = def('defesaPsiquica');
         document.getElementById('modal-inv-bonus-dano').value = dados.bonusDano || '';
+    } else if (dados.categoria === 'consumivel') {
+        const e = normalizarEfeitoConsumivel(dados.efeitoConsumivel, dados);
+        document.getElementById('modal-inv-efeito-tipo').value = e ? e.tipo : '';
+        document.getElementById('modal-inv-efeito-valor').value = e ? e.valor : '';
+        document.getElementById('modal-inv-efeito-buff').value = e ? e.buffTipo : 'precisao';
+        document.getElementById('modal-inv-efeito-duracao').value = e ? e.duracao : 3;
+        atualizarCamposEfeitoConsumivel();
     } else if (dados.categoria === 'acessorio') {
         const lista = document.getElementById('modal-buffs-lista');
         lista.innerHTML = '';
@@ -2938,6 +3020,16 @@ function fecharModalItem() {
     modal.addEventListener('input', e => { if (e.target.id==='modal-inv-dano') mostrarErroModalItem(''); });
 })();
 
+function atualizarCamposEfeitoConsumivel(){
+    const tipo=document.getElementById('modal-inv-efeito-tipo');
+    if(!tipo) return;
+    const buff=document.getElementById('modal-inv-efeito-buff-campo');
+    const dur=document.getElementById('modal-inv-efeito-duracao-campo');
+    const valor=document.getElementById('modal-inv-efeito-valor-campo');
+    if(buff) buff.style.display=tipo.value==='buff'?'':'none';
+    if(dur) dur.style.display=tipo.value==='buff'?'':'none';
+    if(valor) valor.style.display=(tipo.value&&tipo.value!=='remover-status')?'':'none';
+}
 function handleModalCategoryChange() {
     const categoria = document.getElementById('modal-inv-categoria').value;
     const container = document.getElementById('modal-inv-extra-container');
@@ -2976,13 +3068,20 @@ function handleModalCategoryChange() {
         <p class="item-modal-dica">Buffs valem enquanto o acessório estiver equipado. Acessório não conta na carga.</p>`;
     }
     else if (categoria === 'consumivel') {
-        html = `<p class="item-modal-dica">Consumível entra com contador +/− para usar e repor. Não conta carga.</p>`;
+        html = `<div class="item-modal-grade">
+            <div class="item-campo"><label for="modal-inv-efeito-tipo">Efeito ao usar</label><select id="modal-inv-efeito-tipo" onchange="atualizarCamposEfeitoConsumivel()">${TIPOS_EFEITO_CONSUMIVEL.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
+            <div class="item-campo" id="modal-inv-efeito-valor-campo"><label for="modal-inv-efeito-valor">Valor ou dados</label><input type="text" id="modal-inv-efeito-valor" placeholder="Ex: 10 ou 2d6+3"></div>
+            <div class="item-campo" id="modal-inv-efeito-buff-campo"><label for="modal-inv-efeito-buff">Tipo de buff</label><select id="modal-inv-efeito-buff">${TIPOS_BUFF_ITEM.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
+            <div class="item-campo" id="modal-inv-efeito-duracao-campo"><label for="modal-inv-efeito-duracao">Duração (turnos)</label><input type="number" id="modal-inv-efeito-duracao" value="3" min="1" max="99" inputmode="numeric"></div>
+        </div>
+        <p class="item-modal-dica">Na arena, Usar aplica o efeito, some 1 unidade e sincroniza a ficha. Não conta carga.</p>`;
     }
     else if (categoria === 'objeto') {
         html = `<p class="item-modal-dica">Objeto é só nome, quantidade, imagem e descrição: sem raridade, sem dano/defesa, não equipa nos slots e não conta carga.</p>`;
     }
     container.innerHTML = html;
     if (categoria === 'acessorio') adicionarBuffModal('precisao','');
+    if (categoria === 'consumivel') atualizarCamposEfeitoConsumivel();
 }
 
 function previewItemImage(event) {
@@ -3008,7 +3107,7 @@ function adicionarItemInventario() {
     if (!nome) { mostrarErroModalItem('Dê um nome ao item para salvar.', 'modal-inv-nome'); return; }
     if (!Number.isFinite(qtd) || qtd < 1) { mostrarErroModalItem('Quantidade precisa ser 1 ou mais.', 'modal-inv-qtd'); return; }
     mostrarErroModalItem('');
-    let extraVal = '', isDuasMaos = false, tipoDanoItem = '', bonusDanoItem = 0, buffsItem = [], alcanceArmaItem = '', atributoDominanteArmaItem = '';
+    let extraVal = '', isDuasMaos = false, tipoDanoItem = '', bonusDanoItem = 0, buffsItem = [], alcanceArmaItem = '', atributoDominanteArmaItem = '', efeitoConsumivelItem = null;
     if (categoria === 'arma') {
         extraVal = document.getElementById('modal-inv-dano') ? document.getElementById('modal-inv-dano').value.trim() : '';
         if (extraVal && !dadosDanoValidos(extraVal)) { mostrarErroModalItem('Dano da arma em formato não reconhecido. Use 2d6, 1d8+3 ou deixe vazio.', 'modal-inv-dano'); return; }
@@ -3039,9 +3138,19 @@ function adicionarItemInventario() {
         // Espelho legado: arena antiga e carta leem bonusDano.
         bonusDanoItem = buffsItem.filter(b=>b.tipo==='dano').reduce((t,b)=>t+b.valor,0);
     }
+    else if (categoria === 'consumivel') {
+        const tipoEfeito = document.getElementById('modal-inv-efeito-tipo')?.value || '';
+        const valorEfeito = document.getElementById('modal-inv-efeito-valor')?.value.trim() || '';
+        if (tipoEfeito && tipoEfeito !== 'remover-status' && (!valorEfeito || !dadosDanoValidos(valorEfeito))) {
+            mostrarErroModalItem('Efeito do consumível precisa de valor ou dados, ex.: 10 ou 2d6+3.'); return;
+        }
+        efeitoConsumivelItem = normalizarEfeitoConsumivel({ tipo:tipoEfeito, valor:valorEfeito,
+            buffTipo:document.getElementById('modal-inv-efeito-buff')?.value,
+            duracao:document.getElementById('modal-inv-efeito-duracao')?.value });
+    }
     const container = document.getElementById('inventario-container');
     const dadosNovos = { categoria, raridade, nome, qtd, desc, extra: extraVal, tipoDano: tipoDanoItem,
-        bonusDano: bonusDanoItem, buffs: buffsItem, alcance: alcanceArmaItem, atributoDominante: atributoDominanteArmaItem, duasMaos: isDuasMaos, imagem: tempItemImage };
+        bonusDano: bonusDanoItem, buffs: buffsItem, alcance: alcanceArmaItem, atributoDominante: atributoDominanteArmaItem, duasMaos: isDuasMaos, efeitoConsumivel: efeitoConsumivelItem, imagem: tempItemImage };
     let itemResultante;
     if (itemEditandoRef && document.contains(itemEditandoRef)) {
         const antigo = itemEditandoRef, nomeAntigo = antigo.dataset.nome, categoriaAntiga = antigo.dataset.categoria;
@@ -3065,7 +3174,7 @@ function adicionarItemInventario() {
                 qtd:(parseInt(itemDuplicado.dataset.qtd)||0)+qtd,
                 desc: desc || itemDuplicado.dataset.desc, extra: extraVal !== '' ? extraVal : itemDuplicado.dataset.extra,
                 tipoDano: tipoDanoItem, bonusDano: bonusDanoItem, buffs: buffsItem,
-                alcance: alcanceArmaItem, atributoDominante: atributoDominanteArmaItem, duasMaos: isDuasMaos,
+                alcance: alcanceArmaItem, atributoDominante: atributoDominanteArmaItem, duasMaos: isDuasMaos, efeitoConsumivel: efeitoConsumivelItem || efeitoDatasetItem(itemDuplicado),
                 imagem: tempItemImage || itemDuplicado.dataset.imagem };
             itemResultante = criarElementoItem(container, dados);
             container.replaceChild(itemResultante, itemDuplicado);
@@ -3082,13 +3191,13 @@ function adicionarItemInventario() {
 
 function criarElementoItem(container, dados) { 
     const div = document.createElement('div'); div.className = 'inv-item'; 
-    div.dataset.categoria = dados.categoria; div.dataset.raridade = dados.raridade; div.dataset.nome = dados.nome; div.dataset.qtd = dados.qtd; div.dataset.desc = dados.desc; div.dataset.extra = dados.extra; div.dataset.imagem = dados.imagem || ''; div.dataset.tipodano = dados.tipoDano || ''; div.dataset.bonusdano = (dados.bonusDano==null?'':dados.bonusDano); div.dataset.buffs = JSON.stringify(normalizarBuffsItem(dados.buffs)); div.dataset.alcance = dados.alcance==null?'':dados.alcance; div.dataset.atributodominante = atributoDominanteItem(dados); div.dataset.duasmaos = (dados.duasMaos !== undefined ? dados.duasMaos : dados.duasmaos);
+    div.dataset.categoria = dados.categoria; div.dataset.raridade = dados.raridade; div.dataset.nome = dados.nome; div.dataset.qtd = dados.qtd; div.dataset.desc = dados.desc; div.dataset.extra = dados.extra; div.dataset.imagem = dados.imagem || ''; div.dataset.tipodano = dados.tipoDano || ''; div.dataset.bonusdano = (dados.bonusDano==null?'':dados.bonusDano); div.dataset.buffs = JSON.stringify(normalizarBuffsItem(dados.buffs)); div.dataset.alcance = dados.alcance==null?'':dados.alcance; div.dataset.atributodominante = atributoDominanteItem(dados); div.dataset.duasmaos = (dados.duasMaos !== undefined ? dados.duasMaos : dados.duasmaos); div.dataset.efeitoConsumivel = JSON.stringify(normalizarEfeitoConsumivel(dados.efeitoConsumivel, dados));
     
     let displayStats = '';
     if(dados.categoria === 'arma') displayStats = `Dano: ${dados.extra || '—'}${dados.tipoDano ? ' · ' + ((TIPOS_DANO_ITEM.find(([v])=>v===dados.tipoDano)||[])[1]||dados.tipoDano) : ''} · Alcance ${alcanceItem(dados)} · Dominante ${rotuloDominanteItem(dados)}${parseInt(dados.bonusDano) ? ' · Bônus de dano +' + parseInt(dados.bonusDano) : ''} ${(dados.duasMaos === true || dados.duasMaos === 'true' || dados.duasmaos === 'true') ? '(2 Mãos)' : ''}`;
     else if(dados.categoria === 'armadura') displayStats = `Def. Física: ${dados.extra || 0}` + (parseInt(dados.bonusDano) ? ' · Bônus de dano +' + parseInt(dados.bonusDano) : '');
     else if(dados.categoria === 'objeto') displayStats = 'Objeto · só descrição';
-    else if(dados.categoria === 'consumivel') displayStats = 'Consumível';
+    else if(dados.categoria === 'consumivel') displayStats = 'Consumível' + (textoEfeitoConsumivel(dados) ? ' · ' + textoEfeitoConsumivel(dados) : '');
     else if(dados.categoria === 'acessorio') displayStats = 'Acessório mágico' + (textoBuffsItem(dados) ? ' · ' + textoBuffsItem(dados) : ' · sem buff');
     else displayStats = dados.categoria.charAt(0).toUpperCase() + dados.categoria.slice(1);
     const rotuloRaridade = dados.categoria === 'objeto' ? 'Objeto' : escaparHtml(dados.raridade || '');
@@ -3512,7 +3621,7 @@ function gerarObjetoFicha() {
         dados.skills.push({ id: item.dataset.skillId || novoIdSkill(), ordem: ordemSkill(item), nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao-habilidade')?.value || '', descricaoTecnica: item.querySelector('.skill-descricao').value, funcoes: funcoesSalvas, dadosDano: item.dataset.dadosDanoLegado || '', modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1', ordemFavorita: Number.isFinite(parseFloat(item.dataset.ordemFavorita)) ? parseFloat(item.dataset.ordemFavorita) : null }); 
     });
     document.querySelectorAll('.inv-item').forEach(item => { 
-        dados.inventario.push({ categoria: item.dataset.categoria, raridade: item.dataset.raridade, nome: item.dataset.nome, qtd: item.dataset.qtd, desc: item.dataset.desc, extra: item.dataset.extra, tipoDano: item.dataset.tipodano || '', bonusDano: parseInt(item.dataset.bonusdano) || 0, buffs: buffsDatasetItem(item), alcance: parseInt(item.dataset.alcance) || '', atributoDominante: item.dataset.atributodominante || '', imagem: item.dataset.imagem, duasMaos: item.dataset.duasmaos }); 
+        dados.inventario.push({ categoria: item.dataset.categoria, raridade: item.dataset.raridade, nome: item.dataset.nome, qtd: item.dataset.qtd, desc: item.dataset.desc, extra: item.dataset.extra, tipoDano: item.dataset.tipodano || '', bonusDano: parseInt(item.dataset.bonusdano) || 0, buffs: buffsDatasetItem(item), alcance: parseInt(item.dataset.alcance) || '', atributoDominante: item.dataset.atributodominante || '', imagem: item.dataset.imagem, duasMaos: item.dataset.duasmaos, efeitoConsumivel: efeitoDatasetItem(item) }); 
     });
     return dados;
 }

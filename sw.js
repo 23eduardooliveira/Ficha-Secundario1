@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v11'; // v11: auditoria personalização 2026-12-25 (central, celular, ação curta, personagem)
+const CACHE_NAME = 'grimorio-obsidiana-v12'; // v12: remover skill, alcance da arma, buff e consumíveis 2026-12-25
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

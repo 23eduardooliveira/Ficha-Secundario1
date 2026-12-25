@@ -916,6 +916,7 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
 .mm-mods{display:grid;gap:6px;margin-top:8px}
 .mm-mod{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(140px,1.4fr) 76px 92px auto;gap:6px;align-items:end}
 .mm-mod .mm-campo{font-size:.84rem}
+.mm-mod-papel{grid-column:1/-1;color:#cbb694;font-size:.86rem;line-height:1.35}
 .mm-mod input,.mm-mod select{min-height:40px}
 .mm-vazio{color:var(--muted);font-weight:600;margin:4px 0 10px}
 .mm-condicoes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -966,6 +967,19 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
 .remover-peao-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .remover-peao-acoes .btn{flex:1 1 160px;min-height:48px;font-size:1.02rem}
 @media (prefers-reduced-motion:reduce){#modal-remover-peao-backdrop{transition:none}}
+/* ===== Confirmação Remover skill do monstro/peão ===== */
+#modal-remover-skill-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.74);
+  display:none;align-items:center;justify-content:center;padding:14px}
+#modal-remover-skill-backdrop.aberto{display:flex}
+#modal-remover-skill-caixa{width:min(460px,96vw);max-height:calc(100dvh - 28px);overflow:auto;background:linear-gradient(165deg,#262019,#171310);
+  border:1px solid rgba(255,179,71,.5);border-radius:4px;padding:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.85),0 0 24px rgba(255,122,26,.22)}
+#modal-remover-skill-caixa h2{margin:0 0 8px;color:#ffb347;font-size:1.3rem;overflow-wrap:anywhere}
+#modal-remover-skill-caixa p{margin:0 0 6px;line-height:1.45;overflow-wrap:anywhere}
+.remover-skill-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.remover-skill-acoes .btn{flex:1 1 160px;min-height:48px;font-size:1.02rem}
+@media (max-width:520px){.remover-skill-acoes{flex-direction:column-reverse}.remover-skill-acoes .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){#modal-remover-skill-backdrop{transition:none}}
 /* ===== Ataque de oportunidade ao desengajar ===== */
 #modal-oportunidade-backdrop{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.74);
   display:none;align-items:center;justify-content:center;padding:14px}
@@ -2234,10 +2248,13 @@ body.papel-mestre #reacao-defesa-pendente{bottom:76px;max-height:calc(100dvh - 1
 .reacao-dano-acoes .btn{flex:1 1 150px;min-height:42px;font-weight:800}
 @media (max-width:900px){#reacao-defesa-pendente{left:8px;right:8px;width:auto;bottom:214px;max-height:calc(100dvh - 232px)}body.papel-mestre #reacao-defesa-pendente{bottom:112px;max-height:calc(100dvh - 132px)}}
 /* Pop-up de rolar dano (depois do acerto): dadinhos no formato de cada dado */
-#rolar-dano-pendente{position:fixed;right:14px;bottom:214px;z-index:98;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 240px);overflow:auto;background:linear-gradient(165deg,#2b1d10,#171310);border:1.5px solid #ff8c1f;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.78);padding:12px 14px}
+/* Rolar dano nunca cobre ação rápida/comando (onde fica a descrição):
+   jogador desktop acima do comando; mestre desktop à esquerda da ação rápida;
+   celular ancorado pela altura real via ajustarPosicaoRolarDano(). */
+#rolar-dano-pendente{position:fixed;right:calc(var(--layout-c-direita,300px) + 26px);bottom:calc(var(--layout-c-comando,198px) + 12px);z-index:98;width:min(520px,calc(100vw - var(--layout-c-direita,300px) - 290px));max-height:calc(100dvh - var(--layout-c-topo,58px) - var(--layout-c-comando,198px) - 28px);overflow:auto;background:linear-gradient(165deg,#2b1d10,#171310);border:1.5px solid #ff8c1f;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.78);padding:12px 14px}
 #rolar-dano-pendente[hidden]{display:none!important}
-body.papel-mestre #rolar-dano-pendente{bottom:76px;max-height:calc(100dvh - 104px)}
-@media (max-width:900px){#rolar-dano-pendente{left:8px;right:8px;width:auto;bottom:214px;max-height:calc(100dvh - 232px)}body.papel-mestre #rolar-dano-pendente{bottom:112px;max-height:calc(100dvh - 132px)}}
+@media (min-width:901px){body.papel-mestre #rolar-dano-pendente{right:398px;bottom:66px;width:min(520px,calc(100vw - 430px));max-height:calc(100dvh - 186px)}}
+@media (max-width:900px){#rolar-dano-pendente{left:8px;right:8px;width:auto;bottom:calc(min(38dvh,340px) + 8px);max-height:calc(100dvh - min(38dvh,340px) - 72px)}body.papel-jogador:has(#popup-acao.altura-minima) #rolar-dano-pendente{bottom:184px;max-height:calc(100dvh - 256px)}body.papel-jogador:has(#popup-acao.altura-expandida) #rolar-dano-pendente{bottom:calc(min(62dvh,560px) + 8px);max-height:calc(100dvh - min(62dvh,560px) - 72px)}body.papel-mestre #rolar-dano-pendente{bottom:calc(104px + 44dvh + 8px);max-height:calc(56dvh - 184px)}}
 .rolar-dano-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;cursor:grab}
 .rolar-dano-cab h6{margin:0;font-size:19px;color:#ffb347}
 .rolar-dano-cab .detalhe{white-space:nowrap}
@@ -2516,6 +2533,12 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 <div id="modal-remover-peao-backdrop">
   <div id="modal-remover-peao-caixa" role="alertdialog" aria-modal="true"
        aria-labelledby="modal-remover-peao-titulo" aria-describedby="modal-remover-peao-texto"></div>
+</div>
+
+<!-- Confirmação para remover skill no editor do monstro/peão -->
+<div id="modal-remover-skill-backdrop">
+  <div id="modal-remover-skill-caixa" role="alertdialog" aria-modal="true"
+       aria-labelledby="modal-remover-skill-titulo" aria-describedby="modal-remover-skill-texto"></div>
 </div>
 
 <!-- Ataque de oportunidade ao desengajar: fila resolvida um por vez -->
@@ -3423,6 +3446,32 @@ function normalizarBuffsItem(buffs){
   buffs.forEach(b=>{ if(b && ROTULO_BUFF_ITEM[b.tipo]){ const v=parseInt(b.valor)||0; if(v) soma[b.tipo]=(soma[b.tipo]||0)+v; } });
   return Object.entries(soma).filter(([,v])=>v!==0).map(([tipo,valor])=>({tipo,valor}));
 }
+
+const TIPOS_EFEITO_CONSUMIVEL=[['','Sem efeito automático'],['hp','Curar HP'],['st','Recuperar ST'],['mp','Recuperar Mana (MP)'],['psi','Recuperar PSI'],['sobrevida','Ganhar Sobrevida'],['buff','Buff temporário'],['remover-status','Remover status negativo']];
+function normalizarEfeitoConsumivel(efeito, item){
+  let e=(efeito&&typeof efeito==='object')?efeito:null;
+  if(!e && item){
+    if(num(item.recuperaSt!=null?item.recuperaSt:item.stRecuperado)>0)
+      e={tipo:'st',valor:String(num(item.recuperaSt!=null?item.recuperaSt:item.stRecuperado))};
+    else {
+      const texto=semAcentos([item.nome,item.desc,item.extra].filter(Boolean).join(' '));
+      const m=texto.match(/(?:recupera|restaura|cura|ganha|devolve)\s*\+?\s*(\d+d\d+(?:[+-]\d+)?|\d+)\s*(?:de\s*)?(hp|vida|st|stamina|mp|mana|psi|sobrevida)\b/);
+      if(m){ const mapa={hp:'hp',vida:'hp',st:'st',stamina:'st',mp:'mp',mana:'mp',psi:'psi',sobrevida:'sobrevida'};
+        e={tipo:mapa[m[2]],valor:m[1]}; }
+    }
+  }
+  if(!e || !e.tipo || !TIPOS_EFEITO_CONSUMIVEL.some(([v])=>v===e.tipo)) return null;
+  return { tipo:e.tipo, valor:String(e.valor==null?'':e.valor).trim().slice(0,20),
+    buffTipo:ROTULO_BUFF_ITEM[e.buffTipo]?e.buffTipo:'precisao',
+    duracao:Math.max(1,Math.min(99,parseInt(e.duracao)||3)) };
+}
+function textoEfeitoConsumivel(item){
+  const e=normalizarEfeitoConsumivel(item&&item.efeitoConsumivel,item); if(!e) return '';
+  const rotulo=(TIPOS_EFEITO_CONSUMIVEL.find(([v])=>v===e.tipo)||[])[1]||e.tipo;
+  if(e.tipo==='buff') return rotulo+': '+(ROTULO_BUFF_ITEM[e.buffTipo]||e.buffTipo)+' +'+(e.valor||'?')+' por '+e.duracao+' turno(s)';
+  if(e.tipo==='remover-status') return rotulo;
+  return rotulo+' '+(e.valor||'?');
+}
 function buffsLegadosItemArena(item){
   const buffs=[]; if(num(item&&item.bonusDano)) buffs.push({tipo:'dano',valor:num(item.bonusDano)});
   [['defesaFisica','defesa fisica'],['defesaMagica','defesa magica'],['defesaPsiquica','defesa psiquica']]
@@ -3629,7 +3678,8 @@ function tipoDueloSkill(skill, info, armaEq){
   const r=recursoSkillNorm(skill);
   const alcance=info&&info.alcanceTipo;
   if(r==='ST'){
-    if(alcance==='projetil') return {tipo:'projetil-fisico',rotulo:'projétil físico',atributo:'Destreza',defesas:defesasProjetil('fisico')};
+    if(alcance==='projetil' || (info&&info.alcanceEfetivo&&info.alcanceEfetivo.fonte==='arma'&&info.alcanceEfetivo.valor>1))
+      return {tipo:'projetil-fisico',rotulo:'projétil físico',atributo:'Destreza',defesas:defesasProjetil('fisico')};
     return {tipo:'fisico',rotulo:'ataque de ST',atributo:'Destreza',defesas:[aparar,esquivar]};
   }
   if(r==='MP'){
@@ -3782,6 +3832,7 @@ const FUNCOES_SKILL = [
   { id:'dano', rotulo:'Dano', svg:'<path d="M4 20 L15.5 8.5 M13 4 l7 7 -4.5 1.5 L14 8 z M4 20 l-1 1 M6.5 14.5 l3 3"/>' },
   { id:'cura', rotulo:'Cura', svg:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5 v9 M7.5 12 h9"/>' },
   { id:'suporte', rotulo:'Suporte', svg:'<path d="M12 20 v-9 M6.5 13.5 L12 8 l5.5 5.5 M5 4.5 h14"/>' },
+  { id:'buff', rotulo:'Buff', svg:'<path d="M12 20 v-8 M6.5 12.5 L12 7 l5.5 5.5 M12 3.5 v.1 M5 20.5 h14"/>' },
   { id:'debuff', rotulo:'Debuff', svg:'<path d="M12 4 v9 M6.5 10.5 L12 16 l5.5-5.5 M5 20.5 h14"/>' },
   { id:'defesa', rotulo:'Defesa', svg:'<path d="M12 3.5 L19 6 v6 c0 4.5-3 7.5-7 9 c-4-1.5-7-4.5-7-9 V6 z"/>' },
   { id:'controle', rotulo:'Controle', svg:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>' },
@@ -4225,7 +4276,15 @@ function normalizarReacaoDefesaPendente(p, combatentes){
     rotuloAtaque:String(p.rotuloAtaque||'').slice(0,60),
     categoriaAcao:String(p.categoriaAcao||'ataque').slice(0,30),
     acaoSlot:['principal','secundaria','livre'].includes(p.acaoSlot)?p.acaoSlot:'principal',
-    custoJaPago:!!p.custoJaPago, criadoEm:num(p.criadoEm) };
+    custoJaPago:!!p.custoJaPago, criadoEm:num(p.criadoEm),
+    alcanceEfetivo:(p.alcanceEfetivo&&typeof p.alcanceEfetivo==='object')?{
+      valor:clamp(Math.round(num(p.alcanceEfetivo.valor)),0,99),
+      alcanceSkill:clamp(Math.round(num(p.alcanceEfetivo.alcanceSkill)),0,99),
+      alcanceArma:clamp(Math.round(num(p.alcanceEfetivo.alcanceArma)),0,99),
+      armaNome:String(p.alcanceEfetivo.armaNome||'').slice(0,80),
+      fonte:p.alcanceEfetivo.fonte==='arma'?'arma':'skill',
+      tipoEfetivo:['toque','projetil','feitico','raio','cone'].includes(p.alcanceEfetivo.tipoEfetivo)?p.alcanceEfetivo.tipoEfetivo:'',
+      texto:String(p.alcanceEfetivo.texto||'').slice(0,160) }:null };
 }
 function normalizarEstado(e){
   const base = estadoInicial();
@@ -4734,6 +4793,51 @@ function alcanceArma(eq){
   const m = semAcentos(((eq&&eq.desc)||'')+' '+((eq&&eq.extra)||'')).match(/alcance\s*(?:de\s*)?(\d+)/);
   return m ? Math.max(1, parseInt(m[1])) : 1;
 }
+function armaParaAlcanceSkill(c, armaOuChave){
+  const armas = c ? armasEquipadas(c) : [];
+  if (armaOuChave && typeof armaOuChave==='object' && armaOuChave.eq) return armaOuChave;
+  if (armaOuChave && typeof armaOuChave==='object')
+    return armas.find(a=>a.eq===armaOuChave) || { chave:'', eq:armaOuChave };
+  if (typeof armaOuChave==='string' && armaOuChave)
+    return armas.find(a=>a.chave===armaOuChave) || armas[0] || null;
+  return armas[0] || null;
+}
+/* Skill de ST também usa o alcance da arma equipada (ex.: arco):
+   vale o MAIOR entre alcance da skill/modificador e alcance da arma.
+   Raio/Cone são forma/área e não mudam. Mana/PSI não usam arma. */
+function alcanceEfetivoSkill(c, skill, info, armaOuChave){
+  const alcanceSkill = info && info.alcanceMax!=null ? info.alcanceMax : null;
+  const base = { valor:alcanceSkill, alcanceSkill, alcanceArma:null, armaNome:'',
+    fonte:'skill', tipoEfetivo:info?info.alcanceTipo:null,
+    texto:alcanceSkill!=null ? 'alcance '+alcanceSkill+' (skill)' : '' };
+  if (!c || !skill || !info || recursoSkillNorm(skill)!=='ST' ||
+      info.categoria!=='ataque' || alcanceSkill==null ||
+      info.alcanceTipo==='raio' || info.alcanceTipo==='cone') return base;
+  const arma = armaParaAlcanceSkill(c, armaOuChave);
+  if (!arma || !arma.eq) return base;
+  const alcanceDaArma = alcanceArma(arma.eq);
+  const nomeArma = arma.eq.nome || 'arma equipada';
+  if (alcanceDaArma > alcanceSkill)
+    return { valor:alcanceDaArma, alcanceSkill, alcanceArma:alcanceDaArma,
+      armaNome:nomeArma, fonte:'arma',
+      tipoEfetivo:alcanceDaArma>1 ? 'projetil' : info.alcanceTipo,
+      texto:'alcance '+alcanceDaArma+' ('+nomeArma+'; skill '+alcanceSkill+')' };
+  return { valor:alcanceSkill, alcanceSkill, alcanceArma:alcanceDaArma,
+    armaNome:nomeArma, fonte:'skill', tipoEfetivo:info.alcanceTipo,
+    texto:'alcance '+alcanceSkill+' (skill; '+nomeArma+' '+alcanceDaArma+')' };
+}
+function infoComAlcanceEfetivo(c, skill, info, armaOuChave){
+  if (!info) return info;
+  const efetivo = alcanceEfetivoSkill(c, skill, info, armaOuChave);
+  if (efetivo.valor==null) return Object.assign({}, info, { alcanceEfetivo:efetivo });
+  return Object.assign({}, info, {
+    alcanceTipoOriginal:info.alcanceTipo,
+    alcanceTipo:efetivo.tipoEfetivo,
+    alcanceMax:efetivo.valor,
+    cobertura:efetivo.tipoEfetivo==='projetil' || efetivo.tipoEfetivo==='cone',
+    alcanceEfetivo:efetivo
+  });
+}
 function validarAtaqueBasico(c, arma, alvo){
   if (foraDeCombate(c)) return { ok:false, motivo:motivoForaDeCombate(c) };
   if (!c || !arma || !alvo) return { ok:false, motivo:'Escolha um alvo.' };
@@ -5003,7 +5107,7 @@ function reiniciarAcoesTurno(c){
   c.escolhaAcaoTurno = ''; c.escolhaAcaoTurnoManual = false;
 }
 function rotuloUsoAcaoTurno(categoria){
-  return { ataque:'ataque / skill ofensiva', mover:'mover',
+  return { ataque:'ataque / skill ofensiva', mover:'mover', buff:'ativar buff',
     pocao:'poção / item', suporte:'skill de suporte' }[categoria] || categoria || 'ação';
 }
 function acaoSugeridaTurno(categoria){
@@ -5050,7 +5154,8 @@ function categoriaAcaoPainel(c, st){
   const skill = c && c.skills ? c.skills[st.skillIdx] : null;
   if (!skill) return 'ataque';
   const info = interpretarSkill(skill);
-  return info.categoria==='ataque' ? 'ataque' : 'suporte';
+  if (info.categoria==='ataque') return 'ataque';
+  return (info.categoria==='buff' || info.ehBuff) ? 'buff' : 'suporte';
 }
 function acoesTurnoHtml(c, categoria, comando){
   if (!c || (!comando && (estado.fase!=='combate' || estado.turnoAtualId!==c.id))) return '';
@@ -5892,7 +5997,7 @@ function atributoAcerto(info, skill){
 function interpretarSkill(skill){
   const mods = skill.modificadores || [];
   const info = { categoria:'livre', dano:0, cura:0, danoModo:'fixo', curaModo:'fixo', dadosManuais:String(skill.dadosDano||'').trim(), dadosDano:String(skill.dadosDano||'').trim(),
-    ehCura:funcoesSkillValidas(skill.funcoes).includes('cura'), danoReal:false, protecaoD20:0, sobrevida:0,
+    ehCura:funcoesSkillValidas(skill.funcoes).includes('cura'), ehBuff:funcoesSkillValidas(skill.funcoes).includes('buff'), danoReal:false, protecaoD20:0, sobrevida:0,
     danoBuff:0, danoBuffModo:'fixo', dadosDanoBuff:'', defesaBuff:0, defesaBuffTipo:null, aprimoramentos:[], duracao:0,
     alcanceTipo:null, alcanceUps:0, alcanceMax:null, raioArea:0, coneEspacos:0, coneFileiras:0,
     statusPositivos:[], statusNegativos:[], barreiras:{}, danoContinuo:0, danoContinuoNome:'', ataquesExtras:0,
@@ -5984,7 +6089,7 @@ function interpretarSkill(skill){
   else if (info.ehCura && info.dadosDano && !(info.dano>0)) info.categoria='cura';
   else if (info.dano>0 || info.statusNegativos.length || (info.dadosDano && funcoesSkillValidas(skill.funcoes).includes('dano'))) info.categoria='ataque';
   else if (info.sobrevida>0 || temBarreira) info.categoria='escudo';
-  else if (info.danoBuff>0 || info.defesaBuff>0 || info.protecaoD20>0 ||
+  else if (info.ehBuff || info.danoBuff>0 || info.defesaBuff>0 || info.protecaoD20>0 ||
            info.aprimoramentos.length || info.statusPositivos.length) info.categoria='buff';
   else info.categoria='livre';
   if (info.categoria==='ataque' && !info.alcanceTipo){
@@ -6031,8 +6136,8 @@ function hexesFormaSkill(c, info, alvoQ, alvoR){
   if (info.alcanceTipo==='cone') return hexesCone(c.q, c.r, alvoQ, alvoR, info.coneFileiras);
   return [[alvoQ,alvoR]];
 }
-function validarAlvoSkill(c, skill, alvo, centro){
-  const info = interpretarSkill(skill);
+function validarAlvoSkill(c, skill, alvo, centro, armaOuChave){
+  const info = infoComAlcanceEfetivo(c, skill, interpretarSkill(skill), armaOuChave);
   if (foraDeCombate(c)) return { ok:false, info, motivo:motivoForaDeCombate(c) };
   if (info.categoria==='livre') return { ok:true, info, motivo:'' };
   if (estado.presencial) return { ok:true, info, motivo:'mesa presencial: alcance/visão conferidos no tabuleiro físico' };
@@ -6054,7 +6159,7 @@ function validarAlvoSkill(c, skill, alvo, centro){
     if (dist > info.alcanceMax)
       return { ok:false, info, distancia:dist,
         motivo:(info.alcanceTipo==='toque' ? 'Toque só acerta na casa adjacente' : 'fora do alcance')+
-          ': distância '+dist+', alcance '+info.alcanceMax+' (base 1 + bônus)' };
+          ': distância '+dist+', '+(info.alcanceEfetivo?info.alcanceEfetivo.texto:'alcance '+info.alcanceMax) };
     if (info.alcanceTipo==='feitico')
       return { ok:true, info, distancia:dist, motivo:'Feitiço ignora linha de tiro/cobertura' };
     const visao = linhaDeVisao(c.q,c.r,alvoQ,alvoR);
@@ -6065,7 +6170,7 @@ function validarAlvoSkill(c, skill, alvo, centro){
   // buff/escudo/cura: em si mesmo sempre; em aliado respeita alcance se houver
   if (!alvo || alvo.id===c.id) return { ok:true, info, distancia:0, motivo:'' };
   if (info.alcanceMax!=null && dist > info.alcanceMax)
-    return { ok:false, info, distancia:dist, motivo:'aliado fora do alcance: distância '+dist+', alcance '+info.alcanceMax };
+    return { ok:false, info, distancia:dist, motivo:'aliado fora do alcance: distância '+dist+', '+(info.alcanceEfetivo?info.alcanceEfetivo.texto:'alcance '+info.alcanceMax) };
   if (info.alcanceTipo!=='feitico' && info.alcanceTipo!=='raio'){
     const visao = linhaDeVisao(c.q,c.r,alvoQ,alvoR);
     if (!visao.livre) return { ok:false, info, distancia:dist, motivo:visao.motivo };
@@ -6093,7 +6198,8 @@ function usarSkill(c, indice, opcoes){
   if (!resolucaoReacao && estado.fase==='combate'&&estado.turnoAtualId===c.id&&testesStatusPendentes(c).length){ aviso('Teste obrigatório primeiro: tente se livrar dos status.'); return false; }
   if (!resolucaoReacao && foraDeCombate(c)){ aviso(escaparHtml(motivoForaDeCombate(c))); return false; }
   const s = c.skills[indice]; if (!s) return false;
-  const info = interpretarSkill(s);
+  const armaAlcanceSkill = armaParaAlcanceSkill(c, opcoes.dados && opcoes.dados.armaChave);
+  const info = infoComAlcanceEfetivo(c, s, interpretarSkill(s), armaAlcanceSkill);
   const recurso = String(s.custoRecurso||'ST').toLowerCase();
   let alvo = opcoes.alvoId ? estado.combatentes[opcoes.alvoId] : null;
   let centro = (opcoes.centroQ!=null && opcoes.centroR!=null) ? { q:opcoes.centroQ, r:opcoes.centroR } : null;
@@ -6107,7 +6213,7 @@ function usarSkill(c, indice, opcoes){
   }
   if (Array.isArray(esquivas)) esquivas = Object.fromEntries(esquivas.map(id=>[id,true]));
   if ((info.categoria==='buff'||info.categoria==='escudo'||info.categoria==='cura') && !alvo) alvo = c;
-  const validacao = validarAlvoSkill(c, s, alvo, centro);
+  const validacao = validarAlvoSkill(c, s, alvo, centro, armaAlcanceSkill);
   if (!validacao.ok && !resolucaoReacao){
     registrar(c.nome+' não conseguiu usar '+s.nome+'.', logSecretoCombatente(c), '',
       nomePublicoRegistro(c)+' não conseguiu usar '+(c.oculto?'uma habilidade':s.nome)+'.');
@@ -6157,7 +6263,7 @@ function usarSkill(c, indice, opcoes){
   const somarArma = ehSTDano;
   const dueloCentral = opcoes.duelo || null;
   const defensorVenceuCentral = !!(dueloCentral && dueloCentral.vencedor==='defensor');
-  const valoresCentral = alvo ? valoresDueloAtaque(c, alvo, s, info, opcoes.defesaEscolha) : null;
+  const valoresCentral = alvo ? valoresDueloAtaque(c, alvo, s, info, opcoes.defesaEscolha, armaSkillSel?armaSkillSel.eq:null) : null;
   const metadeCentral = !!(defensorVenceuCentral && valoresCentral && valoresCentral.metadeSeDefender && !dueloCentral.criticoDefensor);
   const semRolarDano = defensorVenceuCentral && !metadeCentral;
   const notacaoConjunto = escolhaDano.notacao ||
@@ -6203,12 +6309,14 @@ function usarSkill(c, indice, opcoes){
   const alvosPublicos = alvosArea ? alvosArea.map(x=>nomePublicoRegistro(x))
     : (alvo && alvo.id!==c.id ? [nomePublicoRegistro(alvo)] : []);
   registrar(c.nome+' usou '+s.nome+(opcoes.rotuloAtaque?' ('+opcoes.rotuloAtaque+')':'')+(alvosRegistro.length?' em '+alvosRegistro.join(', '):'')+
+    (info.alcanceEfetivo&&info.alcanceEfetivo.texto?' ('+info.alcanceEfetivo.texto+')':'')+
     (opcoes.semCusto?' (custo já pago no Ataque 1)':opcoes.custoJaPagoDeclaracao?' (custo já pago na declaração)':' (−'+fmt(s.custo)+' '+recurso.toUpperCase()+')')+
     (!semRolarDano && detalheDadosSkill && (info.categoria==='ataque'||info.categoria==='cura')
       ? ' (dados: '+detalheDadosSkill+' = '+fmt(totalDadosSkill)+')' : '')+'.',
     logSecretoCombatente(c), s.descricao,
     nomePublicoRegistro(c)+' usou '+(c.oculto?'uma habilidade':s.nome)+
       (alvosPublicos.length?' em '+alvosPublicos.join(', '):'')+
+      (info.alcanceEfetivo&&info.alcanceEfetivo.valor!=null&&info.categoria==='ataque'?' (alcance '+info.alcanceEfetivo.valor+(c.oculto?'':' — '+(info.alcanceEfetivo.fonte==='arma'?info.alcanceEfetivo.armaNome:'skill'))+')':'')+
       (!semRolarDano && detalheDadosSkill && info.categoria==='ataque'
         ? '. Dano: '+detalheDadosSkill+' = '+fmt(totalDadosSkill)+'.' : '.'));
   const aplicarProtecao = (destino)=>{
@@ -6232,7 +6340,7 @@ function usarSkill(c, indice, opcoes){
   registrarUsosAtributosArena(c,[atributoDueloSkill,dominanteSkill&&dominanteSkill.atributo],'skill '+s.nome);
   const dueloParaAlvo = (alvoFinal)=>{
     if (!alvoFinal || alvoFinal.id===c.id) return null;
-    const valores = valoresDueloAtaque(c, alvoFinal, s, info, opcoes.defesaEscolha);
+    const valores = valoresDueloAtaque(c, alvoFinal, s, info, opcoes.defesaEscolha, armaSkillSel?armaSkillSel.eq:null);
     let d = (opcoes.duelos && opcoes.duelos[alvoFinal.id]) ||
       (!alvosArea || (alvo && alvoFinal.id===alvo.id) ? opcoes.duelo : 'auto');
     if (d==='auto') return rolarDueloArena(valores.atacanteValor, valores.defensorValor);
@@ -6241,7 +6349,7 @@ function usarSkill(c, indice, opcoes){
   };
   const aplicarAtaqueEm = (alvoFinal)=>{
     const duelo = dueloParaAlvo(alvoFinal);
-    const valoresDuelo = valoresDueloAtaque(c, alvoFinal, s, info, opcoes.defesaEscolha);
+    const valoresDuelo = valoresDueloAtaque(c, alvoFinal, s, info, opcoes.defesaEscolha, armaSkillSel?armaSkillSel.eq:null);
     if(duelo) registrarUsoAtributoArena(alvoFinal,valoresDuelo.atributoDefesa,'defesa');
     const textoDuelo = duelo ? textoDueloArena(duelo,
       c.nome+' '+rotuloAtributoArena(valoresDuelo.atributo),
@@ -6997,7 +7105,7 @@ function renderMapa(){
   const miraInfo = $('mira-info');
   if (mira && estado.combatentes[mira.combatenteId]){
     const c = estado.combatentes[mira.combatenteId], s = c.skills[mira.skillIdx];
-    const info = interpretarSkill(s);
+    const info = infoComAlcanceEfetivo(c, s, interpretarSkill(s));
     const alvo = mira.alvoId ? estado.combatentes[mira.alvoId] : null;
     const centro = mira.centroQ!=null ? { q:mira.centroQ, r:mira.centroR } : null;
     const validacao = validarAlvoSkill(c, s, alvo, centro);
@@ -7045,7 +7153,7 @@ function renderMapa(){
   // Destaques da mira: alcance/forma e visão obstruída
   const miraAlcance=new Set(), miraArea=new Set(), miraObstruido=new Set();
   if (mira && estado.combatentes[mira.combatenteId]){
-    const c=estado.combatentes[mira.combatenteId], info=interpretarSkill(c.skills[mira.skillIdx]);
+    const c=estado.combatentes[mira.combatenteId], info=infoComAlcanceEfetivo(c, c.skills[mira.skillIdx], interpretarSkill(c.skills[mira.skillIdx]));
     if (info.alcanceTipo==='raio'){
       const alvoMira = mira.alvoId ? estado.combatentes[mira.alvoId] : null;
       if (alvoMira) hexesFormaSkill(c, info, alvoMira.q, alvoMira.r).forEach(([q,r])=>miraArea.add(chaveHex(q,r)));
@@ -7197,11 +7305,11 @@ function skillsHtml(c, meu){
   const outros = Object.values(estado.combatentes).filter(x=>visivelParaMim(x));
   c.skills.forEach((s,i)=>{
     if (abaAtual!=='todas' && raridadeNorm(s.raridade)!==abaAtual) return;
-    const info = interpretarSkill(s);
+    const info = infoComAlcanceEfetivo(c, s, interpretarSkill(s));
     h += '<div class="skill" data-skill-linha="'+i+'"><div><strong>'+escaparHtml(s.nome)+'</strong>'+iconeFuncaoSkillHtml(s.funcoes)+' '+
       '<span class="detalhe">('+escaparHtml(raridadeNorm(s.raridade))+' · '+(s.tipo==='P'?'Passiva':'Ativa')+
       (s.isBuffAtivo?' · buff ligado':'')+' · custo '+fmt(s.custo)+' '+escaparHtml(s.custoRecurso)+')</span>'+
-      '<div class="detalhe">'+escaparHtml(info.resumo)+'</div>'+
+      '<div class="detalhe">'+escaparHtml(info.resumo)+(info.alcanceEfetivo&&info.alcanceEfetivo.fonte==='arma'?' · '+escaparHtml(info.alcanceEfetivo.texto):'')+'</div>'+
       (info.especiais.length?'<span class="etiqueta-especial">mecânica especial — resolver com o mestre</span>':'')+
       (info.legados.length?'<span class="etiqueta-legado">legado — fora da lista atual</span>':'')+
       (info.custoAntigo?'<span class="etiqueta-legado">custo salvo antigo (lista atual difere)</span>':'')+
@@ -7231,7 +7339,7 @@ function skillsHtml(c, meu){
           (ehSTDano && armasSkill.length
             ? '<select data-dados-arma aria-label="Arma do golpe">' +
               armasSkill.map(a=>'<option value="'+escaparHtml(a.chave)+'">'+escaparHtml(a.eq.nome)+
-                (a.mao?' ('+a.mao+')':'')+' — '+escaparHtml(String(a.eq.extra||'sem dados'))+'</option>').join('') +
+                (a.mao?' ('+a.mao+')':'')+' — '+escaparHtml(String(a.eq.extra||'sem dados'))+' · alcance '+alcanceArma(a.eq)+'</option>').join('') +
               '</select>'
             : (ehSTDano ? '<span>sem arma equipada</span>' : '')) +
           '<button type="button" class="btn secundario pequeno" data-dados-rolar>Rolar</button>' +
@@ -7358,6 +7466,8 @@ function efeitosSkillDetectados(c, skill, info, total, alvo){
   // Cura/buff/escudo/livre: tudo no alvo escolhido.
   const destinoBuff = info.categoria==='ataque' ? emVoce : noAlvo;
   const efeitos = [];
+  if (info.categoria==='ataque' && info.alcanceEfetivo && info.alcanceEfetivo.texto)
+    efeitos.push(info.alcanceEfetivo.texto.charAt(0).toUpperCase()+info.alcanceEfetivo.texto.slice(1));
   const temDano = info.categoria==='ataque' && (info.dano>0 || info.dadosDano);
   if (temDano) efeitos.push('Dano '+(total>0?fmt(total):(info.dadosDano?info.dadosDano:fmt(info.dano)))+
     (info.danoReal?' real (ignora defesas)':'')+noAlvo+
@@ -7410,7 +7520,8 @@ function rotuloBotaoPainel(st, skill, info){
   if (!skill || !info) return 'Usar skill';
   if (info.categoria==='cura') return 'Curar com '+skill.nome;
   if (info.categoria==='ataque' && (info.dano>0 || info.dadosDano)) return 'Atacar com '+skill.nome;
-  if (info.categoria==='ataque' || info.categoria==='buff' || info.categoria==='escudo')
+  if (info.categoria==='buff' || info.ehBuff) return 'Ativar '+skill.nome;
+  if (info.categoria==='ataque' || info.categoria==='escudo')
     return 'Aplicar '+skill.nome;
   return 'Usar '+skill.nome;
 }
@@ -7454,7 +7565,7 @@ function parcelasPainel(c, st){
              incluiArma:true, dominante:parcelaDominanteArena(c, arma) };
   }
   const skill = c.skills[st.skillIdx] || null;
-  const info = skill ? interpretarSkill(skill) : null;
+  const info = skill ? infoComAlcanceEfetivo(c, skill, interpretarSkill(skill), arma) : null;
   const escolhaDano = escolherConjuntoDano(c, info);
   const notacaoConjunto = escolhaDano.notacao ||
     (info && info.categoria==='cura' ? info.dadosDano : '');
@@ -7539,7 +7650,7 @@ function previaPainelAtaque(c, st){
   ].filter(Boolean);
   let texto = 'Acerto com '+rotuloAtributo+' '+fmt(valorAcertoArena(c,st.atributo));
   if (st.aba==='basico' && arma) texto += ' · alcance '+alcanceArma(arma.eq);
-  if (info && info.alcanceMax) texto += ' · alcance '+info.alcanceMax;
+  if (info && info.alcanceMax) texto += ' · '+(info.alcanceEfetivo?info.alcanceEfetivo.texto:'alcance '+info.alcanceMax);
   if (info && (info.alcanceTipo==='raio'||info.alcanceTipo==='cone'))
     texto += ' · área '+(info.alcanceTipo==='raio'?'raio '+info.raioArea:'cone '+info.coneEspacos+' espaços');
   texto += partes.length ? ' · Conta: '+partes.join(' + ')+
@@ -7573,7 +7684,7 @@ function previaPainelAtaque(c, st){
     // Alcance/visao da skill conferidos JA na previa: fora do alcance,
     // rolar e confirmar ficam desabilitados com o motivo visivel
     // (antes so falhava depois de rolar, ao confirmar).
-    const v = validarAlvoSkill(c, skill, alvo, null);
+    const v = validarAlvoSkill(c, skill, alvo, null, arma);
     if (!v.ok) motivo = v.motivo.charAt(0).toUpperCase()+v.motivo.slice(1);
     else if (sequencia.atual===1 && num(c.recursos[recursoSkillNorm(skill).toLowerCase()]) < skill.custo)
       motivo = 'Recurso insuficiente para '+skill.nome+'.';
@@ -7606,6 +7717,7 @@ function previaPainelAtaque(c, st){
         (alvo?' em '+nomeVisivel(alvo):'')+' · sem custo de recurso'] : [])
     : efeitosSkillDetectados(c, skill, info, totalEfeito, alvo);
   return { texto, total, parcelaSkill, parcelaArma, arma, skill, info, alvo, efeitos, motivo, sequencia, escolhaDano, notacaoConjunto,
+           alcanceEfetivo:info?info.alcanceEfetivo:null,
            incluiArma, dominante, precisaDuelo, valoresDuelo, duelo, faltaDuelo,
            podeRolar: !motivo && !estado.reacaoDefesaPendente && !st.reacaoDefesa && !st.dadosTravados && !st.modoDigitacao && st.manualSkill==='' && st.manualArma==='' && (precisaDuelo || !!faltaArma || !!faltaSkill), faltaArma, faltaSkill,
            rotuloBotao: sequencia.total>1 ? 'Resolver Ataque '+sequencia.atual+' de '+sequencia.total : rotuloBotaoPainel(st, skill, info),
@@ -7807,7 +7919,7 @@ function painelAtaqueHtml(c, meu, comando){
   }
   const alvoPrevia = previa.alvo ? nomeVisivel(previa.alvo) : 'sem alvo';
   const custoPrevia = skill ? fmt(skill.custo)+' '+recursoSkillNorm(skill) : 'sem custo';
-  const alcancePrevia = info && info.alcanceMax ? info.alcanceMax : (arma ? alcanceArma(arma.eq) : '—');
+  const alcancePrevia = info && info.alcanceMax ? (info.alcanceEfetivo?info.alcanceEfetivo.texto.replace(/^alcance /,''):info.alcanceMax) : (arma ? alcanceArma(arma.eq) : '—');
   const danoPrevia = previa.total>0 ? fmt(previa.total) : (previa.notacaoConjunto || (arma&&arma.eq.extra) || '—');
   h += '<div class="previa-curta" data-previa-curta><strong>'+escaparHtml(alvoPrevia)+'</strong> · acerto '+escaparHtml(rotuloAtributoArena(st.atributo))+' '+fmt(valorAcertoArena(c,st.atributo))+' · alcance '+escaparHtml(String(alcancePrevia))+' · custo '+escaparHtml(custoPrevia)+' · dano provável '+escaparHtml(String(danoPrevia))+'</div>';
   h += '<details class="previa-detalhes" data-previa-detalhes'+(st.previaDetalhesAberta?' open':'')+'><summary>Detalhes da conta</summary>';
@@ -7825,6 +7937,29 @@ function painelAtaqueHtml(c, meu, comando){
     (previa.ok && !animandoDados[c.id] ? '' : 'disabled')+'>'+
     escaparHtml(previa.rotuloBotao)+'</button></div>';
   return h+'</section>' + passivasHtml(c);
+}
+/* Ativar buff: consome a ação ESCOLHIDA nos selos (principal,
+   secundária ou livre concedida; sugestão secundária) e NÃO prende
+   o turno no ataque — o painel volta pro Básico e o jogador segue
+   com as ações restantes: mover, ajudar (cura/suporte) ou atacar. */
+function ativarBuffArena(c, indice, alvoId){
+  if (!c || !podeControlar(c)) return false;
+  const skill = c.skills[indice]; if (!skill) return false;
+  const info = interpretarSkill(skill);
+  if (!(info.categoria==='buff' || info.ehBuff)) return false;
+  const slotEscolhido = escolhaAcaoTurno(c, 'buff');
+  const resolveu = usarSkill(c, indice, { alvoId: alvoId || c.id });
+  if (!resolveu) return false;
+  gastarAcaoTurno(c, 'buff', slotEscolhido);
+  const st = estadoPainelAtaque(c);
+  st.aba='basico'; st.sequencia=null; st.dadosTravados=false;
+  limparAtaqueAtualPainel(c, st);
+  const outros = Object.values(estado.combatentes).filter(x=>visivelParaMim(x) && x.id!==c.id);
+  const inimigo = outros.filter(x=>x.tipo!==c.tipo)
+    .sort((a,b)=>distanciaHex(c.q,c.r,a.q,a.r)-distanciaHex(c.q,c.r,b.q,b.r))[0];
+  if (inimigo) st.alvoId = inimigo.id;
+  sincronizar(); render();
+  return true;
 }
 function ligarPainelAtaque(card, c){
   const painel = card.querySelector('[data-painel-ataque]');
@@ -8045,6 +8180,12 @@ function ligarPainelAtaque(card, c){
     const seq = previa.sequencia || sequenciaAtaqueAtual(c, st);
     const rotuloAtaque = seq.total>1 ? 'Ataque '+seq.atual+' de '+seq.total : '';
     let resolveu = false;
+    const skillConfirmar = st.aba!=='basico' ? c.skills[st.skillIdx] : null;
+    const infoConfirmar = skillConfirmar ? interpretarSkill(skillConfirmar) : null;
+    if (skillConfirmar && (infoConfirmar.categoria==='buff' || infoConfirmar.ehBuff)){
+      ativarBuffArena(c, st.skillIdx, st.alvoId);
+      return;
+    }
     if (st.aba==='basico'){
       resolveu = ataqueBasico(c, st.armaChave, { alvoId:st.alvoId, rotuloAtaque,
         parcelaArma:previa.parcelaArma, tipo:st.tipo,
@@ -8103,8 +8244,12 @@ function indiceSkillDaReacao(p, atacante){
 function valoresDueloReacao(p){
   const atacante = estado.combatentes[p.atacanteId], alvo = estado.combatentes[p.alvoId];
   const skill = skillDaReacao(p, atacante);
-  const info = skill ? interpretarSkill(skill) : null;
   const arma = armasEquipadas(atacante).find(a=>a.chave===p.armaChave) || armasEquipadas(atacante)[0] || null;
+  let info = skill ? infoComAlcanceEfetivo(atacante, skill, interpretarSkill(skill), arma) : null;
+  if (info && p.alcanceEfetivo && p.alcanceEfetivo.valor)
+    info = Object.assign({}, info, { alcanceMax:p.alcanceEfetivo.valor,
+      alcanceTipo:p.alcanceEfetivo.tipoEfetivo || info.alcanceTipo,
+      alcanceEfetivo:p.alcanceEfetivo });
   const escolha = p.defesaEscolha || undefined;
   return valoresDueloAtaque(atacante, alvo, skill, info, escolha, arma ? arma.eq : null);
 }
@@ -8151,18 +8296,20 @@ function criarReacaoDefesaPendente(c, st, previa, atacanteD20, manual){
     sequencia:{ atual:seq.atual, total:seq.total },
     rotuloAtaque:seq.total>1 ? 'Ataque '+seq.atual+' de '+seq.total : '',
     categoriaAcao:categoria, acaoSlot:escolhaAcaoTurno(c, categoria),
-    custoJaPago, criadoEm:Date.now()
+    custoJaPago, criadoEm:Date.now(),
+    alcanceEfetivo:previa.alcanceEfetivo || (previa.info?previa.info.alcanceEfetivo:null) || null
   };
   estado.reacaoDefesaPendente = p;
   const vd = valoresDueloReacao(p);
   const totalAcerto = vd.atacanteValor + atacanteD20;
   registrar(c.nome+' declarou '+nomeAtaque+' em '+previa.alvo.nome+
+    (p.alcanceEfetivo&&p.alcanceEfetivo.texto?' ('+p.alcanceEfetivo.texto+')':'')+
     ': acerto '+rotuloAtributoArena(vd.atributo)+' '+fmt(vd.atacanteValor)+
     ' + d20 '+atacanteD20+' = '+fmt(totalAcerto)+(atacanteD20===20?' CRÍTICO':'')+
     '. Aguardando a reação de quem controla '+previa.alvo.nome+'.',
     logSecretoCombatente(c)||logSecretoCombatente(previa.alvo), '',
     nomePublicoRegistro(c)+' declarou '+(c.oculto?'um ataque':nomeAtaque)+
-      ' em '+nomePublicoRegistro(previa.alvo)+': acerto '+fmt(totalAcerto)+
+      ' em '+nomePublicoRegistro(previa.alvo)+(p.alcanceEfetivo&&p.alcanceEfetivo.valor?' (alcance '+p.alcanceEfetivo.valor+(c.oculto?'':' — '+(p.alcanceEfetivo.fonte==='arma'?p.alcanceEfetivo.armaNome:'skill'))+')':'')+': acerto '+fmt(totalAcerto)+
       ' (d20 '+atacanteD20+(atacanteD20===20?', CRÍTICO':'')+
       '). Aguardando a reação do alvo.');
   st.reacaoDefesa = { id:p.id, atacanteD20, manual:!!manual, aguardando:true };
@@ -8307,8 +8454,8 @@ function resolverReacaoDefesa(){
 function parcelasDanoReacao(p){
   const atacante = estado.combatentes[p.atacanteId];
   const skill = skillDaReacao(p, atacante);
-  const info = skill ? interpretarSkill(skill) : null;
   const arma = armasEquipadas(atacante).find(a=>a.chave===p.armaChave) || armasEquipadas(atacante)[0] || null;
+  const info = skill ? infoComAlcanceEfetivo(atacante, skill, interpretarSkill(skill), arma) : null;
   const escolhaDano = escolherConjuntoDano(atacante, info);
   return { atacante, skill, info, arma, escolhaDano,
     precisaSkill:!!escolhaDano.notacao,
@@ -8432,6 +8579,23 @@ function dadinhoDanoHtml(lados, valor, rotulo, animando, assentado){
     '" data-dadinho-dano data-lados="'+lados+'"><span data-dadinho-valor>'+
     (valor==null?'?':fmt(valor))+'</span><small>d'+lados+' '+escaparHtml(rotulo)+'</small></span>';
 }
+function ajustarPosicaoRolarDano(){
+  const caixa = $('rolar-dano-pendente');
+  if (!caixa || caixa.hidden || caixa.classList.contains('popup-arrastado')) return false;
+  if (window.innerWidth>900){
+    caixa.style.removeProperty('bottom'); caixa.style.removeProperty('max-height');
+    caixa.style.removeProperty('left'); caixa.style.removeProperty('width');
+    return true;
+  }
+  const acao = $('popup-acao');
+  if (!acao) return false;
+  const rect = acao.getBoundingClientRect();
+  if (!rect.height || rect.top<140) return false;
+  caixa.style.left='8px'; caixa.style.right='8px'; caixa.style.width='auto';
+  caixa.style.bottom=Math.max(8, window.innerHeight-rect.top+8)+'px';
+  caixa.style.maxHeight=Math.max(170, rect.top-72)+'px';
+  return true;
+}
 function renderRolarDanoPendente(){
   const caixa = $('rolar-dano-pendente');
   if (!caixa) return;
@@ -8512,7 +8676,7 @@ function renderRolarDanoPendente(){
   };
   const btnDigitacao = caixa.querySelector('[data-reacao-dano-digitacao]');
   if (btnDigitacao) btnDigitacao.onclick = ()=>{ st.modoDigitacao=!st.modoDigitacao; render(); };
-  aplicarPosicoesPopups();
+  aplicarPosicoesPopups(); ajustarPosicaoRolarDano();
 }
 function animarRolarDanoReacao(caixa){
   const p = reacaoDefesaAtual();
@@ -9099,6 +9263,7 @@ function chavePosicaoPopup(el){
   if (el.classList && el.classList.contains('reacao-defesa')) return 'reacao-defesa';
   if (el.classList && el.classList.contains('duelo')) return 'duelo';
   if (el.classList && el.classList.contains('teste-status')) return 'teste-status';
+  if (el.id==='rolar-dano-pendente') return 'rolar-dano-v2'; // posição antiga podia cobrir a descrição
   return el.id || '';
 }
 function salvarPosicoesPopups(){
@@ -9166,7 +9331,7 @@ function ligarArrastoPopups(){
       requestAnimationFrame(()=>{ aplicarPosicoesPopups(); aplicando=false; });
     }).observe(document.body, { childList:true, subtree:true });
   }
-  window.addEventListener('resize', aplicarPosicoesPopups);
+  window.addEventListener('resize', ()=>{ aplicarPosicoesPopups(); ajustarPosicaoRolarDano(); });
 }
 function popupAcaoCombatente(){
   const c = popupAcaoCombatenteId ? estado.combatentes[popupAcaoCombatenteId] : null;
@@ -9505,6 +9670,15 @@ function mmResumoSaldoTexto(s){
   return c.raridade+' · '+(c.saldo<0?'excesso de '+fmt(-c.saldo)+' UPs':'saldo '+fmt(c.saldo)+' UPs')+
     ' · custo '+fmt(c.custoFinal)+' '+(s.custoRecurso||'ST');
 }
+function papelModificadorArena(categoria, nome){
+  if (semAcentos(nome) !== 'dano') return '';
+  if (categoria === 'Efeitos Imediatos') return 'Dano do golpe (agora): causa dano ao usar a skill.';
+  if (categoria === 'Buff/Debuff — Aprimoramento' || categoria === 'Aprimoramento')
+    return 'Dano do buff (temporário): altera o dano enquanto o buff/debuff estiver ativo.';
+  if (categoria === 'Habilidades Passivas' || categoria === 'Passivas')
+    return 'Dano passivo (sempre ativo): altera o dano de forma contínua enquanto a passiva valer.';
+  return 'A categoria define o papel do Dano: golpe agora, buff temporário ou passiva sempre ativa.';
+}
 function mmSkillHtml(s, i){
   const migracaoDados=migrarDadosManuaisSkill(s); s.dadosDano=migracaoDados.dadosDano; s.modificadores=migracaoDados.modificadores;
   const mods = (s.modificadores||[]).map((m,j)=>
@@ -9519,13 +9693,14 @@ function mmSkillHtml(s, i){
       ? '<label class="mm-campo">Fixo ou dados<select data-skill="'+i+'" data-mod="'+j+'" data-mod-campo="modo">' +
         '<option value="fixo"'+(m.modo!=='dados'?' selected':'')+'>Fixo ('+fmt(parseInt(m.rep)||1)+')</option>' +
         '<option value="dados"'+(m.modo==='dados'?' selected':'')+'>Dados ('+pontosParaDados(parseInt(m.rep)||1)+')</option></select></label>' : '') +
+    (papelModificadorArena(m.categoria||'',m.nome||'') ? '<span class="mm-mod-papel">'+escaparHtml(papelModificadorArena(m.categoria||'',m.nome||''))+'</span>' : '')+
     '<span class="mm-mod-remover"><button type="button" class="btn perigo pequeno so-editar" data-mm-acao="remover-mod" data-idx="'+i+'" data-mod-idx="'+j+'">Tirar</button></span>'+
     '</div>').join('');
   return '<div class="mm-item" data-mm-skill="'+i+'">'+
     '<div class="mm-item-cabecalho">'+
     '<label class="mm-campo">Nome da skill<input type="text" value="'+escaparHtml(s.nome||'')+'" data-skill="'+i+'" data-skill-campo="nome"></label>'+
     '<span class="mm-custo'+(saldoSkill(s).saldo<0?' excesso':'')+'" data-custo-skill="'+i+'">'+escaparHtml(mmResumoSaldoTexto(s))+'</span>'+
-    '<button type="button" class="btn perigo pequeno so-editar" data-mm-acao="remover-skill" data-idx="'+i+'">Remover skill</button></div>'+
+    '<button type="button" class="btn perigo pequeno so-editar" data-mm-acao="remover-skill" data-idx="'+i+'" aria-label="Remover skill '+escaparHtml(s.nome||'Nova skill')+'">Remover skill</button></div>'+
     '<div class="mm-saldo-faixa"><div class="mm-saldo-cab"><strong>'+tituloAjuda('Raridade e saldo de UPs','Raridade e saldo de UPs','Nerfs têm teto de 50% dos UPs normais. Acima do limite pode salvar assim mesmo, só confira com a mesa. Mecânica especial fica fora da conta — conferir com o mestre.')+'</strong>'+
     '<label class="mm-campo">Raridade (UPs que ela dá)<select data-skill="'+i+'" data-skill-campo="raridade">'+mmOpcoesRaridade(raridadeNorm(s.raridade))+'</select></label></div>'+
     '<div data-saldo-skill="'+i+'" aria-live="polite">'+mmSaldoConteudoHtml(s)+'</div></div>'+
@@ -9639,7 +9814,7 @@ function renderModalMonstro(focar){
      '<section class="mm-secao"><h3>'+tituloAjuda('Equipamentos','Equipamentos','Bônus escrito na descrição (ex.: “Defesa Mágica +2”) entra nas defesas.')+'</h3>'+
      (equipamentos||'<p class="mm-vazio">Nenhum equipamento.</p>')+
      '<button type="button" class="btn secundario pequeno so-editar" data-mm-acao="add-equip">+ Equipamento</button></section>'+
-     '<section class="mm-secao"><h3>Skills</h3>'+
+     '<section class="mm-secao"><h3>'+tituloAjuda('Skills','Por que Dano aparece em categorias diferentes?','O nome é o mesmo, mas o papel muda: em Efeitos Imediatos é o dano do golpe, na hora de usar; em Buff/Debuff — Aprimoramento é bônus temporário enquanto o buff estiver ativo; em Habilidades Passivas vale de forma contínua. A categoria escolhida é que manda na regra.')+'</h3>'+
      ((d.skills||[]).length ? d.skills.map(mmSkillHtml).join('') : '<p class="mm-vazio">Nenhuma skill ainda.</p>')+
      '<div class="mm-item so-editar"><strong>Adicionar skill rápida</strong>'+
      '<div class="mm-linha" style="margin-top:8px">'+
@@ -9758,6 +9933,47 @@ function salvarModalMonstro(){
   sincronizar(); render();
   return true;
 }
+let removerSkillPendente = null; // { skill, nome, focoAnterior }
+function pedirRemoverSkillArena(idx, botao){
+  if (!modalMonstro || modalMonstro.modo!=='editar') return false;
+  const skill = modalMonstro.rascunho.skills[idx];
+  if (!skill) return false;
+  const nome = String(skill.nome || '').trim() || 'Nova skill';
+  removerSkillPendente = { skill, nome, focoAnterior: botao || document.activeElement };
+  const fundo = $('modal-remover-skill-backdrop'), caixa = $('modal-remover-skill-caixa');
+  caixa.innerHTML =
+    '<h2 id="modal-remover-skill-titulo">Remover skill?</h2>'+
+    '<p id="modal-remover-skill-texto">Apagar <strong>'+escaparHtml(nome)+'</strong>? Cancelar mantém a skill.</p>'+
+    '<div class="remover-skill-acoes">'+
+    '<button type="button" class="btn secundario" id="btn-cancelar-remover-skill">Cancelar</button>'+
+    '<button type="button" class="btn perigo" id="btn-confirmar-remover-skill">Remover skill</button></div>';
+  fundo.classList.add('aberto');
+  $('btn-cancelar-remover-skill').onclick = ()=>fecharRemoverSkillArena(true);
+  $('btn-confirmar-remover-skill').onclick = ()=>confirmarRemoverSkillArena();
+  $('btn-cancelar-remover-skill').focus();
+  return true;
+}
+function fecharRemoverSkillArena(devolverFoco){
+  const foco = removerSkillPendente && removerSkillPendente.focoAnterior;
+  removerSkillPendente = null;
+  const fundo = $('modal-remover-skill-backdrop');
+  if (fundo) fundo.classList.remove('aberto');
+  const caixa = $('modal-remover-skill-caixa');
+  if (caixa) caixa.innerHTML = '';
+  if (devolverFoco && foco && foco.isConnected && foco.focus) foco.focus();
+}
+function confirmarRemoverSkillArena(){
+  if (!removerSkillPendente || !modalMonstro) { fecharRemoverSkillArena(false); return false; }
+  const idx = modalMonstro.rascunho.skills.indexOf(removerSkillPendente.skill);
+  fecharRemoverSkillArena(false);
+  if (idx < 0) return false;
+  modalMonstro.rascunho.skills.splice(idx,1);
+  renderModalMonstro(false);
+  const proxima = document.querySelector('[data-mm-acao="remover-skill"]') ||
+    document.querySelector('[data-mm-acao="add-skill"]');
+  if (proxima) proxima.focus();
+  return true;
+}
 function ligarModalMonstro(){
   const fundo = $('modal-monstro-backdrop'), caixa = $('modal-monstro-caixa');
   fundo.addEventListener('mousedown', e=>{ if (e.target===fundo) fecharModalMonstro(true); });
@@ -9863,7 +10079,7 @@ function ligarModalMonstro(){
         tipoDanoManual:$('mm-qs-tipo-dano').value, modificadores:mods }));
       renderModalMonstro(false);
     }
-    else if (acao==='remover-skill'){ d.skills.splice(idx,1); renderModalMonstro(false); }
+    else if (acao==='remover-skill'){ pedirRemoverSkillArena(idx, btn); }
     else if (acao==='add-mod'){
       d.skills[idx].modificadores.push({ categoria:'Efeitos Imediatos', nome:'', rep:1, baseCost:1 });
       renderModalMonstro(false);
@@ -9919,6 +10135,7 @@ function normalizarItemArena(d){
     alcance: parseInt(d.alcance)||'',
     atributoDominante: normalizarAtributoDominante(d.atributoDominante||d.atributoAcerto),
     duasMaos: !!d.duasMaos,
+    efeitoConsumivel: categoria==='consumivel' ? normalizarEfeitoConsumivel(d.efeitoConsumivel, d) : null,
     imagem: typeof d.imagem==='string' ? d.imagem : '',
     liberado: !!d.liberado
   };
@@ -9937,6 +10154,7 @@ function itemResumoTexto(item){
     (item.duasMaos ? ' · 2 mãos' : ''));
   if (item.categoria==='arma') partes.push('Alcance '+alcanceArma(item), 'Dominante '+rotuloDominanteArma(item));
   if (item.categoria==='armadura' && item.extra!=='') partes.push('Def. Física '+item.extra);
+  if (item.categoria==='consumivel' && textoEfeitoConsumivel(item)) partes.push(textoEfeitoConsumivel(item));
   if (textoBuffsItemArena(item)) partes.push(textoBuffsItemArena(item));
   else if (num(item.bonusDano)) partes.push('Bônus de dano '+(item.bonusDano>0?'+':'')+fmt(item.bonusDano));
   partes.push('x'+item.qtd);
@@ -9953,7 +10171,9 @@ function mesclarItemLista(lista, item, separarLiberado){
     if (normalizarBuffsItem(item.buffs).length) igual.buffs = normalizarBuffsItem(item.buffs);
     if (parseInt(item.alcance)) igual.alcance = parseInt(item.alcance);
     igual.atributoDominante = normalizarAtributoDominante(item.atributoDominante||item.atributoAcerto);
-    igual.bonusDano = num(item.bonusDano); return igual; }
+    igual.bonusDano = num(item.bonusDano);
+    if (item.efeitoConsumivel) igual.efeitoConsumivel = normalizarEfeitoConsumivel(item.efeitoConsumivel, item);
+    return igual; }
   lista.push(item); return item;
 }
 function equiparItemNoMonstro(c, item){
@@ -10267,6 +10487,54 @@ function recuperacaoStConsumivel(item){
     texto.match(/\+\s*(\d+(?:[.,]\d+)?)\s*(?:de\s*)?(?:st|stamina)\b/);
   return m ? num(m[1].replace(',','.')) : 0;
 }
+function aplicarEfeitoConsumivel(c, item){
+  const e = normalizarEfeitoConsumivel(item.efeitoConsumivel, item);
+  if (!e) return '';
+  const rolarValor = ()=>{
+    const d = parseDadosDano(e.valor);
+    if (!d || d.invalido) return { total:0, texto:'' };
+    if (d.fixo!=null) return { total:d.fixo, texto:fmt(d.fixo) };
+    const parcela = rolarParcelaDados(d.texto, 'consumível');
+    return { total:parcela?parcela.total:0, texto:parcela?textoParcelaDados(parcela):d.texto };
+  };
+  if (['hp','st','mp','psi'].includes(e.tipo)){
+    const antes = num(c.recursos[e.tipo]);
+    const { total, texto } = rolarValor();
+    c.recursos[e.tipo] = clamp(antes + total, 0, c.maximos[e.tipo]);
+    const ganho = c.recursos[e.tipo] - antes;
+    const rotulo = {hp:'HP',st:'ST',mp:'Mana',psi:'PSI'}[e.tipo];
+    if (e.tipo==='hp') registrarTransicaoCaido(c, antes);
+    if (e.tipo==='st') registrarTransicaoExausto(c, antes);
+    return 'recuperou '+fmt(ganho)+' de '+rotulo+(texto&&texto!==fmt(total)?' ('+texto+')':'');
+  }
+  if (e.tipo==='sobrevida'){
+    const { total, texto } = rolarValor();
+    alterarSobrevidaArena(c, total);
+    return 'ganhou '+fmt(total)+' de Sobrevida'+(texto&&texto!==fmt(total)?' ('+texto+')':'');
+  }
+  if (e.tipo==='buff'){
+    const valor = Math.max(0, parseInt(e.valor)||0);
+    const extras = { tipoStatus:'positivo', valor,
+      detalhe:'+'+valor+' '+(ROTULO_BUFF_ITEM[e.buffTipo]||e.buffTipo)+' por '+e.duracao+' turno(s) ('+item.nome+')' };
+    if (e.buffTipo==='dano' || e.buffTipo==='danoFisico' || e.buffTipo==='danoMagico' || e.buffTipo==='danoPsiquico')
+      extras.bonusDano = valor;
+    if (e.buffTipo==='defesaFisica') extras.bonusDefesaFisica = valor;
+    if (e.buffTipo==='defesaMagica') extras.bonusDefesaMagica = valor;
+    if (e.buffTipo==='defesaPsiquica') extras.bonusDefesaPsiquica = valor;
+    aplicarCondicao(c, (ROTULO_BUFF_ITEM[e.buffTipo]||e.buffTipo)+' ('+item.nome+')', e.duracao, extras);
+    return 'ganhou buff de '+(ROTULO_BUFF_ITEM[e.buffTipo]||e.buffTipo)+' +'+valor+' por '+e.duracao+' turno(s)';
+  }
+  if (e.tipo==='remover-status'){
+    const antes = c.condicoes.length;
+    c.condicoes = c.condicoes.filter(cond=>!(cond.tipoStatus==='negativo' ||
+      num(cond.danoPorTurno)>0 || num(cond.danoRealPorTurno)>0 ||
+      num(cond.bonusDano)<0 || num(cond.bonusDefesaFisica)<0 ||
+      num(cond.bonusDefesaMagica)<0 || num(cond.bonusDefesaPsiquica)<0));
+    const removidos = antes - c.condicoes.length;
+    return removidos ? 'removeu '+removidos+' status negativo(s)' : 'não tinha status negativo para remover';
+  }
+  return '';
+}
 function usarConsumivelArena(c, idItem){
   if (!c || !podeControlar(c)) return false;
   if (estado.fase==='combate'&&estado.turnoAtualId===c.id&&testesStatusPendentes(c).length){
@@ -10274,24 +10542,32 @@ function usarConsumivelArena(c, idItem){
   const idx = (c.inventario||[]).findIndex(i=>i.id===idItem && i.categoria==='consumivel');
   if (idx<0) return false;
   const item = c.inventario[idx];
-  const stAntes = c.recursos.st;
-  const recuperaSt = recuperacaoStConsumivel(item);
+  const efeito = normalizarEfeitoConsumivel(item.efeitoConsumivel, item);
+  if (efeito && efeito.tipo!=='remover-status' && efeito.valor){
+    const d = parseDadosDano(efeito.valor);
+    if (!d || d.invalido){ aviso('Efeito de '+escaparHtml(item.nome)+' em formato não reconhecido: use valor ou dados, ex.: 10 ou 2d6+3.'); return false; }
+  }
   const slot = gastarAcaoTurno(c,'pocao');
+  // some 1 unidade ANTES de aplicar: se algo falhar no meio, o item já foi usado
+  const copiaItem = Object.assign({}, item);
   if (item.qtd>1) item.qtd -= 1; else c.inventario.splice(idx,1);
-  if (recuperaSt>0)
-    c.recursos.st = clamp(num(c.recursos.st)+recuperaSt, 0, c.maximos.st);
-  registrar(c.nome+' usou '+item.nome+
-    (slot?' (ação '+(slot==='principal'?'principal':'secundária')+')':'')+
-    (recuperaSt>0?' e recuperou '+fmt(c.recursos.st-stAntes)+' de ST':'')+
-    (item.desc?' — '+item.desc:'')+'.', logSecretoCombatente(c), '',
-    nomePublicoRegistro(c)+' usou um item.');
-  registrarTransicaoExausto(c, stAntes);
-  agendarSalvarFicha(c); sincronizar(); render(); return true;
+  const resultado = aplicarEfeitoConsumivel(c, copiaItem);
+  registrar(c.nome+' usou '+copiaItem.nome+
+    (slot?' (ação '+(slot==='principal'?'principal':slot==='livre'?'livre':'secundária')+')':'')+
+    (resultado?' e '+resultado:'')+
+    (copiaItem.desc?' — '+copiaItem.desc:'')+'.', logSecretoCombatente(c), '',
+    nomePublicoRegistro(c)+' usou um item'+(resultado && !logSecretoCombatente(c)?' e '+resultado:'')+'.');
+  agendarSalvarFicha(c);
+  if (c.tipo==='jogador')
+    salvarConsumoItemNaFicha(c, copiaItem)
+      .catch(e=>aviso('Item usado na arena, mas a quantidade não refletiu na ficha salva: '+escaparHtml(e.message||e)));
+  sincronizar(); render(); return true;
 }
 function itemResumoCurto(item){
   const partes=[];
   if (item.categoria==='arma' && item.extra) partes.push(item.extra+(item.tipoDano?' '+tipoDanoRotulo(item.tipoDano).toLowerCase():''));
   if (item.categoria==='armadura' && item.extra!=='') partes.push('Def. '+item.extra);
+  if (item.categoria==='consumivel' && textoEfeitoConsumivel(item)) partes.push(textoEfeitoConsumivel(item));
   if (textoBuffsItemArena(item)) partes.push(textoBuffsItemArena(item));
   else if (num(item.bonusDano)) partes.push('Dano '+(item.bonusDano>0?'+':'')+fmt(item.bonusDano));
   if (item.qtd>1) partes.push('x'+item.qtd);
@@ -10450,8 +10726,23 @@ function camposExtrasItemArena(categoria){
       '<button type="button" class="btn secundario" style="width:100%" onclick="adicionarBuffItemArena()">+ Adicionar buff</button></div>'+
       '';
   if (categoria==='consumivel')
-    return '<p class="nota-ajuda">'+tituloAjuda('Consumível','Consumível','Entra com quantidade para usar e repor. Não conta carga nem equipa.')+'</p>';
+    return '<div class="item-arena-grade">'+
+      '<label class="mm-campo">Efeito ao usar<select id="item-arena-efeito-tipo">'+
+      TIPOS_EFEITO_CONSUMIVEL.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>'+
+      '<label class="mm-campo" id="item-arena-efeito-valor-campo">Valor ou dados<input type="text" id="item-arena-efeito-valor" placeholder="Ex: 10 ou 2d6+3"></label>'+
+      '<label class="mm-campo" id="item-arena-efeito-buff-campo">Tipo de buff<select id="item-arena-efeito-buff">'+
+      TIPOS_BUFF_ITEM.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>'+
+      '<label class="mm-campo" id="item-arena-efeito-duracao-campo">Duração (turnos)<input type="number" id="item-arena-efeito-duracao" value="3" min="1" max="99" inputmode="numeric"></label></div>'+
+      '<p class="nota-ajuda">'+tituloAjuda('Consumível','Consumível','Na arena, Usar aplica o efeito, some 1 unidade e sincroniza a ficha do jogador. Não conta carga nem equipa.')+'</p>';
   return '<p class="nota-ajuda">'+tituloAjuda('Objeto','Objeto','Só nome, quantidade, imagem e descrição: sem raridade, sem dano/defesa, não equipa e não conta carga.')+'</p>';
+}
+function atualizarCamposEfeitoItemArena(){
+  const tipo=$('item-arena-efeito-tipo'); if(!tipo) return;
+  const buff=$('item-arena-efeito-buff-campo'), dur=$('item-arena-efeito-duracao-campo'),
+        valor=$('item-arena-efeito-valor-campo');
+  if(buff) buff.style.display=tipo.value==='buff'?'':'none';
+  if(dur) dur.style.display=tipo.value==='buff'?'':'none';
+  if(valor) valor.style.display=(tipo.value&&tipo.value!=='remover-status')?'':'none';
 }
 function abrirModalEditarItemArena(origem, botao){
   const ref = localizarItemArena(origem);
@@ -10512,6 +10803,8 @@ function abrirModalItemArena(destinoPadrao, botao, edicao){
     const categoria = $('item-arena-categoria').value;
     $('item-arena-raridade-campo').style.display = categoria==='objeto' ? 'none' : '';
     $('item-arena-extra').innerHTML = camposExtrasItemArena(categoria);
+    const selEfeito = $('item-arena-efeito-tipo');
+    if (selEfeito){ selEfeito.onchange = atualizarCamposEfeitoItemArena; atualizarCamposEfeitoItemArena(); }
     if (!itemEdicao){
       const destinoAtual = $('item-arena-destino').value;
       $('item-arena-destino').innerHTML = destinosItemArena(destinoAtual, categoria);
@@ -10551,6 +10844,15 @@ function abrirModalItemArena(destinoPadrao, botao, edicao){
       $('item-arena-def-mag').value = bonusDefesaDescricao(itemEdicao.desc,'defesa magica') || '';
       $('item-arena-def-psi').value = bonusDefesaDescricao(itemEdicao.desc,'defesa psiquica') || '';
       $('item-arena-bonus-dano').value = itemEdicao.bonusDano || '';
+    } else if (itemEdicao.categoria==='consumivel'){
+      const e = normalizarEfeitoConsumivel(itemEdicao.efeitoConsumivel, itemEdicao);
+      if ($('item-arena-efeito-tipo')){
+        $('item-arena-efeito-tipo').value = e ? e.tipo : '';
+        $('item-arena-efeito-valor').value = e ? e.valor : '';
+        $('item-arena-efeito-buff').value = e ? e.buffTipo : 'precisao';
+        $('item-arena-efeito-duracao').value = e ? e.duracao : 3;
+        atualizarCamposEfeitoItemArena();
+      }
     } else if (itemEdicao.categoria==='acessorio'){
       const lista = $('item-arena-buffs-lista');
       const buffs = normalizarBuffsItem(itemEdicao.buffs).length
@@ -10622,7 +10924,7 @@ function salvarModalItemArena(){
   const qtd = parseInt($('item-arena-qtd').value, 10);
   if (!Number.isFinite(qtd) || qtd<1){ erroModalItemArena('Quantidade precisa ser 1 ou mais.'); return; }
   let desc = $('item-arena-desc').value;
-  let extra = '', tipoDano = '', bonusDano = 0, duasMaos = false, buffs = [], alcance = '', atributoDominante = '';
+  let extra = '', tipoDano = '', bonusDano = 0, duasMaos = false, buffs = [], alcance = '', atributoDominante = '', efeitoConsumivel = null;
   if (categoria==='arma'){
     extra = ($('item-arena-dano')||{}).value || '';
     tipoDano = ($('item-arena-tipo-dano')||{}).value || 'generico';
@@ -10646,12 +10948,22 @@ function salvarModalItemArena(){
     if (lidos.invalido){ erroModalItemArena('Preencha os pontos de cada buff (ou remova a linha vazia).'); return; }
     buffs = lidos.buffs;
     bonusDano = buffs.filter(b=>b.tipo==='dano').reduce((t,b)=>t+b.valor,0);
+  } else if (categoria==='consumivel'){
+    const tipoEfeito = ($('item-arena-efeito-tipo')||{}).value || '';
+    const valorEfeito = (($('item-arena-efeito-valor')||{}).value || '').trim();
+    if (tipoEfeito && tipoEfeito!=='remover-status'){
+      const d = parseDadosDano(valorEfeito);
+      if (!valorEfeito || !d || d.invalido){ erroModalItemArena('Efeito do consumível precisa de valor ou dados, ex.: 10 ou 2d6+3.'); return; }
+    }
+    efeitoConsumivel = normalizarEfeitoConsumivel({ tipo:tipoEfeito, valor:valorEfeito,
+      buffTipo:($('item-arena-efeito-buff')||{}).value,
+      duracao:($('item-arena-efeito-duracao')||{}).value });
   }
   const edicao = modalItemArena.edicao;
   const destino = edicao ? null : $('item-arena-destino').value;
   const dadosItem = {
     categoria, raridade: categoria==='objeto' ? '' : $('item-arena-raridade').value,
-    nome: $('item-arena-nome').value, qtd, desc, extra, tipoDano, bonusDano, buffs, alcance, atributoDominante, duasMaos,
+    nome: $('item-arena-nome').value, qtd, desc, extra, tipoDano, bonusDano, buffs, alcance, atributoDominante, duasMaos, efeitoConsumivel,
     imagem: modalItemArena.imagem
   };
   const r = edicao ? editarItemArena(edicao.origem, dadosItem)
@@ -11525,6 +11837,31 @@ async function salvarItemBauNaFichaAgora(c, item){
    os campos e preserva a quantidade da ficha (a pilha da ficha pode
    ser maior que a da arena). Equipado renomeia no slot. Só roda na
    conta dele: uidDono precisa ser o usuário logado. */
+/* Usar consumível na arena some 1 unidade também na ficha salva do
+   próprio jogador (mesma pilha nome/categoria/raridade; zerou, sai). */
+function salvarConsumoItemNaFicha(c, item){ return enfileirarSalvarFicha(c, ()=>salvarConsumoItemNaFichaAgora(c, item)); }
+async function salvarConsumoItemNaFichaAgora(c, item){
+  if (!db || !usuarioAtual || !c.fichaDocId) return false;
+  if (c.uidDono && c.uidDono !== usuarioAtual.uid) return false;
+  const ref = db.collection('fichas').doc(c.fichaDocId);
+  const doc = await ref.get();
+  if (!doc.exists) return false;
+  const bruto = doc.data().dados;
+  const dados = parseDadosFicha(bruto);
+  dados.inventario = Array.isArray(dados.inventario) ? dados.inventario : [];
+  const igual = dados.inventario.find(i=>i && String(i.nome||'').toLowerCase()===String(item.nome||'').toLowerCase() &&
+    i.categoria===item.categoria && (i.raridade||'')===(item.raridade||''));
+  if (!igual) return false;
+  igual.efeitoConsumivel = normalizarEfeitoConsumivel(item.efeitoConsumivel, item);
+  const qtd = Math.max(0,(parseInt(igual.qtd)||1)-1);
+  if (qtd<=0) dados.inventario = dados.inventario.filter(i=>i!==igual);
+  else igual.qtd = qtd;
+  const atualizacao = { dados: (typeof bruto==='string') ? JSON.stringify(dados) : dados };
+  if (typeof firebase!=='undefined' && firebase.firestore && firebase.firestore.FieldValue)
+    atualizacao.data_atualizacao = firebase.firestore.FieldValue.serverTimestamp();
+  await ref.update(atualizacao);
+  return true;
+}
 function salvarEdicaoItemNaFicha(c, antigo, novo, tipoOrigem){ return enfileirarSalvarFicha(c, ()=>salvarEdicaoItemNaFichaAgora(c, antigo, novo, tipoOrigem)); }
 async function salvarEdicaoItemNaFichaAgora(c, antigo, novo, tipoOrigem){
   if (!db || !usuarioAtual || !c.fichaDocId) return false;
@@ -11540,7 +11877,7 @@ async function salvarEdicaoItemNaFichaAgora(c, antigo, novo, tipoOrigem){
   const campos = { categoria:novo.categoria, raridade:novo.raridade||'', nome:novo.nome,
     desc:novo.desc||'', extra:novo.extra||'', tipoDano:novo.tipoDano||'',
     bonusDano:num(novo.bonusDano), buffs:normalizarBuffsItem(novo.buffs),
-    alcance:parseInt(novo.alcance)||'', atributoDominante:normalizarAtributoDominante(novo.atributoDominante||novo.atributoAcerto), duasMaos:!!novo.duasMaos, imagem:novo.imagem||'' };
+    alcance:parseInt(novo.alcance)||'', atributoDominante:normalizarAtributoDominante(novo.atributoDominante||novo.atributoAcerto), duasMaos:!!novo.duasMaos, efeitoConsumivel:normalizarEfeitoConsumivel(novo.efeitoConsumivel,novo), imagem:novo.imagem||'' };
   if (igual) Object.assign(igual, campos);
   else dados.inventario.push(Object.assign(
     { qtd: tipoOrigem==='equip' ? 1 : Math.max(1,parseInt(novo.qtd)||1) }, campos));
@@ -11983,6 +12320,7 @@ function ligarEventos(){
   $('btn-sair-sala').onclick = sairDaSala;
   $('btn-renomear-sala').onclick = pedirRenomearSala;
   $('modal-sala-backdrop').onclick = e=>{ if(e.target.id==='modal-sala-backdrop') fecharModalSala(true); };
+  $('modal-remover-skill-backdrop').onclick = e=>{ if(e.target.id==='modal-remover-skill-backdrop') fecharRemoverSkillArena(true); };
   $('btn-criar-sala').onclick = async ()=>{
     await atualizarFichasNuvem(true);
     criarSalaOnline().catch(e=>{ $('lobby-erro').textContent=e.message||e; });
@@ -12059,6 +12397,7 @@ function ligarEventos(){
   });
   document.addEventListener('keydown', e=>{
     if (e.key==='Escape' && movimentoPendente){ cancelarMovimentoPendente(); return; }
+    if (e.key==='Escape' && removerSkillPendente){ fecharRemoverSkillArena(true); return; }
     if (e.key==='Escape' && removerPeaoPendente){ fecharRemoverPeao(true); return; }
     if (e.key==='Escape' && modalMonstro){ fecharModalMonstro(true); return; }
     if (e.key==='Escape' && menuArenaAberto){ fecharMenuArena(true); return; }
@@ -12130,10 +12469,10 @@ window.Arena = {
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
   ordenar, definirIniciativa, iniciarCombate, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
   abrirCapitulo, renderCapitulos, renderRegistro, definirRegistroRecolhido, definirGavetaRegistro,
-  abrirPopupAcao, fecharPopupAcao, renderPopupAcao, popupAcaoCombatente, definirPopupAcaoMinimizado, aplicarPosicoesPopups,
+  abrirPopupAcao, fecharPopupAcao, renderPopupAcao, popupAcaoCombatente, definirPopupAcaoMinimizado, aplicarPosicoesPopups, ajustarPosicaoRolarDano, renderRolarDanoPendente,
   get popupAcaoMinimizado(){ return popupAcaoMinimizado; },
   get posicoesPopups(){ return posicoesPopups; },
-  normalizarAcoesTurno, reiniciarAcoesTurno, selecionarAcaoTurno, escolhaAcaoTurno, gastarAcaoTurno, acoesRestantesTurno, categoriaAcaoPainel, acoesTurnoHtml, usarConsumivelArena,
+  normalizarAcoesTurno, reiniciarAcoesTurno, selecionarAcaoTurno, escolhaAcaoTurno, gastarAcaoTurno, acoesRestantesTurno, categoriaAcaoPainel, acoesTurnoHtml, usarConsumivelArena, ativarBuffArena, normalizarEfeitoConsumivel, textoEfeitoConsumivel, aplicarEfeitoConsumivel,
   concederAcaoLivre, concederInspiracao, usarInspiracao, usarDadoDia, renovarDadoDia, dadoDiaDisponivel, recursosMesaHtml,
   get popupAcaoAberto(){ return popupAcaoAberto; },
   get popupAcaoCombatenteId(){ return popupAcaoCombatenteId; },
@@ -12152,13 +12491,14 @@ window.Arena = {
   estaCaido, estaExausto, foraDeCombate, motivoExausto, motivoForaDeCombate, podeVerExaustao, recuperacaoStConsumivel, armasEquipadas, danoArmaEquipado, tipoDanoArma, alcanceArma, validarAtaqueBasico, normalizarBuffsItem, somaBuffCombatente, valorAcertoArena, normalizarAtributoDominante, rotuloDominanteArma, atributoDominanteArma, atributoDominanteAcerto, skillDano, skillSTDano, parcelaDominanteArena, ehControleSkill, migrarDadosManuaisSkill, textoBuffsItemArena, ataqueBasico,
   parseDadosDano, rolarParcelaDados, parcelaManualDados, textoParcelaDados, bonusItensEquipados, somaBonusItens,
   interpretarSkill, painelAtaqueHtml, estadoPainelAtaque, previaPainelAtaque, skillsDaAba, totalAtaquesPainel, sequenciaAtaqueAtual, armasSequenciaAtaque, tipoDanoSkillInterno, tipoDanoPainelInterno,
-  efeitosSkillDetectados, etiquetaEfeitosSkill, rotuloBotaoPainel, comandoSkillsHtml, skillFixadaArena, testeStatusHtml, alvoSugeridoSkill, somarArmaFazSentido, aplicarPadroesSkillPainel, recursoSkillNorm, alcanceMaximo, raioDaArea, validarAlvoSkill, hexesFormaSkill,
+  efeitosSkillDetectados, etiquetaEfeitosSkill, rotuloBotaoPainel, comandoSkillsHtml, skillFixadaArena, testeStatusHtml, alvoSugeridoSkill, somarArmaFazSentido, aplicarPadroesSkillPainel, recursoSkillNorm, alcanceMaximo, alcanceEfetivoSkill, infoComAlcanceEfetivo, raioDaArea, validarAlvoSkill, hexesFormaSkill,
   upsNerfs, limiteUpsSkill, upsUsadosSkill, saldoSkill, custoSkill, skillDaFicha, custoDuracaoBuff,
   adicionarSkillMonstro,
   abrirModalMonstro, fecharModalMonstro, salvarModalMonstro, registrarUsoAtributoArena, registrarUsosAtributosArena, estaInspiradoAtributo, rerolarDueloInspirado, ATRIBUTOS_7, perfilCartaDoCombatente, abrirCartaJogadorArena,
   get modalMonstro(){ return modalMonstro; },
   aplicarCondicao, removerCondicao, efeitosBuffCondicao, maiorBuffDoGrupo, valorBuffAtivo, estadoBuffCondicao, bonusDanoBuffAtivo, escolherConjuntoDano, potencialDadosDano, bonusProtecaoD20, defesas, statusCombateArena, podeVerStatusCombate, statusCombateHtml, cardHtml, comecarTurno, clicarHex, passarHex, render,
-  pedirRemoverPeao, fecharRemoverPeao, confirmarRemoverPeao, removerCombatente,
+  pedirRemoverPeao, fecharRemoverPeao, confirmarRemoverPeao,
+  pedirRemoverSkillArena, fecharRemoverSkillArena, confirmarRemoverSkillArena, removerCombatente,
   criarItemArena, editarItemArena, localizarItemArena, podeEditarItemArena,
   catalogoBiblioteca, filtrarBiblioteca, entradaBiblioteca, copiarSkillBiblioteca, copiarItemBiblioteca, salvarCopiaBibliotecaNaFicha, renderBiblioteca,
   get biblioteca(){ return biblioteca; }, set biblioteca(v){ Object.assign(biblioteca, v||{}); },
