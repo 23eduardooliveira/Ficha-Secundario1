@@ -536,7 +536,7 @@ const MOD_CATALOGO = [
     "nome": "Dano",
     "custo": 1,
     "unidade": "ponto",
-    "ajuda": "Aumenta/diminui temporariamente o dano causado; tipo físico, mágico ou psíquico escolhido na criação. Não é o dano do golpe (Efeitos Imediatos)."
+    "ajuda": "Aumenta/diminui temporariamente o dano causado; tipo físico, mágico ou psíquico escolhido na criação. Não é o dano do golpe (Efeitos Imediatos). Pode ser fixo ou em dados (Fixo/Dados): na arena vale o conjunto mais forte entre o buff ativo e a skill usada, sem somar os dois."
    },
    {
     "nome": "Deslocamento",
@@ -1854,11 +1854,17 @@ function pontosParaDados(pontos){
   return partes.join('+');
 }
 function ehPontosDanoCura(nome, categoria){
-  return (nome==='Dano' || nome==='Cura') && categoria==='Efeitos Imediatos';
+  // Dano imediato (golpe) e Dano de Aprimoramento (buff) podem ser
+  // fixo ou em dados; na arena vale o conjunto mais forte entre o
+  // buff ativo e a skill usada, sem somar os dois.
+  return (nome==='Cura' && categoria==='Efeitos Imediatos') ||
+    (nome==='Dano' && (categoria==='Efeitos Imediatos' ||
+      categoria==='Buff/Debuff — Aprimoramento'));
 }
-function textoConversaoPontos(nome, pontos, modo){
+function textoConversaoPontos(nome, pontos, modo, categoria){
   const pts = Math.max(1, parseInt(pontos)||1);
-  const rotulo = nome==='Cura' ? 'de cura' : 'de dano';
+  const rotulo = nome==='Cura' ? 'de cura'
+    : (categoria==='Buff/Debuff — Aprimoramento' ? 'de dano do buff' : 'de dano');
   if (modo==='dados' && pts>=2) return pts+' UPs = '+pontosParaDados(pts)+' '+rotulo;
   if (modo==='dados') return '1 UP = 1 '+rotulo+' fixo (dado só a partir de 2 UPs)';
   return pts+' UPs = '+pts+' '+rotulo+' fixo';
@@ -2486,7 +2492,7 @@ function atualizarResumoSkill(item, upsOcupados, limit, finalCost) {
         const rotulo = especial ? 'mecânica especial' : nerf ? `+${fmtCustoMod(base * rep)} no limite` : `${fmtCustoMod(nome === 'Redução de custo' ? 2 * rep : custoTotalModificador(nomeResolvido, base, rep))} UP`;
         const etiqueta = e.dataset.legado === '1' ? ' <span class="mod-etiqueta etiqueta-legado">legado — fora da lista atual</span>' : (e.dataset.sinonimo === '1' ? ' <span class="mod-etiqueta etiqueta-legado">nome antigo preservado</span>' : '');
         const conversao = ehPontosDanoCura(nomeResolvido, e.dataset.categoriaResolvida || e.dataset.category)
-          ? ' · ' + textoConversaoPontos(nomeResolvido, rep, e.dataset.modoPontos || 'fixo') : '';
+          ? ' · ' + textoConversaoPontos(nomeResolvido, rep, e.dataset.modoPontos || 'fixo', e.dataset.categoriaResolvida || e.dataset.category) : '';
         return `<span class="skill-resumo-chip${nerf ? ' chip-nerf' : ''}${especial ? ' chip-especial' : ''}" title="${escaparHtml(e.dataset.category)}">${escaparHtml(nome)}${ehDuracaoBuff(nome) ? ' · ' + rep + (rep===1?' turno':' turnos') : (rep > 1 ? ' x' + rep : '')}${escaparHtml(conversao)} <em>${rotulo}</em>${etiqueta}</span>`;
     }).join('');
     const acima = upsOcupados > limit;
@@ -2607,7 +2613,7 @@ function criarModificadorEntryHTML(modEntryData = {}) {
     ${pontosDanoCura ? '<div class="pontos-modo" role="group" aria-label="Receber '+escaparHtml(modNome)+' fixo ou em dados">' +
       '<button type="button" class="pontos-modo-btn'+(modoPontos==='fixo'?' ativa':'')+'" data-modo-pontos="fixo" aria-pressed="'+(modoPontos==='fixo')+'" onclick="alternarModoPontos(this)">Fixo</button>' +
       '<button type="button" class="pontos-modo-btn'+(modoPontos==='dados'?' ativa':'')+'" data-modo-pontos="dados" aria-pressed="'+(modoPontos==='dados')+'" onclick="alternarModoPontos(this)">Dados</button>' +
-      '<span class="pontos-conversao" aria-live="polite">'+escaparHtml(textoConversaoPontos(resolvido.nomeResolvido, rep, modoPontos))+'</span></div>' : ''}
+      '<span class="pontos-conversao" aria-live="polite">'+escaparHtml(textoConversaoPontos(resolvido.nomeResolvido, rep, modoPontos, resolvido.categoriaResolvida))+'</span></div>' : ''}
     <p class="mod-ajuda-texto" hidden>${escaparHtml(modAjudaItem(modKey, modNome, resolvido.categoriaResolvida, resolvido.nomeResolvido))}</p>`;
   return entry;
 }
@@ -2717,12 +2723,12 @@ function alternarModoPontos(btn){
   });
   const conv = entry.querySelector('.pontos-conversao');
   if (conv) conv.textContent = textoConversaoPontos(entry.dataset.nomeResolvido || entry.dataset.modName,
-    parseInt(entry.dataset.repetitions)||1, entry.dataset.modoPontos);
+    parseInt(entry.dataset.repetitions)||1, entry.dataset.modoPontos, entry.dataset.categoriaResolvida || entry.dataset.category);
   const skillItem = entry.closest('.skill-item');
   if (skillItem) { calcularCustoSkill(skillItem); atualizarResumoSkill(skillItem); }
   salvarAutomaticamente();
 }
-function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.categoriaResolvida || entry.dataset.category, entry.dataset.nomeResolvido || entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } if (item && item.maxRep && rep > item.maxRep) { rep = item.maxRep; entry.querySelector('.mod-repetitions-input').value = rep; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === '' && !ehDuracaoBuff(entry.dataset.nomeResolvido || entry.dataset.modName); const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); if (ehDuracaoBuff(entry.dataset.nomeResolvido || entry.dataset.modName)) entry.dataset.baseCost = custoDuracaoBuff(rep); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : custoTotalModificador(entry.dataset.nomeResolvido || entry.dataset.modName, baseCost, rep).toFixed(1); const escala = entry.querySelector('.duracao-escala'); if (escala) escala.innerHTML = escalaDuracaoBuffHtml(rep); const convPontos = entry.querySelector('.pontos-conversao'); if (convPontos) convPontos.textContent = textoConversaoPontos(entry.dataset.nomeResolvido || entry.dataset.modName, rep, entry.dataset.modoPontos || 'fixo'); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
+function handleModifierChange(element) { const entry = element.closest('.modifier-entry'); const skillItem = entry.closest('.skill-item'); let rep = parseInt(entry.querySelector('.mod-repetitions-input').value) || 1; const item = modAcharItem(entry.dataset.categoriaResolvida || entry.dataset.category, entry.dataset.nomeResolvido || entry.dataset.modName); if (item && item.fixo) { rep = 1; entry.querySelector('.mod-repetitions-input').value = 1; } if (item && item.maxRep && rep > item.maxRep) { rep = item.maxRep; entry.querySelector('.mod-repetitions-input').value = rep; } entry.dataset.repetitions = rep; const especial = entry.dataset.baseCost === '' && !ehDuracaoBuff(entry.dataset.nomeResolvido || entry.dataset.modName); const baseCost = especial ? 0 : (parseFloat(entry.dataset.baseCost) || 0); if (ehDuracaoBuff(entry.dataset.nomeResolvido || entry.dataset.modName)) entry.dataset.baseCost = custoDuracaoBuff(rep); entry.querySelector('.mod-total-cost').innerText = especial ? 'especial' : custoTotalModificador(entry.dataset.nomeResolvido || entry.dataset.modName, baseCost, rep).toFixed(1); const escala = entry.querySelector('.duracao-escala'); if (escala) escala.innerHTML = escalaDuracaoBuffHtml(rep); const convPontos = entry.querySelector('.pontos-conversao'); if (convPontos) convPontos.textContent = textoConversaoPontos(entry.dataset.nomeResolvido || entry.dataset.modName, rep, entry.dataset.modoPontos || 'fixo', entry.dataset.categoriaResolvida || entry.dataset.category); calcularCustoSkill(skillItem); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function adicionarModificador(btn) { abrirSeletorModificadores(btn, false); }
 function removerModificador(btn) { const item = btn.closest('.skill-item'); btn.closest('.modifier-entry').remove(); calcularCustoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
 function handleSkillChange(el) { const item = el.closest('.skill-item'); if (el.classList.contains('skill-descricao')) { const nomeInput = item.querySelector('.skill-nome'); const novoTexto = el.value || 'Sem descrição'; nomeInput.dataset.tippyContent = novoTexto; if (nomeInput._tippy) { nomeInput._tippy.setContent(novoTexto); } } if (el.classList.contains('skill-raridade-select')) { item.dataset.raridade = el.value; organizarSkillsVisualmente(); calcularCustoSkill(item); } atualizarResumoSkill(item); calcularSkills(); calcularStatusDerivados(); salvarAutomaticamente(); }
@@ -4285,7 +4291,7 @@ function perfilCartaDaFichaAtual() {
             custo: Number.isFinite(custo) ? 'Custo '+String(custo).replace('.',',')+' '+recurso : '',
             dados:(()=>{ const legado=item.dataset.dadosDanoLegado || ''; if (legado) return legado;
               const entradas=[...item.querySelectorAll('.modifier-entry')].filter(e=>ehPontosDanoCura(e.dataset.nomeResolvido || e.dataset.modName, e.dataset.categoriaResolvida || e.dataset.category) && e.dataset.modoPontos==='dados');
-              return entradas.map(e=>pontosParaDados(parseInt(e.dataset.repetitions)||1)).filter(Boolean).join(' + '); })(),
+              return entradas.map(e=>((e.dataset.categoriaResolvida||e.dataset.category)==='Buff/Debuff — Aprimoramento'?'buff ':'')+pontosParaDados(parseInt(e.dataset.repetitions)||1)).filter(Boolean).join(' + '); })(),
             funcoes:funcoes.map(id=>(FUNCOES_SKILL.find(f=>f.id===id)||{}).rotulo || id),
             iconesHtml:iconeFuncaoSkillHtml(funcoes),
             detalhe:item.querySelector('.skill-descricao')?.value.trim() || '',

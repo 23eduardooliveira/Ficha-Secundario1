@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v9'; // v9: rodada 2026-12-24 ficha+arena (Layout C, mapa desgarrado, duelo, biblioteca)
+const CACHE_NAME = 'grimorio-obsidiana-v10'; // v10: correções 2026-12-25 (minimizar, token, movimento, reação do alvo, dano animado, buff x skill)
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
