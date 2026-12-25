@@ -967,6 +967,24 @@ body.arena-livro .arena-principal{flex:1;min-width:0;display:flex;flex-direction
 .remover-peao-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .remover-peao-acoes .btn{flex:1 1 160px;min-height:48px;font-size:1.02rem}
 @media (prefers-reduced-motion:reduce){#modal-remover-peao-backdrop{transition:none}}
+/* ===== Confirmação Recomeçar batalha (só mestre) ===== */
+#modal-recomecar-batalha-backdrop{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.74);
+  display:none;align-items:center;justify-content:center;padding:14px}
+#modal-recomecar-batalha-backdrop.aberto{display:flex}
+#modal-recomecar-batalha-caixa{width:min(480px,96vw);max-height:calc(100dvh - 28px);overflow:auto;background:linear-gradient(165deg,#262019,#171310);
+  border:1px solid rgba(255,179,71,.5);border-radius:4px;padding:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.85),0 0 24px rgba(255,122,26,.22)}
+#modal-recomecar-batalha-caixa h2{margin:0 0 8px;color:#ffb347;font-size:1.3rem}
+#modal-recomecar-batalha-caixa p{margin:0 0 6px;line-height:1.45}
+.recomecar-batalha-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.recomecar-batalha-acoes .btn{flex:1 1 160px;min-height:48px;font-size:1.02rem}
+@media (prefers-reduced-motion:reduce){#modal-recomecar-batalha-backdrop{transition:none}}
+@media (max-width:900px){
+  body.arena-ativa.papel-mestre .ordem-botoes{flex-wrap:wrap!important}
+  body.arena-ativa.papel-mestre #btn-recomecar-batalha{flex:1 1 100%}
+  body.arena-ativa.papel-mestre #ordem-lista{top:152px!important}
+  body.arena-ativa.papel-mestre .mapa-vista-controles{top:224px!important}
+}
 /* ===== Confirmação Remover skill do monstro/peão ===== */
 #modal-remover-skill-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.74);
   display:none;align-items:center;justify-content:center;padding:14px}
@@ -1794,7 +1812,7 @@ body.arena-ativa #capitulo-backdrop{display:none!important}
   grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;
 }
 /* extras funcionais abaixo da dobra do centro / sobre o comando */
-#popup-acao .sequencia-ataques{margin:0;padding:6px 8px}
+#popup-acao .sequencia-ataques{margin:0;padding:6px 8px;position:sticky;top:0;z-index:3;background:linear-gradient(165deg,#2b1d10,#171310)}
 #popup-acao .ataque-detalhe,#popup-acao .ataque-previa,
 #popup-acao .ataque-efeitos,#popup-acao .duelo{margin:0;font-size:14px}
 #popup-acao .ataque-motivo{margin:0}
@@ -2259,6 +2277,9 @@ body.papel-mestre #reacao-defesa-pendente{bottom:76px;max-height:calc(100dvh - 1
 .rolar-dano-cab h6{margin:0;font-size:19px;color:#ffb347}
 .rolar-dano-cab .detalhe{white-space:nowrap}
 .rolar-dano-resumo{font-size:15.5px;line-height:1.35;margin:5px 0 2px}
+.rolar-dano-sequencia{margin:8px 0 2px;padding:6px 8px;background:rgba(90,48,10,.45);flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){#rolar-dano-pendente{padding:9px 10px}.rolar-dano-resumo{font-size:14.5px}.rolar-dano-sequencia .detalhe{display:none}.dano-palco{margin:7px 0;padding:8px 6px}.dano-fileira{min-height:58px}.dano-total{padding:6px 10px;margin-top:7px}.reacao-dano-acoes{margin-top:7px}.rolar-dano-sequencia strong{display:none}.dano-parcelas{display:none!important}.dado-forma{width:54px;height:60px}}
+body:has(#rolar-dano-pendente:not([hidden])) #popup-acao .dados-fileira{display:none!important}
 .dano-palco{margin:10px 0;padding:14px 10px;border:1px dashed rgba(255,179,71,.55);border-radius:3px;background:radial-gradient(circle at 50% 30%,rgba(255,122,26,.22),transparent 65%),rgba(0,0,0,.28)}
 .dano-fileira{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;min-height:74px}
 .dano-mais{font-size:22px;font-weight:900;color:#ffb347}
@@ -2379,6 +2400,7 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
         <button class="btn secundario pequeno" id="btn-voltar-turno" title="Voltar um turno">◂ Voltar</button>
         <button class="btn pequeno" id="btn-iniciar">▶ Iniciar combate</button>
         <button class="btn pequeno" id="btn-proximo-turno">Próximo turno ▸</button>
+        <button class="btn secundario pequeno" id="btn-recomecar-batalha" type="button" title="Recomeçar a batalha do zero">↺ Recomeçar batalha</button>
         <button class="btn" id="btn-finalizar-turno" type="button" style="display:none">Finalizar turno</button>
       </div>
     </div>
@@ -2533,6 +2555,12 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 <div id="modal-remover-peao-backdrop">
   <div id="modal-remover-peao-caixa" role="alertdialog" aria-modal="true"
        aria-labelledby="modal-remover-peao-titulo" aria-describedby="modal-remover-peao-texto"></div>
+</div>
+
+<!-- Confirmação para recomeçar a batalha (só mestre) -->
+<div id="modal-recomecar-batalha-backdrop">
+  <div id="modal-recomecar-batalha-caixa" role="alertdialog" aria-modal="true"
+       aria-labelledby="modal-recomecar-batalha-titulo" aria-describedby="modal-recomecar-batalha-texto"></div>
 </div>
 
 <!-- Confirmação para remover skill no editor do monstro/peão -->
@@ -5611,6 +5639,75 @@ function iniciarCombate(){
   comecarTurno(estado.combatentes[estado.turnoAtualId], true);
   sincronizar(); render();
 }
+/* Recomeçar batalha (só mestre): mesma mesa, luta do zero. Mantém
+   combatentes (posições incluídas), mapa, baú e registro; volta para
+   rodada 1 na vez do primeiro da ordem, recursos cheios, Sobrevida 0,
+   condições/status limpos e ações/movimento restaurados. Pendências
+   de reação/oportunidade/sequela são descartadas. */
+let recomecarBatalhaPendente = null; // { focoAnterior }
+function pedirRecomecarBatalha(botao){
+  if (papel!=='mestre' || estado.fase!=='combate' ||
+      !Object.keys(estado.combatentes).length) return false;
+  recomecarBatalhaPendente = { focoAnterior: botao || document.activeElement };
+  const fundo = $('modal-recomecar-batalha-backdrop'), caixa = $('modal-recomecar-batalha-caixa');
+  caixa.innerHTML =
+    '<h2 id="modal-recomecar-batalha-titulo">Recomeçar a batalha?</h2>'+
+    '<p id="modal-recomecar-batalha-texto">'+tituloAjuda('Rodada 1, todo mundo cheio','Recomeçar batalha','Volta para a rodada 1, na vez do primeiro da ordem. HP/ST/MP/PSI cheios, Sobrevida zerada, condições e status limpos, ações e movimento restaurados. Combatentes, mapa, baú e registro continuam como estão.')+'</p>'+
+    '<div class="recomecar-batalha-acoes">'+
+    '<button type="button" class="btn secundario" id="btn-cancelar-recomecar-batalha">Cancelar</button>'+
+    '<button type="button" class="btn" id="btn-confirmar-recomecar-batalha">Recomeçar batalha</button></div>';
+  fundo.classList.add('aberto');
+  $('btn-cancelar-recomecar-batalha').onclick = ()=>fecharRecomecarBatalha(true);
+  $('btn-confirmar-recomecar-batalha').onclick = ()=>confirmarRecomecarBatalha();
+  $('btn-cancelar-recomecar-batalha').focus();
+  return true;
+}
+function fecharRecomecarBatalha(devolverFoco){
+  const foco = recomecarBatalhaPendente && recomecarBatalhaPendente.focoAnterior;
+  recomecarBatalhaPendente = null;
+  const fundo = $('modal-recomecar-batalha-backdrop');
+  if (fundo) fundo.classList.remove('aberto');
+  const caixa = $('modal-recomecar-batalha-caixa');
+  if (caixa) caixa.innerHTML = '';
+  if (devolverFoco && foco && foco.isConnected && foco.focus) foco.focus();
+}
+function confirmarRecomecarBatalha(){
+  if (!recomecarBatalhaPendente) return false;
+  fecharRecomecarBatalha(false);
+  return recomecarBatalha();
+}
+function recomecarBatalha(){
+  if (papel!=='mestre' || !Object.keys(estado.combatentes).length) return false;
+  estado.reacaoDefesaPendente = null;
+  estado.oportunidadePendente = null;
+  estado.sequelasPendentes = [];
+  estado.ultimaReacaoResolvida = null;
+  mira = null; movimentoPendente = null;
+  Object.values(estado.combatentes).forEach(c=>{
+    c.condicoes = [];
+    c.recursos.hp = c.maximos.hp; c.recursos.st = c.maximos.st;
+    c.recursos.mp = c.maximos.mp; c.recursos.psi = c.maximos.psi;
+    c.recursos.sobrevida = 0;
+    c.oportunidadeRodada = 0;
+    c.movimentoZeradoPorCaido = false;
+    c.movimentoZeradoPorExausto = false;
+    reiniciarAcoesTurno(c);
+    c.movimentoRestante = movimentoDoTurno(c);
+    agendarSalvarFicha(c);
+  });
+  ordenar();
+  estado.fase = 'combate'; estado.rodada = 1; estado.agiram = [];
+  estado.turnoAtualId = estado.ordem[0];
+  selecionadoId = estado.turnoAtualId;
+  registrar('Batalha recomeçada pelo mestre. Rodada 1.');
+  comecarTurno(estado.combatentes[estado.turnoAtualId], true);
+  sincronizar(); render();
+  return true;
+}
+document.addEventListener('mousedown', e=>{
+  const fundo = $('modal-recomecar-batalha-backdrop');
+  if (recomecarBatalhaPendente && e.target===fundo) fecharRecomecarBatalha(true);
+});
 function statusComTeste(cond){
   return cond && cond.tipoStatus==='negativo' && cond.atributoStatus &&
     cond.valorLancadorStatus!=null;
@@ -8581,19 +8678,40 @@ function dadinhoDanoHtml(lados, valor, rotulo, animando, assentado){
 }
 function ajustarPosicaoRolarDano(){
   const caixa = $('rolar-dano-pendente');
-  if (!caixa || caixa.hidden || caixa.classList.contains('popup-arrastado')) return false;
+  if (!caixa || caixa.hidden) return false;
+  const acao = $('popup-acao');
+  const rectAcao = acao ? acao.getBoundingClientRect() : null;
+  const acaoVisivel = !!(rectAcao && rectAcao.width && rectAcao.height &&
+    acao.classList.contains('aberto') && !acao.classList.contains('minimizado'));
+  if (caixa.classList.contains('popup-arrastado')){
+    const r = caixa.getBoundingClientRect();
+    const sobrepoeAcao = acaoVisivel && r.left<rectAcao.right && r.right>rectAcao.left &&
+      r.top<rectAcao.bottom && r.bottom>rectAcao.top;
+    if (!sobrepoeAcao) return true; // arrastada para longe da ação rápida: respeita
+    // Posição arrastada/salva cobrindo a ação rápida (e a sequência de
+    // ataques): descarta e volta para a âncora que nunca sobrepõe.
+    caixa.classList.remove('popup-arrastado');
+    ['left','top','right','bottom','width','max-height'].forEach(p=>caixa.style.removeProperty(p));
+    delete posicoesPopups['rolar-dano-v3']; salvarPosicoesPopups();
+  }
   if (window.innerWidth>900){
     caixa.style.removeProperty('bottom'); caixa.style.removeProperty('max-height');
     caixa.style.removeProperty('left'); caixa.style.removeProperty('width');
+    caixa.style.removeProperty('right'); caixa.style.removeProperty('top');
+    if (document.body.classList.contains('papel-mestre') && acaoVisivel){
+      // À esquerda da ação rápida real (largura/posição medidas), nunca por cima
+      // da sequência de ataques contínuos que mora nela.
+      caixa.style.right=Math.max(12, window.innerWidth-rectAcao.left+12)+'px';
+      caixa.style.width=Math.max(280, Math.min(520, rectAcao.left-24))+'px';
+      caixa.style.bottom=Math.max(12, window.innerHeight-rectAcao.bottom)+'px';
+      caixa.style.maxHeight=Math.max(220, Math.min(rectAcao.height, window.innerHeight-96))+'px';
+    }
     return true;
   }
-  const acao = $('popup-acao');
-  if (!acao) return false;
-  const rect = acao.getBoundingClientRect();
-  if (!rect.height || rect.top<140) return false;
+  if (!acaoVisivel) return false;
   caixa.style.left='8px'; caixa.style.right='8px'; caixa.style.width='auto';
-  caixa.style.bottom=Math.max(8, window.innerHeight-rect.top+8)+'px';
-  caixa.style.maxHeight=Math.max(170, rect.top-72)+'px';
+  caixa.style.bottom=Math.max(8, window.innerHeight-rectAcao.top+8)+'px';
+  caixa.style.maxHeight=Math.max(150, rectAcao.top-16)+'px';
   return true;
 }
 function renderRolarDanoPendente(){
@@ -8634,6 +8752,11 @@ function renderRolarDanoPendente(){
       '.'+
       (conta.escolhaDano && conta.escolhaDano.fonte
         ? ' <strong>'+escaparHtml(conta.escolhaDano.textoFonte)+'</strong>.' : '')+'</p>'+
+    (p.sequencia && p.sequencia.total>1
+      ? '<div class="sequencia-ataques rolar-dano-sequencia" data-sequencia-dano><strong>Ataques separados</strong>'+
+        Array.from({length:p.sequencia.total},(_,i)=>'<span class="passo '+(i+1<p.sequencia.atual?'feito':i+1===p.sequencia.atual?'atual':'')+'">Ataque '+(i+1)+'</span>').join('')+
+        '<span class="detalhe">resolvendo o Ataque '+p.sequencia.atual+' de '+p.sequencia.total+'</span></div>'
+      : '')+
     '<div class="dano-palco"><div class="dano-fileira" data-dano-fileira>'+
       (pecas.length ? pecas.join('<span class="dano-mais">+</span>')
                     : '<span class="detalhe">Sem dados: dano só das parcelas fixas.</span>')+
@@ -9263,7 +9386,7 @@ function chavePosicaoPopup(el){
   if (el.classList && el.classList.contains('reacao-defesa')) return 'reacao-defesa';
   if (el.classList && el.classList.contains('duelo')) return 'duelo';
   if (el.classList && el.classList.contains('teste-status')) return 'teste-status';
-  if (el.id==='rolar-dano-pendente') return 'rolar-dano-v2'; // posição antiga podia cobrir a descrição
+  if (el.id==='rolar-dano-pendente') return 'rolar-dano-v3'; // posição antiga podia cobrir descrição/sequência
   return el.id || '';
 }
 function salvarPosicoesPopups(){
@@ -11641,6 +11764,8 @@ function render(){
   $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ▸' : 'Próximo turno ▸';
   $('btn-voltar-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
   $('btn-voltar-turno').disabled = estado.rodada<=1 && estado.ordem.indexOf(estado.turnoAtualId)<=0;
+  $('btn-recomecar-batalha').style.display =
+    (papel==='mestre' && estado.fase==='combate' && Object.keys(estado.combatentes).length) ? '' : 'none';
   const btnFinalizar = $('btn-finalizar-turno');
   const meuTurno = papel==='jogador' && estado.fase==='combate' &&
     !!atual && atual.id===meuCombatenteId;
@@ -12342,6 +12467,7 @@ function ligarEventos(){
   $('btn-proximo-turno').onclick = proximoTurno;
   $('btn-finalizar-turno').onclick = finalizarTurnoJogador;
   $('btn-voltar-turno').onclick = voltarTurno;
+  $('btn-recomecar-batalha').onclick = e=>pedirRecomecarBatalha(e.currentTarget);
   $('btn-menu-arena').onclick = e=>definirMenuArena(!menuArenaAberto, e.detail===0);
   $('menu-voltar-ficha').addEventListener('click', ()=>fecharMenuArena(false));
   $('btn-alternar-mapa').onclick = ()=>{
@@ -12399,6 +12525,7 @@ function ligarEventos(){
     if (e.key==='Escape' && movimentoPendente){ cancelarMovimentoPendente(); return; }
     if (e.key==='Escape' && removerSkillPendente){ fecharRemoverSkillArena(true); return; }
     if (e.key==='Escape' && removerPeaoPendente){ fecharRemoverPeao(true); return; }
+    if (e.key==='Escape' && recomecarBatalhaPendente){ fecharRecomecarBatalha(true); return; }
     if (e.key==='Escape' && modalMonstro){ fecharModalMonstro(true); return; }
     if (e.key==='Escape' && menuArenaAberto){ fecharMenuArena(true); return; }
     if (e.key==='Escape' && gavetaRegistroAberta){ definirGavetaRegistro(false); return; }
@@ -12467,7 +12594,7 @@ window.Arena = {
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente, confirmarMovimentoPendente, cancelarMovimentoPendente, renderModalMovimento,
   get movimentoPendente(){ return movimentoPendente; }, inimigosOportunidade, oportunidadeAtual, rolarOportunidadeAtual, resolverOportunidadeAtual, cancelarMovimentoOportunidade,
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
-  ordenar, definirIniciativa, iniciarCombate, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
+  ordenar, definirIniciativa, iniciarCombate, pedirRecomecarBatalha, fecharRecomecarBatalha, confirmarRecomecarBatalha, recomecarBatalha, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
   abrirCapitulo, renderCapitulos, renderRegistro, definirRegistroRecolhido, definirGavetaRegistro,
   abrirPopupAcao, fecharPopupAcao, renderPopupAcao, popupAcaoCombatente, definirPopupAcaoMinimizado, aplicarPosicoesPopups, ajustarPosicaoRolarDano, renderRolarDanoPendente,
   get popupAcaoMinimizado(){ return popupAcaoMinimizado; },
