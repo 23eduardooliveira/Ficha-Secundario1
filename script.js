@@ -2205,6 +2205,7 @@ function atualizarSistemaCompleto() {
     atualizarGrafico();
     calcularStatusDerivados();
     atualizarCarga();
+    if (window.GrimorioPreferencias) GrimorioPreferencias.sincronizarFavoritas();
 }
 
 // --- HELPER PARA REMOVER ACENTOS ---
@@ -2388,7 +2389,7 @@ function toggleSkill(btn) { editarSkill(btn); }
 function criarSkillElement(dados) {
     const item = document.createElement('div'); item.className = 'skill-item';
     const raridade = dados.raridade || 'Comum'; const tipo = dados.tipo || currentSkillType; const custoRecurso = dados.custoRecurso || currentSkillTab;
-    item.dataset.skillId = dados.id || novoIdSkill(); item.dataset.ordem = Number.isFinite(parseFloat(dados.ordem)) ? parseFloat(dados.ordem) : 0; item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; item.dataset.fixada = dados.fixada ? '1' : ''; if (dados.fixada) item.classList.add('fixada');
+    item.dataset.skillId = dados.id || novoIdSkill(); item.dataset.ordem = Number.isFinite(parseFloat(dados.ordem)) ? parseFloat(dados.ordem) : 0; item.dataset.ordemFavorita = Number.isFinite(parseFloat(dados.ordemFavorita)) ? parseFloat(dados.ordemFavorita) : ''; item.dataset.recurso = custoRecurso; item.dataset.tipo = tipo; item.dataset.custo = dados.custo || 0; item.dataset.raridade = raridade; item.dataset.fixada = dados.fixada ? '1' : ''; if (dados.fixada) item.classList.add('fixada');
     const funcoesSkill = funcoesSkillValidas(dados.funcoes);
     item.dataset.funcoes = JSON.stringify(funcoesSkill);
     const descricaoTecnica = dados.descricaoTecnica || '';
@@ -3481,6 +3482,7 @@ function gerarObjetoFicha() {
             secundaria: document.getElementById('titulo-secundaria').value,
             terciaria: document.getElementById('titulo-terciaria').value
         },
+        personalizacao: window.GrimorioPreferencias ? GrimorioPreferencias.personagem() : { cor:'', aro:'', moldura:'simples', fundo:'obsidiana', fraseToken:'' },
         recursosAtuais: window.recursosAtuais,
         inspiracao: Math.max(0, parseInt(window.inspiracaoAtual)||0),
         dadoDia: { usadoEm: Math.max(0, parseFloat(window.dadoDiaUsadoEm)||0) },
@@ -3507,7 +3509,7 @@ function gerarObjetoFicha() {
         item.querySelectorAll('.modifier-entry').forEach(entry => { mods.push(Object.assign({ categoria: entry.dataset.category, nome: entry.dataset.modName, categoriaResolvida: entry.dataset.categoriaResolvida || entry.dataset.category, nomeResolvido: entry.dataset.nomeResolvido || entry.dataset.modName, rep: parseInt(entry.dataset.repetitions), baseCost: entry.dataset.baseCost === '' ? null : parseFloat(entry.dataset.baseCost) }, entry.dataset.modoPontos ? { modo: entry.dataset.modoPontos } : {})); }); 
         const isBuffAtivo = item.querySelector('.chk-buff-ativo') ? item.querySelector('.chk-buff-ativo').checked : false;
         let funcoesSalvas = []; try { funcoesSalvas = funcoesSkillValidas(JSON.parse(item.dataset.funcoes || '[]')); } catch(e) {}
-        dados.skills.push({ id: item.dataset.skillId || novoIdSkill(), ordem: ordemSkill(item), nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao-habilidade')?.value || '', descricaoTecnica: item.querySelector('.skill-descricao').value, funcoes: funcoesSalvas, dadosDano: item.dataset.dadosDanoLegado || '', modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1' }); 
+        dados.skills.push({ id: item.dataset.skillId || novoIdSkill(), ordem: ordemSkill(item), nome: item.querySelector('.skill-nome').value, raridade: item.querySelector('.skill-raridade-select').value, tipo: item.dataset.tipo, custoRecurso: item.dataset.recurso, descricao: item.querySelector('.skill-descricao-habilidade')?.value || '', descricaoTecnica: item.querySelector('.skill-descricao').value, funcoes: funcoesSalvas, dadosDano: item.dataset.dadosDanoLegado || '', modificadores: mods, isBuffAtivo: isBuffAtivo, fixada: item.dataset.fixada === '1', ordemFavorita: Number.isFinite(parseFloat(item.dataset.ordemFavorita)) ? parseFloat(item.dataset.ordemFavorita) : null }); 
     });
     document.querySelectorAll('.inv-item').forEach(item => { 
         dados.inventario.push({ categoria: item.dataset.categoria, raridade: item.dataset.raridade, nome: item.dataset.nome, qtd: item.dataset.qtd, desc: item.dataset.desc, extra: item.dataset.extra, tipoDano: item.dataset.tipodano || '', bonusDano: parseInt(item.dataset.bonusdano) || 0, buffs: buffsDatasetItem(item), alcance: parseInt(item.dataset.alcance) || '', atributoDominante: item.dataset.atributodominante || '', imagem: item.dataset.imagem, duasMaos: item.dataset.duasmaos }); 
@@ -3526,6 +3528,7 @@ function aplicarDadosNaTela(dados) {
     document.getElementById('full-body-img').src = dados.imagemCorpo || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3ES%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E';
     if(document.getElementById('titulo-principal')) document.getElementById('titulo-principal').value = (dados.titulosPericias && dados.titulosPericias.principal) || ''; if(document.getElementById('titulo-secundaria')) document.getElementById('titulo-secundaria').value = (dados.titulosPericias && dados.titulosPericias.secundaria) || ''; if(document.getElementById('titulo-terciaria')) document.getElementById('titulo-terciaria').value = (dados.titulosPericias && dados.titulosPericias.terciaria) || '';
     { const cab = dados.cabecalho || {}; dados.cabecalho = cab; if(document.getElementById('cabecalho-titulo')) document.getElementById('cabecalho-titulo').value = dados.cabecalho.titulo || ""; atualizarTituloPersonagem(); if(document.getElementById('cabecalho-talento')) document.getElementById('cabecalho-talento').value = dados.cabecalho.talento || ""; if(document.getElementById('cabecalho-ascensao')) document.getElementById('cabecalho-ascensao').value = dados.cabecalho.ascensao || ""; if(document.getElementById('cabecalho-racial')) document.getElementById('cabecalho-racial').value = dados.cabecalho.racial || ""; if(document.getElementById('cabecalho-info')) document.getElementById('cabecalho-info').value = dados.cabecalho.info || ""; document.querySelectorAll('.auto-resize').forEach(el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }); }
+    if (window.GrimorioPreferencias) GrimorioPreferencias.definirPersonagem(dados.personalizacao || {}, { semSalvar:true });
     window.inspiracaoAtual = Math.max(0, parseInt(dados.inspiracao)||0);
     window.dadoDiaUsadoEm = Math.max(0, parseFloat(dados.dadoDia && dados.dadoDia.usadoEm)||0);
     atualizarInspiracaoDadoDia();
@@ -3814,6 +3817,7 @@ function fichaEmBranco() {
         imagem: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect width=%22150%22 height=%22150%22 fill=%22%2326221d%22/%3E%3Ctext x=%2275%22 y=%2298%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E%3F%3C/text%3E%3C/svg%3E',
         imagemCorpo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22450%22%3E%3Crect width=%22200%22 height=%22450%22 fill=%22%2326221d%22/%3E%3Ccircle cx=%22100%22 cy=%22120%22 r=%2252%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%224%22/%3E%3Ctext x=%22100%22 y=%22142%22 font-size=%2264%22 text-anchor=%22middle%22 fill=%22%23ffb347%22 font-family=%22Georgia%22%3E%3F%3C/text%3E%3Cpath d=%22M100 190 L100 330 M55 240 L145 240 M100 330 L62 420 M100 330 L138 420%22 stroke=%22%23ffb347%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E',
         ordemAtributosTravada: true,
+        personalizacao: { cor:'', aro:'', moldura:'simples', fundo:'obsidiana', fraseToken:'' },
         inspiracao: 0,
         dadoDia: { usadoEm: 0 },
         titulosPericias: { principal: 'Perícias Principais', secundaria: 'Perícias Secundárias', terciaria: 'Perícias Terciárias' },
@@ -4302,6 +4306,7 @@ function perfilCartaDaFichaAtual() {
     return {
         nome:dados.nome || 'Sem nome',
         titulo:(dados.cabecalho && dados.cabecalho.titulo) || '',
+        personalizacao:dados.personalizacao || {},
         imagem:retratoDaFichaSalva(dados),
         nivel, raridade:raridade ? raridade.nome : '',
         atributos:ordem.filter(nome=>dados.atributos[nome]).map(nome=>({ nome:ROTULOS_ATRIBUTOS_CARTA[nome]||nome, valor:String(parseInt(dados.atributos[nome].valor)||0) })), // carta sem contador/progresso de treino (uso fica só na ficha)

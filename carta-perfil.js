@@ -57,10 +57,13 @@ function cartaHtml(p){
     var excedeu=num(p.carga.excesso)>0;
     carga='<div class="carta-perfil-carga'+(excedeu?' excedeu':'')+'">Carga '+fmt(p.carga.usada)+'/'+fmt(p.carga.maxima)+(excedeu?' — excedeu a carga em '+fmt(p.carga.excesso):'')+'</div>';
   }
-  return '<article class="carta-perfil-card" aria-label="Carta de perfil de '+esc(p.nome||'personagem')+'">'+
+  var pers=(p.personalizacao&&typeof p.personalizacao==='object')?p.personalizacao:{};
+  var coresCarta={laranja:'#ff7a1a',azul:'#3f8cff',roxo:'#a05cff',verde:'#57c785',vermelho:'#e5483c',dourado:'#d9a441'};
+  var corCarta=coresCarta[pers.cor]||'#ff7a1a';
+  return '<article class="carta-perfil-card" data-moldura="'+esc(pers.moldura||'simples')+'" data-fundo="'+esc(pers.fundo||'obsidiana')+'" style="--carta-destaque:'+corCarta+'" aria-label="Carta de perfil de '+esc(p.nome||'personagem')+'">'+
     '<header class="carta-perfil-cab">'+retrato+'<div><div class="carta-perfil-kicker">Carta de perfil</div>'+
     '<h2 class="carta-perfil-nome">'+esc(p.nome||'Sem nome')+'</h2>'+
-    (p.titulo?'<p class="carta-perfil-titulo">'+esc(p.titulo)+'</p>':'<p class="carta-perfil-titulo">Sem título</p>')+
+    (p.titulo?'<p class="carta-perfil-titulo">'+esc(p.titulo)+'</p>':'<p class="carta-perfil-titulo">Sem título</p>')+(pers.fraseToken?'<p class="carta-perfil-frase">“'+esc(pers.fraseToken)+'”</p>':'')+
     '<div class="carta-perfil-selos">'+nivelHtml(p)+(p.raridade?'<span class="carta-perfil-selo">'+esc(p.raridade)+'</span>':'')+'<span class="carta-perfil-selo">Somente leitura</span></div></div></header>'+
     '<div class="carta-perfil-grid">'+
       '<section class="carta-perfil-secao"><h3>Atributos</h3><div class="carta-perfil-atributos">'+linhas(atributosSemTreino(p.atributos))+'</div></section>'+

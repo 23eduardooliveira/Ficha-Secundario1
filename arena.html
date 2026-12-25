@@ -13,6 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<link rel="stylesheet" href="personalizacao.css?v=20261225b">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap');
 :root{
@@ -2284,6 +2285,19 @@ body.papel-mestre #rolar-dano-pendente{bottom:76px;max-height:calc(100dvh - 104p
   .comando-personagem{padding-right:44px}
 }
 </style>
+<style id="arena-ajuda-css">
+/* Rótulo curto + ? em toda a arena: explicação mora no popover. */
+.titulo-ajuda{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.titulo-ajuda>span{min-width:0}
+h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
+.nota-ajuda{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.92rem;margin:6px 0}
+.mapa-ajuda-linha{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.mapa-ajuda-linha #mapa-ajuda{flex:1;min-width:0}
+.menu-arena-cabecalho .titulo-ajuda{flex:1}
+.acoes-turno-topo .titulo-ajuda{flex:1}
+.mm-secao>h3 .titulo-ajuda,.painel>h2 .titulo-ajuda{display:inline-flex}
+.item-buffs-topo .titulo-ajuda{flex:1}
+</style>
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -2301,8 +2315,7 @@ body.papel-mestre #rolar-dano-pendente{bottom:76px;max-height:calc(100dvh - 104p
 </section>
 
 <section id="tela-login" class="painel oculto">
-  <h2>Entrar com a conta da ficha</h2>
-  <p>Use o mesmo e-mail e senha do site da ficha. A Arena puxa seus personagens salvos na nuvem.</p>
+  <h2><span class="titulo-ajuda"><span>Entrar</span><button type="button" class="ajuda-btn" data-ajuda-titulo="Entrar com a conta da ficha" data-ajuda="Use o mesmo e-mail e senha do site da ficha. A Arena puxa seus personagens salvos na nuvem." aria-label="Ajuda: Entrar com a conta da ficha" aria-expanded="false" aria-controls="ajuda-popover">?</button></span></h2>
   <label for="email-input">E-mail</label>
   <input type="email" id="email-input" autocomplete="email">
   <label for="senha-input">Senha</label>
@@ -2324,17 +2337,15 @@ body.papel-mestre #rolar-dano-pendente{bottom:76px;max-height:calc(100dvh - 104p
     <button class="btn" id="btn-criar-sala">Criar sala online (código de convite)</button>
     <button class="btn secundario" id="btn-modo-local">Mesa local / presencial (um aparelho)</button>
   </div>
-  <h3 style="margin-top:20px">Minhas salas recentes</h3>
-  <p><small>Sair não apaga a sala. Tirar da lista só esconde neste aparelho; apagar a sala é definitivo e só o mestre dono pode.</small></p>
+  <h3 style="margin-top:20px"><span class="titulo-ajuda"><span>Minhas salas recentes</span><button type="button" class="ajuda-btn" data-ajuda-titulo="Minhas salas recentes" data-ajuda="Sair não apaga a sala. Tirar da lista só esconde neste aparelho; apagar a sala é definitivo e só o mestre dono pode." aria-label="Ajuda: Minhas salas recentes" aria-expanded="false" aria-controls="ajuda-popover">?</button></span></h3>
   <div id="lista-salas-recentes"><p>Carregando salas…</p></div>
-  <h3 style="margin-top:20px">Entrar com código (sala antiga ou convite)</h3>
+  <h3 style="margin-top:20px"><span class="titulo-ajuda"><span>Entrar com código</span><button type="button" class="ajuda-btn" data-ajuda-titulo="Entrar com código" data-ajuda="Sala antiga ou convite. Se a sala for sua, você volta como mestre. Se for de outro mestre, entra como jogador com o personagem escolhido." aria-label="Ajuda: Entrar com código" aria-expanded="false" aria-controls="ajuda-popover">?</button></span></h3>
   <label for="codigo-input">Código da sala</label>
   <input type="text" id="codigo-input" maxlength="8" style="text-transform:uppercase" placeholder="Ex.: K7X2P9">
   <label for="ficha-jogador-select">Seu personagem (ficha salva na nuvem)</label>
   <select id="ficha-jogador-select"></select>
   <div class="linha">
     <button class="btn magia" id="btn-entrar-sala">Entrar na sala</button>
-    <small>Se a sala for sua, você volta como mestre. Se for de outro mestre, entra como jogador com o personagem escolhido.</small>
   </div>
   <p class="erro" id="lobby-erro"></p>
   <h3 style="margin-top:20px">Suas fichas na nuvem</h3>
@@ -2364,32 +2375,33 @@ body.papel-mestre #rolar-dano-pendente{bottom:76px;max-height:calc(100dvh - 104p
             Menu</button>
           <div id="menu-arena" role="menu" aria-label="Menu da arena" hidden>
             <div class="menu-arena-cabecalho">
-              <strong>Menu da arena</strong>
+              <span class="titulo-ajuda"><strong>Menu da arena</strong><button type="button" class="ajuda-btn" data-ajuda-titulo="Menu da arena" data-ajuda="Mesa presencial: sem mapa, tabuleiro físico. Ocultar mapa é preferência deste aparelho. Sair da sala não apaga: a sala continua salva e você volta pelo lobby. Sair encerra a sessão neste aparelho." aria-label="Ajuda: Menu da arena" aria-expanded="false" aria-controls="ajuda-popover">?</button></span>
               <span id="menu-usuario-info"></span>
             </div>
             <button class="menu-item" id="btn-presencial" role="menuitemcheckbox" aria-checked="false">
-              <span class="menu-item-texto"><span>Mesa presencial</span><small>Sem mapa · tabuleiro físico</small></span>
+              <span class="menu-item-texto"><span>Mesa presencial</span></span>
               <span class="menu-selo" id="menu-presencial-selo">Desligado</span>
             </button>
             <button class="menu-item" id="btn-alternar-mapa" role="menuitemcheckbox" aria-checked="false">
-              <span class="menu-item-texto"><span id="menu-mapa-rotulo">Ocultar mapa</span><small id="menu-mapa-detalhe">Preferência deste aparelho</small></span>
+              <span class="menu-item-texto"><span id="menu-mapa-rotulo">Ocultar mapa</span></span>
               <span class="menu-selo" id="menu-mapa-selo">Visível</span>
             </button>
             <div class="menu-separador" role="separator"></div>
             <a class="menu-item" id="menu-voltar-ficha" href="index.html" role="menuitem">
-              <span class="menu-item-texto"><span>Voltar para a ficha</span><small>Retornar ao Grimório</small></span>
+              <span class="menu-item-texto"><span>Voltar para a ficha</span></span>
               <span class="menu-seta" aria-hidden="true">›</span>
             </a>
+            <button class="menu-item" data-abrir-preferencias role="menuitem"><span class="menu-item-texto"><span>Aparência e preferências</span></span><span class="menu-seta" aria-hidden="true">›</span></button>
             <button class="menu-item oculto" id="btn-renomear-sala" role="menuitem">
               <span class="menu-item-texto"><span>Renomear sala</span><small id="menu-nome-sala">Só o mestre</small></span>
               <span class="menu-seta" aria-hidden="true">›</span>
             </button>
             <button class="menu-item" id="btn-sair-sala" role="menuitem">
-              <span class="menu-item-texto"><span>Sair da sala</span><small>A sala continua salva; volte pelo lobby</small></span>
+              <span class="menu-item-texto"><span>Sair da sala</span></span>
               <span class="menu-seta" aria-hidden="true">›</span>
             </button>
             <button class="menu-item menu-item-sair oculto" id="btn-sair" role="menuitem">
-              <span class="menu-item-texto"><span>Sair</span><small>Encerrar a sessão neste aparelho</small></span>
+              <span class="menu-item-texto"><span>Sair</span></span>
               <span class="menu-seta" aria-hidden="true">›</span>
             </button>
           </div>
@@ -2430,7 +2442,7 @@ body.papel-mestre #rolar-dano-pendente{bottom:76px;max-height:calc(100dvh - 104p
       <div class="mapa-caixa" id="mapa-caixa">
         <div class="mapa-cabecalho">
           <h3>Mapa de combate</h3>
-          <p id="mapa-ajuda"></p>
+          <div class="mapa-ajuda-linha"><p id="mapa-ajuda"></p><button type="button" class="ajuda-btn" id="mapa-ajuda-btn" data-ajuda-titulo="Mapa" data-ajuda="Arraste o mapa para mover a vista; roda do mouse ou pinça para zoom." aria-label="Ajuda: Mapa" aria-expanded="false" aria-controls="ajuda-popover">?</button></div>
         </div>
         <div id="mira-info"></div>
         <div id="mapa-container"></div>
@@ -2470,7 +2482,7 @@ body.papel-mestre #rolar-dano-pendente{bottom:76px;max-height:calc(100dvh - 104p
       </div>
       <div class="capitulo-pagina" data-pagina="mapa">
         <div class="ferramentas" id="ferramentas-mapa"></div>
-        <p class="capitulo-nota">Escolha um pincel e pinte direto no mapa: toque ou arraste com o botão pressionado. Tocar de novo no mesmo hexágono tira o terreno.</p>
+        
       </div>
       <div class="capitulo-pagina" data-pagina="mesa">
         <div id="ferramentas-mesa"></div>
@@ -2619,6 +2631,7 @@ let registroNovasPendentes = 0;    // entradas novas enquanto lê o histórico
 let ultimaEntradaLogExibida = null;
 let papelUltimoLog = null;
 try {
+  if (window.GrimorioPreferencias && CAPITULOS_ARENA[GrimorioPreferencias.get().abaArena]) abaCapitulo = GrimorioPreferencias.get().abaArena;
   const paramsCap = new URLSearchParams(location.search);
   const salvoCap = sessionStorage.getItem('arena-capitulo');
   if (salvoCap && CAPITULOS_ARENA[salvoCap]) abaCapitulo = salvoCap;
@@ -2833,6 +2846,16 @@ function rows(){ return (estado.mapa && estado.mapa.rows) || 9; }
 
 const $ = id => document.getElementById(id);
 function escaparHtml(t){ return String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* Rótulo curto + ? : explicação longa mora no popover (personalizacao.js),
+   valores, ações e registro continuam visíveis. */
+function ajudaArena(titulo, texto){
+  return '<button type="button" class="ajuda-btn" data-ajuda-titulo="'+escaparHtml(titulo)+
+    '" data-ajuda="'+escaparHtml(texto)+'" aria-label="Ajuda: '+escaparHtml(titulo)+
+    '" aria-expanded="false" aria-controls="ajuda-popover">?</button>';
+}
+function tituloAjuda(rotulo, titulo, texto){
+  return '<span class="titulo-ajuda"><span>'+rotulo+'</span>'+ajudaArena(titulo, texto)+'</span>';
+}
 /* Imagem do token por link: normaliza links comuns de compartilhamento,
    valida com preview e nunca deixa ícone de imagem quebrada na tela. */
 const imagensTokenFalhas = new Set();
@@ -3030,8 +3053,10 @@ function analisarEntradaRegistro(bruta){
   }
   if ((m = resto.match(/^Rodada (\d+):\s*/))){ if (rodada===null) rodada = parseInt(m[1]); resto = resto.slice(m[0].length); }
   const marcador = resto.trim().match(/^(?:—\s*)?Rodada (\d+)\.?\s*(?:—)?$/);
+  const textoResumido = resumirEntradaRegistro(resto);
+  const textoDetalhado = textoResumido ? resto.trim() : '';
   return { secreto, rodada, marcador: marcador ? parseInt(marcador[1]) : null,
-           descricaoSkill, textoPublico, texto: resumirEntradaRegistro(resto) };
+           descricaoSkill, textoPublico, textoResumido, textoDetalhado, texto: textoResumido };
 }
 // Entrada secreta antiga (sem resumo embutido): deriva o resumo público
 // do detalhe já resumido — dano causado e skill usada aparecem; custo,
@@ -3089,7 +3114,10 @@ function entradasRegistroParaExibir(){
   const entradas = estado.log.map(analisarEntradaRegistro)
     .filter(e=>e.texto || e.marcador!==null)
     .map(e=>{
-      if (!e.secreto || papel==='mestre') return e;
+      const detalhado = !window.GrimorioPreferencias || GrimorioPreferencias.get().registro==='detalhado';
+      if (!e.secreto || papel==='mestre')
+        return Object.assign({}, e, { texto: detalhado ? (e.textoDetalhado||e.textoResumido) : e.textoResumido,
+          descricaoSkill: detalhado ? e.descricaoSkill : '' });
       const publico = e.textoPublico || resumoPublicoRegistroLegado(e.texto);
       return publico ? Object.assign({}, e, { texto:publico, descricaoSkill:'' }) : null;
     })
@@ -3950,7 +3978,7 @@ function skillDaFicha(s){
     custoRecurso:(s.custoRecurso||'ST'), descricao,
     descricaoTecnica,
     funcoes:funcoesSkillValidas(s.funcoes), dadosDano:migracaoDados.dadosDano,
-    isBuffAtivo: !!s.isBuffAtivo, fixada: !!(s.fixada||s.favorita), tipoDanoManual: s.tipoDanoManual||'',
+    isBuffAtivo: !!s.isBuffAtivo, fixada: !!(s.fixada||s.favorita), ordemFavorita:Number.isFinite(parseFloat(s.ordemFavorita))?parseFloat(s.ordemFavorita):null, tipoDanoManual: s.tipoDanoManual||'',
     modificadores:migracaoDados.modificadores.map(m=>({ categoria:m.categoria||'', nome:m.nome||'', categoriaResolvida:m.categoriaResolvida||m.categoria||'', nomeResolvido:m.nomeResolvido||m.nome||'',
       rep:parseInt(m.rep)||1, modo:(m.modo==='dados'?'dados':(m.modo==='fixo'?'fixo':undefined)), baseCost:(m.baseCost===null||m.baseCost===''||m.baseCost===undefined)?null:num(m.baseCost) })) };
   skill.custo = custoSkill(skill);
@@ -3971,7 +3999,7 @@ function combatenteDaFicha(ficha, uidDono){
     id: novoId('jog'), tipo:'jogador', nome: dados.nome || ficha.nome || 'Sem Nome',
     titulo: String((dados.cabecalho&&dados.cabecalho.titulo)||'').slice(0,80),
     periciasPrincipais: (((dados.pericias||{}).principal)||[]).slice(0,20).map(per=>({ nome:String(per.nome||'').slice(0,60), raridade:String(per.raridade||'').slice(0,30) })),
-    imagem: dados.imagem || '', uidDono: uidDono || null, fichaDocId: ficha.docId || null,
+    imagem: dados.imagem || '', personalizacao: window.GrimorioPreferencias ? GrimorioPreferencias.normalizarPersonagem(dados.personalizacao||{}) : (dados.personalizacao||{}), uidDono: uidDono || null, fichaDocId: ficha.docId || null,
     iniciativa: (iniciativaFicha > 0 ? iniciativaFicha : atributo(dados,'Agilidade')) + somaBuffEquipamentos(equipados,'iniciativa'),
     movimentoMax: Math.max(0,6+somaBuffEquipamentos(equipados,'deslocamento')), movimentoRestante: Math.max(0,6+somaBuffEquipamentos(equipados,'deslocamento')), q: 1, r: 4, oculto: false,
     recursos: recursosDaFicha(dados, maximos), maximos,
@@ -4083,6 +4111,7 @@ function normalizarCombatente(c){
   c.periciasPrincipais = (Array.isArray(c.periciasPrincipais)?c.periciasPrincipais:[]).slice(0,20)
     .map(per=>({ nome:String(per&&per.nome||'').slice(0,60), raridade:String(per&&per.raridade||'').slice(0,30) })).filter(per=>per.nome);
   c.imagem = typeof c.imagem==='string' ? c.imagem : '';
+  c.personalizacao = window.GrimorioPreferencias ? GrimorioPreferencias.normalizarPersonagem(c.personalizacao||{}) : (c.personalizacao||{});
   c.iniciativa = num(c.iniciativa);
   c.movimentoMax = Math.max(0, num(c.movimentoMax==null?6:c.movimentoMax));
   c.movimentoRestante = Math.max(0, num(c.movimentoRestante==null?c.movimentoMax:c.movimentoRestante));
@@ -4565,9 +4594,7 @@ function renderModalSequela(){
     ' de dano líquido</strong> depois da defesa — Resistência '+fmt(q.resistencia)+
     ' ('+(q.nivel===3?'triplo':'dobro')+' = '+fmt(q.nivel*q.resistencia)+').'+
     (q.fonte?' Fonte: '+escaparHtml(q.fonte)+'.':'')+'</p>'+
-    '<p>Qual sequela '+(c.tipo==='jogador'?'o personagem':'ele')+' vai carregar? '+
-    'Escolha se é temporária (com duração em rodadas) ou permanente; entra no registro.'+
-    (ehFichaInimigo(c)?' Detalhe só seu: o jogador não vê números nem a sequela do inimigo.':'')+'</p>'+
+    '<p class="nota-ajuda">'+tituloAjuda('Qual sequela?','Sequela','Escolha se é temporária (com duração em rodadas) ou permanente; entra no registro.'+(ehFichaInimigo(c)?' Detalhe só seu: o jogador não vê números nem a sequela do inimigo.':''))+'</p>'+
     '<label>Descrição da sequela<textarea id="sequela-descricao" maxlength="400" '+
     'placeholder="Ex.: braço esquerdo quebrado — não usa a mão esquerda até tratar"></textarea></label>'+
     '<div class="sequela-duracao" data-sequela-duracao>'+
@@ -5048,10 +5075,8 @@ function acoesTurnoHtml(c, categoria, comando){
       '" title="Ação livre concedida pelo mestre"><strong>Livre · '+(lv.livre?'concedida':'gasta')+'</strong><span>'+
       escaparHtml(lv.livre?'história / cena':('gasta com '+(lv.uso||'ação')))+'</span></button>' : '';
   return '<div class="acoes-turno" data-acoes-turno><div class="acoes-turno-topo">'+
-    '<strong>Ações do turno</strong><small>escolha antes onde gastar</small></div>'+
-    '<div class="acoes-turno-selos">'+selo('principal','Principal')+selo('secundaria','Secundária')+seloLivre+'</div>'+
-    '<div class="acoes-turno-nota">Sugestão: ataque na principal; mover, poção e suporte na secundária. '+
-    'Toque num selo para trocar — ex.: mover com a principal e poção com a secundária.</div></div>';
+    '<strong>'+tituloAjuda('Ações do turno','Ações do turno','Escolha antes onde gastar. Sugestão: ataque na principal; mover, poção e suporte na secundária. Toque num selo para trocar — ex.: mover com a principal e poção com a secundária.')+'</strong></div>'+
+    '<div class="acoes-turno-selos">'+selo('principal','Principal')+selo('secundaria','Secundária')+seloLivre+'</div></div>';
 }
 function ligarAcoesTurno(raiz, c){
   if (!raiz || !c) return;
@@ -5152,6 +5177,14 @@ function moverCombatente(c,q,r,opcoes){
   // concedida), para a principal poder ficar para outra coisa.
   // Cancelar não move nem gasta ação.
   if (origem==='voluntario' && estado.fase==='combate' && !opcoes.acaoSlot){
+    const prefMover = window.GrimorioPreferencias ? GrimorioPreferencias.get().mover : 'sempre';
+    c.acoesTurno = normalizarAcoesTurno(c.acoesTurno);
+    const escolhasLivres = ['principal','secundaria'].filter(slot=>c.acoesTurno[slot].livre).length +
+      ((c.acoesTurno.livre.concedida && c.acoesTurno.livre.livre) ? 1 : 0);
+    if (prefMover==='principal' || prefMover==='secundaria')
+      return moverCombatente(c,q,r,Object.assign({},opcoes,{acaoSlot:prefMover}));
+    if (prefMover==='escolha' && escolhasLivres<=1)
+      return moverCombatente(c,q,r,Object.assign({},opcoes,{acaoSlot:c.acoesTurno.secundaria.livre?'secundaria':'principal'}));
     movimentoPendente = { combatenteId:c.id, q, r, custo };
     selecionadoId = c.id;
     renderModalMovimento();
@@ -5392,9 +5425,8 @@ function renderModalOportunidade(){
   const duelo = op.dueloRolado;
   caixa.innerHTML =
     '<h2 id="modal-oportunidade-titulo">Ataque de oportunidade</h2>'+
-    '<p><strong>'+escaparHtml(mover.nome)+'</strong> está desengajando de <strong>'+
-      escaparHtml(atacante.nome)+'</strong> — ataque básico fora do turno '+
-      '('+(op.indice+1)+' de '+op.fila.length+').</p>'+
+    '<p><strong>'+escaparHtml(mover.nome)+'</strong> × <strong>'+escaparHtml(atacante.nome)+'</strong> · '+(op.indice+1)+' de '+op.fila.length+' '+
+      ajudaArena('Ataque de oportunidade','Quem desengaja sofre um ataque básico fora do turno de cada inimigo adjacente, 1× por rodada por inimigo. Escolha aparar ou esquivar.')+'</p>'+
     '<p>'+escaparHtml(atacante.nome)+' ataca com <strong>'+
       escaparHtml(dados.arma?dados.arma.eq.nome:'ataque desarmado')+'</strong>'+
       (dados.notacao?' ('+escaparHtml(dados.notacao)+')':'')+
@@ -5422,7 +5454,7 @@ function renderModalOportunidade(){
         (duelo.vencedor==='atacante'?(duelo.criticoAtacante?'CRÍTICO: ignora defesas, direto no HP':'acertou')
           :(duelo.criticoDefensor?'defesa crítica: desviou inteiro':'defendeu, sem dano'))+
         (op.parcelaRolada?' · '+escaparHtml(textoParcelaDados(op.parcelaRolada)):'')
-      : (op.modoDigitacao?'Digite atacante, defensor e dano físico.':'Escolha aparar ou esquivar e role no site: atacante, defensor e dano saem juntos.'))+'</div></div>'+
+      : (op.modoDigitacao?'Digite atacante, defensor e dano físico.':'Escolha a defesa e role.'))+'</div></div>'+
     botaoInspiradoHtml(atacante,vd.atributo,'atacante',duelo)+botaoInspiradoHtml(mover,vd.atributoDefesa,'defensor',duelo)+
     '<div class="oportunidade-acoes">'+
     (op.indice===0?'<button type="button" class="btn secundario" data-op-cancelar>Não mover</button>':'')+
@@ -5728,10 +5760,7 @@ function pedirRemoverPeao(id, botao){
   const quem = c.tipo==='jogador' ? 'jogador' : (ehFichaInimigo(c) ? 'inimigo de ficha pronta' : 'monstro/peão');
   caixa.innerHTML =
     '<h2 id="modal-remover-peao-titulo">Remover '+escaparHtml(c.nome)+' da batalha?</h2>'+
-    '<p id="modal-remover-peao-texto">O '+quem+' sai do mapa, da ordem de turno e dos cards.'+
-    (estado.turnoAtualId===c.id && estado.fase==='combate'
-      ? ' Como é a vez dele, o turno passa para o próximo combatente.' : '')+'</p>'+
-    '<p class="remover-peao-nota">A ficha original não é apagada nem alterada.</p>'+
+    '<p id="modal-remover-peao-texto">'+tituloAjuda('Sai da batalha','Remover peão','O '+quem+' sai do mapa, da ordem de turno e dos cards. A ficha original não é apagada nem alterada.'+(estado.turnoAtualId===c.id && estado.fase==='combate'?' Como é a vez dele, o turno passa para o próximo combatente.':''))+'</p>'+
     '<div class="remover-peao-acoes">'+
     '<button type="button" class="btn secundario" id="btn-cancelar-remover-peao">Cancelar</button>'+
     '<button type="button" class="btn perigo" id="btn-confirmar-remover-peao">Remover peão</button></div>';
@@ -6764,11 +6793,12 @@ function confirmarImportacao(){
 function cancelarImportacao(){ importPendente=null; renderPainelArquivos(); }
 
 /* ---------- Renderização: ordem, presencial, mapa ---------- */
+function estiloPersonagemArena(c){ const p=c.personalizacao||{}; const cor=window.GrimorioPreferencias?GrimorioPreferencias.cor(p.aro||p.cor||GrimorioPreferencias.get().destaque).forte:''; return cor?' style="border-color:'+cor+'"':''; }
 function retratoHtml(c, classe){
   const iniciais=escaparHtml((c.nome||'?').slice(0,2).toUpperCase());
   const img=normalizarUrlImagemToken(c.imagem||'');
-  if (img && !imagensTokenFalhas.has(img)) return '<img class="'+classe+'" src="'+escaparHtml(img)+'" alt="'+escaparHtml(c.nome)+'" data-iniciais="'+iniciais+'" onerror="imagemRetratoFalhou(this)">';
-  return '<div class="'+classe+' retrato-vazio">'+iniciais+'</div>';
+  if (img && !imagensTokenFalhas.has(img)) return '<img class="'+classe+'"'+estiloPersonagemArena(c)+' src="'+escaparHtml(img)+'" alt="'+escaparHtml(c.nome)+'" data-iniciais="'+iniciais+'" onerror="imagemRetratoFalhou(this)">';
+  return '<div class="'+classe+' retrato-vazio"'+estiloPersonagemArena(c)+'>'+iniciais+'</div>';
 }
 function nomeVisivel(c){ return (papel==='jogador' && c.oculto) ? '???' : c.nome; }
 function renderOrdem(){
@@ -6809,7 +6839,7 @@ function renderPresencial(){
   const total = estado.ordem.length;
   let h = '<h3>Mesa presencial — ordem de ação (rodada '+estado.rodada+')</h3>';
   if (estado.fase==='preparacao'){
-    h += '<p>Preparação: confira a iniciativa de cada um nos cards e inicie o combate.</p>';
+    h += '<p class="nota-ajuda">'+tituloAjuda('Preparação','Mesa presencial','Confira a iniciativa de cada um nos cards e inicie o combate.')+'</p>';
     if (papel==='mestre') h += '<div class="ferramentas"><button class="btn grande" id="btn-iniciar-presencial">▶ Iniciar combate</button></div>';
   } else {
     h += '<div class="progresso"><div style="width:'+(total?Math.round(agiramCount/total*100):0)+'%"></div></div>'+
@@ -6857,7 +6887,7 @@ function renderFerramentasMapa(){
     ['perigo',' Perigo (5 ao entrar)'],['recortar',' Recortar forma'],['limpar',' Apagar']];
   const combatentes = Object.values(estado.combatentes).filter(c=>c.tipo==='monstro'); // posicionar é só peão do mestre
   ferr.innerHTML =
-    '<span class="rotulo">Editar o mapa:</span>' + botoes.map(([v,t])=>
+    '<span class="rotulo">'+tituloAjuda('Editar o mapa','Editar o mapa','Escolha um pincel e pinte direto no mapa: toque ou arraste com o botão pressionado. Tocar de novo no mesmo hexágono tira o terreno.')+'</span>' + botoes.map(([v,t])=>
       '<button class="btn secundario pequeno '+(pincel===v?'pincel-ativo':'')+'" data-pincel="'+v+'">'+t+'</button>').join('')+
     (pincel==='posicionar'
       ? '<select id="editor-combatente">'+combatentes.map(c=>'<option value="'+c.id+'"'+(c.id===selecionadoId?' selected':'')+'>'+escaparHtml(c.nome)+'</option>').join('')+'</select>'
@@ -6883,13 +6913,14 @@ function renderFerramentasMapa(){
         : '')+
     '</span>'+
     (estado.mapa.imagemFundo ? (()=>{ const pos=posicaoImagemFundoMapa(); return '<div class="mapa-imagem-ajustes" aria-label="Posição e escala da imagem de fundo">'+
-      '<span class="titulo">Imagem no mapa — arraste com “Mover imagem” ou ajuste aqui</span>'+
+      '<span class="titulo">'+tituloAjuda('Imagem no mapa','Imagem de fundo','Arraste com o pincel “Mover imagem” ou ajuste posição e escala aqui.')+'</span>'+
       '<label><span>Posição X <output id="mapa-imagem-x-valor">'+Math.round(pos.x)+'%</output></span><input type="range" id="mapa-imagem-x" min="-150" max="150" step="1" value="'+Math.round(pos.x)+'" aria-label="Posição horizontal da imagem"></label>'+
       '<label><span>Posição Y <output id="mapa-imagem-y-valor">'+Math.round(pos.y)+'%</output></span><input type="range" id="mapa-imagem-y" min="-150" max="150" step="1" value="'+Math.round(pos.y)+'" aria-label="Posição vertical da imagem"></label>'+
       '<label><span>Escala <output id="mapa-imagem-escala-valor">'+Math.round(pos.escala)+'%</output></span><input type="range" id="mapa-imagem-escala" min="25" max="400" step="5" value="'+Math.round(pos.escala)+'" aria-label="Escala da imagem"></label>'+
       '<span class="acoes"><button class="btn secundario pequeno" id="btn-centralizar-imagem-fundo">Centralizar na grade</button>'+
       '<button class="btn secundario pequeno" id="btn-ajustar-imagem-fundo">Voltar ao tamanho da grade</button></span></div>'; })() : '')+
-    '<label class="mapa-opacidade">Hexágonos <input type="range" id="mapa-opacidade-hex" min="10" max="100" step="5" value="'+(estado.mapa.opacidadeHex||100)+'" aria-label="Opacidade dos hexágonos"> <output id="mapa-opacidade-valor">'+(estado.mapa.opacidadeHex||100)+'%</output></label>'+
+    '<span class="titulo-ajuda"><span>Hexágonos</span>'+ajudaArena('Opacidade dos hexágonos','Deixa a grade mais transparente para a imagem de fundo aparecer; tokens e rótulos continuam firmes.')+'</span>'+
+    '<label class="mapa-opacidade"><input type="range" id="mapa-opacidade-hex" min="10" max="100" step="5" value="'+(estado.mapa.opacidadeHex||100)+'" aria-label="Opacidade dos hexágonos"> <output id="mapa-opacidade-valor">'+(estado.mapa.opacidadeHex||100)+'%</output></label>'+
     '<label class="campo-inline"><input type="checkbox" id="chk-coords" '+(estado.mapa.coords?'checked':'')+'> Coordenadas</label>'+
     '<span class="rotulo">Modelos:</span>'+
     [['muralha',' Muralha'],['ponte',' Ponte'],['floresta',' Floresta'],['ilha',' Ilha'],['fortaleza',' Fortaleza']]
@@ -7056,16 +7087,18 @@ function renderMapa(){
     if (!visivelParaMim(c)) return;
     const [cx,cy]=centroHex(c.q,c.r,size);
     const atual = c.id===estado.turnoAtualId && estado.fase==='combate';
-    svg += '<g class="token '+c.tipo+(atual?' atual':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+'" data-token="'+c.id+'">'+
+    const persToken=c.personalizacao||{}; const corAroToken=window.GrimorioPreferencias?GrimorioPreferencias.cor(persToken.aro||persToken.cor||GrimorioPreferencias.get().destaque).forte:'#dfe6f5'; const fraseToken=String(persToken.fraseToken||c.titulo||'').slice(0,34);
+    svg += '<g class="token '+c.tipo+' moldura-'+escaparHtml(persToken.moldura||'simples')+(atual?' atual':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+'" data-token="'+c.id+'">'+
       '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="#222"></circle>'+
       '<text x="'+cx+'" y="'+(cy+5)+'" fill="#eee" font-size="12" font-weight="bold" text-anchor="middle">'+escaparHtml((c.nome||'?').slice(0,2).toUpperCase())+'</text>'+
       ((c.imagem && !imagensTokenFalhas.has(normalizarUrlImagemToken(c.imagem)))
         ? '<clipPath id="clip-'+c.id+'"><circle cx="'+cx+'" cy="'+cy+'" r="17"></circle></clipPath>'+
           '<image href="'+escaparHtml(normalizarUrlImagemToken(c.imagem))+'" x="'+(cx-17)+'" y="'+(cy-17)+'" width="34" height="34" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-'+c.id+')" onerror="imagensTokenFalhas.add(this.getAttribute(\'href\'));this.remove()"></image>'
         : '')+
-      '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="none"></circle>'+
+      '<circle class="token-aro" cx="'+cx+'" cy="'+cy+'" r="17" fill="none" stroke="'+corAroToken+'" style="stroke:'+corAroToken+'"></circle>'+
       '<text x="'+cx+'" y="'+(cy+29)+'" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">'+escaparHtml((c.nome||'').length>16?(c.nome.slice(0,15)+'…'):c.nome)+(c.oculto?' (oculto)':'')+'</text>'+
-      ((estaCaido(c)||podeVerExaustao(c)) ? '<text x="'+cx+'" y="'+(cy+40)+'" fill="#d8d8d8" font-size="8" font-weight="bold" text-anchor="middle">'+(estaCaido(c)?'CAÍDO':'EXAUSTO')+'</text>' : '')+'</g>';
+      (fraseToken && !c.oculto ? '<text class="token-frase" x="'+cx+'" y="'+(cy+40)+'">'+escaparHtml(fraseToken)+'</text>' : '')+
+      ((estaCaido(c)||podeVerExaustao(c)) ? '<text x="'+cx+'" y="'+(cy+(fraseToken?51:40))+'" fill="#d8d8d8" font-size="8" font-weight="bold" text-anchor="middle">'+(estaCaido(c)?'CAÍDO':'EXAUSTO')+'</text>' : '')+'</g>';
   });
   svg += '</svg>';
   svg += '<div class="mapa-vista-controles" aria-label="Vista do mapa">'+
@@ -7113,18 +7146,28 @@ function renderMapa(){
     }
     if (podeControlar(c)) abrirPopupAcao(c.id, true);
   });
-  $('mapa-ajuda').textContent = ('Arraste o mapa para mover a vista · roda do mouse ou pinça para zoom · ')+ (mira
-    ? 'Verde = alcance válido (Feitiço ignora cobertura) · amarelo = forma da área · vermelho tracejado = cobertura obstruindo. Toque no alvo e confirme em "Usar skill".'
+  const ajudaMapa = 'Arraste o mapa para mover a vista; roda do mouse ou pinça para zoom. ' + (mira
+    ? 'Verde = alcance válido (Feitiço ignora cobertura); amarelo = forma da área; vermelho tracejado = cobertura obstruindo. Toque no alvo e confirme em "Usar skill".'
     : estado.fase==='preparacao'
     ? 'Preparação: toque num token seu e depois num hexágono para posicionar.'+
       (papel==='mestre'?' Use "Editar o mapa" para moldar o terreno: toque, arraste, linha ou área; tocar de novo tira.':'')
     : (sel && podeControlar(sel) && estaCaido(sel)
         ? sel.nome+' está caído (0 HP): sem movimento nem ação neste turno. O turno não pula — finalize o turno ou aguarde cura de outro combatente.'
         : sel && podeControlar(sel) && movimentoExibicao(sel).aguardando
-        ? 'Aguardando sua vez · movimento 0'+(estado.combatentes[estado.turnoAtualId] ? ' — vez de '+estado.combatentes[estado.turnoAtualId].nome : '')+'.'
+        ? 'Aguardando sua vez; movimento 0.'
         : sel && podeControlar(sel)
-        ? 'Movimento de '+(selMov?selMov.nome:sel.nome)+': toque na peça e num hexágono laranja para mover; ao mover, escolha ação principal ou secundária. Restam '+fmt(movimentoExibicao(selMov||sel).valor)+' hexágono(s).'
+        ? 'Toque na peça e num hexágono laranja para mover; ao mover, escolha ação principal ou secundária.'
         : 'Aguarde sua vez; o mestre avança os turnos.'));
+  $('mapa-ajuda').textContent = mira ? 'Mirando'
+    : estado.fase==='preparacao' ? 'Preparação'
+    : (sel && podeControlar(sel) && estaCaido(sel)) ? sel.nome+' · CAÍDO'
+    : (sel && podeControlar(sel) && movimentoExibicao(sel).aguardando)
+      ? 'Aguardando'+(estado.combatentes[estado.turnoAtualId] ? ' · vez de '+estado.combatentes[estado.turnoAtualId].nome : '')
+    : (sel && podeControlar(sel))
+      ? 'Movimento · restam '+fmt(movimentoExibicao(selMov||sel).valor)
+      : 'Aguardando';
+  const btnAjudaMapa = $('mapa-ajuda-btn');
+  if (btnAjudaMapa){ btnAjudaMapa.dataset.ajuda = ajudaMapa; btnAjudaMapa.dataset.ajudaTitulo = 'Mapa'; }
 }
 
 /* ---------- Cards, skills por raridade ---------- */
@@ -7275,7 +7318,7 @@ function estadoPainelAtaque(c){
     st = painelAtaqueState[c.id] = { aba: armas.length?'basico':(['ST','MP','PSI'].find(a=>skillsDaAba(c,a).length)||'basico'),
       armaChave: armas.length?armas[0].chave:'', skillIdx:null, atributo:'Forca',
       alvoId:'', tipo:'generico', somarArma:false, manualSkill:'', manualArma:'', assentado:false,
-      defesaEscolha:'aparar', dueloAtacante:'', dueloDefensor:'', dueloAtacanteD6:'', dueloDefensorD6:'', dueloRolado:null, reacaoDefesa:null, sequencia:null, dadosTravados:false, modoDigitacao:false, buscaSkillComando:'' };
+      defesaEscolha:'aparar', dueloAtacante:'', dueloDefensor:'', dueloAtacanteD6:'', dueloDefensorD6:'', dueloRolado:null, reacaoDefesa:null, sequencia:null, dadosTravados:false, modoDigitacao:!!(window.GrimorioPreferencias && GrimorioPreferencias.get().dados==='fisico'), buscaSkillComando:'', buscaSkillAberta:false, previaDetalhesAberta:false };
     if (armas.length){ st.tipo = tipoDanoArma(armas[0].eq);
       st.atributo = atributoDominanteArma(c, armas[0]); }
   }
@@ -7614,7 +7657,7 @@ function comandoSkillsHtml(c, st, seq, armas){
   } else {
     itens = skillsDaAba(c, st.aba)
       .slice()
-      .sort((a,b)=>(skillFixadaArena(b.s)?1:0)-(skillFixadaArena(a.s)?1:0) || a.i-b.i)
+      .sort((a,b)=>(skillFixadaArena(b.s)?1:0)-(skillFixadaArena(a.s)?1:0) || ((Number.isFinite(parseFloat(a.s.ordemFavorita))?parseFloat(a.s.ordemFavorita):1000+a.i)-(Number.isFinite(parseFloat(b.s.ordemFavorita))?parseFloat(b.s.ordemFavorita):1000+b.i)))
       .map(({s,i})=>({ skill:s, indice:i, nome:s.nome,
         meta:(skillFixadaArena(s)?'Fixada · ':'')+fmt(s.custo)+' '+recursoSkillNorm(s),
         fixada:skillFixadaArena(s) }));
@@ -7623,6 +7666,7 @@ function comandoSkillsHtml(c, st, seq, armas){
   const visiveis = itens.filter(item=>!busca || semAcentos(item.nome).includes(busca));
   const rotuloAba = (abasComando.find(([id])=>id===st.aba)||[])[1] || st.aba;
   const contador = visiveis.length+'/'+itens.length+' · '+totalAtivas+' skills';
+  const mostrarBusca = itens.length>6 || !!st.buscaSkillAberta || !!busca;
   const botoes = visiveis.map(item=>{
     if (item.basico) return '<button type="button" class="comando-atalho fixada'+(st.aba==='basico'?' ativa':'')+
       '" data-comando-atalho="basico" data-comando-nome="basico" '+((st.dadosTravados||seq.atual>1)?'disabled':'')+
@@ -7634,7 +7678,7 @@ function comandoSkillsHtml(c, st, seq, armas){
       (st.aba===recursoSkillNorm(sk)&&st.skillIdx===i?' ativa':'')+
       '" data-comando-atalho="skill" data-comando-skill="'+i+'" data-comando-nome="'+escaparHtml(semAcentos(sk.nome))+'" '+
       ((st.dadosTravados||seq.atual>1)?'disabled':'')+' title="'+escaparHtml(sk.nome)+'">'+
-      '<span class="atalho-nome">'+escaparHtml(sk.nome)+'</span>'+
+      '<span class="atalho-nome">'+(item.fixada&&c.personalizacao&&window.GrimorioPreferencias?'<i class="atalho-cor" style="background:'+GrimorioPreferencias.cor(c.personalizacao.cor||GrimorioPreferencias.get().destaque).forte+'"></i>':'')+escaparHtml(sk.nome)+'</span>'+
       '<span class="atalho-meta">'+escaparHtml(item.meta)+'</span></button>';
   }).join('');
   return '<div class="comando-skills" data-comando-skills>'+
@@ -7642,8 +7686,7 @@ function comandoSkillsHtml(c, st, seq, armas){
     abasComando.map(([id,rotulo,n])=>'<button type="button" class="comando-skills-aba'+(st.aba===id?' ativa':'')+
       '" data-comando-aba="'+id+'" role="tab" aria-selected="'+(st.aba===id)+'" '+
       ((st.dadosTravados||seq.atual>1)?'disabled':'')+'>'+rotulo+' ('+n+')</button>').join('')+'</div>'+
-    '<input type="search" class="comando-skills-busca" data-comando-busca-skill value="'+escaparHtml(st.buscaSkillComando||'')+
-      '" placeholder="Buscar" aria-label="Buscar skill nesta aba">'+
+    (mostrarBusca ? '<input type="search" class="comando-skills-busca" data-comando-busca-skill value="'+escaparHtml(st.buscaSkillComando||'')+'" placeholder="Buscar" aria-label="Buscar skill nesta aba">' : '<button type="button" class="comando-busca-toggle" data-comando-abrir-busca aria-label="Buscar skill">Buscar</button>')+
     '<span class="comando-skills-contador" data-comando-contador>'+escaparHtml(contador)+'</span></div>'+
     '<div class="comando-skills-faixa-wrap">'+
     '<button type="button" class="comando-skills-seta" data-comando-rolar-skills="-1" aria-label="Rolar skills para a esquerda">‹</button>'+
@@ -7676,8 +7719,8 @@ function painelAtaqueHtml(c, meu, comando){
   const atalhosComando = comando ? comandoSkillsHtml(c, st, seq, armas) : '';
   let h = '<section class="painel-ataque" data-painel-ataque data-dados-assentados="'+(!!st.assentado)+'" aria-label="Painel de ação e ataque">'+
     '<h5>Ação / Ataque</h5>'+acoesTurnoHtml(c, categoriaAcaoPainel(c, st), comando)+atalhosComando+
-    (estaCaido(c) ? '<div class="aviso-caido" data-aviso-caido role="alert">'+escaparHtml(motivoCaido(c))+'</div>' : '')+
-    (!estaCaido(c) && estaExausto(c) ? '<div class="aviso-exausto" data-aviso-exausto role="alert">'+escaparHtml(motivoExausto(c))+'</div>' : '')+
+    (estaCaido(c) ? '<div class="aviso-caido" data-aviso-caido role="alert">'+tituloAjuda('CAÍDO · 0 HP','Caído',motivoCaido(c))+'</div>' : '')+
+    (!estaCaido(c) && estaExausto(c) ? '<div class="aviso-exausto" data-aviso-exausto role="alert">'+tituloAjuda('EXAUSTO · 0 ST','Exausto',motivoExausto(c))+'</div>' : '')+
     '<div class="abas-ataque" role="tablist">'+
     abas.map(([id,rotulo,n])=>'<button type="button" class="aba-ataque'+(st.aba===id?' ativa':'')+
       '" data-ataque-aba="'+id+'" role="tab" aria-selected="'+(st.aba===id)+'" '+((st.dadosTravados||seq.atual>1)?'disabled':'')+'>'+rotulo+' ('+n+')</button>').join('')+
@@ -7740,8 +7783,8 @@ function painelAtaqueHtml(c, meu, comando){
     if (pendenteReacao.fase==='reacao'){
       h += '<div class="reacao-aguardando" data-reacao-aguardando role="status">'+
         '<strong>Ataque declarado</strong> em '+escaparHtml(alvoPend?nomeVisivel(alvoPend):'alvo')+
-        ' · acerto '+fmt(totalAcertoPend)+' (d20 '+pendenteReacao.atacanteD20+'). '+
-        'Aguardando a reação de quem controla o alvo — a caixinha de defesa aparece só para essa pessoa.'+
+        ' · acerto '+fmt(totalAcertoPend)+' (d20 '+pendenteReacao.atacanteD20+') · aguardando reação '+
+        ajudaArena('Reação de defesa','A caixinha de defesa aparece só para quem controla o alvo.')+
         (dueloPend&&dueloPend.vencedor
           ? '<div class="duelo-resultado">'+escaparHtml(textoDueloArena(dueloPend,c.nome,alvoPend?alvoPend.nome:'alvo'))+'</div>'+
             botaoInspiradoHtml(c,vdPend.atributo,'atacante',dueloPend)
@@ -7759,15 +7802,21 @@ function painelAtaqueHtml(c, meu, comando){
     h += '<div class="reacao-aguardando" data-reacao-aguardando-outro role="status">'+
       '<strong>Reação de defesa pendente</strong> de '+
       escaparHtml(nomeVisivel(estado.combatentes[pendenteReacao.alvoId]))+
-      '. Aguardando quem controla o alvo.</div>';
+      ' '+ajudaArena('Reação de defesa','Aguardando quem controla o alvo responder.')+'</div>';
   }
+  const alvoPrevia = previa.alvo ? nomeVisivel(previa.alvo) : 'sem alvo';
+  const custoPrevia = skill ? fmt(skill.custo)+' '+recursoSkillNorm(skill) : 'sem custo';
+  const alcancePrevia = info && info.alcanceMax ? info.alcanceMax : (arma ? alcanceArma(arma.eq) : '—');
+  const danoPrevia = previa.total>0 ? fmt(previa.total) : (previa.notacaoConjunto || (arma&&arma.eq.extra) || '—');
+  h += '<div class="previa-curta" data-previa-curta><strong>'+escaparHtml(alvoPrevia)+'</strong> · acerto '+escaparHtml(rotuloAtributoArena(st.atributo))+' '+fmt(valorAcertoArena(c,st.atributo))+' · alcance '+escaparHtml(String(alcancePrevia))+' · custo '+escaparHtml(custoPrevia)+' · dano provável '+escaparHtml(String(danoPrevia))+'</div>';
+  h += '<details class="previa-detalhes" data-previa-detalhes'+(st.previaDetalhesAberta?' open':'')+'><summary>Detalhes da conta</summary>';
   if (previa.efeitos && previa.efeitos.length)
     h += '<div class="ataque-efeitos" data-ataque-efeitos><strong>O que vai acontecer</strong><ul>'+
       previa.efeitos.map(e=>'<li>'+escaparHtml(e)+'</li>').join('')+'</ul></div>';
+  h += '<div class="ataque-previa" data-ataque-previa>'+escaparHtml(previa.texto)+'</div></details>';
   h += '<div class="ataque-motivo" data-ataque-motivo role="alert"'+(previa.motivo?'':' hidden')+'>'+
     escaparHtml(previa.motivo||'')+'</div>';
-  h += '<div class="ataque-previa" data-ataque-previa>'+escaparHtml(previa.texto)+'</div>';
-  h += '<div class="ataque-confirmar">'+
+  h += '<div class="ataque-confirmar'+(previa.precisaDuelo?' sem-principal':'')+'">'+
     (st.aba!=='basico' && skill ? '<button type="button" class="btn secundario pequeno" data-ataque-mirar '+
       (estado.presencial?'disabled title="Sem mapa na mesa presencial"'
         : foraDeCombate(c)?'disabled title="'+escaparHtml(motivoForaDeCombate(c))+'"':'')+'>Mirar no mapa</button>' : '')+
@@ -7810,7 +7859,7 @@ function ligarPainelAtaque(card, c){
     st.dueloAtacanteD6=''; st.dueloDefensorD6=''; limparRoladaPainel(c);
     if (st.aba!=='basico'){
       const lista=skillsDaAba(c, st.aba).slice()
-        .sort((a,b)=>(skillFixadaArena(b.s)?1:0)-(skillFixadaArena(a.s)?1:0) || a.i-b.i);
+        .sort((a,b)=>(skillFixadaArena(b.s)?1:0)-(skillFixadaArena(a.s)?1:0) || ((Number.isFinite(parseFloat(a.s.ordemFavorita))?parseFloat(a.s.ordemFavorita):1000+a.i)-(Number.isFinite(parseFloat(b.s.ordemFavorita))?parseFloat(b.s.ordemFavorita):1000+b.i)));
       st.skillIdx=lista.length?lista[0].i:null;
       if (st.skillIdx!=null) aplicarPadroesSkillPainel(c, st);
     } else {
@@ -7836,6 +7885,8 @@ function ligarPainelAtaque(card, c){
       contador.textContent=visiveis+'/'+total+' · '+totalAtivas+' skills';
     }
   };
+  const btnAbrirBusca = painel.querySelector('[data-comando-abrir-busca]');
+  if (btnAbrirBusca) btnAbrirBusca.onclick=()=>{ st.buscaSkillAberta=true; render(); const campo=document.querySelector('[data-comando-busca-skill]'); if(campo)campo.focus(); };
   painel.querySelectorAll('[data-comando-rolar-skills]').forEach(b=>b.onclick=()=>{
     const faixa=painel.querySelector('[data-comando-atalhos]');
     if (faixa) faixa.scrollBy({left:parseInt(b.dataset.comandoRolarSkills)*320,behavior:'smooth'});
@@ -7919,6 +7970,8 @@ function ligarPainelAtaque(card, c){
   painel.querySelectorAll('[data-usar-inspirado]').forEach(b=>b.onclick=()=>{
     usarInspiradoReacao(b.dataset.usarInspirado);
   });
+  const detalhesPrevia = painel.querySelector('[data-previa-detalhes]');
+  if (detalhesPrevia) detalhesPrevia.ontoggle=()=>{ st.previaDetalhesAberta=detalhesPrevia.open; };
   const btnDigitacao = painel.querySelector('[data-ataque-digitacao]');
   if (btnDigitacao) btnDigitacao.onclick = ()=>{
     st.modoDigitacao=!st.modoDigitacao;
@@ -7976,7 +8029,7 @@ function ligarPainelAtaque(card, c){
       }
       st.dadosTravados = !!(rolada.skill || rolada.arma);
       render();
-    }, 750);
+    }, window.GrimorioPreferencias ? GrimorioPreferencias.duracaoAnimacao(750) : 750);
   };
   const btnConfirmar = painel.querySelector('[data-ataque-confirmar]');
   if (btnConfirmar) btnConfirmar.onclick = ()=>{
@@ -8408,12 +8461,12 @@ function renderRolarDanoPendente(){
   caixa.innerHTML = '<div class="rolar-dano" data-rolar-dano role="dialog" aria-label="Rolar dano de '+
       escaparHtml(p.nomeAtaque)+'">'+
     '<div class="rolar-dano-cab duelo-cabecalho"><h6>Rolar dano · '+escaparHtml(p.nomeAtaque)+'</h6>'+
-      '<span class="detalhe">arraste pelo título</span></div>'+
+      ajudaArena('Rolar dano','A skill já está escolhida: as parcelas fixas já vêm somadas, só faltam os dados. Arraste pelo título para mover o pop-up.')+'</div>'+
     '<p class="rolar-dano-resumo"><strong>'+escaparHtml(atacante.nome)+'</strong> acertou <strong>'+
       escaparHtml(alvo?alvo.nome:'alvo')+'</strong>'+
       (duelo&&duelo.criticoAtacante?' com <strong>CRÍTICO</strong> (direto no HP)':'')+
       (metade?' — esquiva de feitiço: <strong>metade do dano</strong>':'')+
-      '. A skill já está escolhida: só faltam os dados.'+
+      '.'+
       (conta.escolhaDano && conta.escolhaDano.fonte
         ? ' <strong>'+escaparHtml(conta.escolhaDano.textoFonte)+'</strong>.' : '')+'</p>'+
     '<div class="dano-palco"><div class="dano-fileira" data-dano-fileira>'+
@@ -8480,7 +8533,7 @@ function animarRolarDanoReacao(caixa){
     clearInterval(girar);
     animandoDanoReacao = null;
     rolarDanoReacao(); // rola de verdade, sincroniza e assenta os dadinhos
-  }, 780);
+  }, window.GrimorioPreferencias ? GrimorioPreferencias.duracaoAnimacao(780) : 780);
   return true;
 }
 function renderReacaoDefesaPendente(){
@@ -8499,9 +8552,9 @@ function renderReacaoDefesaPendente(){
   const totalAcerto = vd.atacanteValor + p.atacanteD20;
   caixa.hidden = false;
   caixa.innerHTML = '<div class="duelo reacao-defesa" data-duelo data-reacao-defesa role="dialog" aria-label="Reação de defesa de '+escaparHtml(alvo.nome)+'">'+
-    '<div class="duelo-cabecalho"><h6>Reação de defesa · '+escaparHtml(alvo.nome)+'</h6><span class="detalhe">arraste pelo título</span></div>'+
+    '<div class="duelo-cabecalho"><h6>Reação de defesa · '+escaparHtml(alvo.nome)+'</h6>'+ajudaArena('Reação de defesa','Você controla o alvo: escolha uma defesa e role. Arraste pelo título para mover o pop-up.')+'</div>'+
     '<p class="reacao-declaracao"><strong>'+escaparHtml(atacante.oculto?'Alguém nas sombras':atacante.nome)+'</strong> declarou <strong>'+
-      escaparHtml(atacante.oculto?'um ataque':p.nomeAtaque)+'</strong> em <strong>'+escaparHtml(alvo.nome)+'</strong>. Você controla o alvo: escolha a defesa.</p>'+
+      escaparHtml(atacante.oculto?'um ataque':p.nomeAtaque)+'</strong> em <strong>'+escaparHtml(alvo.nome)+'</strong>.</p>'+
     '<div class="reacao-acerto"><span>Acerto · '+escaparHtml(rotuloAtributoArena(vd.atributo))+' '+
       fmt(vd.atacanteValor)+' + d20 '+p.atacanteD20+(p.atacanteD20===20?' · CRÍTICO':'')+'</span><strong>'+fmt(totalAcerto)+'</strong></div>'+
     '<div class="duelo-linha">'+
@@ -8556,7 +8609,7 @@ function renderReacaoDefesaPendente(){
 
 function testeStatusHtml(c){
   if (!podeControlar(c) || estado.turnoAtualId!==c.id || estado.fase!=='combate' || !testesStatusPendentes(c).length) return '';
-  return '<div class="teste-status" data-teste-status data-popup-sobre-comando><h6>Teste obrigatório: livrar-se dos status</h6>'+
+  return '<div class="teste-status" data-teste-status data-popup-sobre-comando><h6>'+tituloAjuda('Teste de status','Teste de status','Obrigatório no seu turno: duelo do mesmo atributo do acerto contra quem lançou. Falhar mantém o status neste turno.')+'</h6>'+
       testesStatusPendentes(c).map(cond=>{
         const rot=rotuloAtributoArena(cond.atributoStatus);
         return '<div class="duelo-linha" data-status-linha="'+escaparHtml(cond.nome)+'">'+
@@ -8649,16 +8702,13 @@ function cardHtml(c){
     // Só aparece pra quem pode controlar: mestre nos monstros dele e
     // jogador no próprio personagem; mestre no jogador é somente leitura.
     if (estaCaido(c) && papel!=='mestre'){
-      h += '<div class="aviso-caido" data-aviso-caido-ajustes role="alert">Caído (0 HP): ajustes manuais bloqueados. '+
-        'Você levanta com cura de outro combatente ou decisão do mestre; pode finalizar o seu turno.</div>';
+      h += '<div class="aviso-caido" data-aviso-caido-ajustes role="alert">'+
+        tituloAjuda('CAÍDO · ajustes bloqueados','Caído','Você levanta com cura de outro combatente ou decisão do mestre; pode finalizar o seu turno.')+'</div>';
     } else if (!estaCaido(c) && estaExausto(c) && papel!=='mestre'){
-      h += '<div class="aviso-exausto" data-aviso-exausto-ajustes role="alert">Exausto (0 ST): fora de combate. '+
-        'Use uma poção de ST do inventário ou aguarde regeneração de ST/descanso; pode finalizar o seu turno.</div>';
+      h += '<div class="aviso-exausto" data-aviso-exausto-ajustes role="alert">'+
+        tituloAjuda('EXAUSTO · 0 ST','Exausto','Fora de combate. Use uma poção de ST do inventário ou aguarde regeneração de ST/descanso; pode finalizar o seu turno.')+'</div>';
     } else h += '<details class="ajustes-manuais" data-ajustes-manuais'+(ajustesManuaisAbertos[c.id]?' open':'')+'>'+
-      '<summary>Ajustes manuais</summary>'+
-      (estaCaido(c) ? '<p class="ajustes-nota">Caído (0 HP): sem movimento nem ação normal; estes ajustes manuais do mestre continuam disponíveis (ex.: curar para levantar).</p>' : '')+
-      (!estaCaido(c) && estaExausto(c) ? '<p class="ajustes-nota">Exausto (0 ST): fora de combate; ajustes manuais do mestre continuam disponíveis (ex.: + ST para voltar).</p>' : '')+
-      '<p class="ajustes-nota">Correção excepcional, fora das skills. No uso normal, dano, cura e Sobrevida saem do painel de ataque — a Sobrevida da skill entra direto na barra de escudo do HP.</p>'+
+      '<summary>'+tituloAjuda('Ajustes manuais','Ajustes manuais','Correção excepcional, fora das skills. No uso normal, dano, cura e Sobrevida saem do painel de ataque — a Sobrevida da skill entra direto na barra de escudo do HP.'+(estaCaido(c)?' Caído (0 HP): sem movimento nem ação normal; estes ajustes do mestre continuam disponíveis (ex.: curar para levantar).':'')+(!estaCaido(c)&&estaExausto(c)?' Exausto (0 ST): fora de combate; estes ajustes do mestre continuam disponíveis (ex.: + ST para voltar).':''))+'</summary>'+
       '<div class="controles"><input type="number" min="0" value="5" data-valor aria-label="Valor">'+
       '<select data-tipo-dano aria-label="Tipo de dano">'+opcoesTipoDano('generico')+'</select>'+
       '<button class="btn perigo pequeno" data-acao="dano"> Dano</button>'+
@@ -8687,7 +8737,7 @@ function cardHtml(c){
           '<button class="btn secundario pequeno" data-acao="criar-item">+ Criar item</button>'+
           '<button class="btn secundario pequeno" data-acao="ocultar">'+(c.oculto?'Revelar':'Ocultar')+'</button>'+
           '<button class="btn secundario pequeno" data-acao="duplicar"> Duplicar</button>'
-        : '<span style="font-size:.88rem;color:var(--muted);align-self:center">Somente leitura — as ações são do jogador.</span>'+
+        : '<span style="font-size:.88rem;color:var(--muted);align-self:center">'+tituloAjuda('Somente leitura','Jogador','As ações são do próprio jogador; o mestre não age por ele.')+'</span>'+
           '<button class="btn secundario pequeno" data-acao="ver-carta">Ver ficha</button>')+
       '<button class="btn perigo pequeno" data-acao="remover-peao" '+
       'title="Tirar da batalha (não apaga a ficha)">Remover peão</button></div>';
@@ -8698,7 +8748,7 @@ function cardHtml(c){
         (eq.desc?' — '+escaparHtml(eq.desc):'')+(eq.extra!==''&&eq.extra!=null?' · extra '+escaparHtml(eq.extra):'')).join('<br>')+'</div>';
   if (meu) h += inventarioHtml(c, papel==='jogador' && c.id===meuCombatenteId);
   if (meu && popupAcaoAberto && popupAcaoCombatenteId===c.id)
-    h += '<div class="acao-no-canto" data-acao-no-canto data-barra-comando><span>A ação deste combatente está na barra inferior de comando fixa.</span></div>';
+    h += '<div class="acao-no-canto" data-acao-no-canto data-barra-comando>'+tituloAjuda('Na barra de comando','Barra de comando','A ação deste combatente está na barra inferior de comando fixa.')+'</div>';
   else {
     if (meu) h += '<div class="controles"><button type="button" class="btn pequeno" data-abrir-popup-acao>'+
       'Usar na barra de comando</button></div>';
@@ -9250,6 +9300,9 @@ function renderPopupAcao(){
     if (c){ popupAcaoCombatenteId = c.id; popupAcaoAberto = true; }
   }
   caixa.hidden = false; caixa.classList.add('aberto');
+  const alturaComando = window.GrimorioPreferencias ? GrimorioPreferencias.get().comandoCelular : 'normal';
+  caixa.classList.toggle('altura-minima', alturaComando==='minima');
+  caixa.classList.toggle('altura-expandida', alturaComando==='expandida');
   caixa.classList.toggle('minimizado', popupAcaoMinimizado);
   if (popupAcaoMinimizado){
     popupAcaoAberto = true;
@@ -9268,10 +9321,9 @@ function renderPopupAcao(){
     caixa.innerHTML =
       '<div class="comando-personagem"><div class="comando-personagem-cab"><div class="popup-acao-titulo">'+
       '<h2 id="popup-acao-titulo">Barra de comando</h2>'+
-      '<small>Selecione um combatente que você controla.</small></div>'+
+      '<small>Selecione um combatente.</small></div>'+
       '<button type="button" class="btn btn-minimizar-acao" data-minimizar-popup-acao aria-expanded="true" title="Minimizar ação rápida" aria-label="Minimizar ação rápida"><span aria-hidden="true">–</span></button></div></div>'+
-      '<div class="comando-centro"><p class="capitulo-nota">A barra inferior fica fixa no layout C. '+
-      'As abas do mestre continuam acessíveis à direita.</p></div>'+
+      '<div class="comando-centro"><p class="nota-ajuda">'+tituloAjuda('Barra de comando','Barra de comando','A barra inferior fica fixa no layout C. As abas do mestre continuam acessíveis à direita.')+'</p></div>'+
       '<div class="comando-direita">'+botoesTurnoComandoHtml()+'</div>';
     ligarBotoesTurnoComando(caixa);
     const btnMinVazio = caixa.querySelector('[data-minimizar-popup-acao]');
@@ -9282,6 +9334,7 @@ function renderPopupAcao(){
     return;
   }
   popupAcaoAberto = true;
+  if (window.GrimorioPreferencias) GrimorioPreferencias.definirPersonagem(c.personalizacao||{}, {semSalvar:true});
   const seq = sequenciaAtaqueAtual(c, estadoPainelAtaque(c));
   const pctBarra = (atual,max)=>Math.max(0,Math.min(100,max?atual/max*100:0));
   caixa.innerHTML =
@@ -9290,6 +9343,8 @@ function renderPopupAcao(){
      '<small>'+(seq.total>1 ? 'Ataque '+seq.atual+' de '+seq.total+' · ' : '')+
      (estado.turnoAtualId===c.id ? 'vez dele' : 'aguardando')+
      ' · anda '+fmt(movimentoExibicao(c).aguardando ? c.movimentoMax : movimentoExibicao(c).valor)+'</small></div>'+
+    (papel==='jogador' ? '<button type="button" class="comando-altura-btn" data-comando-altura aria-label="Trocar altura do comando" title="Trocar altura do comando">↕</button>' : '')+
+    ajudaArena('Ações do turno','Escolha antes onde gastar: ataque na principal; mover, poção e suporte na secundária. Toque num selo para trocar.')+
     '<button type="button" class="btn btn-minimizar-acao" data-minimizar-popup-acao aria-expanded="true" title="Minimizar ação rápida" aria-label="Minimizar ação rápida"><span aria-hidden="true">–</span></button></div>'+
     '<div class="comando-barras" aria-label="Recursos">'+
     '<div class="comando-barra-rec hp"><i style="width:'+pctBarra(c.recursos.hp,c.maximos.hp)+'%"></i><span>HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' · +'+fmt(c.recursos.sobrevida)+' Sobrevida':'')+'</span></div>'+
@@ -9305,6 +9360,8 @@ function renderPopupAcao(){
   ligarPainelAtaque(caixa, c);
   const btnMinimizar = caixa.querySelector('[data-minimizar-popup-acao]');
   if (btnMinimizar) btnMinimizar.onclick=()=>definirPopupAcaoMinimizado(true);
+  const btnAltura = caixa.querySelector('[data-comando-altura]');
+  if (btnAltura) btnAltura.onclick=()=>{ const atual=GrimorioPreferencias.get().comandoCelular; const proxima=atual==='minima'?'normal':atual==='normal'?'expandida':'minima'; GrimorioPreferencias.definir({comandoCelular:proxima}); renderPopupAcao(); };
   ligarTesteStatus(caixa, c);
   ligarBotoesTurnoComando(caixa);
   ligarComandoPopups(caixa, c);
@@ -9325,8 +9382,7 @@ function renderCards(){
   if (papel==='jogador'){
     const meu = estado.combatentes[meuCombatenteId];
     area.innerHTML = '<div class="cards">'+
-      (meu ? cardHtml(meu) : '<div class="vazio-acao"><p>Seu personagem ainda não entrou na sala. '+
-        'Volte ao lobby e entre com o código da sala escolhendo a sua ficha.</p></div>')+'</div>';
+      (meu ? cardHtml(meu) : '<div class="vazio-acao"><p>'+tituloAjuda('Personagem fora da sala','Entrar na sala','Volte ao lobby e entre com o código da sala escolhendo a sua ficha.')+'</p></div>')+'</div>';
   } else {
     const jogadores=Object.values(estado.combatentes).filter(c=>c.tipo==='jogador');
     const monstros=Object.values(estado.combatentes).filter(c=>c.tipo==='monstro');
@@ -9334,11 +9390,9 @@ function renderCards(){
     // Vazio sem controles mortos: quem adiciona combatente e o capitulo
     // II (Monstros) — aqui so orienta e leva pra la com um toque.
     const vazio = abaMestre==='jogadores'
-      ? '<div class="vazio-acao"><p>Nenhum jogador nesta sala ainda. Jogadores entram com o código da sala; '+
-        'para colocar suas fichas ou monstros na mesa, use o capítulo II — Monstros.</p>'+
+      ? '<div class="vazio-acao"><p>'+tituloAjuda('Nenhum jogador ainda','Jogadores','Jogadores entram com o código da sala; para colocar suas fichas ou monstros na mesa, use o capítulo II — Monstros.')+'</p>'+
         '<button type="button" class="btn pequeno" data-ir-capitulo="monstros">Ir para o capítulo II — Monstros</button></div>'
-      : '<div class="vazio-acao"><p>Nenhum monstro ainda. Criar peão e adicionar ficha pronta como inimigo '+
-        'fica no capítulo II — Monstros.</p>'+
+      : '<div class="vazio-acao"><p>'+tituloAjuda('Nenhum monstro ainda','Monstros','Criar peão e adicionar ficha pronta como inimigo fica no capítulo II — Monstros.')+'</p>'+
         '<button type="button" class="btn pequeno" data-ir-capitulo="monstros">Ir para o capítulo II — Monstros</button></div>';
     area.innerHTML =
       '<div class="abas">'+
@@ -9439,12 +9493,11 @@ function mmSaldoConteudoHtml(s){
     '<div class="mm-saldo-numeros"><span>Usados <strong>'+fmt(c.usados)+' UPs</strong></span>'+saldoHtml+
     '<span>Custo final <strong>'+fmt(c.custoFinal)+' '+escaparHtml(s.custoRecurso||'ST')+'</strong></span></div>'+
     '<div class="mm-saldo-barra"><span class="'+(c.saldo<0?'estourou':'')+'" style="width:'+pct+'%"></span></div>'+
-    '<p class="mm-saldo-nota'+(c.nerfAcima?' alerta':'')+'">Nerfs: <strong>'+fmt(c.bonusNerfs)+'/'+fmt(c.tetoNerfs)+' UPs</strong> '+
-    '(teto de 50% dos UPs normais)'+(c.nerfAcima
-      ? ' — acima do teto em '+fmt(Math.round((c.bonusNerfs-c.tetoNerfs)*10)/10)+' UPs, nada foi apagado'
-      : ' — ainda cabem '+fmt(Math.max(0,Math.round((c.tetoNerfs-c.bonusNerfs)*10)/10))+' UPs de nerf')+'.</p>'+
-    (c.saldo<0?'<p class="mm-saldo-nota alerta">Acima do limite — pode salvar assim mesmo, só confira com a mesa.</p>':'')+
-    (c.especiais?'<p class="mm-saldo-nota">'+c.especiais+' mecânica(s) especial(is) fora da conta — conferir com o mestre.</p>':'');
+    '<p class="mm-saldo-nota'+(c.nerfAcima?' alerta':'')+'">Nerfs: <strong>'+fmt(c.bonusNerfs)+'/'+fmt(c.tetoNerfs)+' UPs</strong>'+
+    (c.nerfAcima ? ' · acima do teto em '+fmt(Math.round((c.bonusNerfs-c.tetoNerfs)*10)/10)
+      : ' · cabem '+fmt(Math.max(0,Math.round((c.tetoNerfs-c.bonusNerfs)*10)/10)))+'</p>'+
+    (c.saldo<0?'<p class="mm-saldo-nota alerta">Acima do limite</p>':'')+
+    (c.especiais?'<p class="mm-saldo-nota">'+c.especiais+' mecânica(s) especial(is)</p>':'');
 }
 function mmResumoSaldoTexto(s){
   const c = saldoSkill(s);
@@ -9472,7 +9525,7 @@ function mmSkillHtml(s, i){
     '<label class="mm-campo">Nome da skill<input type="text" value="'+escaparHtml(s.nome||'')+'" data-skill="'+i+'" data-skill-campo="nome"></label>'+
     '<span class="mm-custo'+(saldoSkill(s).saldo<0?' excesso':'')+'" data-custo-skill="'+i+'">'+escaparHtml(mmResumoSaldoTexto(s))+'</span>'+
     '<button type="button" class="btn perigo pequeno so-editar" data-mm-acao="remover-skill" data-idx="'+i+'">Remover skill</button></div>'+
-    '<div class="mm-saldo-faixa"><div class="mm-saldo-cab"><strong>Raridade e saldo de UPs</strong>'+
+    '<div class="mm-saldo-faixa"><div class="mm-saldo-cab"><strong>'+tituloAjuda('Raridade e saldo de UPs','Raridade e saldo de UPs','Nerfs têm teto de 50% dos UPs normais. Acima do limite pode salvar assim mesmo, só confira com a mesa. Mecânica especial fica fora da conta — conferir com o mestre.')+'</strong>'+
     '<label class="mm-campo">Raridade (UPs que ela dá)<select data-skill="'+i+'" data-skill-campo="raridade">'+mmOpcoesRaridade(raridadeNorm(s.raridade))+'</select></label></div>'+
     '<div data-saldo-skill="'+i+'" aria-live="polite">'+mmSaldoConteudoHtml(s)+'</div></div>'+
     '<div class="mm-linha" style="margin-top:8px">'+
@@ -9488,10 +9541,10 @@ function mmSkillHtml(s, i){
     '<label class="mm-check"><input type="checkbox" data-skill="'+i+'" data-skill-campo="isBuffAtivo" '+(s.isBuffAtivo?'checked':'')+'> Buff ligado</label>'+
     '</div>'+
     '<label class="mm-campo" style="margin-top:8px">Efeito técnico<textarea data-skill="'+i+'" data-skill-campo="descricaoTecnica">'+escaparHtml(s.descricaoTecnica||'')+'</textarea></label>'+
-    '<label class="mm-campo" style="margin-top:8px">Descrição da habilidade (aparece no registro ao usar)<textarea data-skill="'+i+'" data-skill-campo="descricao">'+escaparHtml(s.descricao||'')+'</textarea></label>'+
-    '<div class="mm-funcoes"><span class="mm-funcoes-rotulo">Funções (pode marcar mais de uma):</span>'+
+    '<label class="mm-campo" style="margin-top:8px">Descrição da habilidade<textarea data-skill="'+i+'" data-skill-campo="descricao">'+escaparHtml(s.descricao||'')+'</textarea></label>'+
+    '<div class="mm-funcoes"><span class="mm-funcoes-rotulo">'+tituloAjuda('Funções','Funções da skill','Pode marcar mais de uma.')+'</span>'+
     FUNCOES_SKILL.map(f=>'<label class="mm-check mm-funcao-check"><input type="checkbox" data-skill="'+i+'" data-skill-funcao="'+f.id+'"'+(funcoesSkillValidas(s.funcoes).includes(f.id)?' checked':'')+'> '+f.rotulo+'</label>').join('')+'</div>'+
-    '<div class="mm-mods">'+(mods||'<p class="mm-vazio">Sem modificadores — adicione abaixo (UPs/rep. vazio = mecânica especial, fora da conta automática).</p>')+'</div>'+
+    '<div class="mm-mods">'+(mods||'<p class="mm-vazio">'+tituloAjuda('Sem modificadores','Modificadores','Adicione abaixo. UPs/rep. vazio = mecânica especial, fora da conta automática.')+'</p>')+'</div>'+
     '<div class="controles so-editar"><button type="button" class="btn secundario pequeno" data-mm-acao="add-mod" data-idx="'+i+'">+ Modificador</button></div>'+
     '</div>';
 }
@@ -9547,7 +9600,7 @@ function renderModalMonstro(focar){
      '</div>'+
      '<label class="mm-campo" style="width:100%">Imagem do token (link)<input type="text" value="'+escaparHtml(d.imagem||'')+'" data-m="imagem" placeholder="Cole o endereço direto da imagem (https://…)" autocomplete="off" spellcheck="false"></label>'+
      '<p class="mm-imagem-status carregando" id="mm-imagem-status" role="status" '+(d.imagem?'':'hidden')+'>'+(d.imagem?'Conferindo o link da imagem…':'')+'</p>'+
-     '<p class="mm-imagem-dica">Link da página não funciona: abra a imagem e copie o “endereço da imagem”. Drive, Dropbox, GitHub e Imgur eu ajusto sozinho. Se não carregar, envie o arquivo:</p>'+
+     '<p class="nota-ajuda">'+tituloAjuda('Imagem do token','Imagem do token','Link da página não funciona: abra a imagem e copie o “endereço da imagem”. Drive, Dropbox, GitHub e Imgur eu ajusto sozinho. Se não carregar, envie o arquivo.')+'</p>'+
      '<label class="mm-campo so-editar" style="width:100%">Enviar imagem (recorta no centro)<input type="file" id="mm-imagem-arquivo" accept="image/*"></label>'+
      (d.imagem?'<button type="button" class="btn secundario pequeno so-editar" data-mm-acao="remover-imagem">Tirar imagem</button>':'')+
      '</section>'+
@@ -9558,18 +9611,18 @@ function renderModalMonstro(focar){
      '<label class="mm-campo">Anda (espaços/turno)<input type="number" min="0" step="any" value="'+fmt(d.movimentoMax)+'" data-m="movimentoMax"></label></div>'+
      '<label class="mm-check"><input type="checkbox" data-m="oculto" '+(d.oculto?'checked':'')+'> Oculto dos jogadores</label>'+
      '</section>'+
-     '<section class="mm-secao"><h3>Notas do mestre <span class="mm-nota">(só você vê)</span></h3>'+
+     '<section class="mm-secao"><h3>'+tituloAjuda('Notas do mestre','Notas do mestre','Só você vê.')+'</h3>'+
      '<label class="mm-campo"><textarea data-m="notasMestre" placeholder="Tática, fraqueza, segredo da luta…">'+escaparHtml(d.notasMestre||'')+'</textarea></label></section>'+
    '</div>'+
    '<div class="mm-coluna">'+
-     '<section class="mm-secao"><h3>Atributos <span class="mm-nota">— os 7, sempre</span></h3>'+
+     '<section class="mm-secao"><h3>'+tituloAjuda('Atributos','Atributos','Os 7, sempre: Força, Destreza, Agilidade, Resistência, Espírito, Carisma e Inteligência.')+'</h3>'+
      '<div class="mm-atributos">'+ATRIBUTOS_7.map(([k,t])=>
        '<label class="mm-campo">'+t+'<input type="number" step="any" value="'+fmt(d.atributos[k])+'" data-m-attr="'+k+'"></label>').join('')+
      '</div></section>'+
-     '<section class="mm-secao"><h3>Recursos</h3><div class="mm-recursos">'+recursos+'</div>'+
+     '<section class="mm-secao"><h3>'+tituloAjuda('Recursos','Recursos','Atual / máximo. Sobrevida é o escudo sobre o HP.')+'</h3><div class="mm-recursos">'+recursos+'</div>'+
      '<div class="controles so-editar"><button type="button" class="btn secundario pequeno" data-mm-acao="formula-maximos">Máximos pela fórmula da ficha</button>'+
-     '<span style="color:var(--muted);font-size:.88rem">HP=Resistência×4 · ST=Resistência×2+Força · MP=Espírito×2+Inteligência · PSI=Inteligência×2+Carisma</span></div></section>'+
-     '<section class="mm-secao"><h3>Defesas <span class="mm-nota">— recalculam ao editar</span></h3>'+
+     ajudaArena('Máximos pela fórmula','HP=Resistência×4 · ST=Resistência×2+Força · MP=Espírito×2+Inteligência · PSI=Inteligência×2+Carisma')+'</div></section>'+
+     '<section class="mm-secao"><h3>'+tituloAjuda('Defesas','Defesas','Recalculam ao editar: Física=Resistência, Mágica=Espírito, Psíquica=Inteligência, mais bônus e armadura equipada.')+'</h3>'+
      '<div class="mm-defesas" id="mm-defesas-preview">'+mmDefesasHtml()+'</div>'+
      '<div class="mm-linha">'+
      '<label class="mm-campo">Armadura (nome)<input type="text" value="'+escaparHtml(d.armadura.nome||'')+'" data-m-arm="nome" placeholder="Ex.: Couro reforçado"></label>'+
@@ -9582,8 +9635,8 @@ function renderModalMonstro(focar){
      [['fisica','Física'],['magica','Mágica'],['psiquica','Psíquica']].map(([k,t])=>
        '<label class="mm-campo">'+t+'<input type="number" step="any" value="'+fmt(d.defesasExtras[k])+'" data-m-defextra="'+k+'"></label>').join('')+
      '</div></section>'+
-     '<section class="mm-secao"><h3>Equipamentos</h3>'+
-     (equipamentos||'<p class="mm-vazio">Nenhum equipamento. Bônus escrito na descrição (ex.: “Defesa Mágica +2”) entra nas defesas.</p>')+
+     '<section class="mm-secao"><h3>'+tituloAjuda('Equipamentos','Equipamentos','Bônus escrito na descrição (ex.: “Defesa Mágica +2”) entra nas defesas.')+'</h3>'+
+     (equipamentos||'<p class="mm-vazio">Nenhum equipamento.</p>')+
      '<button type="button" class="btn secundario pequeno so-editar" data-mm-acao="add-equip">+ Equipamento</button></section>'+
      '<section class="mm-secao"><h3>Skills</h3>'+
      ((d.skills||[]).length ? d.skills.map(mmSkillHtml).join('') : '<p class="mm-vazio">Nenhuma skill ainda.</p>')+
@@ -9598,7 +9651,7 @@ function renderModalMonstro(focar){
          .map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>'+
      '<label class="mm-campo">UPs de alcance<input type="number" id="mm-qs-ups" value="1" min="1"></label>'+
      '<label class="mm-campo">Recurso<select id="mm-qs-recurso"><option>ST</option><option>MP</option><option>PSI</option></select></label>'+
-     '</div><div class="mm-saldo-faixa"><div class="mm-saldo-cab"><strong>Raridade e saldo de UPs</strong></div>'+
+     '</div><div class="mm-saldo-faixa"><div class="mm-saldo-cab"><strong>'+tituloAjuda('Raridade e saldo de UPs','Raridade e saldo de UPs','Nerfs têm teto de 50% dos UPs normais. Acima do limite pode salvar assim mesmo, só confira com a mesa. Mecânica especial fica fora da conta — conferir com o mestre.')+'</strong></div>'+
      '<div id="mm-qs-saldo" aria-live="polite"></div></div>'+
      '<div class="controles"><button type="button" class="btn magia pequeno" data-mm-acao="add-skill-rapida">Adicionar skill rápida</button>'+
      '<button type="button" class="btn secundario pequeno" data-mm-acao="add-skill">Adicionar skill em branco</button></div></div>'+
@@ -10285,9 +10338,7 @@ function renderEspolios(){
     if (!estado.bau.liberado){ el.innerHTML=''; return; }
     const visiveis = estado.bau.itens.filter(i=>i.liberado);
     const meu = estado.combatentes[meuCombatenteId];
-    el.innerHTML = '<div class="painel" style="max-width:none"><h2>Baú de Espólios</h2>'+
-      '<p class="bau-nota">O mestre liberou o baú. Pegue o que for seu: o item sai do baú e '+
-      'entra no inventário do seu personagem.</p>'+
+    el.innerHTML = '<div class="painel" style="max-width:none"><h2>'+tituloAjuda('Baú de Espólios','Baú de Espólios','O mestre liberou o baú. Pegue o que for seu: o item sai do baú e entra no inventário do seu personagem.')+'</h2>'+
       (visiveis.length
         ? '<div class="bau-lista">'+visiveis.map(i=>itemBauHtml(i,false)).join('')+'</div>'
         : '<p class="mm-vazio">O baú está vazio por enquanto.</p>')+
@@ -10304,8 +10355,7 @@ function renderEspolios(){
     (c.inventario||[]).forEach((it,i)=>existentes.push({
       valor:'inv:'+c.id+':'+i, rotulo:it.nome+' x'+(it.qtd||1)+' — inventário de '+c.nome }));
   });
-  el.innerHTML = '<div class="painel" style="max-width:none"><h2>Baú de Espólios</h2>'+
-    '<p class="bau-nota">Item <strong>guardado</strong> o jogador não vê; <strong>liberado</strong> aparece quando você liberar o baú.</p>'+
+  el.innerHTML = '<div class="painel" style="max-width:none"><h2>'+tituloAjuda('Baú de Espólios','Baú de Espólios','Item guardado o jogador não vê; liberado aparece quando você liberar o baú. Item pra jogador passa pelo baú, nunca direto.')+'</h2>'+
     '<div class="bau-status"><span class="bau-selo '+(estado.bau.liberado?'liberado':'escondido')+'">'+
       (estado.bau.liberado?'Baú liberado':'Baú escondido')+'</span>'+
       '<button class="btn pequeno" id="btn-criar-item-arena">+ Criar item</button>'+
@@ -10315,14 +10365,14 @@ function renderEspolios(){
     '</div>'+
     (estado.bau.itens.length
       ? '<div class="bau-lista">'+estado.bau.itens.map(i=>itemBauHtml(i,true)).join('')+'</div>'
-      : '<p class="mm-vazio">Baú vazio. Crie um item ou copie um existente abaixo.</p>')+
-    '<h3 style="color:var(--cor-titulo);margin-top:12px">Copiar item existente pro baú</h3>'+
+      : '<p class="mm-vazio">Baú vazio.</p>')+
+    '<h3 style="color:var(--cor-titulo);margin-top:12px">'+tituloAjuda('Copiar item pro baú','Copiar item existente','Copiar não tira nada do monstro; o item entra guardado e você libera quando quiser.')+'</h3>'+
     (existentes.length
       ? '<div class="controles"><select id="bau-existente-select" aria-label="Item existente de um monstro seu">'+
         existentes.map(o=>'<option value="'+escaparHtml(o.valor)+'">'+escaparHtml(o.rotulo)+'</option>').join('')+
         '</select><button class="btn secundario pequeno" id="btn-bau-copiar-existente">Copiar pro baú (guardado)</button></div>'+
-        '<p class="bau-nota">Copiar não tira nada do monstro; o item entra guardado e você libera quando quiser.</p>'
-      : '<p class="bau-nota">Nenhum monstro com item ainda. Crie o item direto no botão acima.</p>')+
+        ''
+      : '<p class="bau-nota">Nenhum monstro com item ainda.</p>')+
     '</div>';
   $('btn-criar-item-arena').onclick=e=>abrirModalItemArena('bau-guardado', e.currentTarget);
   const btnLiberar = $('btn-bau-liberar');
@@ -10385,23 +10435,22 @@ function camposExtrasItemArena(categoria){
       '<label class="mm-campo">Alcance (espaços)<input type="number" id="item-arena-alcance" value="1" min="1" max="99" step="1" inputmode="numeric"></label>'+
       '<label class="mm-campo">Atributo dominante<select id="item-arena-atributo-dominante">'+opcoesAtributoDominante('')+'</select></label>'+
       '<label class="mm-check"><input type="checkbox" id="item-arena-duas-maos"> Duas mãos</label></div>'+
-      '<p class="item-arena-dica">O valor do atributo dominante soma junto com os dados da arma no dano. Automático usa o maior entre Força e Destreza.</p>';
+      '<p class="nota-ajuda">'+tituloAjuda('Arma','Arma','O valor do atributo dominante soma junto com os dados da arma no dano. Automático usa o maior entre Força e Destreza.')+'</p>';
   if (categoria==='armadura')
     return '<div class="item-arena-grade">'+
       '<label class="mm-campo">Def. Física<input type="number" id="item-arena-def-fis" placeholder="0" inputmode="numeric"></label>'+
       '<label class="mm-campo">Def. Mágica<input type="number" id="item-arena-def-mag" placeholder="0" inputmode="numeric"></label>'+
       '<label class="mm-campo">Def. Psíquica<input type="number" id="item-arena-def-psi" placeholder="0" inputmode="numeric"></label>'+
       '<label class="mm-campo">Bônus de dano<input type="number" id="item-arena-bonus-dano" placeholder="0" inputmode="numeric"></label></div>'+
-      '<p class="item-arena-dica">Armadura conta na carga. Bônus de dano soma no ataque enquanto equipada.</p>';
+      '<p class="nota-ajuda">'+tituloAjuda('Armadura','Armadura','Armadura conta na carga. Bônus de dano soma no ataque enquanto equipada.')+'</p>';
   if (categoria==='acessorio')
-    return '<div class="item-buffs-box"><div class="item-buffs-topo"><strong>Buffs do acessório</strong>'+
-      '<span>Escolha o tipo e os pontos. Pode adicionar vários.</span></div>'+
+    return '<div class="item-buffs-box"><div class="item-buffs-topo"><strong>'+tituloAjuda('Buffs do acessório','Buffs do acessório','Escolha o tipo e os pontos. Pode adicionar vários. Buffs valem enquanto equipado; acessório não conta na carga.')+'</strong></div>'+
       '<div id="item-arena-buffs-lista">'+linhaBuffItemArena('precisao','')+'</div>'+
       '<button type="button" class="btn secundario" style="width:100%" onclick="adicionarBuffItemArena()">+ Adicionar buff</button></div>'+
-      '<p class="item-arena-dica">Buffs valem enquanto equipado. Acessório não conta na carga.</p>';
+      '';
   if (categoria==='consumivel')
-    return '<p class="item-arena-dica">Consumível entra com quantidade para usar e repor. Não conta carga nem equipa.</p>';
-  return '<p class="item-arena-dica">Objeto é só nome, quantidade, imagem e descrição: sem raridade, sem dano/defesa, não equipa e não conta carga.</p>';
+    return '<p class="nota-ajuda">'+tituloAjuda('Consumível','Consumível','Entra com quantidade para usar e repor. Não conta carga nem equipa.')+'</p>';
+  return '<p class="nota-ajuda">'+tituloAjuda('Objeto','Objeto','Só nome, quantidade, imagem e descrição: sem raridade, sem dano/defesa, não equipa e não conta carga.')+'</p>';
 }
 function abrirModalEditarItemArena(origem, botao){
   const ref = localizarItemArena(origem);
@@ -10443,18 +10492,13 @@ function abrirModalItemArena(destinoPadrao, botao, edicao){
           ? '<option value="edicao" selected>'+escaparHtml(rotuloDestinoEdicaoItem(refEdicao))+'</option>'
           : destinosItemArena(destinoPadrao || 'bau-guardado', 'arma'))+'</select></label>'+
       (itemEdicao
-        ? '<p class="item-arena-dica">Editando no lugar, sem duplicar: quantidade, destino'+
-          (refEdicao.tipo==='bau' ? ' e liberado/guardado' : '')+' não mudam'+
-          (refEdicao.tipo==='equip' ? '; item equipado mantém slot e categoria' : '')+'.'+
-          (papel==='jogador' ? ' A edição reflete na sua ficha salva.' : '')+'</p>'
-        : '<p class="item-arena-dica">Item pra jogador vai pro Baú de Espólios: você decide o drop, '+
-          'libera o baú e o próprio jogador pega pro inventário dele.</p>')+
-      '<details><summary>Imagem do item (opcional)</summary>'+
+        ? '<p class="nota-ajuda">'+tituloAjuda('Editando no lugar','Editar item','Sem duplicar: quantidade, destino'+(refEdicao.tipo==='bau'?' e liberado/guardado':'')+' não mudam'+(refEdicao.tipo==='equip'?'; item equipado mantém slot e categoria':'')+'.'+(papel==='jogador'?' A edição reflete na sua ficha salva.':''))+'</p>'
+        : '<p class="nota-ajuda">'+tituloAjuda('Destino','Destino do item','Item pra jogador vai pro Baú de Espólios: você decide o drop, libera o baú e o próprio jogador pega pro inventário dele.')+'</p>')+
+      '<details><summary>'+tituloAjuda('Imagem do item','Imagem do item','Opcional. Ao importar, a imagem é recortada no centro em quadrado, como na ficha.')+'</summary>'+
         '<div class="item-arena-grade" style="margin-top:8px">'+
           '<label class="mm-campo">URL da imagem<input type="text" id="item-arena-img-url" placeholder="https://..."></label>'+
           '<label class="mm-campo">Importar imagem<input type="file" id="item-arena-img-upload" accept="image/*"></label>'+
         '</div>'+
-        '<p class="item-arena-dica">Ao importar, a imagem é recortada no centro em quadrado, como na ficha.</p>'+
         '<div class="item-arena-previa" id="item-arena-previa" hidden><img id="item-arena-previa-img" alt="Prévia da imagem do item"></div>'+
       '</details>'+
       '<p class="item-arena-erro" id="item-arena-erro" role="alert" hidden></p>'+
@@ -10631,22 +10675,15 @@ function renderFerramentasMestre(){
     '<button class="btn pequeno" data-editar-ficha="'+c.id+'">Editar</button>'+
     '<button class="btn perigo pequeno" data-remover-peao="'+c.id+'" '+
     'title="Tirar da batalha (não apaga a ficha)">Remover peão</button></div>').join('')
-    : '<p class="mm-vazio">Nenhum monstro ainda. Crie o primeiro peão no botão acima ou puxe uma ficha pronta abaixo.</p>';
+    : '<p class="mm-vazio">Nenhum monstro ainda.</p>';
   el.innerHTML =
-   '<div class="painel" style="max-width:none"><h2>Monstros / peões</h2>'+
+   '<div class="painel" style="max-width:none"><h2>'+tituloAjuda('Monstros / peões','Monstros / peões','Criar, ver e editar acontece num pop-up grande, com os 7 atributos (Força, Destreza, Agilidade, Resistência, Espírito, Carisma e Inteligência), recursos, defesas, equipamentos, skills e notas. Só você, mestre, vê essas fichas.')+'</h2>'+
    '<button class="btn perigo" id="btn-criar-monstro">+ Criar monstro/peão</button>'+
    '<div class="controles"><button class="btn secundario pequeno" id="btn-criar-item-monstros">+ Criar item (baú, inventário ou equipado)</button></div>'+
-   '<p style="font-size:.9rem">Criar, ver e editar acontece num pop-up grande, com os 7 atributos '+
-   '(Força, Destreza, Agilidade, Resistência, Espírito, Carisma e Inteligência), recursos, defesas, '+
-   'equipamentos, skills e notas. Só você, mestre, vê essas fichas.</p>'+
    '<div class="monstro-lista">'+lista+'</div>'+
-   '<h3 style="color:var(--cor-titulo);margin-top:10px">Adicionar ficha pronta como inimigo</h3>'+
-   '<p style="font-size:.9rem">Puxa uma ficha salva na sua conta como inimigo elaborado (atributos, recursos, defesas, equipamentos e skills). '+
-   'É uma cópia na Arena: o combate não altera a ficha original. Ao adicionar, a ficha abre no pop-up para você conferir. '+
-   'Os detalhes ficam visíveis só para você, mestre — '+
-   'jogadores só veem o token e o nome'+(estado.revelarHpMonstros?' (e o HP, porque você ligou "Revelar HP dos monstros")':'')+'.</p>'+
+   '<h3 style="color:var(--cor-titulo);margin-top:10px">'+tituloAjuda('Ficha pronta como inimigo','Ficha pronta como inimigo','Puxa uma ficha salva na sua conta como inimigo elaborado (atributos, recursos, defesas, equipamentos e skills). É uma cópia na Arena: o combate não altera a ficha original. Ao adicionar, a ficha abre no pop-up para você conferir. Os detalhes ficam visíveis só para você, mestre — jogadores só veem o token e o nome'+(estado.revelarHpMonstros?' (e o HP, porque você ligou "Revelar HP dos monstros")':'')+'.')+'</h3>'+
    (!usuarioAtual
-     ? '<p>Para puxar fichas prontas, entre com a conta da ficha. Sem login, os monstros manuais acima continuam funcionando.</p>'+
+     ? '<p class="nota-ajuda">'+tituloAjuda('Sem login','Fichas prontas','Para puxar fichas prontas, entre com a conta da ficha. Sem login, os monstros manuais acima continuam funcionando.')+'</p>'+
        '<div class="controles"><button class="btn pequeno" id="btn-login-ficha-inimigo">Entrar com a conta</button></div>'
      : fichasCarregando
      ? '<p>Carregando suas fichas salvas…</p>'
@@ -10654,13 +10691,13 @@ function renderFerramentasMestre(){
      ? '<p class="erro">Não foi possível carregar suas fichas: '+escaparHtml(fichasErro)+'</p>'+
        '<div class="controles"><button class="btn secundario pequeno" id="btn-atualizar-fichas-inimigo">Tentar de novo</button></div>'
      : !fichasNuvem.length
-     ? '<p>Nenhuma ficha encontrada na sua conta. Salve uma ficha na nuvem pelo site da ficha primeiro.</p>'+
+     ? '<p class="nota-ajuda">'+tituloAjuda('Nenhuma ficha salva','Fichas salvas','Salve uma ficha na nuvem pelo site da ficha primeiro.')+'</p>'+
        '<div class="controles"><button class="btn secundario pequeno" id="btn-atualizar-fichas-inimigo">Atualizar fichas</button></div>'
      : '<div class="controles"><select id="ficha-inimigo-select" aria-label="Ficha pronta para virar inimigo">'+
        fichasNuvem.map((f,i)=>'<option value="'+i+'"'+(i===fichaInimigoSelecionada?' selected':'')+'>'+escaparHtml(f.nome)+'</option>').join('')+'</select>'+
        '<button class="btn perigo pequeno" id="btn-add-ficha-inimigo">Adicionar ficha como inimigo</button>'+
        '<button class="btn secundario pequeno" id="btn-atualizar-fichas-inimigo">Atualizar fichas</button></div>'+
-       '<p style="font-size:.85rem">Pode adicionar a mesma ficha mais de uma vez: cada inimigo é uma cópia separada.</p>')+
+       '')+
    (modo==='local' && fichasNuvem.length
      ? '<h3 style="color:var(--cor-titulo);margin-top:10px">Adicionar jogador (suas fichas)</h3><div class="controles">'+
        '<select id="ficha-local-select">'+fichasNuvem.map((f,i)=>'<option value="'+i+'">'+escaparHtml(f.nome)+'</option>').join('')+'</select>'+
@@ -10884,8 +10921,7 @@ function bibliotecaDetalheHtml(e){
   let corpo = '', acoes = '';
   if (e.tipo==='ficha'){
     corpo = '<p>'+(e.titulo?escaparHtml(e.titulo)+' · ':'')+'Nível '+fmt(Math.round(e.nivel*10)/10)+' · '+escaparHtml(e.raridade)+
-      ' · '+e.qtdSkills+' skill(s) · '+e.qtdItens+' item(ns) na ficha salva.</p>'+
-      '<p class="bib-nota">Virar inimigo cria uma cópia na arena: o combate não altera a ficha original e os detalhes ficam só para você.</p>';
+      ' · '+e.qtdSkills+' skill(s) · '+e.qtdItens+' item(ns) '+ajudaArena('Adicionar como inimigo','Virar inimigo cria uma cópia na arena: o combate não altera a ficha original e os detalhes ficam só para você.')+'</p>';
     acoes = '<button type="button" class="btn perigo pequeno" data-bib-inimigo="'+e.chave+'">Adicionar como inimigo</button>';
   } else if (e.tipo==='skill'){
     const sk = e.skill;
@@ -10902,7 +10938,7 @@ function bibliotecaDetalheHtml(e){
   } else {
     corpo = '<p>'+escaparHtml(itemResumoTexto(e.item))+' · de '+escaparHtml(e.origem)+'</p>'+
       (e.item.desc?'<p>'+escaparHtml(e.item.desc)+'</p>':'')+
-      '<p class="bib-nota">Copia 1 unidade, sem tirar da ficha de origem. Pro jogador, o item entra guardado no baú e você libera quando quiser.</p>';
+      '<p class="nota-ajuda">'+tituloAjuda('Copiar item','Copiar item','Copia 1 unidade, sem tirar da ficha de origem. Pro jogador, o item entra guardado no baú e você libera quando quiser.')+'</p>';
     acoes = '<button type="button" class="btn pequeno" data-bib-copiar-item="bau">Copiar p/ baú (guardado)</button>'+
       (monstros.length?'<select id="bib-destino-monstro" aria-label="Monstro de destino">'+opcoesMonstro+'</select>'+
         '<button type="button" class="btn secundario pequeno" data-bib-copiar-item="monstro">Copiar p/ monstro</button>':'')+
@@ -10961,8 +10997,7 @@ function renderBiblioteca(){
   const el = $('area-biblioteca'); if (!el) return;
   if (papel!=='mestre'){ el.innerHTML=''; return; }
   const aba = (valor,rotulo)=>'<button type="button" class="bib-aba'+(biblioteca.tipo===valor?' ativa':'')+'" data-bib-tipo="'+valor+'">'+rotulo+'</button>';
-  el.innerHTML = '<div class="painel" style="max-width:none"><h2>Biblioteca do Mestre</h2>'+
-    '<p class="bib-nota">Fichas, skills e itens das suas fichas salvas num lugar só. Copiar não tira nada da origem; item pra jogador passa pelo Baú de Espólios.</p>'+
+  el.innerHTML = '<div class="painel" style="max-width:none"><h2>'+tituloAjuda('Biblioteca do Mestre','Biblioteca do Mestre','Fichas, skills e itens das suas fichas salvas num lugar só. Copiar não tira nada da origem; item pra jogador passa pelo Baú de Espólios.')+'</h2>'+
     '<div class="bib-abas">'+aba('tudo','Tudo')+aba('ficha','Fichas')+aba('skill','Skills')+aba('item','Itens')+'</div>'+
     '<div class="bib-controles">'+
       '<input type="search" id="bib-busca" placeholder="Buscar nome, ficha, descrição…" value="'+escaparHtml(biblioteca.busca)+'" aria-label="Buscar na Biblioteca">'+
@@ -10989,9 +11024,9 @@ function renderFerramentasMesa(){
   if (papel!=='mestre'){ el.innerHTML=''; return; }
   const jogadoresMesa = Object.values(estado.combatentes).filter(c=>c.tipo==='jogador');
   el.innerHTML =
-   '<div class="painel" style="max-width:none"><h2>Ferramentas da mesa</h2>'+
+   '<div class="painel" style="max-width:none"><h2>'+tituloAjuda('Ferramentas da mesa','Ferramentas da mesa','Descanso rápido do grupo restaura HP/ST/MP/PSI dos jogadores. Ação livre é para coisas de história; inspiração é presente do mestre por interpretação/ideia boa e o jogador usa como quiser, só avisar; dado do dia é 1 rerolagem ou gastar num teste, renova em 24h ou na próxima sessão.')+'</h2>'+
    '<div class="controles"><button class="btn pequeno" id="btn-descanso">Descanso rápido do grupo (HP/ST/MP/PSI no máximo)</button></div>'+
-   '<h3>Ação livre, inspiração e dado do dia</h3>'+
+   '<h3>Jogadores</h3>'+
    (jogadoresMesa.length ? jogadoresMesa.map(c=>{
      const lv = normalizarAcoesTurno(c.acoesTurno).livre;
      return '<div class="mesa-jogador-linha" data-mesa-jogador="'+c.id+'"><strong>'+escaparHtml(c.nome)+'</strong>'+
@@ -11003,8 +11038,7 @@ function renderFerramentasMesa(){
    }).join('') : '<p>Sem jogadores na sala ainda.</p>')+
    '<div class="controles"><label class="campo-inline"><input type="checkbox" id="chk-revelar-hp" '+
      (estado.revelarHpMonstros?'checked':'')+'> Revelar HP dos monstros para os jogadores</label></div>'+
-   '<p style="font-size:.9rem">Detalhes de inimigos de ficha pronta continuam visíveis só para você, mestre — '+
-   'jogadores veem token, nome e iniciativa'+(estado.revelarHpMonstros?', além do HP (revelado acima)':'')+'.</p></div>';
+   '<p class="nota-ajuda">'+tituloAjuda(estado.revelarHpMonstros?'HP revelado':'HP escondido','Sigilo dos monstros','Detalhes de inimigos de ficha pronta continuam visíveis só para você, mestre — jogadores veem token, nome e iniciativa'+(estado.revelarHpMonstros?', além do HP (revelado acima)':'')+'.')+'</p></div>';
   $('btn-descanso').onclick=descansoGrupo;
   el.querySelectorAll('[data-mesa-acao-livre]').forEach(b=>b.onclick=()=>concederAcaoLivre(estado.combatentes[b.dataset.mesaAcaoLivre]));
   el.querySelectorAll('[data-mesa-inspiracao]').forEach(b=>b.onclick=()=>concederInspiracao(estado.combatentes[b.dataset.mesaInspiracao]));
@@ -11015,9 +11049,7 @@ function renderPainelArquivos(){
   const el=$('painel-arquivos'); if (!el) return;
   if (papel!=='mestre'){ el.innerHTML=''; return; }
   el.innerHTML =
-   '<div class="painel" style="max-width:none"><h2>Baixar / importar (.json)</h2>'+
-   '<p>A arena não fica salva só no Firebase: baixe a arena completa ou só o mapa e importe quando quiser reutilizar'+
-   (modo==='online'?' nesta sala online':' nesta mesa local')+'.</p>'+
+   '<div class="painel" style="max-width:none"><h2>'+tituloAjuda('Baixar / importar','Baixar / importar (.json)','A arena não fica salva só no Firebase: baixe a arena completa ou só o mapa e importe quando quiser reutilizar'+(modo==='online'?' nesta sala online':' nesta mesa local')+'.')+'</h2>'+
    '<div class="controles"><label class="campo-inline">Nome do arquivo <input type="text" id="arquivo-nome" value="arena-grimorio" style="width:180px"></label>'+
    '<button class="btn pequeno" id="btn-baixar-arena">Baixar arena completa</button>'+
    '<button class="btn secundario pequeno" id="btn-baixar-mapa">Baixar só o mapa</button></div>'+
@@ -11054,8 +11086,6 @@ function atualizarMenuArena(){
   const alternarMapa = $('btn-alternar-mapa');
   alternarMapa.setAttribute('aria-checked', mapaOculto ? 'true' : 'false');
   $('menu-mapa-rotulo').textContent = mapaOculto ? 'Mostrar mapa' : 'Ocultar mapa';
-  $('menu-mapa-detalhe').textContent = estado.presencial
-    ? 'A mesa presencial já está sem mapa' : 'Preferência deste aparelho';
   const seloMapa = $('menu-mapa-selo');
   seloMapa.textContent = mapaOculto ? 'Oculto' : 'Visível';
   seloMapa.classList.toggle('ativo', !!mapaOculto);
@@ -11626,8 +11656,7 @@ function pedirApagarSala(codigo, nome, botao){
   modalSalaPendente={tipo:'apagar',codigo,nome,focoAnterior:botao||document.activeElement};
   const caixa=$('modal-sala-caixa');
   caixa.innerHTML='<h2 id="modal-sala-titulo">Apagar a sala '+escaparHtml(nomeSalaExibicao(codigo,nome))+'?</h2>'+
-    '<p id="modal-sala-texto">Isso apaga de vez a sala <strong>'+escaparHtml(codigo)+'</strong> para todo mundo: mapa, combatentes, registro e baú somem e ninguém mais entra com esse código.</p>'+
-    '<p>Não dá para desfazer. As fichas dos personagens não são apagadas.</p>'+
+    '<p id="modal-sala-texto">Sala <strong>'+escaparHtml(codigo)+'</strong> '+ajudaArena('Apagar sala','Isso apaga de vez a sala para todo mundo: mapa, combatentes, registro e baú somem e ninguém mais entra com esse código. Não dá para desfazer. As fichas dos personagens não são apagadas.')+'</p>'+
     '<div class="sala-modal-acoes"><button type="button" class="btn secundario" id="btn-cancelar-modal-sala">Cancelar</button>'+
     '<button type="button" class="btn perigo" id="btn-confirmar-apagar-sala">Apagar sala de vez</button></div>';
   $('modal-sala-backdrop').classList.add('aberto');
@@ -11646,7 +11675,7 @@ function pedirRenomearSala(){
   modalSalaPendente={tipo:'renomear',codigo:codigoSala,focoAnterior:$('btn-menu-arena')};
   const caixa=$('modal-sala-caixa');
   caixa.innerHTML='<h2 id="modal-sala-titulo">Renomear sala</h2>'+
-    '<p>Código continua <strong>'+escaparHtml(codigoSala)+'</strong>. Deixe vazio para voltar a “Sala '+escaparHtml(codigoSala)+'”.</p>'+
+    '<p>Código <strong>'+escaparHtml(codigoSala)+'</strong> '+ajudaArena('Renomear sala','O código continua o mesmo. Deixe o nome vazio para voltar a “Sala '+codigoSala+'”.')+'</p>'+
     '<label for="renomear-sala-input">Nome da sala</label>'+
     '<input type="text" id="renomear-sala-input" maxlength="60" value="'+escaparHtml(estado.nomeSala||'')+'">'+
     '<div class="sala-modal-acoes"><button type="button" class="btn secundario" id="btn-cancelar-modal-sala">Cancelar</button>'+

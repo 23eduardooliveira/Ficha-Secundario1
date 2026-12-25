@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v10'; // v10: correções 2026-12-25 (minimizar, token, movimento, reação do alvo, dano animado, buff x skill)
+const CACHE_NAME = 'grimorio-obsidiana-v11'; // v11: auditoria personalização 2026-12-25 (central, celular, ação curta, personagem)
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -509,6 +509,8 @@ const ASSETS_TO_CACHE = [
     './arena.html',
     './carta-perfil.css',
     './carta-perfil.js',
+    './personalizacao.css',
+    './personalizacao.js',
     './manifest.json',
     './icon-192.png', // Ícone da ficha
     './icon-512.png', // Ícone da ficha

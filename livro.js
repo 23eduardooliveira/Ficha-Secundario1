@@ -155,6 +155,7 @@
   // Capítulo inicial por ?capitulo=batalha etc. (link direto / captura)
   var inicial = null;
   try { inicial = new URLSearchParams(window.location.search).get('capitulo'); } catch (e) {}
+  if (!inicial && window.GrimorioPreferencias) inicial = GrimorioPreferencias.get().capituloFicha;
   if (inicial && CAPITULOS[inicial] && inicial !== 'atributos') {
     window.mudarAbaPrincipal(inicial);
   } else {
@@ -390,7 +391,7 @@
     if (!lista) return;
     sincronizarBotoes();
     var itens = Array.prototype.slice.call(document.querySelectorAll('.skill-item'));
-    itens.sort(function(a,b){ return (parseFloat(a.dataset.ordem)||0)-(parseFloat(b.dataset.ordem)||0); });
+    itens.sort(function(a,b){ var oa=parseFloat(a.dataset.ordemFavorita), ob=parseFloat(b.dataset.ordemFavorita); if(!Number.isFinite(oa))oa=1000+(parseFloat(a.dataset.ordem)||0); if(!Number.isFinite(ob))ob=1000+(parseFloat(b.dataset.ordem)||0); return oa-ob; });
     var fixadas = itens.map(function (item, i) { return { item: item, i: i, id: item.dataset.skillId || '' }; })
       .filter(function (x) { return x.item.dataset.fixada === '1'; });
     if (!fixadas.length) {

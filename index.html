@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="stilus.css?v=20261224a">
     <link rel="stylesheet" href="livro.css?v=20261224a">
     <link rel="stylesheet" href="carta-perfil.css?v=20261224a">
+    <link rel="stylesheet" href="personalizacao.css?v=20261225b">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +59,7 @@
             <button type="button" id="btn-criar-ficha-topo" onclick="criarNovaFicha(this)" class="header-acao-btn header-criar-btn" aria-label="Criar uma ficha nova do zero">
                 <span class="acao-longo">+ Criar ficha</span><span class="acao-curto" aria-hidden="true">+ Nova</span>
             </button>
-            <button type="button" id="btn-compartilhar-ficha-topo" onclick="abrirCompartilhamentoCarta(this)" class="header-acao-btn" aria-label="Compartilhar carta de perfil do personagem">
+            <button type="button" id="btn-compartilhar-ficha-topo" onclick="abrirCompartilhamentoCarta(this)" class="header-acao-btn header-compartilhar-btn" aria-label="Compartilhar carta de perfil do personagem">
                 <span class="acao-longo">Compartilhar</span><span class="acao-curto" aria-hidden="true">Carta</span>
             </button>
             <button type="button" onclick="salvarAutomaticamente(); window.open('arena.html', '_blank');" class="header-acao-btn header-arena-btn" aria-label="Abrir arena">
@@ -72,9 +73,11 @@
                 <a href="#" role="menuitem" onclick="event.preventDefault(); criarNovaFicha(this)">+ Criar ficha nova</a>
                 <a href="#" role="menuitem" onclick="event.preventDefault(); abrirModalNuvem(this)">Fichas salvas na nuvem</a>
                 <a href="#" role="menuitem" onclick="event.preventDefault(); abrirCompartilhamentoCarta(this)">Compartilhar carta de perfil</a>
+                <a href="#" role="menuitem" onclick="event.preventDefault(); salvarAutomaticamente(); window.open('arena.html', '_blank')">Abrir Arena</a>
                 <a href="#" role="menuitem" onclick="event.preventDefault(); baixarFicha()">Salvar arquivo (.json)</a>
                 <label for="file-upload" class="menu-item-label" role="menuitem">Carregar arquivo</label>
                 <input type="file" id="file-upload" accept=".json" onchange="carregarFicha(event)">
+                <a href="#" role="menuitem" data-abrir-preferencias>Aparência e preferências</a>
                 <a href="#" role="menuitem" onclick="event.preventDefault(); gerarPDF()">Exportar PDF</a>
                 <a href="#" role="menuitem" onclick="event.preventDefault(); abrirModalLogin(this)">Logar / Trocar conta</a>
                 <a href="#" role="menuitem" class="menu-sair" onclick="event.preventDefault(); fazerLogout(this)">Sair</a>
@@ -460,6 +463,19 @@
                     <canvas id="graficoAtributos" hidden></canvas>
                 </section>
                 <hr>
+                <section class="personalizacao-personagem" data-personalizacao-personagem aria-label="Personalização do personagem">
+                    <div class="rotulo-linha"><h2>Personalização</h2><button type="button" class="ajuda-btn" data-ajuda-titulo="Personalização do personagem" data-ajuda="Cor, aro, moldura e fundo salvam junto desta ficha e vão para o token/comando na arena. Não muda regra nenhuma." aria-label="Ajuda: Personalização do personagem" aria-expanded="false" aria-controls="ajuda-popover">?</button></div>
+                    <div class="personalizacao-grade">
+                        <div class="personalizacao-campo"><div class="rotulo-linha"><span>Cor</span><button type="button" class="ajuda-btn" data-ajuda-titulo="Cor de destaque" data-ajuda="Cor dos destaques desta ficha. A primeira opção usa a cor das preferências do aparelho." aria-label="Ajuda: Cor de destaque" aria-expanded="false" aria-controls="ajuda-popover">?</button></div><div class="pref-cores" data-personagem-cor-opcoes="cor" role="group" aria-label="Cor de destaque do personagem"></div></div>
+                        <div class="personalizacao-campo"><div class="rotulo-linha"><span>Aro do token</span><button type="button" class="ajuda-btn" data-ajuda-titulo="Cor do aro do token" data-ajuda="Cor do anel em volta do retrato e do token. A primeira opção acompanha a cor de destaque." aria-label="Ajuda: Cor do aro do token" aria-expanded="false" aria-controls="ajuda-popover">?</button></div><div class="pref-cores" data-personagem-cor-opcoes="aro" role="group" aria-label="Cor do aro do token"></div></div>
+                        <div class="personalizacao-campo"><div class="rotulo-linha"><label for="personagem-moldura">Moldura</label><button type="button" class="ajuda-btn" data-ajuda-titulo="Moldura do retrato/token" data-ajuda="Estilo da borda do retrato na ficha e do token na arena." aria-label="Ajuda: Moldura do retrato/token" aria-expanded="false" aria-controls="ajuda-popover">?</button></div><select id="personagem-moldura"><option value="simples">Simples</option><option value="forja">Forja</option><option value="arcana">Arcana</option><option value="sombria">Sombria</option></select></div>
+                        <div class="personalizacao-campo"><div class="rotulo-linha"><label for="personagem-fundo">Fundo</label><button type="button" class="ajuda-btn" data-ajuda-titulo="Fundo da página" data-ajuda="Cor de fundo das páginas desta ficha." aria-label="Ajuda: Fundo da página" aria-expanded="false" aria-controls="ajuda-popover">?</button></div><select id="personagem-fundo"><option value="obsidiana">Obsidiana</option><option value="pergaminho">Pergaminho escuro</option><option value="azul">Azul noite</option><option value="floresta">Verde floresta</option></select></div>
+                        <div class="personalizacao-campo"><div class="rotulo-linha"><label for="personagem-frase-token">Frase</label><button type="button" class="ajuda-btn" data-ajuda-titulo="Frase do token/carta" data-ajuda="Aparece embaixo do nome no token e na carta. Vazio usa o título." aria-label="Ajuda: Frase do token/carta" aria-expanded="false" aria-controls="ajuda-popover">?</button></div><input type="text" id="personagem-frase-token" maxlength="60" placeholder="Ex.: A forja nunca apaga"></div>
+                    </div>
+                    <div class="rotulo-linha" style="margin-top:14px"><h3>Favoritas</h3><button type="button" class="ajuda-btn" data-ajuda-titulo="Skills favoritas — ordem" data-ajuda="As fixadas aparecem nesta ordem no Combate e na faixa da arena. Fixe no Capítulo III e ordene aqui com as setinhas." aria-label="Ajuda: Skills favoritas — ordem" aria-expanded="false" aria-controls="ajuda-popover">?</button></div>
+                    <div id="favoritas-ordem-lista" class="favoritas-ordem-lista"></div>
+                </section>
+                <hr>
                 <section class="mesa-personagem" id="mesa-personagem" aria-label="Inspiração e dado do dia">
                     <h2>Mesa</h2>
             <div class="recurso-row recurso-mesa">
@@ -669,6 +685,7 @@
     </div>
 
     <script src="carta-perfil.js?v=20261224a"></script>
+    <script src="personalizacao.js?v=20261225b"></script>
     <script src="script.js?v=20261225a"></script>
     <script src="livro.js?v=20261224a"></script>
 </body>
