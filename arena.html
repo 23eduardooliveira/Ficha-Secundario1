@@ -2325,6 +2325,66 @@ body.papel-jogador #iniciativa-pendente{bottom:14px;max-height:calc(100dvh - 90p
 body.iniciativa-pendente-ativa #popup-acao{display:none!important}
 @media (max-width:900px){#iniciativa-pendente{left:8px;right:8px;width:auto;bottom:14px;max-height:calc(100dvh - 90px);padding:10px 12px}body.papel-mestre #iniciativa-pendente{bottom:112px;max-height:calc(100dvh - 132px)}body.papel-jogador #iniciativa-pendente{bottom:14px}}
 
+/* ===== Teste por fora + Encerrar batalha (25/12) ===== */
+.teste-externo-botoes{display:inline-flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.teste-externo-botoes .ajuda-btn{flex:0 0 30px}
+.popup-turno-botoes .teste-externo-botoes{display:flex;width:100%}
+.popup-turno-botoes .teste-externo-botoes .btn{flex:1;min-width:0}
+body.arena-ativa.papel-mestre .ordem-botoes{flex-wrap:wrap!important;max-width:100%}
+#modal-teste-externo-backdrop,#modal-encerrar-batalha-backdrop{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.76);display:none;align-items:center;justify-content:center;padding:14px}
+#modal-teste-externo-backdrop.aberto,#modal-encerrar-batalha-backdrop.aberto{display:flex}
+#modal-teste-externo-caixa,#modal-encerrar-batalha-caixa{width:min(560px,96vw);max-height:calc(100dvh - 28px);overflow:auto;background:linear-gradient(165deg,#262019,#171310);border:1px solid rgba(255,179,71,.58);border-radius:4px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.85),0 0 24px rgba(255,122,26,.22)}
+#modal-teste-externo-caixa h2,#modal-encerrar-batalha-caixa h2{margin:0 0 8px;color:#ffb347;font-size:1.35rem;line-height:1.15}
+#modal-encerrar-batalha-caixa p{margin:0 0 6px;line-height:1.45}
+.teste-externo-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.teste-externo-campo{display:flex;flex-direction:column;gap:5px;min-width:0;font-weight:800;color:#e8dcc4}
+.teste-externo-campo.largo{grid-column:1/-1}
+.teste-externo-campo[hidden]{display:none!important}
+.teste-externo-campo input,.teste-externo-campo select{width:100%;min-height:44px;box-sizing:border-box}
+.teste-externo-contra{display:flex;gap:8px;flex-wrap:wrap}
+.teste-externo-contra label{flex:1 1 180px;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 10px;border:1px solid rgba(255,179,71,.38);border-radius:3px;background:rgba(0,0,0,.24);cursor:pointer}
+.teste-externo-contra input{width:20px;height:20px;min-height:0;flex:0 0 auto}
+.teste-externo-previa{grid-column:1/-1;margin:0;padding:9px 11px;border:1px dashed rgba(255,179,71,.55);border-radius:3px;background:rgba(90,48,10,.42);line-height:1.35}
+.teste-externo-previa strong{color:#ffb03a}
+.teste-externo-acoes,.encerrar-batalha-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.teste-externo-acoes .btn,.encerrar-batalha-acoes .btn{flex:1 1 170px;min-height:48px;font-size:1.02rem}
+#teste-externo-pendente{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:97;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 112px);overflow:auto;background:linear-gradient(165deg,#2b1d10,#171310);border:1.5px solid #ff8c1f;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.8);padding:12px 14px}
+#teste-externo-pendente[hidden]{display:none!important}
+body.papel-jogador #teste-externo-pendente{top:66px}
+.teste-externo-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.teste-externo-cab h6{margin:0;font-size:19px;color:#ffb347;line-height:1.15;overflow-wrap:anywhere}
+.teste-externo-resumo{font-size:15.5px;line-height:1.35;margin:6px 0}
+.teste-externo-participantes{display:flex;flex-direction:column;gap:6px;margin:9px 0}
+.teste-externo-participante{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 9px;border:1px solid rgba(255,179,71,.28);border-radius:3px;background:rgba(0,0,0,.24)}
+.teste-externo-participante strong{min-width:0;overflow-wrap:anywhere}
+.teste-externo-participante small{display:block;color:#cbb694;font-weight:700}
+.teste-externo-status{flex:0 0 auto;color:#ffd9a0;font-weight:800;text-align:right}
+.teste-externo-conta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:12px 8px;border:1px dashed rgba(255,179,71,.55);border-radius:3px;background:radial-gradient(circle at 50% 30%,rgba(255,122,26,.22),transparent 65%),rgba(0,0,0,.28);font-size:16px;text-align:center}
+.teste-externo-conta strong{color:#ffb03a}
+.teste-externo-resultado{border:1px solid rgba(255,179,71,.4);border-radius:3px;background:rgba(90,48,10,.42);padding:8px 10px;margin:8px 0;line-height:1.4}
+.teste-externo-resultado p{margin:3px 0}
+.teste-externo-bonus-campo{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:#e8dcc4}.teste-externo-bonus-campo input{width:76px;min-height:42px;box-sizing:border-box;text-align:center;font-weight:800}
+@media (max-width:900px){
+  body.arena-ativa.papel-mestre #ordem-lista{top:190px!important}
+  body.arena-ativa.papel-mestre .mapa-vista-controles{top:262px!important}
+  body.arena-ativa.papel-mestre .ordem-botoes{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  body.arena-ativa.papel-mestre .ordem-botoes .btn{padding:5px 4px!important;font-size:12.5px!important;min-width:0}
+  body.arena-ativa.papel-mestre #btn-voltar-turno{order:1}
+  body.arena-ativa.papel-mestre #btn-proximo-turno,body.arena-ativa.papel-mestre #btn-iniciar{order:2}
+  body.arena-ativa.papel-mestre #btn-recomecar-batalha{order:3;font-size:11.5px!important}
+  body.arena-ativa.papel-mestre #btn-encerrar-batalha{order:4}
+  body.arena-ativa.papel-mestre .teste-externo-botoes{order:5;grid-column:1/-1}
+  body.arena-ativa.papel-mestre .teste-externo-botoes{gap:4px}
+  body.arena-ativa.papel-mestre .teste-externo-botoes .ajuda-btn{flex-basis:28px;width:28px;height:28px;min-width:28px;min-height:28px}
+  #teste-externo-pendente{left:8px;right:8px;top:226px;transform:none;width:auto;max-height:calc(100dvh - 330px);padding:10px 12px}
+  body.papel-jogador #teste-externo-pendente{top:58px;max-height:calc(100dvh - 66px)}
+  .teste-externo-participante{padding:5px 8px}
+  .teste-externo-conta{padding:8px 6px;margin:7px 0}
+  .teste-externo-form{grid-template-columns:1fr}
+  #modal-teste-externo-caixa,#modal-encerrar-batalha-caixa{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){#modal-teste-externo-backdrop,#modal-encerrar-batalha-backdrop{transition:none}}
+
 .declaracao-manual{display:flex;gap:6px;align-items:end;flex-wrap:wrap}
 .declaracao-manual label{font-size:13px;font-weight:800;color:#cbb894}
 .declaracao-manual input{width:92px;min-height:40px}
@@ -2422,6 +2482,8 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
         <button class="btn pequeno" id="btn-iniciar">▶ Iniciar combate</button>
         <button class="btn pequeno" id="btn-proximo-turno">Próximo turno ▸</button>
         <button class="btn secundario pequeno" id="btn-recomecar-batalha" type="button" title="Recomeçar a batalha do zero">↺ Recomeçar batalha</button>
+        <span class="teste-externo-botoes"><button class="btn secundario pequeno" id="btn-teste-externo" type="button" title="Criar um teste fora da ação de combate">+ Teste por fora</button><button type="button" class="ajuda-btn" data-ajuda-titulo="Teste por fora" data-ajuda="Teste fora da ação de combate: dê um nome, escolha quem testa, o atributo e o bônus de quem testa; quem enfrenta o teste digita o próprio bônus na caixinha de reação, antes de rolar. Contra todos os inimigos, o mestre rola cada inimigo; contra um combatente selecionado, quem controla ele rola. Quem testa também rola o próprio d20. Maior total vence; empate usa o atributo maior e depois d6. O resultado entra no Registro." aria-label="Ajuda: Teste por fora" aria-expanded="false" aria-controls="ajuda-popover">?</button></span>
+        <button class="btn secundario pequeno" id="btn-encerrar-batalha" type="button" title="Encerrar a batalha e voltar para a preparação">Encerrar batalha</button>
         <button class="btn" id="btn-finalizar-turno" type="button" style="display:none">Finalizar turno</button>
       </div>
     </div>
@@ -2568,6 +2630,19 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 <aside id="rolar-dano-pendente" hidden></aside>
 <!-- Iniciativa: caixinha individual só de quem controla o combatente -->
 <aside id="iniciativa-pendente" hidden></aside>
+<!-- Teste por fora: caixinha sincronizada, cada controlador rola o seu -->
+<aside id="teste-externo-pendente" hidden></aside>
+
+<!-- Criar teste por fora (mestre e jogador) -->
+<div id="modal-teste-externo-backdrop">
+  <div id="modal-teste-externo-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-teste-externo-titulo"></div>
+</div>
+
+<!-- Confirmação para encerrar a batalha (só mestre) -->
+<div id="modal-encerrar-batalha-backdrop">
+  <div id="modal-encerrar-batalha-caixa" role="alertdialog" aria-modal="true"
+       aria-labelledby="modal-encerrar-batalha-titulo" aria-describedby="modal-encerrar-batalha-texto"></div>
+</div>
 
 <!-- Modal grande da ficha do monstro/peão: criar, ver e editar (só mestre) -->
 <div id="modal-monstro-backdrop">
@@ -2913,7 +2988,7 @@ function mapaPadrao(){ return { cols:12, rows:9, fundo:'pedra', coords:false, im
 function estadoInicial() {
   return { fase:'preparacao', rodada:1, ordem:[], turnoAtualId:null, agiram:[],
            combatentes:{}, terreno:{}, mapa:mapaPadrao(), presencial:false,
-           revelarHpMonstros:false, bau:bauPadrao(), log:[], oportunidadePendente:null, sequelasPendentes:[], reacaoDefesaPendente:null, ultimaReacaoResolvida:null, iniciativaPendente:null };
+           revelarHpMonstros:false, bau:bauPadrao(), log:[], oportunidadePendente:null, sequelasPendentes:[], reacaoDefesaPendente:null, ultimaReacaoResolvida:null, iniciativaPendente:null, testeExternoPendente:null, ultimoTesteExterno:null };
 }
 let estado = estadoInicial();
 function cols(){ return (estado.mapa && estado.mapa.cols) || 12; }
@@ -3073,6 +3148,7 @@ function resumirEntradaRegistro(bruta){
   let t = String(bruta||'').replace(/^Rodada \d+:\s*/,'').trim();
   if (!t) return '';
   if (/^Dano concentrado (dobro|triplo) em /.test(t)) return t;
+  if (/^Teste por fora /.test(t)) return t;
   if (/declarou .+aguardando a reação|aguardando .+rolar o dano/i.test(t)) return t;
   if (/sequela do dano concentrado/.test(t)) return t;
   if (/mecânica especial|legado — fora da lista|sem efeito automático|mirando |Mesa local iniciada|Sala criada|Arena importada|Mapa importado|Edição de mapa|Grade redimensionada|Terreno limpo|Modelo .* aplicado/.test(t)) return '';
@@ -4392,6 +4468,58 @@ function normalizarReacaoDefesaPendente(p, combatentes){
       tipoEfetivo:['toque','projetil','feitico','raio','cone'].includes(p.alcanceEfetivo.tipoEfetivo)?p.alcanceEfetivo.tipoEfetivo:'',
       texto:String(p.alcanceEfetivo.texto||'').slice(0,160) }:null };
 }
+
+function normalizarResultadoTesteExterno(r){
+  if (!r || typeof r!=='object') return null;
+  const d20 = (parseInt(r.d20)>=1&&parseInt(r.d20)<=20) ? parseInt(r.d20) : null;
+  if (!d20) return null;
+  const atributoValor = num(r.atributoValor), bonus = clamp(num(r.bonus),-99,99);
+  const base = r.base!=null ? num(r.base) : atributoValor+bonus;
+  return { atributoValor, bonus, base, d20,
+    total:r.total!=null ? num(r.total) : base+d20,
+    d6:(parseInt(r.d6)>=1&&parseInt(r.d6)<=6) ? parseInt(r.d6) : null,
+    manual:!!r.manual };
+}
+function normalizarTesteExternoPendente(p, combatentes){
+  if (!p || typeof p!=='object' || !combatentes[p.desafianteId]) return null;
+  const atributo = ATRIBUTOS_TESTE_EXTERNO.some(([k])=>k===p.atributo) ? p.atributo : 'Agilidade';
+  const alvoIds = [...new Set((Array.isArray(p.alvoIds)?p.alvoIds:[])
+    .filter(id=>combatentes[id] && id!==p.desafianteId))].slice(0,40);
+  if (!alvoIds.length) return null;
+  const participantes = [p.desafianteId, ...alvoIds];
+  const valores = {}, resultados = {};
+  participantes.forEach(id=>{
+    const bruto = (p.valores||{})[id] || {};
+    const atributoValor = bruto.atributoValor!=null ? num(bruto.atributoValor)
+      : atributoEfetivoArena(combatentes[id], atributo);
+    const bonus = clamp(Math.round(num(bruto.bonus!=null?bruto.bonus:(id===p.desafianteId?p.bonus:p.bonusAlvos)))||0,-99,99);
+    valores[id] = { atributoValor, bonus, base:atributoValor+bonus };
+    const r = normalizarResultadoTesteExterno((p.resultados||{})[id]);
+    if (r) resultados[id] = r;
+  });
+  const desempateIds = [...new Set((Array.isArray(p.desempateIds)?p.desempateIds:[])
+    .filter(id=>participantes.includes(id) && resultados[id] && !resultados[id].d6))];
+  return { id:String(p.id||novoId('teste-externo')).slice(0,80),
+    nome:String(p.nome||'Teste por fora').replace(/[\u0001\r\n]+/g,' ').trim().slice(0,60) || 'Teste por fora',
+    atributo, bonus:clamp(num(p.bonus),-99,99), bonusAlvos:clamp(num(p.bonusAlvos),-99,99), desafianteId:p.desafianteId, alvoIds,
+    modoAlvo:p.modoAlvo==='inimigos' ? 'inimigos' : 'selecionado',
+    criadorPapel:p.criadorPapel==='jogador' ? 'jogador' : 'mestre',
+    criadorId:combatentes[p.criadorId] ? p.criadorId : p.desafianteId,
+    fase:desempateIds.length ? 'd6' : 'd20', valores, resultados, desempateIds,
+    criadoEm:num(p.criadoEm) };
+}
+function normalizarUltimoTesteExterno(u){
+  if (!u || typeof u!=='object' || !u.id) return null;
+  const linhas = lista=>(Array.isArray(lista)?lista:[]).slice(0,40)
+    .map(x=>String(x||'').replace(/[\u0001\r\n]+/g,' ').trim().slice(0,560)).filter(Boolean);
+  const detalhadas = linhas(u.linhasDetalhadas), publicas = linhas(u.linhasPublicas);
+  if (!detalhadas.length && !publicas.length) return null;
+  return { id:String(u.id).slice(0,80),
+    nome:String(u.nome||'Teste por fora').slice(0,60),
+    linhasDetalhadas:detalhadas, linhasPublicas:publicas.length?publicas:detalhadas,
+    resolvidoEm:num(u.resolvidoEm) };
+}
+
 function normalizarEstado(e){
   const base = estadoInicial();
   e = (e && typeof e==='object') ? e : {};
@@ -4462,6 +4590,8 @@ function normalizarEstado(e){
         sequenciaTotal:Math.max(1,parseInt(ur.sequenciaTotal)||1),
         resolvidoEm:num(ur.resolvidoEm) } : null;
   out.iniciativaPendente = normalizarIniciativaPendente(e.iniciativaPendente, out.combatentes);
+  out.testeExternoPendente = normalizarTesteExternoPendente(e.testeExternoPendente, out.combatentes);
+  out.ultimoTesteExterno = normalizarUltimoTesteExterno(e.ultimoTesteExterno);
   if (out.iniciativaPendente && out.iniciativaPendente.tipo!=='entrada'){
     out.fase = 'preparacao'; out.rodada = 1; out.agiram = []; out.turnoAtualId = null;
     const feitos = out.iniciativaPendente.participantes.filter(id=>out.combatentes[id].iniciativaTeste)
@@ -6011,6 +6141,10 @@ function renderIniciativaPendente(){
   if (!caixa) return;
   const p = iniciativaPendenteAtual();
   document.body.classList.toggle('iniciativa-pendente-ativa', !!p);
+  if (!p && (testeExternoAtual() || (estado.ultimoTesteExterno &&
+      estado.ultimoTesteExterno.id!==ultimoTesteExternoFechadoId))){
+    caixa.hidden = true; caixa.innerHTML = ''; return;
+  }
   const ultimo = ultimoResultadoIniciativa;
   if (!p && !ultimo){ caixa.hidden = true; caixa.innerHTML = ''; return; }
   const tarefa = p ? minhaTarefaIniciativa() : null;
@@ -6136,6 +6270,7 @@ function definirIniciativa(id, valor){
 function iniciarCombate(){
   if (papel!=='mestre' || !Object.keys(estado.combatentes).length) return false;
   if (iniciativaPendenteAtual()){ aviso('Já existe um teste de iniciativa pendente.'); return false; }
+  if (testeExternoAtual()){ aviso('Resolva ou cancele o teste por fora antes de iniciar o combate.'); return false; }
   ordenar();
   const participantes = estado.ordem.slice();
   Object.values(estado.combatentes).forEach(c=>{ c.iniciativaTeste = null; });
@@ -6191,6 +6326,8 @@ function recomecarBatalha(){
   if (papel!=='mestre' || !Object.keys(estado.combatentes).length) return false;
   estado.reacaoDefesaPendente = null;
   estado.iniciativaPendente = null;
+  estado.testeExternoPendente = null;
+  estado.ultimoTesteExterno = null;
   estado.oportunidadePendente = null;
   estado.sequelasPendentes = [];
   estado.ultimaReacaoResolvida = null;
@@ -6225,6 +6362,564 @@ document.addEventListener('mousedown', e=>{
   const fundo = $('modal-recomecar-batalha-backdrop');
   if (recomecarBatalhaPendente && e.target===fundo) fecharRecomecarBatalha(true);
 });
+
+/* ---------- Teste por fora + Encerrar batalha (25/12) ----------
+   Teste fora da ação de combate, sincronizado pela sala: quem testa
+   rola atributo + bônus opcional + d20 contra todos os inimigos
+   (mestre rola cada inimigo) ou contra um combatente selecionado
+   (quem controla ele rola). Maior total vence; empate no total usa
+   o valor maior e depois d6, como no duelo. Resultado no Registro,
+   com atributo/d20 de monstro e identidade de oculto só do mestre. */
+const ATRIBUTOS_TESTE_EXTERNO = [['Forca','Força'],['Destreza','Destreza'],
+  ['Agilidade','Agilidade'],['Resistencia','Resistência'],['Espírito','Espírito'],
+  ['Carisma','Carisma'],['Inteligencia','Inteligência']];
+let testeExternoFormPendente = null; // { focoAnterior }
+let encerrarBatalhaPendente = null; // { focoAnterior }
+let animandoTesteExterno = null; // {id, combatenteId, fase}
+let digitacaoTesteExterno = { chave:'', ativa:false, valor:'' };
+let ultimoTesteExternoFechadoId = '';
+function testeExternoAtual(){
+  const p = estado && estado.testeExternoPendente;
+  return (p && estado.combatentes[p.desafianteId] && p.alvoIds && p.alvoIds.length) ? p : null;
+}
+function podeRolarTesteExterno(c){
+  if (!c) return false;
+  if (papel==='jogador') return c.tipo==='jogador' && c.id===meuCombatenteId;
+  if (papel==='mestre') return c.tipo==='monstro' || (modo==='local' && c.tipo==='jogador');
+  return false;
+}
+function participantesTesteExterno(p){
+  p = p || testeExternoAtual(); if (!p) return [];
+  return [p.desafianteId, ...p.alvoIds].map(id=>estado.combatentes[id]).filter(Boolean);
+}
+function tarefasTesteExterno(p){
+  p = p || testeExternoAtual(); if (!p) return [];
+  if (p.fase==='d6')
+    return (p.desempateIds||[]).map(id=>estado.combatentes[id])
+      .filter(c=>c && p.resultados[c.id] && !p.resultados[c.id].d6)
+      .map(c=>({ combatente:c, fase:'d6' }));
+  return participantesTesteExterno(p)
+    .filter(c=>!p.resultados[c.id])
+    .map(c=>({ combatente:c, fase:'d20' }));
+}
+function minhasTarefasTesteExterno(p){
+  return tarefasTesteExterno(p).filter(t=>podeRolarTesteExterno(t.combatente));
+}
+function nomeTesteExternoVisivel(c){
+  return (papel==='jogador' && c && c.oculto) ? 'Alguém nas sombras' : (c ? c.nome : 'Alguém');
+}
+function podeCancelarTesteExterno(p){
+  p = p || testeExternoAtual(); if (!p) return false;
+  return papel==='mestre' ||
+    (papel==='jogador' && p.criadorPapel==='jogador' && p.criadorId===meuCombatenteId);
+}
+function motivoTesteExternoIndisponivel(){
+  if (!papel) return 'Entre na arena para criar um teste.';
+  if (Object.keys(estado.combatentes).length<2) return 'Precisa de pelo menos dois combatentes.';
+  if (testeExternoAtual()) return 'Já existe um teste por fora pendente.';
+  if (iniciativaPendenteAtual()) return 'Resolva o teste de iniciativa antes.';
+  if (estado.reacaoDefesaPendente) return 'Resolva a reação de defesa antes.';
+  if (estado.oportunidadePendente) return 'Resolva o ataque de oportunidade antes.';
+  return '';
+}
+function opcoesDesafianteTesteExterno(){
+  const todos = Object.values(estado.combatentes);
+  if (papel==='jogador') return todos.filter(c=>c.id===meuCombatenteId);
+  return todos;
+}
+function opcoesAlvoTesteExterno(desafianteId){
+  return Object.values(estado.combatentes).filter(c=>c.id!==desafianteId &&
+    !(papel==='jogador' && c.oculto));
+}
+function abrirTesteExterno(botao){
+  const motivo = motivoTesteExternoIndisponivel();
+  if (motivo){ aviso(escaparHtml(motivo)); return false; }
+  const desafiantes = opcoesDesafianteTesteExterno();
+  if (!desafiantes.length){ aviso('Seu personagem ainda não está na arena.'); return false; }
+  testeExternoFormPendente = { focoAnterior:botao || document.activeElement };
+  const fundo = $('modal-teste-externo-backdrop'), caixa = $('modal-teste-externo-caixa');
+  const desafiantePadrao = (papel==='jogador' ? desafiantes[0]
+    : desafiantes.find(c=>c.id===selecionadoId && c.tipo==='jogador') ||
+      desafiantes.find(c=>c.tipo==='jogador') ||
+      desafiantes.find(c=>c.id===selecionadoId) || desafiantes[0]).id;
+  const opcoesCombatente = (lista, selecionado)=>lista.map(c=>
+    '<option value="'+escaparHtml(c.id)+'"'+(c.id===selecionado?' selected':'')+'>'+
+    escaparHtml(nomeTesteExternoVisivel(c))+(c.tipo==='monstro'?' · inimigo':' · jogador')+'</option>').join('');
+  caixa.innerHTML =
+    '<h2 id="modal-teste-externo-titulo">'+tituloAjuda('+ Teste por fora','Teste por fora',
+      'Quem testa rola atributo + bônus definido aqui + d20. Quem enfrenta o teste digita o próprio bônus na caixinha de reação, antes de rolar — inclusive cada inimigo, um por um. Contra todos os inimigos, o mestre rola cada inimigo. Contra um combatente selecionado, quem controla ele rola. Maior total vence; empate usa o valor maior e depois d6. Não gasta ação do turno e o resultado entra no Registro.')+'</h2>'+
+    '<form class="teste-externo-form" id="form-teste-externo">'+
+    '<label class="teste-externo-campo largo">Nome do teste<input type="text" id="teste-externo-nome" maxlength="60" placeholder="Ex.: Furtividade, Percepção, Enganação" autocomplete="off"></label>'+
+    '<label class="teste-externo-campo">Quem testa<select id="teste-externo-desafiante">'+opcoesCombatente(desafiantes,desafiantePadrao)+'</select></label>'+
+    '<label class="teste-externo-campo">Atributo<select id="teste-externo-atributo">'+
+      ATRIBUTOS_TESTE_EXTERNO.map(([k,t])=>'<option value="'+k+'"'+(k==='Agilidade'?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+    '<label class="teste-externo-campo">Bônus de quem testa<input type="number" id="teste-externo-bonus" min="-99" max="99" step="1" value="0"></label>'+
+    '<div class="teste-externo-campo largo"><span>Contra quem</span><div class="teste-externo-contra">'+
+      '<label><input type="radio" name="teste-externo-contra" value="inimigos" checked> Todos os inimigos</label>'+
+      '<label><input type="radio" name="teste-externo-contra" value="selecionado"> Combatente selecionado</label>'+
+    '</div></div>'+
+    '<label class="teste-externo-campo largo" id="teste-externo-alvo-campo" hidden>Combatente<select id="teste-externo-alvo"></select></label>'+
+    '<p class="teste-externo-previa" id="teste-externo-previa" aria-live="polite"></p>'+
+    '<div class="teste-externo-acoes" style="grid-column:1/-1">'+
+      '<button type="button" class="btn secundario" id="btn-cancelar-teste-externo">Cancelar</button>'+
+      '<button type="submit" class="btn" id="btn-criar-teste-externo">Criar teste</button>'+
+    '</div></form>';
+  fundo.classList.add('aberto');
+  const campoNome = $('teste-externo-nome'), campoDesafiante = $('teste-externo-desafiante'),
+    campoAtributo = $('teste-externo-atributo'), campoBonus = $('teste-externo-bonus'),
+    campoAlvo = $('teste-externo-alvo'), campoAlvoWrap = $('teste-externo-alvo-campo'),
+    previa = $('teste-externo-previa');
+  const atualizar = ()=>{
+    const desafiante = estado.combatentes[campoDesafiante.value];
+    const modoAlvo = (caixa.querySelector('input[name="teste-externo-contra"]:checked')||{}).value || 'inimigos';
+    const alvos = modoAlvo==='inimigos'
+      ? Object.values(estado.combatentes).filter(c=>c.tipo==='monstro' && c.id!==desafiante.id)
+      : opcoesAlvoTesteExterno(desafiante.id);
+    const alvoAntes = campoAlvo.value;
+    campoAlvo.innerHTML = opcoesCombatente(alvos,
+      alvos.some(c=>c.id===alvoAntes) ? alvoAntes : (alvos[0] && alvos[0].id));
+    campoAlvoWrap.hidden = modoAlvo!=='selecionado';
+    const atributo = campoAtributo.value;
+    const bonus = clamp(Math.round(num(campoBonus.value))||0,-99,99);
+    const base = atributoEfetivoArena(desafiante,atributo)+bonus;
+    const contra = modoAlvo==='inimigos'
+      ? 'todos os inimigos ('+alvos.length+')'
+      : (alvos.length ? nomeTesteExternoVisivel(estado.combatentes[campoAlvo.value]) : 'ninguém');
+    previa.innerHTML = '<strong>'+escaparHtml(nomeTesteExternoVisivel(desafiante))+'</strong>: '+
+      escaparHtml(rotuloAtributoArena(atributo))+' '+fmt(atributoEfetivoArena(desafiante,atributo))+
+      (bonus?' '+(bonus>0?'+':'−')+' bônus '+fmt(Math.abs(bonus)):'')+
+      ' + d20 = base <strong>'+fmt(base)+'</strong> contra <strong>'+escaparHtml(contra)+'</strong>'+
+      '. Quem enfrenta digita o próprio bônus na caixinha de reação.'+
+      (alvos.length?'':' <strong>Sem alvo válido.</strong>');
+    $('btn-criar-teste-externo').disabled = !alvos.length;
+  };
+  [campoDesafiante,campoAtributo,campoBonus,campoAlvo].forEach(el=>{
+    el.onchange = atualizar; el.oninput = atualizar;
+  });
+  caixa.querySelectorAll('input[name="teste-externo-contra"]').forEach(el=>el.onchange=atualizar);
+  $('btn-cancelar-teste-externo').onclick = ()=>fecharTesteExterno(true);
+  $('form-teste-externo').onsubmit = e=>{
+    e.preventDefault();
+    const modoAlvo = (caixa.querySelector('input[name="teste-externo-contra"]:checked')||{}).value || 'inimigos';
+    const ok = criarTesteExterno({ nome:campoNome.value, desafianteId:campoDesafiante.value,
+      atributo:campoAtributo.value, bonus:campoBonus.value, modoAlvo,
+      alvoId:campoAlvo.value });
+    if (ok) fecharTesteExterno(false);
+  };
+  atualizar();
+  campoNome.focus();
+  return true;
+}
+function fecharTesteExterno(devolverFoco){
+  const foco = testeExternoFormPendente && testeExternoFormPendente.focoAnterior;
+  testeExternoFormPendente = null;
+  const fundo = $('modal-teste-externo-backdrop');
+  if (fundo) fundo.classList.remove('aberto');
+  const caixa = $('modal-teste-externo-caixa');
+  if (caixa) caixa.innerHTML = '';
+  if (devolverFoco && foco && foco.isConnected && foco.focus) foco.focus();
+}
+function criarTesteExterno(opcoes){
+  opcoes = opcoes || {};
+  const motivo = motivoTesteExternoIndisponivel();
+  if (motivo){ aviso(escaparHtml(motivo)); return false; }
+  const desafiante = estado.combatentes[opcoes.desafianteId];
+  if (!desafiante || (papel==='jogador' && desafiante.id!==meuCombatenteId)){
+    aviso('Quem testa precisa ser o seu personagem.'); return false;
+  }
+  const atributo = ATRIBUTOS_TESTE_EXTERNO.some(([k])=>k===opcoes.atributo)
+    ? opcoes.atributo : 'Agilidade';
+  const bonus = clamp(Math.round(num(opcoes.bonus))||0,-99,99);
+  const bonusAlvos = 0; // quem enfrenta digita o bônus na caixinha de reação
+  const bonusPorParticipante = (opcoes.bonusPorParticipante&&typeof opcoes.bonusPorParticipante==='object')?opcoes.bonusPorParticipante:{};
+  const modoAlvo = opcoes.modoAlvo==='selecionado' ? 'selecionado' : 'inimigos';
+  let alvos = [];
+  if (modoAlvo==='inimigos')
+    alvos = Object.values(estado.combatentes)
+      .filter(c=>c.tipo==='monstro' && c.id!==desafiante.id);
+  else {
+    const alvo = estado.combatentes[opcoes.alvoId];
+    if (alvo && alvo.id!==desafiante.id && !(papel==='jogador' && alvo.oculto)) alvos = [alvo];
+  }
+  if (!alvos.length){ aviso('Escolha um alvo válido para o teste.'); return false; }
+  const nome = String(opcoes.nome||'').replace(/[\u0001\r\n]+/g,' ').trim().slice(0,60) || 'Teste por fora';
+  const valores = {};
+  [desafiante,...alvos].forEach(c=>{
+    const atributoValor = atributoEfetivoArena(c,atributo);
+    const bonusParticipante = c.id===desafiante.id
+      ? clamp(Math.round(num(bonusPorParticipante[c.id]!=null?bonusPorParticipante[c.id]:bonus))||0,-99,99) : 0;
+    valores[c.id] = { atributoValor, bonus:bonusParticipante,
+      base:atributoValor+bonusParticipante };
+  });
+  estado.testeExternoPendente = { id:novoId('teste-externo'), nome, atributo, bonus, bonusAlvos,
+    desafianteId:desafiante.id, alvoIds:alvos.map(c=>c.id), modoAlvo,
+    criadorPapel:papel, criadorId:papel==='jogador' ? meuCombatenteId : desafiante.id,
+    fase:'d20', valores, resultados:{}, desempateIds:[], criadoEm:Date.now() };
+  estado.ultimoTesteExterno = null;
+  ultimoTesteExternoFechadoId = '';
+  digitacaoTesteExterno = { chave:'', ativa:false, valor:'' };
+  const secreto = [desafiante,...alvos].some(c=>logSecretoCombatente(c));
+  const contraPublico = modoAlvo==='inimigos' ? 'todos os inimigos'
+    : nomePublicoRegistro(alvos[0]);
+  registrar('Teste por fora “'+nome+'” criado: '+desafiante.nome+' contra '+
+    (modoAlvo==='inimigos' ? 'todos os inimigos ('+alvos.length+')' : alvos[0].nome)+
+    ' com '+rotuloAtributoArena(atributo)+(bonus?' e bônus '+(bonus>0?'+':'')+fmt(bonus)+' de quem testa':'')+'.',
+    secreto, '', 'Teste por fora “'+nome+'”: '+nomePublicoRegistro(desafiante)+
+    ' contra '+contraPublico+'.');
+  sincronizar(); render();
+  return estado.testeExternoPendente;
+}
+function dueloTesteExterno(p, alvo){
+  const desafiante = estado.combatentes[p.desafianteId];
+  const rd = p.resultados[p.desafianteId], ra = alvo && p.resultados[alvo.id];
+  if (!desafiante || !alvo || !rd || !ra) return null;
+  return resolverDueloArena({ atacanteValor:rd.base, defensorValor:ra.base,
+    atacanteD20:rd.d20, defensorD20:ra.d20,
+    atacanteD6:rd.d6, defensorD6:ra.d6 });
+}
+function verificarConclusaoTesteExterno(){
+  const p = testeExternoAtual();
+  if (!p) return false;
+  p.alvoIds = p.alvoIds.filter(id=>estado.combatentes[id]);
+  if (!p.alvoIds.length){ estado.testeExternoPendente = null; return true; }
+  if (tarefasTesteExterno(p).length) return false;
+  if (p.fase==='d20'){
+    const desempate = new Set();
+    p.alvoIds.forEach(id=>{
+      const duelo = dueloTesteExterno(p, estado.combatentes[id]);
+      if (duelo && duelo.precisaD6){ desempate.add(p.desafianteId); desempate.add(id); }
+    });
+    if (desempate.size){
+      p.fase = 'd6'; p.desempateIds = [...desempate];
+      registrar('Teste por fora “'+p.nome+'”: empate, desempate no d6.',
+        participantesTesteExterno(p).some(c=>logSecretoCombatente(c)), '',
+        'Teste por fora “'+p.nome+'”: empate, desempate no d6.');
+      return false;
+    }
+  }
+  const desafiante = estado.combatentes[p.desafianteId];
+  const rd = p.resultados[p.desafianteId];
+  const rotulo = rotuloAtributoArena(p.atributo);
+  const linhasDetalhadas = [], linhasPublicas = [];
+  p.alvoIds.forEach(id=>{
+    const alvo = estado.combatentes[id], ra = p.resultados[id];
+    const duelo = dueloTesteExterno(p, alvo);
+    const venceu = duelo && duelo.vencedor==='atacante';
+    const detalhe = 'Teste por fora “'+p.nome+'”: '+desafiante.nome+' '+rotulo+' '+
+      fmt(rd.atributoValor)+(rd.bonus?' '+(rd.bonus>0?'+':'−')+' bônus '+fmt(Math.abs(rd.bonus)):'')+
+      ' + d20 '+rd.d20+' = '+fmt(rd.total)+(venceu?' venceu ':' não venceu ')+
+      alvo.nome+' '+rotulo+' '+fmt(ra.atributoValor)+(ra.bonus?' '+(ra.bonus>0?'+':'−')+' bônus '+fmt(Math.abs(ra.bonus)):'')+' + d20 '+ra.d20+' = '+fmt(ra.total)+
+      (duelo && duelo.desempate ? ' ('+duelo.desempate+(rd.d6&&ra.d6?', d6 '+rd.d6+' x '+ra.d6:'')+')' : '')+'.';
+    const oculto = desafiante.oculto || alvo.oculto;
+    const publico = oculto
+      ? 'Teste por fora “'+p.nome+'”: '+nomePublicoRegistro(desafiante)+
+        (venceu?' venceu ':' não venceu ')+nomePublicoRegistro(alvo)+'.'
+      : 'Teste por fora “'+p.nome+'”: '+desafiante.nome+' '+fmt(rd.total)+
+        (venceu?' venceu ':' não venceu ')+alvo.nome+' '+fmt(ra.total)+'.';
+    linhasDetalhadas.push(detalhe); linhasPublicas.push(publico);
+    registrar(detalhe, logSecretoCombatente(desafiante)||logSecretoCombatente(alvo), '', publico);
+  });
+  estado.ultimoTesteExterno = { id:p.id, nome:p.nome, linhasDetalhadas,
+    linhasPublicas, resolvidoEm:Date.now() };
+  estado.testeExternoPendente = null;
+  animandoTesteExterno = null;
+  digitacaoTesteExterno = { chave:'', ativa:false, valor:'' };
+  return true;
+}
+function atualizarBonusTesteExterno(id, valor, opcoes){
+  opcoes = opcoes || {};
+  const p = testeExternoAtual(), c = estado.combatentes[id];
+  if (!p || !c || id===p.desafianteId || p.fase!=='d20' || p.resultados[id] || !podeRolarTesteExterno(c)) return false;
+  if (!participantesTesteExterno(p).some(x=>x.id===id)) return false;
+  const bonus = clamp(Math.round(num(valor))||0,-99,99);
+  const atual = p.valores[id] || { atributoValor:atributoEfetivoArena(c,p.atributo), bonus:0, base:0 };
+  atual.atributoValor = num(atual.atributoValor);
+  atual.bonus = bonus;
+  atual.base = atual.atributoValor + bonus;
+  p.valores[id] = atual;
+  if (!opcoes.semSincronizar){ sincronizar(); render(); }
+  return true;
+}
+function rolarTesteExterno(id, opcoes){
+  opcoes = opcoes || {};
+  const p = testeExternoAtual(), c = estado.combatentes[id];
+  if (!p || !c || !podeRolarTesteExterno(c)) return false;
+  const tarefa = tarefasTesteExterno(p).find(t=>t.combatente.id===id);
+  if (!tarefa) return false;
+  const lados = tarefa.fase==='d6' ? 6 : 20;
+  const valor = opcoes.valor!=null ? parseInt(opcoes.valor) : rolarDado(lados);
+  if (!(valor>=1&&valor<=lados)) return false;
+  if (tarefa.fase==='d6'){
+    p.resultados[id].d6 = valor;
+  } else {
+    const snapshot = p.valores[id] || { atributoValor:atributoEfetivoArena(c,p.atributo),
+      bonus:id===p.desafianteId?p.bonus:(p.bonusAlvos||0) };
+    p.resultados[id] = { atributoValor:num(snapshot.atributoValor),
+      bonus:num(snapshot.bonus), base:num(snapshot.base), d20:valor,
+      total:num(snapshot.base)+valor, d6:null, manual:!!opcoes.manual };
+    registrarUsoAtributoArena(c, p.atributo, 'teste por fora “'+p.nome+'”');
+  }
+  verificarConclusaoTesteExterno();
+  sincronizar(); render();
+  return true;
+}
+function rolarTodosTesteExterno(){
+  const p = testeExternoAtual(); if (!p) return false;
+  const tarefas = minhasTarefasTesteExterno(p);
+  if (!tarefas.length) return false;
+  tarefas.forEach(t=>{
+    const lados = t.fase==='d6' ? 6 : 20;
+    if (t.fase==='d6') p.resultados[t.combatente.id].d6 = rolarDado(lados);
+    else {
+      const c = t.combatente, snapshot = p.valores[c.id];
+      const d20 = rolarDado(20);
+      p.resultados[c.id] = { atributoValor:num(snapshot.atributoValor),
+        bonus:num(snapshot.bonus), base:num(snapshot.base), d20,
+        total:num(snapshot.base)+d20, d6:null, manual:false };
+      registrarUsoAtributoArena(c, p.atributo, 'teste por fora “'+p.nome+'”');
+    }
+  });
+  verificarConclusaoTesteExterno();
+  sincronizar(); render();
+  return true;
+}
+function animarRolarTesteExterno(caixa, id, fase){
+  const p = testeExternoAtual();
+  if (!p || animandoTesteExterno) return false;
+  animandoTesteExterno = { id:p.id, combatenteId:id, fase };
+  renderTesteExternoPendente();
+  const dadinho = caixa ? caixa.querySelector('[data-dadinho-dano]') : null;
+  const lados = fase==='d6' ? 6 : 20;
+  const girar = setInterval(()=>{
+    const valor = dadinho && dadinho.querySelector('[data-dadinho-valor]');
+    if (valor) valor.textContent = 1+Math.floor(Math.random()*lados);
+  },70);
+  setTimeout(()=>{
+    clearInterval(girar);
+    animandoTesteExterno = null;
+    rolarTesteExterno(id);
+  }, window.GrimorioPreferencias ? GrimorioPreferencias.duracaoAnimacao(650) : 650);
+  return true;
+}
+function cancelarTesteExterno(){
+  const p = testeExternoAtual();
+  if (!p || !podeCancelarTesteExterno(p)) return false;
+  const participantes = participantesTesteExterno(p);
+  estado.testeExternoPendente = null;
+  animandoTesteExterno = null;
+  registrar('Teste por fora “'+p.nome+'” cancelado.',
+    participantes.some(c=>logSecretoCombatente(c)), '',
+    'Teste por fora “'+p.nome+'” cancelado.');
+  sincronizar(); render();
+  return true;
+}
+function renderTesteExternoPendente(){
+  const caixa = $('teste-externo-pendente');
+  if (!caixa) return;
+  const p = testeExternoAtual();
+  if (!p){
+    const ultimo = estado.ultimoTesteExterno;
+    if (!ultimo || ultimo.id===ultimoTesteExternoFechadoId){
+      caixa.hidden = true; caixa.innerHTML = ''; return;
+    }
+    const linhas = papel==='mestre' ? ultimo.linhasDetalhadas : ultimo.linhasPublicas;
+    caixa.hidden = false;
+    caixa.innerHTML = '<div class="teste-externo-cab"><h6>Teste por fora · '+
+      escaparHtml(ultimo.nome)+'</h6>'+ajudaArena('Teste por fora',
+      'Resultado do duelo de atributo + bônus opcional + d20. O detalhe também ficou no Registro.')+'</div>'+
+      '<div class="teste-externo-resultado">'+linhas.map(l=>'<p>'+escaparHtml(l)+'</p>').join('')+'</div>'+
+      '<div class="iniciativa-acoes"><button type="button" class="btn pequeno" data-teste-externo-fechar>Fechar</button></div>';
+    const btnFechar = caixa.querySelector('[data-teste-externo-fechar]');
+    if (btnFechar) btnFechar.onclick = ()=>{
+      ultimoTesteExternoFechadoId = ultimo.id; renderTesteExternoPendente(); renderIniciativaPendente();
+    };
+    return;
+  }
+  const desafiante = estado.combatentes[p.desafianteId];
+  const tarefas = tarefasTesteExterno(p), minhas = minhasTarefasTesteExterno(p);
+  const tarefa = minhas[0] || null;
+  const rotulo = rotuloAtributoArena(p.atributo);
+  const contra = p.modoAlvo==='inimigos' ? 'todos os inimigos ('+p.alvoIds.length+')'
+    : nomeTesteExternoVisivel(estado.combatentes[p.alvoIds[0]]);
+  let h = '<div class="teste-externo-cab"><h6>Teste por fora · '+escaparHtml(p.nome)+'</h6>'+
+    ajudaArena('Teste por fora','O bônus de quem testa já veio definido na criação. Quem enfrenta o teste digita o próprio bônus nesta caixinha, antes de rolar. Contra todos os inimigos, o mestre rola cada inimigo; contra um combatente selecionado, quem controla ele rola. Maior total vence; empate usa o valor maior e depois d6.')+'</div>'+
+    '<p class="teste-externo-resumo"><strong>'+escaparHtml(nomeTesteExternoVisivel(desafiante))+
+    '</strong> · '+escaparHtml(rotulo)+' + bônus de quem testa + d20 contra <strong>'+escaparHtml(contra)+'</strong>.</p>'+
+    '<div class="teste-externo-participantes">'+participantesTesteExterno(p).map(c=>{
+      const r = p.resultados[c.id];
+      const papelParticipante = c.id===p.desafianteId ? 'Quem testa' : 'Contra';
+      let status = 'aguardando';
+      if (r && p.fase==='d6' && (p.desempateIds||[]).includes(c.id))
+        status = r.d6 ? 'd6 '+r.d6 : 'desempate d6';
+      else if (r){
+        const podeVerTotal = papel==='mestre' || podeRolarTesteExterno(c) ||
+          (c.tipo==='jogador' && !c.oculto);
+        status = podeVerTotal ? 'total '+fmt(r.total) : 'rolou';
+      }
+      const bonusParticipante = num((p.resultados[c.id]||p.valores[c.id]||{}).bonus);
+      const podeVerBonus = papel==='mestre' || podeRolarTesteExterno(c) || (c.tipo==='jogador' && !c.oculto);
+      return '<div class="teste-externo-participante"><strong>'+
+        escaparHtml(nomeTesteExternoVisivel(c))+'<small>'+papelParticipante+
+        (podeVerBonus&&bonusParticipante?' · bônus '+(bonusParticipante>0?'+':'−')+fmt(Math.abs(bonusParticipante)):'')+
+        '</small></strong>'+
+        '<span class="teste-externo-status">'+escaparHtml(status)+'</span></div>';
+    }).join('')+'</div>';
+  if (tarefa){
+    const c = tarefa.combatente, fase = tarefa.fase, lados = fase==='d6'?6:20;
+    const chave = p.id+'|'+c.id+'|'+fase+'|'+
+      (window.GrimorioPreferencias?GrimorioPreferencias.get().dados:'site');
+    if (digitacaoTesteExterno.chave!==chave)
+      digitacaoTesteExterno = { chave,
+        ativa:!!(window.GrimorioPreferencias && GrimorioPreferencias.get().dados==='fisico'),
+        valor:'' };
+    const animando = !!(animandoTesteExterno && animandoTesteExterno.id===p.id &&
+      animandoTesteExterno.combatenteId===c.id && animandoTesteExterno.fase===fase);
+    const snapshot = p.valores[c.id] || { atributoValor:0, bonus:0, base:0 };
+    h += '<p class="teste-externo-resumo">Sua rolagem: <strong>'+
+      escaparHtml(nomeTesteExternoVisivel(c))+'</strong>'+(fase==='d6'?' · desempate':'')+'</p>'+
+      '<div class="teste-externo-conta"><span>'+(fase==='d6'
+        ? 'Empate em <strong>'+fmt(p.resultados[c.id].total)+'</strong>'
+        : escaparHtml(rotulo)+' <strong>'+fmt(snapshot.atributoValor)+'</strong>'+
+          (c.id===p.desafianteId
+            ? (snapshot.bonus?' + bônus <strong>'+(snapshot.bonus>0?'+':'−')+fmt(Math.abs(snapshot.bonus))+'</strong>':'')
+            : ' + <label class="teste-externo-bonus-campo">Bônus<input type="number" min="-99" max="99" step="1" data-teste-externo-bonus value="'+fmt(snapshot.bonus)+'" aria-label="Bônus de '+escaparHtml(nomeTesteExternoVisivel(c))+' neste teste"></label>')+
+          ' = base <strong data-teste-externo-base>'+fmt(snapshot.base)+'</strong>')+'</span><span>+</span>'+
+      dadinhoDanoHtml(lados,null,'',animando,false)+'</div>'+
+      (digitacaoTesteExterno.ativa
+        ? '<div class="campos-fisicos"><label>d'+lados+' físico<input type="number" min="1" max="'+lados+'" data-teste-externo-fisico value="'+escaparHtml(digitacaoTesteExterno.valor)+'" placeholder="1–'+lados+'"></label></div>'
+        : '')+
+      '<div class="iniciativa-acoes">'+
+      (digitacaoTesteExterno.ativa
+        ? '<button type="button" class="btn pequeno" data-teste-externo-confirmar>Confirmar d'+lados+'</button>'
+        : '<button type="button" class="btn pequeno" data-teste-externo-rolar '+(animando?'disabled':'')+'>'+(animando?'Rolando…':'Rolar d'+lados)+'</button>')+
+      (minhas.length>1 && !digitacaoTesteExterno.ativa
+        ? '<button type="button" class="btn secundario pequeno" data-teste-externo-rolar-todos '+(animando?'disabled':'')+'>Rolar todos os meus ('+minhas.length+')</button>' : '')+
+      '<button type="button" class="btn secundario pequeno" data-teste-externo-digitacao aria-pressed="'+!!digitacaoTesteExterno.ativa+'">'+
+        (digitacaoTesteExterno.ativa?'Usar rolagem do site':'Digitar dado')+'</button>'+
+      (podeCancelarTesteExterno(p)
+        ? '<button type="button" class="btn secundario pequeno" data-teste-externo-cancelar>Cancelar teste</button>' : '')+
+      '</div>';
+  } else {
+    h += '<p class="teste-externo-resumo">Aguardando <strong>'+tarefas.length+
+      '</strong> rolagem(ns) de quem controla.</p>'+
+      (podeCancelarTesteExterno(p)
+        ? '<div class="iniciativa-acoes"><button type="button" class="btn secundario pequeno" data-teste-externo-cancelar>Cancelar teste</button></div>' : '');
+  }
+  caixa.hidden = false;
+  caixa.innerHTML = h;
+  const campoBonusParticipante = caixa.querySelector('[data-teste-externo-bonus]');
+  const aplicarBonusCampo = ()=>{
+    if (!campoBonusParticipante || !tarefa || tarefa.fase!=='d20') return true;
+    return atualizarBonusTesteExterno(tarefa.combatente.id,campoBonusParticipante.value,{semSincronizar:true});
+  };
+  if (campoBonusParticipante && tarefa){
+    campoBonusParticipante.oninput = ()=>{
+      const bonus = clamp(Math.round(num(campoBonusParticipante.value))||0,-99,99);
+      const baseEl = caixa.querySelector('[data-teste-externo-base]');
+      const snap = p.valores[tarefa.combatente.id] || { atributoValor:0 };
+      if (baseEl) baseEl.textContent = fmt(num(snap.atributoValor)+bonus);
+    };
+    campoBonusParticipante.onchange = ()=>{
+      // Sem render aqui: redesenhar no blur engoliria o clique seguinte
+      // (Digitar dado/Rolar). Sincroniza e atualiza só o rótulo da linha.
+      if (!aplicarBonusCampo()) return;
+      sincronizar();
+      const bonus = num(p.valores[tarefa.combatente.id].bonus);
+      const idx = participantesTesteExterno(p).findIndex(c=>c.id===tarefa.combatente.id);
+      const linha = caixa.querySelectorAll('.teste-externo-participante')[idx];
+      const rotuloLinha = linha && linha.querySelector('small');
+      if (rotuloLinha) rotuloLinha.textContent =
+        (tarefa.combatente.id===p.desafianteId?'Quem testa':'Contra')+
+        (bonus?' · bônus '+(bonus>0?'+':'−')+fmt(Math.abs(bonus)):'');
+    };
+  }
+  const btnRolar = caixa.querySelector('[data-teste-externo-rolar]');
+  if (btnRolar && tarefa) btnRolar.onclick = ()=>{
+    aplicarBonusCampo();
+    animarRolarTesteExterno(caixa,tarefa.combatente.id,tarefa.fase);
+  };
+  const btnTodos = caixa.querySelector('[data-teste-externo-rolar-todos]');
+  if (btnTodos) btnTodos.onclick = ()=>{ aplicarBonusCampo(); rolarTodosTesteExterno(); };
+  const campo = caixa.querySelector('[data-teste-externo-fisico]');
+  if (campo) campo.oninput = ()=>{ digitacaoTesteExterno.valor = campo.value; };
+  const btnConfirmar = caixa.querySelector('[data-teste-externo-confirmar]');
+  if (btnConfirmar && tarefa) btnConfirmar.onclick = ()=>{
+    const valor = parseInt(campo && campo.value), lados = tarefa.fase==='d6'?6:20;
+    if (!(valor>=1&&valor<=lados)){ aviso('Digite um d'+lados+' físico entre 1 e '+lados+'.'); return; }
+    aplicarBonusCampo();
+    rolarTesteExterno(tarefa.combatente.id,{ valor, manual:true });
+  };
+  const btnDigitacao = caixa.querySelector('[data-teste-externo-digitacao]');
+  if (btnDigitacao) btnDigitacao.onclick = ()=>{
+    digitacaoTesteExterno.ativa = !digitacaoTesteExterno.ativa;
+    digitacaoTesteExterno.valor = '';
+    renderTesteExternoPendente();
+  };
+  const btnCancelar = caixa.querySelector('[data-teste-externo-cancelar]');
+  if (btnCancelar) btnCancelar.onclick = ()=>cancelarTesteExterno();
+}
+function pedirEncerrarBatalha(botao){
+  if (papel!=='mestre' || (estado.fase!=='combate' && !iniciativaPendenteAtual())) return false;
+  encerrarBatalhaPendente = { focoAnterior:botao || document.activeElement };
+  const fundo = $('modal-encerrar-batalha-backdrop'), caixa = $('modal-encerrar-batalha-caixa');
+  caixa.innerHTML =
+    '<h2 id="modal-encerrar-batalha-titulo">Encerrar a batalha?</h2>'+
+    '<p id="modal-encerrar-batalha-texto">'+tituloAjuda('Volta para a preparação','Encerrar batalha',
+      'A ordem de turno para e pendências de reação, iniciativa, oportunidade, sequela e teste por fora são descartadas. Combatentes, posições, recursos, condições, mapa, baú e registro continuam como estão. Para restaurar todo mundo, use Recomeçar batalha.')+'</p>'+
+    '<div class="encerrar-batalha-acoes">'+
+    '<button type="button" class="btn secundario" id="btn-cancelar-encerrar-batalha">Cancelar</button>'+
+    '<button type="button" class="btn perigo" id="btn-confirmar-encerrar-batalha">Encerrar batalha</button></div>';
+  fundo.classList.add('aberto');
+  $('btn-cancelar-encerrar-batalha').onclick = ()=>fecharEncerrarBatalha(true);
+  $('btn-confirmar-encerrar-batalha').onclick = ()=>confirmarEncerrarBatalha();
+  $('btn-cancelar-encerrar-batalha').focus();
+  return true;
+}
+function fecharEncerrarBatalha(devolverFoco){
+  const foco = encerrarBatalhaPendente && encerrarBatalhaPendente.focoAnterior;
+  encerrarBatalhaPendente = null;
+  const fundo = $('modal-encerrar-batalha-backdrop');
+  if (fundo) fundo.classList.remove('aberto');
+  const caixa = $('modal-encerrar-batalha-caixa');
+  if (caixa) caixa.innerHTML = '';
+  if (devolverFoco && foco && foco.isConnected && foco.focus) foco.focus();
+}
+function confirmarEncerrarBatalha(){
+  if (!encerrarBatalhaPendente) return false;
+  fecharEncerrarBatalha(false);
+  return encerrarBatalha();
+}
+function encerrarBatalha(){
+  if (papel!=='mestre' || (estado.fase!=='combate' && !iniciativaPendenteAtual())) return false;
+  estado.fase = 'preparacao'; estado.rodada = 1; estado.agiram = [];
+  estado.iniciativaPendente = null;
+  estado.reacaoDefesaPendente = null;
+  estado.oportunidadePendente = null;
+  estado.sequelasPendentes = [];
+  estado.testeExternoPendente = null;
+  estado.ultimoTesteExterno = null;
+  estado.ultimaReacaoResolvida = null;
+  mira = null; movimentoPendente = null;
+  animandoTesteExterno = null; ultimoResultadoIniciativa = null;
+  Object.values(estado.combatentes).forEach(c=>{
+    c.iniciativaTeste = null;
+    reiniciarAcoesTurno(c);
+    c.movimentoRestante = movimentoDoTurno(c);
+  });
+  ordenar();
+  estado.turnoAtualId = estado.ordem[0] || null;
+  selecionadoId = estado.turnoAtualId;
+  registrar('Batalha encerrada pelo mestre.');
+  sincronizar(); render();
+  return true;
+}
+document.addEventListener('mousedown', e=>{
+  if (testeExternoFormPendente && e.target===$('modal-teste-externo-backdrop'))
+    fecharTesteExterno(true);
+  if (encerrarBatalhaPendente && e.target===$('modal-encerrar-batalha-backdrop'))
+    fecharEncerrarBatalha(true);
+});
+
 function statusComTeste(cond){
   return cond && cond.tipoStatus==='negativo' && cond.atributoStatus &&
     cond.valorLancadorStatus!=null;
@@ -6531,6 +7226,17 @@ function removerCombatente(id){
     if (p.resultadosD6) delete p.resultadosD6[id];
     if (!p.participantes.length) estado.iniciativaPendente = null;
   }
+  if (estado.testeExternoPendente){
+    const p = estado.testeExternoPendente;
+    if (p.desafianteId===id) estado.testeExternoPendente = null;
+    else {
+      p.alvoIds = (p.alvoIds||[]).filter(x=>x!==id);
+      p.desempateIds = (p.desempateIds||[]).filter(x=>x!==id);
+      if (p.resultados) delete p.resultados[id];
+      if (p.valores) delete p.valores[id];
+      if (!p.alvoIds.length) estado.testeExternoPendente = null;
+    }
+  }
   ordenar();
   const restantes = estado.ordem.filter(x=>estado.combatentes[x]);
   estado.ordem = restantes;
@@ -6559,6 +7265,7 @@ function removerCombatente(id){
       selecionadoId = estado.turnoAtualId;
   }
   if (iniciativaPendenteAtual()) verificarConclusaoIniciativa();
+  if (testeExternoAtual()) verificarConclusaoTesteExterno();
   sincronizar(); render();
   return true;
 }
@@ -10017,9 +10724,12 @@ function botoesTurnoComandoHtml(){
       '<button type="button" class="btn secundario" data-comando-turno="voltar"'+(voltar && voltar.disabled?' disabled':'')+'>◂ Voltar turno</button></div>';
   }
   if (papel==='jogador'){
-    const finalizar = $('btn-finalizar-turno');
+    const finalizar = $('btn-finalizar-turno'), teste = $('btn-teste-externo');
     return '<div class="popup-turno-botoes"><button type="button" class="btn'+(finalizar && finalizar.classList.contains('ativo')?'':' secundario')+'" data-comando-turno="finalizar"'+(finalizar && finalizar.disabled?' disabled':'')+'>'+
-      escaparHtml(finalizar ? finalizar.textContent : 'Finalizar turno')+'</button></div>';
+      escaparHtml(finalizar ? finalizar.textContent : 'Finalizar turno')+'</button>'+
+      '<span class="teste-externo-botoes"><button type="button" class="btn secundario" data-teste-externo-abrir'+(teste && teste.disabled?' disabled title="'+escaparHtml(teste.title||'')+'"':'')+'>+ Teste por fora</button>'+
+      ajudaArena('Teste por fora','Teste fora da ação de combate: dê um nome, escolha o atributo e o bônus de quem testa; quem enfrenta digita o próprio bônus na caixinha de reação, antes de rolar. Contra todos os inimigos, o mestre rola cada inimigo; contra um combatente selecionado, quem controla ele rola. Você também rola o próprio d20. Maior total vence; empate usa o atributo maior e depois d6. O resultado entra no Registro.')+
+      '</span></div>';
   }
   return '';
 }
@@ -10028,6 +10738,9 @@ function ligarBotoesTurnoComando(caixa){
     proximo:'btn-proximo-turno', finalizar:'btn-finalizar-turno' };
   caixa.querySelectorAll('[data-comando-turno]').forEach(b=>{
     b.onclick = ()=>{ const original = $(alvos[b.dataset.comandoTurno]); if (original) original.click(); };
+  });
+  caixa.querySelectorAll('[data-teste-externo-abrir]').forEach(b=>{
+    b.onclick = ()=>abrirTesteExterno(b);
   });
 }
 function prepararPopupAcaoTurno(){
@@ -12305,6 +13018,13 @@ function render(){
     (estado.rodada<=1 && estado.ordem.indexOf(estado.turnoAtualId)<=0);
   $('btn-recomecar-batalha').style.display =
     (papel==='mestre' && estado.fase==='combate' && !iniciativaPendenteAtual() && Object.keys(estado.combatentes).length) ? '' : 'none';
+  const btnTesteExterno = $('btn-teste-externo');
+  const motivoTesteExterno = motivoTesteExternoIndisponivel();
+  btnTesteExterno.style.display = papel==='mestre' ? '' : 'none';
+  btnTesteExterno.disabled = !!motivoTesteExterno;
+  btnTesteExterno.title = motivoTesteExterno || 'Criar um teste fora da ação de combate';
+  $('btn-encerrar-batalha').style.display =
+    (papel==='mestre' && (estado.fase==='combate' || iniciativaPendenteAtual())) ? '' : 'none';
   const btnFinalizar = $('btn-finalizar-turno');
   const meuTurno = papel==='jogador' && estado.fase==='combate' &&
     !!atual && atual.id===meuCombatenteId;
@@ -12332,6 +13052,7 @@ function render(){
   renderReacaoDefesaPendente();
   renderRolarDanoPendente();
   renderIniciativaPendente();
+  renderTesteExternoPendente();
 }
 
 /* ---------- Firebase: fichas, salas e salvamento de volta ---------- */
@@ -13010,6 +13731,8 @@ function ligarEventos(){
   $('btn-finalizar-turno').onclick = finalizarTurnoJogador;
   $('btn-voltar-turno').onclick = voltarTurno;
   $('btn-recomecar-batalha').onclick = e=>pedirRecomecarBatalha(e.currentTarget);
+  $('btn-teste-externo').onclick = e=>abrirTesteExterno(e.currentTarget);
+  $('btn-encerrar-batalha').onclick = e=>pedirEncerrarBatalha(e.currentTarget);
   $('btn-menu-arena').onclick = e=>definirMenuArena(!menuArenaAberto, e.detail===0);
   $('menu-voltar-ficha').addEventListener('click', ()=>fecharMenuArena(false));
   $('btn-alternar-mapa').onclick = ()=>{
@@ -13068,6 +13791,8 @@ function ligarEventos(){
     if (e.key==='Escape' && removerSkillPendente){ fecharRemoverSkillArena(true); return; }
     if (e.key==='Escape' && removerPeaoPendente){ fecharRemoverPeao(true); return; }
     if (e.key==='Escape' && recomecarBatalhaPendente){ fecharRecomecarBatalha(true); return; }
+    if (e.key==='Escape' && testeExternoFormPendente){ fecharTesteExterno(true); return; }
+    if (e.key==='Escape' && encerrarBatalhaPendente){ fecharEncerrarBatalha(true); return; }
     if (e.key==='Escape' && modalMonstro){ fecharModalMonstro(true); return; }
     if (e.key==='Escape' && menuArenaAberto){ fecharMenuArena(true); return; }
     if (e.key==='Escape' && gavetaRegistroAberta){ definirGavetaRegistro(false); return; }
@@ -13136,7 +13861,7 @@ window.Arena = {
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente, confirmarMovimentoPendente, cancelarMovimentoPendente, renderModalMovimento,
   get movimentoPendente(){ return movimentoPendente; }, inimigosOportunidade, oportunidadeAtual, rolarOportunidadeAtual, resolverOportunidadeAtual, cancelarMovimentoOportunidade,
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
-  ordenar, definirIniciativa, iniciarCombate, iniciativaPendenteAtual, podeTestarIniciativa, tarefasIniciativaPendentes, minhaTarefaIniciativa, rolarIniciativa, animarRolarIniciativa, registrarEntradaCombatente, cancelarIniciativaPendente, verificarConclusaoIniciativa, baseIniciativa, bonusIniciativaArena, totalIniciativa, textoIniciativa, aguardandoIniciativa, compararIniciativa, renderIniciativaPendente, pedirRecomecarBatalha, fecharRecomecarBatalha, confirmarRecomecarBatalha, recomecarBatalha, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
+  ordenar, definirIniciativa, iniciarCombate, iniciativaPendenteAtual, podeTestarIniciativa, tarefasIniciativaPendentes, minhaTarefaIniciativa, rolarIniciativa, animarRolarIniciativa, registrarEntradaCombatente, cancelarIniciativaPendente, verificarConclusaoIniciativa, baseIniciativa, bonusIniciativaArena, totalIniciativa, textoIniciativa, aguardandoIniciativa, compararIniciativa, renderIniciativaPendente, pedirRecomecarBatalha, fecharRecomecarBatalha, confirmarRecomecarBatalha, recomecarBatalha, abrirTesteExterno, fecharTesteExterno, criarTesteExterno, testeExternoAtual, podeRolarTesteExterno, tarefasTesteExterno, minhasTarefasTesteExterno, rolarTesteExterno, rolarTodosTesteExterno, cancelarTesteExterno, verificarConclusaoTesteExterno, renderTesteExternoPendente, pedirEncerrarBatalha, fecharEncerrarBatalha, confirmarEncerrarBatalha, encerrarBatalha, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
   abrirCapitulo, renderCapitulos, renderRegistro, definirRegistroRecolhido, definirGavetaRegistro,
   abrirPopupAcao, fecharPopupAcao, renderPopupAcao, popupAcaoCombatente, definirPopupAcaoMinimizado, aplicarPosicoesPopups, ajustarPosicaoRolarDano, renderRolarDanoPendente,
   get popupAcaoMinimizado(){ return popupAcaoMinimizado; },

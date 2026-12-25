@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v14'; // v14: iniciativa oculta individual 2026-12-25
+const CACHE_NAME = 'grimorio-obsidiana-v15'; // v15: teste por fora e encerrar batalha 2026-12-25
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
