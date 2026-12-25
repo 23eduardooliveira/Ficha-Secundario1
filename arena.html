@@ -2237,16 +2237,17 @@ body.papel-jogador #popup-acao.minimizado{bottom:12px!important}
 .btn-minimizar-acao{flex:0 0 auto;margin-left:auto;width:36px;height:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #ff8c1f!important;color:#ffb03a!important;background:rgba(90,48,10,.9)!important;font-weight:900;font-size:22px;line-height:1;white-space:nowrap}
 .btn-minimizar-acao:hover{background:rgba(140,72,12,.95)!important;color:#ffd9a0!important}
 .reacao-defesa{border-color:rgba(255,140,31,.9)!important}
-#modal-movimento-backdrop{position:fixed;inset:0;z-index:96;display:none;align-items:flex-end;justify-content:center;padding:0 12px 218px;pointer-events:none}
-#modal-movimento-backdrop.aberto{display:flex}
-#modal-movimento-caixa{pointer-events:auto;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 240px);overflow:auto;background:linear-gradient(165deg,#262019,#171310);border:1.5px solid #ff8c1f;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.72);padding:12px 14px}
-#modal-movimento-caixa h2{margin:0 0 6px;color:#ffb347;font-size:21px;line-height:1.15}
-#modal-movimento-caixa p{margin:0 0 8px;line-height:1.35}
+#modal-movimento-backdrop,#modal-acao-turno-backdrop{position:fixed;inset:0;z-index:96;display:none;align-items:flex-end;justify-content:center;padding:0 12px 218px;pointer-events:none}
+#modal-movimento-backdrop.aberto,#modal-acao-turno-backdrop.aberto{display:flex}
+#modal-acao-turno-backdrop{z-index:99}
+#modal-movimento-caixa,#modal-acao-turno-caixa{pointer-events:auto;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 240px);overflow:auto;background:linear-gradient(165deg,#262019,#171310);border:1.5px solid #ff8c1f;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.72);padding:12px 14px}
+#modal-movimento-caixa h2,#modal-acao-turno-caixa h2{margin:0 0 6px;color:#ffb347;font-size:21px;line-height:1.15}
+#modal-movimento-caixa p,#modal-acao-turno-caixa p{margin:0 0 8px;line-height:1.35}
 .movimento-acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:10px}
 .movimento-acoes .btn{display:block;min-height:48px;font-weight:800;text-align:center;line-height:1.15;padding:7px 8px}
 .movimento-acoes .btn small{display:block;margin-top:2px;font-weight:600;opacity:.82}
-body.papel-mestre #modal-movimento-backdrop{padding-bottom:76px}
-@media (max-width:900px){#modal-movimento-backdrop{padding:0 8px 112px}body.papel-jogador #modal-movimento-backdrop{padding-bottom:214px}#modal-movimento-caixa{max-height:calc(100dvh - 230px);padding:10px 12px}}
+body.papel-mestre #modal-movimento-backdrop,body.papel-mestre #modal-acao-turno-backdrop{padding-bottom:76px}
+@media (max-width:900px){#modal-movimento-backdrop,#modal-acao-turno-backdrop{padding:0 8px 112px}body.papel-jogador #modal-movimento-backdrop,body.papel-jogador #modal-acao-turno-backdrop{padding-bottom:214px}#modal-movimento-caixa,#modal-acao-turno-caixa{max-height:calc(100dvh - 230px);padding:10px 12px}}
 .reacao-declaracao{font-size:16px;line-height:1.3;margin:4px 0}
 .reacao-acerto{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -2708,6 +2709,11 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
   <div id="modal-movimento-caixa" role="dialog" aria-modal="false" aria-labelledby="modal-movimento-titulo"></div>
 </div>
 
+<!-- Toda ação do turno: perguntar principal/secundária/livre antes de gastar -->
+<div id="modal-acao-turno-backdrop">
+  <div id="modal-acao-turno-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-acao-turno-titulo"></div>
+</div>
+
 <!-- Dano concentrado: mestre descreve a sequela (jogador não vê) -->
 <div id="modal-sequela-backdrop">
   <div id="modal-sequela-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-sequela-titulo"></div>
@@ -2724,7 +2730,7 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 </div>
 
 <script src="carta-perfil.js?v=20261224a"></script>
-<script src="personalizacao.js?v=20261225b"></script>
+<script src="personalizacao.js?v=20261225d"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -2832,6 +2838,7 @@ let popupAcaoFocar = false;        // foco só na abertura, não a cada render
 let comandoPopupAberto = '';       // '' | inventario | ficha (pop-up sobre o comando)
 let popupAcaoMinimizado = false;    // ação rápida/comando minimizado (sessão)
 let movimentoPendente = null;       // {combatenteId,q,r,custo} aguardando escolha da ação (local)
+let acaoTurnoPendente = null;       // pergunta principal/secundária/livre antes de executar (local)
 let posicoesPopups = {};            // chave -> {left,top} (sessão, por aparelho)
 try {
   popupAcaoMinimizado = sessionStorage.getItem('arena-acao-rapida') === 'minimizada';
@@ -5391,7 +5398,7 @@ function reiniciarAcoesTurno(c){
 }
 function rotuloUsoAcaoTurno(categoria){
   return { ataque:'ataque / skill ofensiva', mover:'mover', buff:'ativar buff',
-    pocao:'poção / item', suporte:'skill de suporte' }[categoria] || categoria || 'ação';
+    pocao:'poção / item', suporte:'skill de suporte / ajuda', teste:'teste por fora' }[categoria] || categoria || 'ação';
 }
 function acaoSugeridaTurno(categoria){
   return categoria==='ataque' ? 'principal' : 'secundaria';
@@ -5464,13 +5471,98 @@ function acoesTurnoHtml(c, categoria, comando){
       '" title="Ação livre concedida pelo mestre"><strong>Livre · '+(lv.livre?'concedida':'gasta')+'</strong><span>'+
       escaparHtml(lv.livre?'história / cena':('gasta com '+(lv.uso||'ação')))+'</span></button>' : '';
   return '<div class="acoes-turno" data-acoes-turno><div class="acoes-turno-topo">'+
-    '<strong>'+tituloAjuda('Ações do turno','Ações do turno','Escolha antes onde gastar. Sugestão: ataque na principal; mover, poção e suporte na secundária. Toque num selo para trocar — ex.: mover com a principal e poção com a secundária.')+'</strong></div>'+
+    '<strong>'+tituloAjuda('Ações do turno','Ações do turno','Ao executar uma ação, o site pergunta se vai gastar a principal, a secundária ou a livre concedida. Os selos só marcam a sugestão: ataque na principal; mover, poção, buff e suporte na secundária.')+'</strong></div>'+
     '<div class="acoes-turno-selos">'+selo('principal','Principal')+selo('secundaria','Secundária')+seloLivre+'</div></div>';
 }
 function ligarAcoesTurno(raiz, c){
   if (!raiz || !c) return;
   raiz.querySelectorAll('[data-acao-turno-slot]').forEach(b=>
     b.onclick=()=>selecionarAcaoTurno(c, b.dataset.acaoTurnoSlot));
+}
+/* Pergunta obrigatória antes de executar qualquer ação do turno
+   (ataque, skill, buff, suporte/ajuda, consumível; movimento tem a
+   caixinha própria e teste por fora pode escolher não gastar).
+   Cancelar não executa nem gasta. Fora de combate ou fora da vez,
+   não há slot para gastar e a ação segue como antes. */
+function perguntarAcaoTurno(c, categoria, titulo, detalhe, continuar, opcoes){
+  opcoes = opcoes || {};
+  if (!c || typeof continuar!=='function') return false;
+  if (estado.fase!=='combate' || estado.turnoAtualId!==c.id || !podeControlar(c)){
+    continuar(''); return true;
+  }
+  if (acaoTurnoPendente){ aviso('Escolha a ação do turno na caixinha aberta antes de fazer outra ação.'); return false; }
+  acaoTurnoPendente = { combatenteId:c.id, categoria:categoria||'suporte',
+    titulo:String(titulo||'Usar ação?'), detalhe:String(detalhe||''),
+    continuar, aoCancelar:typeof opcoes.aoCancelar==='function'?opcoes.aoCancelar:null,
+    permitirSemGastar:!!opcoes.permitirSemGastar,
+    focoAnterior:opcoes.focoAnterior || document.activeElement };
+  renderModalAcaoTurno();
+  const sugerida = escolhaAcaoTurno(c, categoria);
+  const btn = document.querySelector('[data-acao-turno-escolha="'+sugerida+'"]') ||
+    document.querySelector('[data-acao-turno-escolha]');
+  if (btn && btn.focus) btn.focus();
+  return true;
+}
+function cancelarAcaoTurnoPendente(){
+  const pend = acaoTurnoPendente;
+  if (!pend) return false;
+  acaoTurnoPendente = null;
+  renderModalAcaoTurno();
+  if (pend.aoCancelar) pend.aoCancelar();
+  else if (pend.focoAnterior && pend.focoAnterior.isConnected && pend.focoAnterior.focus)
+    pend.focoAnterior.focus();
+  return true;
+}
+function confirmarAcaoTurnoPendente(slot){
+  const pend = acaoTurnoPendente;
+  if (!pend) return false;
+  const valido = ['principal','secundaria','livre'].includes(slot) ||
+    (slot==='sem-gastar' && pend.permitirSemGastar);
+  if (!valido) return false;
+  acaoTurnoPendente = null;
+  renderModalAcaoTurno();
+  pend.continuar(slot==='sem-gastar' ? '' : slot);
+  return true;
+}
+function renderModalAcaoTurno(){
+  const fundo = $('modal-acao-turno-backdrop'), caixa = $('modal-acao-turno-caixa');
+  if (!fundo || !caixa) return;
+  const pend = acaoTurnoPendente;
+  const c = pend && estado.combatentes[pend.combatenteId];
+  if (!pend || !c || !podeControlar(c) || estado.fase!=='combate' ||
+      estado.turnoAtualId!==c.id){
+    if (pend && (!c || estado.turnoAtualId!==pend.combatenteId)) acaoTurnoPendente = null;
+    fundo.classList.remove('aberto'); caixa.innerHTML=''; return;
+  }
+  c.acoesTurno = normalizarAcoesTurno(c.acoesTurno);
+  const sugerida = escolhaAcaoTurno(c, pend.categoria);
+  const botao = (slot, rotulo)=>{
+    const a = c.acoesTurno[slot];
+    const livre = slot==='livre' ? (a.concedida && a.livre) : a.livre;
+    const detalhe = livre
+      ? (sugerida===slot ? 'sugestão · livre' : 'livre')
+      : 'já gasta · usar mesmo assim';
+    return '<button type="button" class="btn'+(sugerida===slot?'':' secundario')+
+      '" data-acao-turno-escolha="'+slot+'">'+rotulo+'<small>'+detalhe+'</small></button>';
+  };
+  const livre = c.acoesTurno.livre;
+  caixa.innerHTML =
+    '<h2 id="modal-acao-turno-titulo">'+escaparHtml(pend.titulo)+'</h2>'+
+    '<p>'+(pend.detalhe ? escaparHtml(pend.detalhe)+' ' : '')+
+      'Qual ação de <strong>'+escaparHtml(c.nome)+'</strong> vai gastar?</p>'+
+    '<div class="movimento-acoes">'+
+      botao('principal','Ação principal')+
+      botao('secundaria','Ação secundária')+
+      ((livre && livre.concedida && livre.livre) ? botao('livre','Ação livre') : '')+
+      (pend.permitirSemGastar
+        ? '<button type="button" class="btn secundario" data-acao-turno-escolha="sem-gastar">Sem gastar ação<small>teste por fora</small></button>' : '')+
+      '<button type="button" class="btn secundario" data-acao-turno-cancelar>Cancelar<small>não gasta ação</small></button>'+
+    '</div>';
+  fundo.classList.add('aberto');
+  caixa.querySelectorAll('[data-acao-turno-escolha]').forEach(b=>
+    b.onclick=()=>confirmarAcaoTurnoPendente(b.dataset.acaoTurnoEscolha));
+  const btnCancelar = caixa.querySelector('[data-acao-turno-cancelar]');
+  if (btnCancelar) btnCancelar.onclick=()=>cancelarAcaoTurnoPendente();
 }
 /* ---------- Ação livre, inspiração e dado do dia ----------
    Ação livre: o mestre aciona para o jogador (coisas de história/
@@ -5566,14 +5658,8 @@ function moverCombatente(c,q,r,opcoes){
   // concedida), para a principal poder ficar para outra coisa.
   // Cancelar não move nem gasta ação.
   if (origem==='voluntario' && estado.fase==='combate' && !opcoes.acaoSlot){
-    const prefMover = window.GrimorioPreferencias ? GrimorioPreferencias.get().mover : 'sempre';
-    c.acoesTurno = normalizarAcoesTurno(c.acoesTurno);
-    const escolhasLivres = ['principal','secundaria'].filter(slot=>c.acoesTurno[slot].livre).length +
-      ((c.acoesTurno.livre.concedida && c.acoesTurno.livre.livre) ? 1 : 0);
-    if (prefMover==='principal' || prefMover==='secundaria')
-      return moverCombatente(c,q,r,Object.assign({},opcoes,{acaoSlot:prefMover}));
-    if (prefMover==='escolha' && escolhasLivres<=1)
-      return moverCombatente(c,q,r,Object.assign({},opcoes,{acaoSlot:c.acoesTurno.secundaria.livre?'secundaria':'principal'}));
+    // Toda ação pergunta: movimento sempre abre a escolha, sem atalho
+    // de preferência pulando a caixinha.
     movimentoPendente = { combatenteId:c.id, q, r, custo };
     selecionadoId = c.id;
     renderModalMovimento();
@@ -6536,10 +6622,23 @@ function abrirTesteExterno(botao){
   $('form-teste-externo').onsubmit = e=>{
     e.preventDefault();
     const modoAlvo = (caixa.querySelector('input[name="teste-externo-contra"]:checked')||{}).value || 'inimigos';
-    const ok = criarTesteExterno({ nome:campoNome.value, desafianteId:campoDesafiante.value,
+    const dadosTeste = { nome:campoNome.value, desafianteId:campoDesafiante.value,
       atributo:campoAtributo.value, bonus:campoBonus.value, modoAlvo,
-      alvoId:campoAlvo.value });
-    if (ok) fecharTesteExterno(false);
+      alvoId:campoAlvo.value };
+    const desafianteTeste = estado.combatentes[dadosTeste.desafianteId];
+    const criar = slot=>{
+      const ok = criarTesteExterno(dadosTeste);
+      if (!ok) return;
+      if (slot) gastarAcaoTurno(desafianteTeste, 'teste', slot);
+      fecharTesteExterno(false);
+      if (slot){ sincronizar(); render(); }
+    };
+    if (desafianteTeste && estado.fase==='combate' &&
+        estado.turnoAtualId===desafianteTeste.id && podeRolarTesteExterno(desafianteTeste)){
+      perguntarAcaoTurno(desafianteTeste, 'teste', 'Criar teste por fora?',
+        'Teste “'+(dadosTeste.nome.trim()||'Teste por fora')+'”.', criar,
+        { permitirSemGastar:true });
+    } else criar('');
   };
   atualizar();
   campoNome.focus();
@@ -8553,9 +8652,21 @@ function renderMapa(){
     miraInfo.querySelectorAll('[data-mira-esquiva]').forEach(chk=>chk.onchange=()=>{
       mira.esquivas = mira.esquivas || {}; mira.esquivas[chk.dataset.miraEsquiva]=chk.checked; });
     const btnUsar=$('btn-usar-mira');
-    if (btnUsar) btnUsar.onclick=()=>usarSkill(c, mira.skillIdx,
-      { alvoId:mira.alvoId, centroQ:mira.centroQ, centroR:mira.centroR,
-        esquivas:mira.esquivas||{}, incluirUsuario:!!mira.incluirUsuario });
+    if (btnUsar) btnUsar.onclick=()=>{
+      const skillMira = c.skills[mira.skillIdx];
+      const infoMira = skillMira ? interpretarSkill(skillMira) : null;
+      if (skillMira && infoMira && (infoMira.categoria==='buff' || infoMira.ehBuff)){
+        ativarBuffArena(c, mira.skillIdx, mira.alvoId || c.id); return;
+      }
+      const categoriaMira = infoMira && infoMira.categoria==='ataque' ? 'ataque' : 'suporte';
+      perguntarAcaoTurno(c, categoriaMira, 'Usar '+(skillMira?skillMira.nome:'skill')+'?',
+        alvo ? 'Alvo: '+alvo.nome+'.' : '', slot=>{
+          const resolveu = usarSkill(c, mira.skillIdx,
+            { alvoId:mira.alvoId, centroQ:mira.centroQ, centroR:mira.centroR,
+              esquivas:mira.esquivas||{}, incluirUsuario:!!mira.incluirUsuario });
+          if (resolveu && slot){ gastarAcaoTurno(c, categoriaMira, slot); sincronizar(); render(); }
+        });
+    };
   } else miraInfo.innerHTML='';
 
   const size=30, largura=Math.sqrt(3)*size*(cols()+0.5)+size, altura=1.5*size*(rows()-1)+2*size;
@@ -8841,7 +8952,7 @@ function estadoPainelAtaque(c){
     st = painelAtaqueState[c.id] = { aba: armas.length?'basico':(['ST','MP','PSI'].find(a=>skillsDaAba(c,a).length)||'basico'),
       armaChave: armas.length?armas[0].chave:'', skillIdx:null, atributo:'Forca',
       alvoId:'', tipo:'generico', somarArma:false, manualSkill:'', manualArma:'', assentado:false,
-      defesaEscolha:'aparar', dueloAtacante:'', dueloDefensor:'', dueloAtacanteD6:'', dueloDefensorD6:'', dueloRolado:null, reacaoDefesa:null, sequencia:null, dadosTravados:false, modoDigitacao:!!(window.GrimorioPreferencias && GrimorioPreferencias.get().dados==='fisico'), buscaSkillComando:'', buscaSkillAberta:false, previaDetalhesAberta:false };
+      defesaEscolha:'aparar', dueloAtacante:'', dueloDefensor:'', dueloAtacanteD6:'', dueloDefensorD6:'', dueloRolado:null, reacaoDefesa:null, sequencia:null, dadosTravados:false, modoDigitacao:!!(window.GrimorioPreferencias && GrimorioPreferencias.get().dados==='fisico'), buscaSkillComando:'', buscaSkillAberta:false, previaDetalhesAberta:false, acaoSlotPerguntado:'' };
     if (armas.length){ st.tipo = tipoDanoArma(armas[0].eq);
       st.atributo = atributoDominanteArma(c, armas[0]); }
   }
@@ -9028,7 +9139,7 @@ function sequenciaAtaqueAtual(c, st){
 function limparAtaqueAtualPainel(c, st){
   limparRoladaPainel(c); st.manualSkill=''; st.manualArma=''; st.assentado=false;
   st.dueloRolado=null; st.reacaoDefesa=null; st.dueloAtacante=''; st.dueloDefensor='';
-  st.dueloAtacanteD6=''; st.dueloDefensorD6=''; st.dadosTravados=false;
+  st.dueloAtacanteD6=''; st.dueloDefensorD6=''; st.dadosTravados=false; st.acaoSlotPerguntado='';
 }
 function previaPainelAtaque(c, st){
   const sequencia = sequenciaAtaqueAtual(c, st);
@@ -9356,12 +9467,18 @@ function painelAtaqueHtml(c, meu, comando){
    secundária ou livre concedida; sugestão secundária) e NÃO prende
    o turno no ataque — o painel volta pro Básico e o jogador segue
    com as ações restantes: mover, ajudar (cura/suporte) ou atacar. */
-function ativarBuffArena(c, indice, alvoId){
+function ativarBuffArena(c, indice, alvoId, slotEscolhido){
   if (!c || !podeControlar(c)) return false;
   const skill = c.skills[indice]; if (!skill) return false;
   const info = interpretarSkill(skill);
   if (!(info.categoria==='buff' || info.ehBuff)) return false;
-  const slotEscolhido = escolhaAcaoTurno(c, 'buff');
+  if (slotEscolhido===undefined && estado.fase==='combate' && estado.turnoAtualId===c.id){
+    const alvoBuff = estado.combatentes[alvoId || c.id];
+    return perguntarAcaoTurno(c, 'buff', 'Ativar '+skill.nome+'?',
+      alvoBuff && alvoBuff.id!==c.id ? 'Alvo: '+alvoBuff.nome+'.' : '',
+      slot=>ativarBuffArena(c, indice, alvoId, slot));
+  }
+  slotEscolhido = slotEscolhido || escolhaAcaoTurno(c, 'buff');
   const resolveu = usarSkill(c, indice, { alvoId: alvoId || c.id });
   if (!resolveu) return false;
   gastarAcaoTurno(c, 'buff', slotEscolhido);
@@ -9374,6 +9491,21 @@ function ativarBuffArena(c, indice, alvoId){
   if (inimigo) st.alvoId = inimigo.id;
   sincronizar(); render();
   return true;
+}
+function comAcaoPainel(c, st, previa, continuar){
+  const seq = (previa && previa.sequencia) || sequenciaAtaqueAtual(c, st);
+  // Sequência de ataques extras é uma ação só: pergunta no Ataque 1.
+  if (seq.atual>1){ continuar(st.acaoSlotPerguntado || ''); return true; }
+  if (st.acaoSlotPerguntado){ continuar(st.acaoSlotPerguntado); return true; }
+  const categoria = categoriaAcaoPainel(c, st);
+  const skill = st.aba!=='basico' ? c.skills[st.skillIdx] : null;
+  const titulo = skill ? (categoria==='buff' ? 'Ativar '+skill.nome+'?' : 'Usar '+skill.nome+'?')
+    : 'Ataque básico?';
+  const alvo = previa && previa.alvo;
+  return perguntarAcaoTurno(c, categoria, titulo,
+    alvo ? 'Alvo: '+nomeVisivel(alvo)+'.' : '',
+    slot=>{ st.acaoSlotPerguntado = slot; continuar(slot); },
+    { aoCancelar:()=>render() });
 }
 function ligarPainelAtaque(card, c){
   const painel = card.querySelector('[data-painel-ataque]');
@@ -9502,7 +9634,7 @@ function ligarPainelAtaque(card, c){
     const d20 = parseInt(campo && campo.value);
     const pr = previaPainelAtaque(c, st);
     if (!(d20>=1 && d20<=20)){ aviso('Digite o d20 físico do atacante (1–20) para declarar o ataque.'); return; }
-    criarReacaoDefesaPendente(c, st, pr, d20, true);
+    comAcaoPainel(c, st, pr, slot=>criarReacaoDefesaPendente(c, st, pr, d20, true, slot));
   };
   const btnRolarDanoReacao = painel.querySelector('[data-reacao-rolar-dano]');
   if (btnRolarDanoReacao) btnRolarDanoReacao.onclick=rolarDanoReacao;
@@ -9542,6 +9674,9 @@ function ligarPainelAtaque(card, c){
     if (animandoDados[c.id]) return;
     const previaRolar = previaPainelAtaque(c, st);
     if (!previaRolar.podeRolar){ atualizarPrevia(); return; }
+    comAcaoPainel(c, st, previaRolar, slotAcao=>{
+    const previaRolar = previaPainelAtaque(c, st);
+    if (!previaRolar.podeRolar){ atualizarPrevia(); return; }
     const { arma, info, escolhaDano, notacaoConjunto } = parcelasPainel(c, st);
     const rolada = {};
     if (!previaRolar.precisaDuelo && st.aba!=='basico' && notacaoConjunto){
@@ -9574,12 +9709,13 @@ function ligarPainelAtaque(card, c){
       delete animandoDados[c.id];
       if (atacanteD20Declarado){
         const previaDeclaracao = previaPainelAtaque(c, st);
-        criarReacaoDefesaPendente(c, st, previaDeclaracao, atacanteD20Declarado, false);
+        criarReacaoDefesaPendente(c, st, previaDeclaracao, atacanteD20Declarado, false, slotAcao);
         return;
       }
       st.dadosTravados = !!(rolada.skill || rolada.arma);
       render();
     }, window.GrimorioPreferencias ? GrimorioPreferencias.duracaoAnimacao(750) : 750);
+    });
   };
   const btnConfirmar = painel.querySelector('[data-ataque-confirmar]');
   if (btnConfirmar) btnConfirmar.onclick = ()=>{
@@ -9593,11 +9729,12 @@ function ligarPainelAtaque(card, c){
     if (!previa.ok){ atualizarPrevia(); return; }
     const seq = previa.sequencia || sequenciaAtaqueAtual(c, st);
     const rotuloAtaque = seq.total>1 ? 'Ataque '+seq.atual+' de '+seq.total : '';
+    comAcaoPainel(c, st, previa, slotAcao=>{
     let resolveu = false;
     const skillConfirmar = st.aba!=='basico' ? c.skills[st.skillIdx] : null;
     const infoConfirmar = skillConfirmar ? interpretarSkill(skillConfirmar) : null;
     if (skillConfirmar && (infoConfirmar.categoria==='buff' || infoConfirmar.ehBuff)){
-      ativarBuffArena(c, st.skillIdx, st.alvoId);
+      ativarBuffArena(c, st.skillIdx, st.alvoId, slotAcao);
       return;
     }
     if (st.aba==='basico'){
@@ -9612,7 +9749,7 @@ function ligarPainelAtaque(card, c){
                 somarArma:previa.incluiArma, armaChave:st.armaChave } });
     }
     if (!resolveu){ atualizarPrevia(); return; }
-    if (seq.atual===1) gastarAcaoTurno(c, categoriaAcaoPainel(c, st));
+    if (seq.atual===1) gastarAcaoTurno(c, categoriaAcaoPainel(c, st), slotAcao);
     limparAtaqueAtualPainel(c, st);
     if (resolveu && seq.total>1 && seq.atual<seq.total){
       st.sequencia.atual += 1;
@@ -9624,6 +9761,7 @@ function ligarPainelAtaque(card, c){
       st.sequencia = null;
       render();
     }
+    });
   };
 }
 
@@ -9675,7 +9813,7 @@ function dueloDaReacao(p, vd){
     atacanteD20:p.atacanteD20, defensorD20:parseInt(p.defensorD20),
     atacanteD6:parseInt(p.atacanteD6)||null, defensorD6:parseInt(p.defensorD6)||null }));
 }
-function criarReacaoDefesaPendente(c, st, previa, atacanteD20, manual){
+function criarReacaoDefesaPendente(c, st, previa, atacanteD20, manual, acaoSlot){
   if (!c || !previa || !previa.precisaDuelo || !previa.alvo) return false;
   if (reacaoDefesaAtual()){
     aviso('Já existe uma reação de defesa pendente. Resolva ela antes de declarar outro ataque.');
@@ -9709,7 +9847,7 @@ function criarReacaoDefesaPendente(c, st, previa, atacanteD20, manual){
     manualSkill:'', manualArma:'',
     sequencia:{ atual:seq.atual, total:seq.total },
     rotuloAtaque:seq.total>1 ? 'Ataque '+seq.atual+' de '+seq.total : '',
-    categoriaAcao:categoria, acaoSlot:escolhaAcaoTurno(c, categoria),
+    categoriaAcao:categoria, acaoSlot:acaoSlot || escolhaAcaoTurno(c, categoria),
     custoJaPago, criadoEm:Date.now(),
     alcanceEfetivo:previa.alcanceEfetivo || (previa.info?previa.info.alcanceEfetivo:null) || null
   };
@@ -9823,6 +9961,7 @@ function finalizarReacaoDefesaPendente(p, duelo, vd){
               somarArma:p.incluiArma, armaChave:p.armaChave } });
   }
   if (!resolveu) return false;
+  fecharCaixinhaRolarDano(); // dano aplicado/defesa resolvida: fecha sozinha
   if (p.sequencia.atual===1) gastarAcaoTurno(atacante, p.categoriaAcao, p.acaoSlot);
   estado.ultimaReacaoResolvida = { id:p.id, atacanteId:p.atacanteId,
     sequenciaAtual:p.sequencia.atual, sequenciaTotal:p.sequencia.total,
@@ -9915,7 +10054,15 @@ function aplicarDanoReacao(camposManuais){
   const vd = valoresDueloReacao(p);
   const duelo = dueloDaReacao(p, vd);
   if (!duelo || !duelo.vencedor) return false;
-  return finalizarReacaoDefesaPendente(p, duelo, vd);
+  const aplicou = finalizarReacaoDefesaPendente(p, duelo, vd);
+  if (aplicou) fecharCaixinhaRolarDano();
+  return aplicou;
+}
+function fecharCaixinhaRolarDano(){
+  animandoDanoReacao = null;
+  const caixa = $('rolar-dano-pendente');
+  if (caixa){ caixa.hidden = true; caixa.innerHTML = ''; }
+  return true;
 }
 function sincronizarPainelComReacao(c, st){
   const p = reacaoDefesaAtual();
@@ -10037,7 +10184,7 @@ function renderRolarDanoPendente(){
   const p = reacaoDefesaAtual();
   const atacante = p && estado.combatentes[p.atacanteId];
   if (!p || p.fase!=='dano' || !atacante || !podeControlar(atacante)){
-    caixa.hidden = true; caixa.innerHTML = '';
+    fecharCaixinhaRolarDano();
     return;
   }
   const alvo = estado.combatentes[p.alvoId];
@@ -10519,9 +10666,20 @@ function ligarCards(){
       const i=parseInt(b.dataset.skill);
       const alvoSel=card.querySelector('[data-skill-alvo="'+i+'"]');
       const painel = card.querySelector('[data-skill-dados="'+i+'"]');
-      usarSkill(c, i, { alvoId: alvoSel && alvoSel.value ? alvoSel.value : null,
-        tipoDano: tipoDanoSkillInterno(c.skills[i]),
-        dados: painel ? painel._dadosOp : null });
+      const skillCard = c.skills[i];
+      const infoCard = skillCard ? interpretarSkill(skillCard) : null;
+      if (skillCard && infoCard && (infoCard.categoria==='buff' || infoCard.ehBuff)){
+        ativarBuffArena(c, i, alvoSel && alvoSel.value ? alvoSel.value : c.id); return;
+      }
+      const categoriaCard = infoCard && infoCard.categoria==='ataque' ? 'ataque' : 'suporte';
+      const alvoCard = alvoSel && estado.combatentes[alvoSel.value];
+      perguntarAcaoTurno(c, categoriaCard, 'Usar '+(skillCard?skillCard.nome:'skill')+'?',
+        alvoCard ? 'Alvo: '+alvoCard.nome+'.' : '', slot=>{
+          const resolveu = usarSkill(c, i, { alvoId: alvoSel && alvoSel.value ? alvoSel.value : null,
+            tipoDano: tipoDanoSkillInterno(c.skills[i]),
+            dados: painel ? painel._dadosOp : null });
+          if (resolveu && slot){ gastarAcaoTurno(c, categoriaCard, slot); sincronizar(); render(); }
+        });
     });
     card.querySelectorAll('[data-mirar]').forEach(b=>b.onclick=()=>mirarSkill(c,parseInt(b.dataset.mirar)));
     card.querySelectorAll('[data-raridade-aba]').forEach(b=>b.onclick=()=>{
@@ -10585,11 +10743,16 @@ function ligarCards(){
       if (btn) btn.onclick = ()=>{
         const parcela = parcelaAtual();
         const bonusItens = somaBonusItens(c);
-        ataqueBasico(c, chave, { alvoId:selAlvo.value,
-          parcelaArma:parcela, tipo:tipoDanoArma(arma.eq),
-          detalheDados:[textoDominanteArena(parcelaDominanteArena(c, arma)),
-            parcela?textoParcelaDados(parcela):'', bonusItens?textoBonusItens(c):'']
-            .filter(Boolean).join(' + ') });
+        const alvoBasico = estado.combatentes[selAlvo.value];
+        perguntarAcaoTurno(c, 'ataque', 'Ataque básico com '+arma.eq.nome+'?',
+          alvoBasico ? 'Alvo: '+alvoBasico.nome+'.' : '', slot=>{
+            const resolveu = ataqueBasico(c, chave, { alvoId:selAlvo.value,
+              parcelaArma:parcela, tipo:tipoDanoArma(arma.eq),
+              detalheDados:[textoDominanteArena(parcelaDominanteArena(c, arma)),
+                parcela?textoParcelaDados(parcela):'', bonusItens?textoBonusItens(c):'']
+                .filter(Boolean).join(' + ') });
+            if (resolveu && slot){ gastarAcaoTurno(c, 'ataque', slot); sincronizar(); render(); }
+          });
       };
     });
     card.querySelectorAll('[data-remover-condicao]').forEach(b=>b.onclick=()=>removerCondicao(c,b.dataset.removerCondicao));
@@ -11987,7 +12150,7 @@ function aplicarEfeitoConsumivel(c, item){
   }
   return '';
 }
-function usarConsumivelArena(c, idItem){
+function usarConsumivelArena(c, idItem, slotEscolhido){
   if (!c || !podeControlar(c)) return false;
   if (estado.fase==='combate'&&estado.turnoAtualId===c.id&&testesStatusPendentes(c).length){
     aviso('Teste obrigatório primeiro: tente se livrar dos status.'); return false; }
@@ -11999,7 +12162,11 @@ function usarConsumivelArena(c, idItem){
     const d = parseDadosDano(efeito.valor);
     if (!d || d.invalido){ aviso('Efeito de '+escaparHtml(item.nome)+' em formato não reconhecido: use valor ou dados, ex.: 10 ou 2d6+3.'); return false; }
   }
-  const slot = gastarAcaoTurno(c,'pocao');
+  if (slotEscolhido===undefined && estado.fase==='combate' && estado.turnoAtualId===c.id){
+    return perguntarAcaoTurno(c, 'pocao', 'Usar '+item.nome+'?', '',
+      slot=>usarConsumivelArena(c, idItem, slot));
+  }
+  const slot = gastarAcaoTurno(c,'pocao',slotEscolhido);
   // some 1 unidade ANTES de aplicar: se algo falhar no meio, o item já foi usado
   const copiaItem = Object.assign({}, item);
   if (item.qtd>1) item.qtd -= 1; else c.inventario.splice(idx,1);
@@ -13129,6 +13296,7 @@ function render(){
   renderCapitulos();
   renderRegistro();
   renderModalMovimento();
+  renderModalAcaoTurno();
   renderModalOportunidade();
   renderModalSequela();
   renderPopupAcao();
@@ -13870,6 +14038,7 @@ function ligarEventos(){
     if (!document.hidden) atualizarFichasNuvem(false);
   });
   document.addEventListener('keydown', e=>{
+    if (e.key==='Escape' && acaoTurnoPendente){ cancelarAcaoTurnoPendente(); return; }
     if (e.key==='Escape' && movimentoPendente){ cancelarMovimentoPendente(); return; }
     if (e.key==='Escape' && removerSkillPendente){ fecharRemoverSkillArena(true); return; }
     if (e.key==='Escape' && removerPeaoPendente){ fecharRemoverPeao(true); return; }
@@ -13949,7 +14118,8 @@ window.Arena = {
   abrirPopupAcao, fecharPopupAcao, renderPopupAcao, popupAcaoCombatente, definirPopupAcaoMinimizado, aplicarPosicoesPopups, ajustarPosicaoRolarDano, renderRolarDanoPendente,
   get popupAcaoMinimizado(){ return popupAcaoMinimizado; },
   get posicoesPopups(){ return posicoesPopups; },
-  normalizarAcoesTurno, reiniciarAcoesTurno, selecionarAcaoTurno, escolhaAcaoTurno, gastarAcaoTurno, acoesRestantesTurno, categoriaAcaoPainel, acoesTurnoHtml, usarConsumivelArena, ativarBuffArena, normalizarEfeitoConsumivel, textoEfeitoConsumivel, aplicarEfeitoConsumivel,
+  normalizarAcoesTurno, reiniciarAcoesTurno, selecionarAcaoTurno, escolhaAcaoTurno, gastarAcaoTurno, perguntarAcaoTurno, cancelarAcaoTurnoPendente, confirmarAcaoTurnoPendente, renderModalAcaoTurno, fecharCaixinhaRolarDano,
+  get acaoTurnoPendente(){ return acaoTurnoPendente; }, acoesRestantesTurno, categoriaAcaoPainel, acoesTurnoHtml, usarConsumivelArena, ativarBuffArena, normalizarEfeitoConsumivel, textoEfeitoConsumivel, aplicarEfeitoConsumivel,
   concederAcaoLivre, concederInspiracao, usarInspiracao, usarDadoDia, renovarDadoDia, dadoDiaDisponivel, recursosMesaHtml,
   get popupAcaoAberto(){ return popupAcaoAberto; },
   get popupAcaoCombatenteId(){ return popupAcaoCombatenteId; },

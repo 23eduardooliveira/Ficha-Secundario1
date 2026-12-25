@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v17'; // v17: caixinhas de turno refinadas sem quadrado no Encerrar 2026-12-25
+const CACHE_NAME = 'grimorio-obsidiana-v18'; // v18: dano fecha sozinho e toda acao pergunta principal/secundaria 2026-12-25
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

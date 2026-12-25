@@ -121,7 +121,6 @@ function garantirModal(){
     '<section class="pref-secao"><h3>Mesa</h3><div class="pref-grade">'+
     campoSelect('pref-dados','Dados',[['site','Rolar no site'],['fisico','Digitar dado físico']],preferencias.dados,'Como os dados abrem por padrão: rolando no site ou digitando o dado físico.')+
     campoSelect('pref-registro','Registro',[['resumido','Resumido'],['detalhado','Detalhado']],preferencias.registro,'Resumido mostra só as ações; detalhado mostra as contas. O sigilo do monstro continua igual nos dois.')+
-    campoSelect('pref-mover','Mover',[['sempre','Sempre'],['escolha','Só quando houver escolha real'],['secundaria','Usar secundária direto'],['principal','Usar principal direto']],preferencias.mover,'Ao mover a peça: sempre pergunta qual ação gastar, só pergunta quando há escolha real, ou usa direto a secundária/principal.')+
     '</div></section>'+
     '<section class="pref-secao"><h3>Ao abrir</h3><div class="pref-grade">'+
     campoSelect('pref-capituloFicha','Capítulo inicial',[['atributos','I — Atributos'],['batalha','II — Combate'],['habilidades','III — Habilidades'],['inventario','IV — Inventário'],['radar','V — Personagem']],preferencias.capituloFicha,'Capítulo que abre ao entrar na ficha. Vale na próxima abertura; link com capítulo na URL continua mandando.')+
