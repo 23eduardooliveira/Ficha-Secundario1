@@ -2849,6 +2849,7 @@ let pincel = 'mover';        // mover|posicionar|bloqueado|elevacao|obstrucao|la
 let movimentoLivre = false;
 let mapaOculto = false;      // preferência deste aparelho
 let revLocal = 0;
+let resolvendoReacaoDefesaId = null; // resolução em andamento: fecha a caixinha e segura sync intermediário
 let unsubscribeSala = null;
 let timersSalvarFicha = {};
 let mira = null;             // {combatenteId, skillIdx, alvoId, centroQ, centroR}
@@ -9944,29 +9945,47 @@ function usarInspiradoReacao(lado){
 function finalizarReacaoDefesaPendente(p, duelo, vd){
   const atacante = estado.combatentes[p.atacanteId];
   const alvo = estado.combatentes[p.alvoId];
-  if (!atacante || !alvo) return false;
+  if (!atacante || !alvo || resolvendoReacaoDefesaId) return false;
   const skillIdx = indiceSkillDaReacao(p, atacante);
+  // Fecha já no clique e segura as sincronizações intermediárias de
+  // ataqueBasico/usarSkill: sem isso, um snapshot da própria escrita
+  // (ainda com a pendência) chegava depois do fechamento e reabria o
+  // pop-up de reação na tela de quem clicou em Aplicar resultado.
+  resolvendoReacaoDefesaId = p.id;
+  fecharCaixinhaReacaoDefesa();
+  fecharCaixinhaRolarDano();
   let resolveu = false;
-  if (p.aba==='basico'){
-    resolveu = ataqueBasico(atacante, p.armaChave, { alvoId:p.alvoId,
-      rotuloAtaque:p.rotuloAtaque, parcelaArma:p.parcelaArma, tipo:p.tipo,
-      defesaEscolha:p.defesaEscolha, duelo, resolucaoReacaoId:p.id });
-  } else {
-    resolveu = usarSkill(atacante, skillIdx, { alvoId:p.alvoId, tipoDano:p.tipo,
-      rotuloAtaque:p.rotuloAtaque, semCusto:p.sequencia.atual>1,
-      custoJaPagoDeclaracao:!!p.custoJaPago,
-      somenteDanoAtaque:p.sequencia.atual>1,
-      defesaEscolha:p.defesaEscolha, duelo, resolucaoReacaoId:p.id,
-      dados:{ parcelaSkill:p.parcelaSkill, parcelaArma:p.parcelaArma,
-              somarArma:p.incluiArma, armaChave:p.armaChave } });
+  try {
+    if (p.aba==='basico'){
+      resolveu = ataqueBasico(atacante, p.armaChave, { alvoId:p.alvoId,
+        rotuloAtaque:p.rotuloAtaque, parcelaArma:p.parcelaArma, tipo:p.tipo,
+        defesaEscolha:p.defesaEscolha, duelo, resolucaoReacaoId:p.id });
+    } else {
+      resolveu = usarSkill(atacante, skillIdx, { alvoId:p.alvoId, tipoDano:p.tipo,
+        rotuloAtaque:p.rotuloAtaque, semCusto:p.sequencia.atual>1,
+        custoJaPagoDeclaracao:!!p.custoJaPago,
+        somenteDanoAtaque:p.sequencia.atual>1,
+        defesaEscolha:p.defesaEscolha, duelo, resolucaoReacaoId:p.id,
+        dados:{ parcelaSkill:p.parcelaSkill, parcelaArma:p.parcelaArma,
+                somarArma:p.incluiArma, armaChave:p.armaChave } });
+    }
+  } catch(e){
+    console.warn('Falha ao aplicar o resultado da reação:', e);
+    aviso('Não deu para aplicar o resultado agora. Confira o Registro e tente de novo.');
   }
-  if (!resolveu) return false;
+  if (!resolveu){
+    resolvendoReacaoDefesaId = null;
+    sincronizar(); render(); // reabre a caixinha: a pendência continua valendo
+    return false;
+  }
+  fecharCaixinhaReacaoDefesa();
   fecharCaixinhaRolarDano(); // dano aplicado/defesa resolvida: fecha sozinha
   if (p.sequencia.atual===1) gastarAcaoTurno(atacante, p.categoriaAcao, p.acaoSlot);
-  estado.ultimaReacaoResolvida = { id:p.id, atacanteId:p.atacanteId,
+  estado.ultimaReacaoResolvida = { id:p.id, atacanteId:p.atacanteId, alvoId:p.alvoId,
     sequenciaAtual:p.sequencia.atual, sequenciaTotal:p.sequencia.total,
     resolvidoEm:Date.now() };
   estado.reacaoDefesaPendente = null;
+  resolvendoReacaoDefesaId = null;
   sincronizar(); render();
   return true;
 }
@@ -10001,6 +10020,7 @@ function resolverReacaoDefesa(){
       (atacante.oculto?'um ataque':p.nomeAtaque)+' de '+nomePublicoRegistro(atacante)+
       ' ('+textoDueloPublicoArena(duelo)+')'+(metade?', metade do dano':'')+
       '. Aguardando rolar o dano.');
+  fecharCaixinhaReacaoDefesa();
   sincronizar(); render();
   return true;
 }
@@ -10061,6 +10081,11 @@ function aplicarDanoReacao(camposManuais){
 function fecharCaixinhaRolarDano(){
   animandoDanoReacao = null;
   const caixa = $('rolar-dano-pendente');
+  if (caixa){ caixa.hidden = true; caixa.innerHTML = ''; }
+  return true;
+}
+function fecharCaixinhaReacaoDefesa(){
+  const caixa = $('reacao-defesa-pendente');
   if (caixa){ caixa.hidden = true; caixa.innerHTML = ''; }
   return true;
 }
@@ -10292,8 +10317,9 @@ function renderReacaoDefesaPendente(){
   const caixa = $('reacao-defesa-pendente');
   if (!caixa) return;
   const p = reacaoDefesaAtual();
-  if (!p || p.fase!=='reacao' || !podeResponderReacao(p)){
-    caixa.hidden = true; caixa.innerHTML = '';
+  if (!p || p.fase!=='reacao' || !podeResponderReacao(p) ||
+      resolvendoReacaoDefesaId===p.id){
+    fecharCaixinhaReacaoDefesa();
     return;
   }
   const atacante = estado.combatentes[p.atacanteId], alvo = estado.combatentes[p.alvoId];
@@ -13855,6 +13881,7 @@ async function entrarSalaOnline(codigo, ficha){
   const dadosSala = doc.data() || {};
   estado = normalizarEstado(JSON.parse(dadosSala.estado||'{}'));
   estado.nomeSala = normalizarNomeSala(dadosSala.nomeSala!==undefined?dadosSala.nomeSala:estado.nomeSala);
+  registrarRevSala(dadosSala);
   codigoSala = cod; modo='online';
   if (usuarioAtual && dadosSala.mestreUid===usuarioAtual.uid){
     // Sala sua: volta como mestre, sem precisar de ficha.
@@ -13892,7 +13919,16 @@ async function gravarSala(){
     jogadoresUid, ultimoEditor: usuarioAtual ? usuarioAtual.uid : null
   });
 }
+function snapshotSalaEhAntigo(dados){
+  const rev = Number(dados && dados.rev) || 0;
+  return !!(dados && dados.ultimoEditor && usuarioAtual &&
+    dados.ultimoEditor===usuarioAtual.uid && rev<=revLocal);
+}
+function registrarRevSala(dados){
+  revLocal = Math.max(revLocal, Number(dados && dados.rev) || 0);
+}
 function sincronizar(){
+  if (resolvendoReacaoDefesaId) return; // só a escrita final da reação vai pra sala
   if (modo!=='online') return;
   gravarSala().catch(e=>{ console.warn('Falha ao sincronizar sala:', e); erroPermissaoSala(e); modo='local'; });
 }
@@ -13902,7 +13938,8 @@ function ouvirSala(){
   unsubscribeSala = db.collection('arenas').doc(codigoSala).onSnapshot(doc=>{
     if (!doc.exists) return;
     const dados = doc.data();
-    if (dados.ultimoEditor && usuarioAtual && dados.ultimoEditor===usuarioAtual.uid && dados.rev===revLocal) return;
+    if (snapshotSalaEhAntigo(dados)) return; // escrita própria anterior não reabre pop-up já fechado
+    registrarRevSala(dados);
     try {
       estado = normalizarEstado(JSON.parse(dados.estado||'{}'));
       if (dados.nomeSala!==undefined) estado.nomeSala=normalizarNomeSala(dados.nomeSala);
@@ -14094,7 +14131,8 @@ else { resolverAuthInicial(null); aviso('Firebase não carregou (sem internet?).
 // API exposta para testes automatizados
 window.Arena = {
   resolverDueloArena, rolarDueloArena, testarLivrarStatus, testesStatusPendentes, valoresDueloAtaque, condicaoApararProjetil, tipoDueloSkill,
-  reacaoDefesaAtual, podeResponderReacao, criarReacaoDefesaPendente, escolherDefesaReacao, rolarDefesaReacao, resolverReacaoDefesa, rolarDanoReacao, aplicarDanoReacao, renderReacaoDefesaPendente, renderRolarDanoPendente, contaDanoReacao, animarRolarDanoReacao,
+  reacaoDefesaAtual, podeResponderReacao, criarReacaoDefesaPendente, escolherDefesaReacao, rolarDefesaReacao, resolverReacaoDefesa, rolarDanoReacao, aplicarDanoReacao, renderReacaoDefesaPendente, renderRolarDanoPendente, contaDanoReacao, animarRolarDanoReacao, fecharCaixinhaReacaoDefesa, snapshotSalaEhAntigo, registrarRevSala,
+  get resolvendoReacaoDefesaId(){ return resolvendoReacaoDefesaId; }, get revLocal(){ return revLocal; },
   get estado(){ return estado; }, set estado(v){ estado=normalizarEstado(v); },
   get papel(){ return papel; }, set papel(v){ papel=v; },
   get modo(){ return modo; }, set modo(v){ modo=v; },
