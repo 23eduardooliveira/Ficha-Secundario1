@@ -2304,6 +2304,27 @@ body:has(#rolar-dano-pendente:not([hidden])) #popup-acao .dados-fileira{display:
 .dano-total{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid #ff8c1f;border-radius:3px;background:rgba(90,48,10,.65);padding:8px 12px;margin:10px 0 2px;font-size:16px}
 .dano-total strong{font-size:28px;color:#ffb03a;white-space:nowrap}
 @media (max-width:520px){.dado-forma{width:56px;height:62px;font-size:1.25rem}.dano-palco{padding:10px 6px}}
+/* Teste de iniciativa oculto: pop-up só de quem controla o combatente;
+   o total vai para a ordem no topo. */
+#iniciativa-pendente{position:fixed;right:14px;bottom:214px;z-index:98;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 240px);overflow:auto;background:linear-gradient(165deg,#2b1d10,#171310);border:1.5px solid #ff8c1f;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.78);padding:12px 14px}
+#iniciativa-pendente[hidden]{display:none!important}
+body.papel-mestre #iniciativa-pendente{bottom:76px;max-height:calc(100dvh - 104px)}
+body.papel-jogador #iniciativa-pendente{bottom:14px;max-height:calc(100dvh - 90px)}
+#iniciativa-pendente .duelo{margin:0;padding:0;border:none;background:transparent}
+.iniciativa-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;cursor:grab}
+.iniciativa-cab h6{margin:0;font-size:19px;color:#ffb347}
+.iniciativa-resumo{font-size:15.5px;line-height:1.35;margin:5px 0 2px}
+.iniciativa-conta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:12px 8px;border:1px dashed rgba(255,179,71,.55);border-radius:3px;background:radial-gradient(circle at 50% 30%,rgba(255,122,26,.22),transparent 65%),rgba(0,0,0,.28);font-size:16px}
+.iniciativa-conta strong{color:#ffb03a}
+.iniciativa-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.iniciativa-acoes .btn{flex:1 1 150px;min-height:44px;font-weight:800}
+.iniciativa-ultimo{border:1px solid #6b4423;border-radius:3px;background:rgba(90,48,10,.5);padding:7px 10px;margin:8px 0;line-height:1.35}
+.iniciativa-ultimo strong{color:#ffb03a}
+.ordem-item.aguardando-iniciativa{opacity:.72}
+.ordem-item.aguardando-iniciativa .ini{color:#ffb03a;font-weight:800}
+body.iniciativa-pendente-ativa #popup-acao{display:none!important}
+@media (max-width:900px){#iniciativa-pendente{left:8px;right:8px;width:auto;bottom:14px;max-height:calc(100dvh - 90px);padding:10px 12px}body.papel-mestre #iniciativa-pendente{bottom:112px;max-height:calc(100dvh - 132px)}body.papel-jogador #iniciativa-pendente{bottom:14px}}
+
 .declaracao-manual{display:flex;gap:6px;align-items:end;flex-wrap:wrap}
 .declaracao-manual label{font-size:13px;font-weight:800;color:#cbb894}
 .declaracao-manual input{width:92px;min-height:40px}
@@ -2545,6 +2566,8 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 <aside id="reacao-defesa-pendente" hidden></aside>
 <!-- Rolar dano: pop-up só de quem controla o atacante, depois do acerto -->
 <aside id="rolar-dano-pendente" hidden></aside>
+<!-- Iniciativa: caixinha individual só de quem controla o combatente -->
+<aside id="iniciativa-pendente" hidden></aside>
 
 <!-- Modal grande da ficha do monstro/peão: criar, ver e editar (só mestre) -->
 <div id="modal-monstro-backdrop">
@@ -2890,7 +2913,7 @@ function mapaPadrao(){ return { cols:12, rows:9, fundo:'pedra', coords:false, im
 function estadoInicial() {
   return { fase:'preparacao', rodada:1, ordem:[], turnoAtualId:null, agiram:[],
            combatentes:{}, terreno:{}, mapa:mapaPadrao(), presencial:false,
-           revelarHpMonstros:false, bau:bauPadrao(), log:[], oportunidadePendente:null, sequelasPendentes:[], reacaoDefesaPendente:null, ultimaReacaoResolvida:null };
+           revelarHpMonstros:false, bau:bauPadrao(), log:[], oportunidadePendente:null, sequelasPendentes:[], reacaoDefesaPendente:null, ultimaReacaoResolvida:null, iniciativaPendente:null };
 }
 let estado = estadoInicial();
 function cols(){ return (estado.mapa && estado.mapa.cols) || 12; }
@@ -4074,13 +4097,14 @@ function combatenteDaFicha(ficha, uidDono){
   const dados = ficha.dados || {};
   const equipados = equipamentosDaFicha(dados);
   const maximos = maximosDaFicha(dados, equipados);
-  const iniciativaFicha = num(dados.iniciativa);
+  const agilidadeFicha = atributo(dados,'Agilidade');
   return normalizarCombatente({
     id: novoId('jog'), tipo:'jogador', nome: dados.nome || ficha.nome || 'Sem Nome',
     titulo: String((dados.cabecalho&&dados.cabecalho.titulo)||'').slice(0,80),
     periciasPrincipais: (((dados.pericias||{}).principal)||[]).slice(0,20).map(per=>({ nome:String(per.nome||'').slice(0,60), raridade:String(per.raridade||'').slice(0,30) })),
     imagem: dados.imagem || '', personalizacao: window.GrimorioPreferencias ? GrimorioPreferencias.normalizarPersonagem(dados.personalizacao||{}) : (dados.personalizacao||{}), uidDono: uidDono || null, fichaDocId: ficha.docId || null,
-    iniciativa: (iniciativaFicha > 0 ? iniciativaFicha : atributo(dados,'Agilidade')) + somaBuffEquipamentos(equipados,'iniciativa'),
+    iniciativa: agilidadeFicha + somaBuffEquipamentos(equipados,'iniciativa'),
+    iniciativaBonus: 0, iniciativaTeste: null,
     movimentoMax: Math.max(0,6+somaBuffEquipamentos(equipados,'deslocamento')), movimentoRestante: Math.max(0,6+somaBuffEquipamentos(equipados,'deslocamento')), q: 1, r: 4, oculto: false,
     recursos: recursosDaFicha(dados, maximos), maximos,
     atributos: { Forca:atributo(dados,'Forca'), Destreza:atributo(dados,'Destreza'),
@@ -4137,7 +4161,11 @@ function criarMonstro(d){
   const c = normalizarCombatente({
     id: novoId('mon'), tipo:'monstro', nome: String(d.nome||'Monstro').trim()||'Monstro',
     imagem: d.imagem||'', uidDono:null, fichaDocId:null,
-    iniciativa: num(d.iniciativa==null?10:d.iniciativa),
+    iniciativa: num(d.agilidade) + (d.iniciativaBonus!=null ? num(d.iniciativaBonus)
+      : (d.iniciativa==null ? 0 : num(d.iniciativa)-num(d.agilidade))),
+    iniciativaBonus: d.iniciativaBonus!=null ? num(d.iniciativaBonus)
+      : (d.iniciativa==null ? 0 : num(d.iniciativa)-num(d.agilidade)),
+    iniciativaTeste: null,
     movimentoMax: Math.max(0,num(d.movimento==null?6:d.movimento)),
     movimentoRestante: Math.max(0,num(d.movimento==null?6:d.movimento)),
     q: cols()-2, r: Math.min(4, rows()-1), oculto: !!d.oculto, maximos,
@@ -4177,6 +4205,7 @@ function adicionarFichaComoInimigo(ficha){
   estado.combatentes[c.id] = c; ordenar();
   selecionadoId = c.id; // mestre ve onde o token nasceu
   registrar('Mestre adicionou '+c.nome+'.');
+  registrarEntradaCombatente(c);
   sincronizar(); render();
   return c;
 }
@@ -4192,7 +4221,7 @@ function normalizarCombatente(c){
     .map(per=>({ nome:String(per&&per.nome||'').slice(0,60), raridade:String(per&&per.raridade||'').slice(0,30) })).filter(per=>per.nome);
   c.imagem = typeof c.imagem==='string' ? c.imagem : '';
   c.personalizacao = window.GrimorioPreferencias ? GrimorioPreferencias.normalizarPersonagem(c.personalizacao||{}) : (c.personalizacao||{});
-  c.iniciativa = num(c.iniciativa);
+  c.iniciativaLegada = num(c.iniciativa);
   c.movimentoMax = Math.max(0, num(c.movimentoMax==null?6:c.movimentoMax));
   c.movimentoRestante = Math.max(0, num(c.movimentoRestante==null?c.movimentoMax:c.movimentoRestante));
   c.q = clamp(Math.round(num(c.q)), 0, Math.max(0,cols()-1));
@@ -4258,7 +4287,56 @@ function normalizarCombatente(c){
       sequela:!!cond.sequela, permanente:!!cond.permanente, pilhas:Math.max(1,parseInt(cond.pilhas)||1),
       nivelConcentrado:Math.max(0,parseInt(cond.nivelConcentrado)||0) };
   });
+  if (c.iniciativaBonus==null)
+    c.iniciativaBonus = c.tipo==='monstro'
+      ? num(c.iniciativaLegada)-num(c.atributos.Agilidade) : 0;
+  c.iniciativaBonus = num(c.iniciativaBonus);
+  c.iniciativaTeste = normalizarResultadoIniciativa(c.iniciativaTeste);
+  c.iniciativa = baseIniciativa(c);
+  delete c.iniciativaLegada;
   return c;
+}
+function normalizarResultadoIniciativa(r){
+  if (!r || typeof r!=='object') return null;
+  const d20 = (parseInt(r.d20)>=1&&parseInt(r.d20)<=20) ? parseInt(r.d20) : null;
+  if (!d20 && !r.manual) return null;
+  const agilidade = num(r.agilidade), bonus = num(r.bonus);
+  const base = r.base!=null ? num(r.base) : agilidade+bonus;
+  return { agilidade, bonus, base, d20,
+    total:r.total!=null ? num(r.total) : base+(d20||0),
+    d6:(parseInt(r.d6)>=1&&parseInt(r.d6)<=6) ? parseInt(r.d6) : null,
+    manual:!!r.manual, desempateManual:!!r.desempateManual };
+}
+function normalizarIniciativaPendente(p, combatentes){
+  if (!p || typeof p!=='object') return null;
+  const tipo = ['inicio','recomeco','entrada'].includes(p.tipo) ? p.tipo : 'inicio';
+  let participantes = [...new Set((Array.isArray(p.participantes)?p.participantes:[])
+    .filter(id=>combatentes[id]))];
+  if ((tipo==='inicio'||tipo==='recomeco') && !participantes.length)
+    participantes = Object.keys(combatentes);
+  if (!participantes.length) return null;
+  const resultados = {};
+  participantes.forEach(id=>{
+    const r = normalizarResultadoIniciativa((p.resultados||{})[id]) ||
+      normalizarResultadoIniciativa(combatentes[id].iniciativaTeste);
+    if (r){ resultados[id] = r; combatentes[id].iniciativaTeste = r; }
+  });
+  const resultadosD6 = {};
+  Object.entries(p.resultadosD6||{}).forEach(([id,v])=>{
+    const d6 = parseInt(v);
+    if (combatentes[id] && d6>=1&&d6<=6){
+      resultadosD6[id] = d6;
+      if (combatentes[id].iniciativaTeste) combatentes[id].iniciativaTeste.d6 = d6;
+    }
+  });
+  const desempateParticipantes = [...new Set((Array.isArray(p.desempateParticipantes)?
+    p.desempateParticipantes:[]).filter(id=>combatentes[id] && !resultadosD6[id]))];
+  return { id:String(p.id||novoId('iniciativa')).slice(0,80), tipo,
+    fase:desempateParticipantes.length ? 'd6' : 'd20', participantes, resultados,
+    desempateParticipantes, resultadosD6,
+    rodada:Math.max(1,parseInt(p.rodada)||1),
+    turnoAtualIdAntes:combatentes[p.turnoAtualIdAntes] ? p.turnoAtualIdAntes : null,
+    criadoEm:num(p.criadoEm) };
 }
 function normalizarParcelaReacao(p){
   if (!p || typeof p!=='object') return null;
@@ -4383,6 +4461,18 @@ function normalizarEstado(e){
         sequenciaAtual:Math.max(1,parseInt(ur.sequenciaAtual)||1),
         sequenciaTotal:Math.max(1,parseInt(ur.sequenciaTotal)||1),
         resolvidoEm:num(ur.resolvidoEm) } : null;
+  out.iniciativaPendente = normalizarIniciativaPendente(e.iniciativaPendente, out.combatentes);
+  if (out.iniciativaPendente && out.iniciativaPendente.tipo!=='entrada'){
+    out.fase = 'preparacao'; out.rodada = 1; out.agiram = []; out.turnoAtualId = null;
+    const feitos = out.iniciativaPendente.participantes.filter(id=>out.combatentes[id].iniciativaTeste)
+      .sort((a,b)=>compararIniciativa(out.combatentes[a],out.combatentes[b]));
+    const faltam = out.iniciativaPendente.participantes.filter(id=>!out.combatentes[id].iniciativaTeste);
+    out.ordem = [...feitos, ...faltam];
+  } else if (out.iniciativaPendente && out.iniciativaPendente.tipo==='entrada'){
+    const faltam = out.iniciativaPendente.participantes.filter(id=>!out.combatentes[id].iniciativaTeste);
+    out.ordem = out.ordem.filter(id=>!faltam.includes(id)).concat(faltam);
+    if (!out.combatentes[out.turnoAtualId]) out.turnoAtualId = out.ordem[0] || null;
+  }
   out.log = (Array.isArray(out.log)?out.log:[]).map(l=>String(l).slice(0,1100)).slice(0,120);
   return out;
 }
@@ -4473,7 +4563,7 @@ function statusCombateArena(c){
     acertoPsiquico: valorAcertoArena(c,'Inteligencia')+skill('Acerto Psíquico'),
     danoPsiquico: atributoEfetivoArena(c,'Inteligencia')+item('danoPsiquico')+danoGeral+skill('Dano Psíquico'),
     defesaPsiquica: d.psiquica,
-    iniciativa: num(c.iniciativa)+cond('iniciativa'),
+    iniciativa: baseIniciativa(c),
     aparo: atributoEfetivoArena(c,'Destreza')+item('aparo')+cond('aparo')+skill('Aparo'),
     esquiva: atributoEfetivoArena(c,'Agilidade')+item('esquiva')+cond('esquiva')+skill('Esquiva'),
     areaCritica: item('areaCritica')+cond('area critica')+skill('Área Crítica','Crítico Aprimorado'),
@@ -5617,27 +5707,448 @@ function renderModalOportunidade(){
 }
 
 /* ---------- Ordem de turno / iniciativa / presencial ---------- */
+/* ---------- Iniciativa: Agilidade + d20, teste oculto individual ----------
+   Ao iniciar/recomeçar, cada controlador rola só os próprios
+   combatentes (mestre: monstros; jogador: o próprio personagem; na
+   mesa local de um aparelho, o mestre rola também os jogadores da
+   mesa). A caixinha aparece individualmente para quem controla; o
+   total aparece na ordem de turno no topo. Monstro/jogador que entra
+   durante a luta testa na entrada e entra na ordem sem trocar a vez
+   atual: se a posição dele já passou nesta rodada, ele espera a
+   próxima (marcado como já agiu). Empate: total maior; empatou,
+   Agilidade maior; empatou também, d6 individual dos empatados. */
+let animandoIniciativa = null; // {pendenteId, combatenteId, fase}
+let ultimoResultadoIniciativa = null; // resultado local p/ mostrar a quem rolou
+let digitacaoIniciativa = { chave:'', ativa:false, valor:'' };
+function bonusIniciativaArena(c){
+  if (!c) return 0;
+  const negativos = (c.condicoes||[]).reduce((t,cond)=>
+    t + (baseNomeCondicao(cond.nome)==='iniciativa' ? Math.min(0,num(cond.valor)) : 0),0);
+  return somaBuffCombatente(c,'iniciativa') +
+    somaModSkillStatusArena(c,['Iniciativa']) +
+    valorBuffAtivo(c,'iniciativa') + negativos;
+}
+function baseIniciativa(c){
+  if (!c) return 0;
+  return atributoEfetivoArena(c,'Agilidade') + num(c.iniciativaBonus) + bonusIniciativaArena(c);
+}
+function resultadoIniciativa(c){
+  return (c && c.iniciativaTeste && typeof c.iniciativaTeste==='object') ? c.iniciativaTeste : null;
+}
+function totalIniciativa(c){
+  const r = resultadoIniciativa(c);
+  return r ? num(r.total) : baseIniciativa(c);
+}
+function iniciativaPendenteAtual(){
+  const p = estado && estado.iniciativaPendente;
+  if (!p || !Array.isArray(p.participantes) || !p.participantes.length) return null;
+  return p;
+}
+function aguardandoIniciativa(c){
+  const p = iniciativaPendenteAtual();
+  return !!(p && c && p.participantes.includes(c.id) && !resultadoIniciativa(c));
+}
+function textoIniciativa(c){
+  if (!c) return '?';
+  if (aguardandoIniciativa(c)) return '?';
+  return fmt(totalIniciativa(c));
+}
+function compararIniciativa(a,b){
+  const ra = resultadoIniciativa(a), rb = resultadoIniciativa(b);
+  const ta = totalIniciativa(a), tb = totalIniciativa(b);
+  if (tb!==ta) return tb-ta;
+  const aa = ra ? num(ra.agilidade) : atributoEfetivoArena(a,'Agilidade');
+  const ab = rb ? num(rb.agilidade) : atributoEfetivoArena(b,'Agilidade');
+  if (ab!==aa) return ab-aa;
+  const da = ra && ra.d6 ? parseInt(ra.d6) : 0;
+  const db = rb && rb.d6 ? parseInt(rb.d6) : 0;
+  if (db!==da) return db-da;
+  return String(a.nome||'').localeCompare(String(b.nome||''));
+}
+function podeTestarIniciativa(c){
+  if (!c) return false;
+  if (papel==='jogador') return c.tipo==='jogador' && c.id===meuCombatenteId;
+  if (papel==='mestre') return c.tipo==='monstro' || (modo==='local' && c.tipo==='jogador');
+  return false;
+}
+function tarefasIniciativaPendentes(p){
+  p = p || iniciativaPendenteAtual();
+  if (!p) return [];
+  const tarefas = [];
+  p.participantes.forEach(id=>{
+    const c = estado.combatentes[id];
+    if (c && !resultadoIniciativa(c)) tarefas.push({ combatente:c, fase:'d20' });
+  });
+  (p.desempateParticipantes||[]).forEach(id=>{
+    const c = estado.combatentes[id];
+    if (c && !(p.resultadosD6 && p.resultadosD6[id])) tarefas.push({ combatente:c, fase:'d6' });
+  });
+  return tarefas;
+}
+function minhaTarefaIniciativa(){
+  return tarefasIniciativaPendentes().find(t=>podeTestarIniciativa(t.combatente)) || null;
+}
+function registrarResultadoIniciativa(c, r){
+  const detalhe = c.nome+' iniciativa '+fmt(r.total)+' (Agilidade '+fmt(r.agilidade)+
+    (num(r.bonus)?' + bônus '+fmt(r.bonus):'')+
+    (r.d20?' + d20 '+r.d20:'')+(r.manual?' · manual':'')+').';
+  if (c.oculto) registrar(detalhe, true);
+  else if (c.tipo==='monstro')
+    registrar(detalhe, true, '', c.nome+' iniciativa '+fmt(r.total)+'.');
+  else registrar(c.nome+' iniciativa '+fmt(r.total)+'.');
+}
+function gruposEmpateIniciativa(p){
+  const ids = p.tipo==='entrada'
+    ? [...new Set([...Object.keys(estado.combatentes)])]
+    : p.participantes.slice();
+  const grupos = new Map();
+  ids.forEach(id=>{
+    const c = estado.combatentes[id]; if (!c) return;
+    const r = resultadoIniciativa(c);
+    if (p.participantes.includes(id) && !r) return;
+    const total = r ? num(r.total) : baseIniciativa(c);
+    const agilidade = r ? num(r.agilidade) : atributoEfetivoArena(c,'Agilidade');
+    const chave = total+'|'+agilidade;
+    if (!grupos.has(chave)) grupos.set(chave,[]);
+    grupos.get(chave).push(id);
+  });
+  const desempate = [];
+  grupos.forEach(grupo=>{
+    if (grupo.length<2) return;
+    const d6s = grupo.map(id=>{
+      const c = estado.combatentes[id], r = resultadoIniciativa(c);
+      return (p.resultadosD6 && p.resultadosD6[id]) || (r && r.d6) || null;
+    });
+    const distintos = new Set(d6s.filter(Boolean));
+    if (d6s.every(Boolean) && distintos.size===grupo.length) return;
+    grupo.forEach((id,i)=>{
+      const duplicado = d6s[i] && d6s.filter(x=>x===d6s[i]).length>1;
+      if (!d6s[i] || duplicado) desempate.push(id);
+    });
+  });
+  return [...new Set(desempate)];
+}
+function aplicarEntradaIniciativa(c){
+  if (!c || estado.fase!=='combate') return false;
+  const ordenados = Object.values(estado.combatentes).sort(compararIniciativa);
+  const idxEntrante = ordenados.findIndex(x=>x.id===c.id);
+  const idxAtual = ordenados.findIndex(x=>x.id===estado.turnoAtualId);
+  const passou = (idxAtual>=0 && idxEntrante<idxAtual) ||
+    estado.agiram.some(id=>id!==c.id && estado.combatentes[id] &&
+      compararIniciativa(c, estado.combatentes[id])<0);
+  if (passou){ if (!estado.agiram.includes(c.id)) estado.agiram.push(c.id); }
+  else estado.agiram = estado.agiram.filter(id=>id!==c.id);
+  return passou;
+}
+function verificarConclusaoIniciativa(){
+  const p = iniciativaPendenteAtual();
+  if (!p) return false;
+  p.participantes = p.participantes.filter(id=>estado.combatentes[id]);
+  if (!p.participantes.length){ estado.iniciativaPendente = null; return true; }
+  if (p.participantes.some(id=>!resultadoIniciativa(estado.combatentes[id]))){
+    ordenar(); return false;
+  }
+  const desempate = gruposEmpateIniciativa(p);
+  if (desempate.length){
+    const novos = desempate.filter(id=>!(p.desempateParticipantes||[]).includes(id));
+    p.desempateParticipantes = desempate;
+    p.resultadosD6 = p.resultadosD6 || {};
+    desempate.forEach(id=>{ delete p.resultadosD6[id];
+      const r = resultadoIniciativa(estado.combatentes[id]); if (r) r.d6 = null; });
+    p.fase = 'd6';
+    if (novos.length) registrar('Empate na iniciativa: desempate no d6.');
+    ordenar(); return false;
+  }
+  const tipo = p.tipo;
+  const participantes = p.participantes.slice();
+  estado.iniciativaPendente = null;
+  digitacaoIniciativa = { chave:'', ativa:false, valor:'' };
+  if (tipo==='entrada' && estado.fase==='combate'){
+    participantes.forEach(id=>{
+      const c = estado.combatentes[id]; if (!c) return;
+      const espera = aplicarEntradaIniciativa(c);
+      ordenar();
+      const posicao = estado.ordem.indexOf(id)+1;
+      const texto = c.nome+' entrou na ordem de iniciativa em '+posicao+'º'+
+        (espera?' e age na próxima rodada':'')+'.';
+      if (c.oculto) registrar(texto, true);
+      else if (c.tipo==='monstro') registrar(texto, true, '', texto);
+      else registrar(texto);
+    });
+    ordenar();
+    return true;
+  }
+  estado.fase = 'combate'; estado.rodada = 1; estado.agiram = [];
+  ordenar();
+  estado.turnoAtualId = estado.ordem[0] || null;
+  Object.values(estado.combatentes).forEach(reiniciarAcoesTurno);
+  selecionadoId = papel==='jogador' ? meuCombatenteId : estado.turnoAtualId;
+  registrar(tipo==='recomeco' ? 'Batalha recomeçada pelo mestre. Rodada 1.' : 'Combate iniciado!');
+  if (estado.turnoAtualId) comecarTurno(estado.combatentes[estado.turnoAtualId], true);
+  return true;
+}
+function rolarIniciativa(id, opcoes){
+  opcoes = opcoes || {};
+  const p = iniciativaPendenteAtual();
+  const c = estado.combatentes[id];
+  if (!p || !c || !podeTestarIniciativa(c)) return false;
+  const tarefa = tarefasIniciativaPendentes(p).find(t=>t.combatente.id===id);
+  if (!tarefa) return false;
+  if (tarefa.fase==='d6'){
+    const d6 = opcoes.d6!=null ? parseInt(opcoes.d6) : rolarDado(6);
+    if (!(d6>=1&&d6<=6)) return false;
+    let r = resultadoIniciativa(c);
+    if (!r){
+      const base = baseIniciativa(c), agilidade = atributoEfetivoArena(c,'Agilidade');
+      r = { agilidade, bonus:base-agilidade, base, d20:null, total:base, d6:null, manual:true };
+      c.iniciativaTeste = r;
+    }
+    r.d6 = d6; r.desempateManual = !!opcoes.manual;
+    p.resultadosD6 = p.resultadosD6 || {}; p.resultadosD6[id] = d6;
+    ultimoResultadoIniciativa = { pendenteId:p.id, combatenteId:id, nome:c.nome,
+      total:r.total, detalhe:'desempate d6 '+d6, fase:'d6' };
+    const texto = c.nome+' desempate de iniciativa: d6 '+d6+'.';
+    if (c.oculto) registrar(texto, true);
+    else if (c.tipo==='monstro') registrar(texto, true, '', texto);
+    else registrar(texto);
+    verificarConclusaoIniciativa();
+    sincronizar(); render();
+    return r;
+  }
+  const d20 = opcoes.d20!=null ? parseInt(opcoes.d20) : rolarDado(20);
+  if (!(d20>=1&&d20<=20)) return false;
+  const agilidade = atributoEfetivoArena(c,'Agilidade');
+  const base = baseIniciativa(c);
+  const r = { agilidade, bonus:base-agilidade, base, d20, total:base+d20,
+    d6:null, manual:!!opcoes.manual };
+  c.iniciativaTeste = r;
+  p.resultados = p.resultados || {}; p.resultados[id] = r;
+  ultimoResultadoIniciativa = { pendenteId:p.id, combatenteId:id, nome:c.nome,
+    total:r.total, fase:'d20',
+    detalhe:'Agilidade '+fmt(agilidade)+(num(r.bonus)?' + bônus '+fmt(r.bonus):'')+' + d20 '+d20 };
+  registrarResultadoIniciativa(c, r);
+  registrarUsoAtributoArena(c, 'Agilidade', 'teste de iniciativa');
+  verificarConclusaoIniciativa();
+  sincronizar(); render();
+  return r;
+}
+function animarRolarIniciativa(caixa, id, fase){
+  const p = iniciativaPendenteAtual();
+  if (!p || animandoIniciativa) return false;
+  animandoIniciativa = { pendenteId:p.id, combatenteId:id, fase };
+  renderIniciativaPendente();
+  const dadinho = caixa ? caixa.querySelector('[data-dadinho-dano]') : null;
+  const lados = fase==='d6' ? 6 : 20;
+  const girar = setInterval(()=>{
+    const valor = dadinho && dadinho.querySelector('[data-dadinho-valor]');
+    if (valor) valor.textContent = 1+Math.floor(Math.random()*lados);
+  }, 70);
+  setTimeout(()=>{
+    clearInterval(girar);
+    animandoIniciativa = null;
+    rolarIniciativa(id);
+  }, window.GrimorioPreferencias ? GrimorioPreferencias.duracaoAnimacao(650) : 650);
+  return true;
+}
+function registrarEntradaCombatente(c){
+  if (!c || !estado.combatentes[c.id]) return false;
+  const p = iniciativaPendenteAtual();
+  if (p && (p.tipo==='inicio' || p.tipo==='recomeco')){
+    if (!p.participantes.includes(c.id)) p.participantes.push(c.id);
+    c.iniciativaTeste = null;
+    ordenar(); return true;
+  }
+  if (estado.fase!=='combate') return false;
+  ultimoResultadoIniciativa = null;
+  c.iniciativaTeste = null;
+  if (p && p.tipo==='entrada'){
+    if (!p.participantes.includes(c.id)) p.participantes.push(c.id);
+  } else {
+    estado.iniciativaPendente = { id:novoId('iniciativa'), tipo:'entrada', fase:'d20',
+      participantes:[c.id], resultados:{}, desempateParticipantes:[], resultadosD6:{},
+      rodada:estado.rodada, turnoAtualIdAntes:estado.turnoAtualId, criadoEm:Date.now() };
+  }
+  ordenar();
+  const texto = c.nome+' entrou durante a luta: teste de iniciativa.';
+  if (c.oculto) registrar(texto, true);
+  else if (c.tipo==='monstro') registrar(texto, true, '', texto);
+  else registrar(texto);
+  return true;
+}
+function cancelarIniciativaPendente(){
+  const p = iniciativaPendenteAtual();
+  if (!p || papel!=='mestre') return false;
+  if (p.tipo==='entrada'){
+    p.participantes.forEach(id=>{
+      const c = estado.combatentes[id]; if (!c || resultadoIniciativa(c)) return;
+      const base = baseIniciativa(c), agilidade = atributoEfetivoArena(c,'Agilidade');
+      c.iniciativaTeste = { agilidade, bonus:base-agilidade, base, d20:null,
+        total:base, d6:null, manual:true };
+      registrarResultadoIniciativa(c, c.iniciativaTeste);
+    });
+    verificarConclusaoIniciativa();
+    if (iniciativaPendenteAtual()){
+      // Empate sem desempate: mestre encerra e a ordem usa nome como último critério.
+      const participantes = p.participantes.slice();
+      estado.iniciativaPendente = null;
+      participantes.forEach(id=>aplicarEntradaIniciativa(estado.combatentes[id]));
+      ordenar();
+    }
+  } else {
+    estado.iniciativaPendente = null;
+    estado.fase = 'preparacao'; estado.rodada = 1; estado.agiram = [];
+    estado.turnoAtualId = estado.ordem[0] || null;
+    Object.values(estado.combatentes).forEach(c=>{ c.iniciativaTeste = null; });
+    ordenar();
+    registrar('Teste de iniciativa cancelado pelo mestre.');
+  }
+  ultimoResultadoIniciativa = null;
+  sincronizar(); render();
+  return true;
+}
+function renderIniciativaPendente(){
+  const caixa = $('iniciativa-pendente');
+  if (!caixa) return;
+  const p = iniciativaPendenteAtual();
+  document.body.classList.toggle('iniciativa-pendente-ativa', !!p);
+  const ultimo = ultimoResultadoIniciativa;
+  if (!p && !ultimo){ caixa.hidden = true; caixa.innerHTML = ''; return; }
+  const tarefa = p ? minhaTarefaIniciativa() : null;
+  const aguardando = p ? tarefasIniciativaPendentes(p).length : 0;
+  let h = '';
+  if (ultimo && (!tarefa || ultimo.combatenteId!==tarefa.combatente.id))
+    h += '<div class="iniciativa-ultimo" data-iniciativa-ultimo>Iniciativa de <strong>'+
+      escaparHtml(ultimo.nome)+'</strong>: <strong>'+fmt(ultimo.total)+'</strong> · '+
+      escaparHtml(ultimo.detalhe)+'</div>';
+  if (!p){
+    h = '<div class="duelo iniciativa" data-iniciativa role="dialog" aria-label="Resultado da iniciativa">'+
+      '<div class="duelo-cabecalho iniciativa-cab"><h6>Iniciativa · '+escaparHtml(ultimo.nome)+'</h6>'+
+      ajudaArena('Iniciativa','Agilidade + bônus de iniciativa + d20. O total fica na ordem de turno no topo.')+'</div>'+h+
+      '<div class="iniciativa-acoes"><button type="button" class="btn pequeno" data-iniciativa-fechar>Fechar</button></div></div>';
+  } else if (!tarefa){
+    h = '<div class="duelo iniciativa" data-iniciativa role="dialog" aria-label="Aguardando iniciativa">'+
+      '<div class="duelo-cabecalho iniciativa-cab"><h6>Iniciativa</h6>'+
+      ajudaArena('Iniciativa','Cada controlador rola o próprio teste, sem ver a caixinha dos outros. O total aparece na ordem de turno no topo.')+'</div>'+h+
+      '<p class="iniciativa-resumo">Aguardando <strong>'+aguardando+'</strong> teste(s) de iniciativa.</p>'+
+      (papel==='mestre' ? '<div class="iniciativa-acoes"><button type="button" class="btn secundario pequeno" data-iniciativa-cancelar>Cancelar teste</button></div>' : '')+
+      '</div>';
+  } else {
+    const c = tarefa.combatente, fase = tarefa.fase;
+    const chave = p.id+'|'+c.id+'|'+fase+'|'+(window.GrimorioPreferencias?GrimorioPreferencias.get().dados:'site');
+    if (digitacaoIniciativa.chave!==chave)
+      digitacaoIniciativa = { chave, ativa:!!(window.GrimorioPreferencias &&
+        GrimorioPreferencias.get().dados==='fisico'), valor:'' };
+    const animando = !!(animandoIniciativa && animandoIniciativa.pendenteId===p.id &&
+      animandoIniciativa.combatenteId===c.id && animandoIniciativa.fase===fase);
+    const lados = fase==='d6' ? 6 : 20;
+    const agilidade = atributoEfetivoArena(c,'Agilidade');
+    const base = baseIniciativa(c), bonus = base-agilidade;
+    const resultadoAtual = resultadoIniciativa(c);
+    h = '<div class="duelo iniciativa" data-iniciativa data-iniciativa-combatente="'+c.id+'" role="dialog" aria-label="Teste de iniciativa de '+escaparHtml(c.nome)+'">'+
+      '<div class="duelo-cabecalho iniciativa-cab"><h6>Iniciativa · '+escaparHtml(c.nome)+'</h6>'+
+      ajudaArena('Iniciativa','Só quem controla este combatente vê esta caixinha. O total vai para a ordem de turno no topo. Empate: Agilidade maior; depois, d6.')+'</div>'+h+
+      '<p class="iniciativa-resumo">'+(fase==='d6'
+        ? 'Empate em <strong>'+fmt(resultadoAtual?resultadoAtual.total:base)+'</strong> · Agilidade <strong>'+fmt(agilidade)+'</strong>. Role o d6 de desempate.'
+        : 'Agilidade <strong>'+fmt(agilidade)+'</strong>'+(num(bonus)?' + bônus <strong>'+fmt(bonus)+'</strong>':'')+' + d20.')+'</p>'+
+      '<div class="iniciativa-conta"><span>'+(fase==='d6'?'Desempate':'Base <strong>'+fmt(base)+'</strong>')+'</span><span>+</span>'+
+      dadinhoDanoHtml(lados, null, '', animando, false)+'</div>'+
+      (digitacaoIniciativa.ativa
+        ? '<div class="campos-fisicos"><label>d'+lados+' físico<input type="number" min="1" max="'+lados+'" data-iniciativa-fisico value="'+escaparHtml(digitacaoIniciativa.valor)+'" placeholder="1–'+lados+'"></label></div>'
+        : '')+
+      '<div class="iniciativa-acoes">'+
+      (digitacaoIniciativa.ativa
+        ? '<button type="button" class="btn pequeno" data-iniciativa-confirmar>Confirmar d'+lados+'</button>'
+        : '<button type="button" class="btn pequeno" data-iniciativa-rolar '+(animando?'disabled':'')+'>'+(animando?'Rolando…':'Rolar iniciativa')+'</button>')+
+      '<button type="button" class="btn secundario pequeno" data-iniciativa-digitacao aria-pressed="'+!!digitacaoIniciativa.ativa+'">'+
+        (digitacaoIniciativa.ativa?'Usar rolagem do site':'Digitar dado')+'</button>'+
+      (papel==='mestre' ? '<button type="button" class="btn secundario pequeno" data-iniciativa-cancelar>Cancelar teste</button>' : '')+
+      '</div></div>';
+  }
+  caixa.hidden = false;
+  caixa.innerHTML = h;
+  const btnRolar = caixa.querySelector('[data-iniciativa-rolar]');
+  if (btnRolar && tarefa) btnRolar.onclick = ()=>animarRolarIniciativa(caixa, tarefa.combatente.id, tarefa.fase);
+  const campo = caixa.querySelector('[data-iniciativa-fisico]');
+  if (campo) campo.oninput = ()=>{ digitacaoIniciativa.valor = campo.value; };
+  const btnConfirmar = caixa.querySelector('[data-iniciativa-confirmar]');
+  if (btnConfirmar && tarefa) btnConfirmar.onclick = ()=>{
+    const valor = parseInt(campo && campo.value);
+    const lados = tarefa.fase==='d6' ? 6 : 20;
+    if (!(valor>=1&&valor<=lados)){ aviso('Digite um d'+lados+' físico entre 1 e '+lados+'.'); return; }
+    rolarIniciativa(tarefa.combatente.id,
+      tarefa.fase==='d6' ? { d6:valor, manual:true } : { d20:valor, manual:true });
+  };
+  const btnDigitacao = caixa.querySelector('[data-iniciativa-digitacao]');
+  if (btnDigitacao) btnDigitacao.onclick = ()=>{
+    digitacaoIniciativa.ativa = !digitacaoIniciativa.ativa;
+    digitacaoIniciativa.valor = '';
+    renderIniciativaPendente();
+  };
+  const btnCancelar = caixa.querySelector('[data-iniciativa-cancelar]');
+  if (btnCancelar) btnCancelar.onclick = ()=>cancelarIniciativaPendente();
+  const btnFechar = caixa.querySelector('[data-iniciativa-fechar]');
+  if (btnFechar) btnFechar.onclick = ()=>{ ultimoResultadoIniciativa = null; renderIniciativaPendente(); };
+  aplicarPosicoesPopups();
+}
+
 function ordenar(){
   const atual = estado.turnoAtualId;
-  estado.ordem = Object.values(estado.combatentes)
-    .sort((a,b)=> (b.iniciativa-a.iniciativa) || a.nome.localeCompare(b.nome))
-    .map(c=>c.id);
+  const p = iniciativaPendenteAtual();
+  if (p && p.tipo!=='entrada'){
+    const feitos = p.participantes.filter(id=>estado.combatentes[id] && resultadoIniciativa(estado.combatentes[id]))
+      .sort((a,b)=>compararIniciativa(estado.combatentes[a],estado.combatentes[b]));
+    const faltam = p.participantes.filter(id=>estado.combatentes[id] && !resultadoIniciativa(estado.combatentes[id]));
+    const outros = Object.keys(estado.combatentes).filter(id=>!p.participantes.includes(id));
+    estado.ordem = [...feitos, ...faltam, ...outros];
+  } else if (p && p.tipo==='entrada' &&
+      p.participantes.some(id=>estado.combatentes[id] && !resultadoIniciativa(estado.combatentes[id]))){
+    const faltam = p.participantes.filter(id=>estado.combatentes[id] && !resultadoIniciativa(estado.combatentes[id]));
+    const existentes = estado.ordem.filter(id=>estado.combatentes[id] && !faltam.includes(id));
+    Object.keys(estado.combatentes).forEach(id=>{
+      if (!existentes.includes(id) && !faltam.includes(id)) existentes.push(id);
+    });
+    estado.ordem = [...existentes, ...faltam];
+  } else {
+    estado.ordem = Object.values(estado.combatentes).sort(compararIniciativa).map(c=>c.id);
+  }
   estado.turnoAtualId = atual;
 }
 function definirIniciativa(id, valor){
-  const c = estado.combatentes[id]; if (!c) return;
-  c.iniciativa = num(valor); ordenar();
-  registrar('Iniciativa de '+c.nome+': '+fmt(c.iniciativa)+'.', logSecretoCombatente(c));
+  const c = estado.combatentes[id]; if (!c) return false;
+  const agilidade = atributoEfetivoArena(c,'Agilidade');
+  const base = baseIniciativa(c);
+  c.iniciativaTeste = { agilidade, bonus:base-agilidade, base, d20:null,
+    total:num(valor), d6:resultadoIniciativa(c) ? resultadoIniciativa(c).d6 : null, manual:true };
+  const p = iniciativaPendenteAtual();
+  if (p && p.participantes.includes(id)){
+    p.resultados = p.resultados || {}; p.resultados[id] = c.iniciativaTeste;
+    registrarResultadoIniciativa(c, c.iniciativaTeste);
+    verificarConclusaoIniciativa();
+  } else {
+    if (estado.fase==='combate') aplicarEntradaIniciativa(c);
+    ordenar();
+    registrar('Iniciativa de '+c.nome+': '+fmt(c.iniciativaTeste.total)+' (manual).',
+      logSecretoCombatente(c), '', c.oculto?'':c.nome+' iniciativa '+fmt(c.iniciativaTeste.total)+'.');
+  }
   sincronizar(); render();
+  return true;
 }
 function iniciarCombate(){
-  if (!Object.keys(estado.combatentes).length) return;
-  ordenar(); estado.fase='combate'; estado.rodada=1; estado.agiram=[];
-  estado.turnoAtualId = estado.ordem[0];
-  Object.values(estado.combatentes).forEach(reiniciarAcoesTurno);
-  registrar('Combate iniciado!');
-  comecarTurno(estado.combatentes[estado.turnoAtualId], true);
+  if (papel!=='mestre' || !Object.keys(estado.combatentes).length) return false;
+  if (iniciativaPendenteAtual()){ aviso('Já existe um teste de iniciativa pendente.'); return false; }
+  ordenar();
+  const participantes = estado.ordem.slice();
+  Object.values(estado.combatentes).forEach(c=>{ c.iniciativaTeste = null; });
+  estado.fase = 'preparacao'; estado.rodada = 1; estado.agiram = [];
+  estado.turnoAtualId = null;
+  estado.iniciativaPendente = { id:novoId('iniciativa'), tipo:'inicio', fase:'d20',
+    participantes, resultados:{}, desempateParticipantes:[], resultadosD6:{},
+    rodada:1, turnoAtualIdAntes:null, criadoEm:Date.now() };
+  ultimoResultadoIniciativa = null;
+  ordenar();
+  registrar('Teste de iniciativa: Agilidade + d20, cada controlador rola o seu.');
   sincronizar(); render();
+  return true;
 }
 /* Recomeçar batalha (só mestre): mesma mesa, luta do zero. Mantém
    combatentes (posições incluídas), mapa, baú e registro; volta para
@@ -5652,7 +6163,7 @@ function pedirRecomecarBatalha(botao){
   const fundo = $('modal-recomecar-batalha-backdrop'), caixa = $('modal-recomecar-batalha-caixa');
   caixa.innerHTML =
     '<h2 id="modal-recomecar-batalha-titulo">Recomeçar a batalha?</h2>'+
-    '<p id="modal-recomecar-batalha-texto">'+tituloAjuda('Rodada 1, todo mundo cheio','Recomeçar batalha','Volta para a rodada 1, na vez do primeiro da ordem. HP/ST/MP/PSI cheios, Sobrevida zerada, condições e status limpos, ações e movimento restaurados. Combatentes, mapa, baú e registro continuam como estão.')+'</p>'+
+    '<p id="modal-recomecar-batalha-texto">'+tituloAjuda('Rodada 1, todo mundo cheio','Recomeçar batalha','HP/ST/MP/PSI cheios, Sobrevida zerada, condições e status limpos, ações e movimento restaurados. Depois todo mundo faz um novo teste de iniciativa (Agilidade + d20) para montar a ordem da rodada 1. Combatentes, mapa, baú e registro continuam como estão.')+'</p>'+
     '<div class="recomecar-batalha-acoes">'+
     '<button type="button" class="btn secundario" id="btn-cancelar-recomecar-batalha">Cancelar</button>'+
     '<button type="button" class="btn" id="btn-confirmar-recomecar-batalha">Recomeçar batalha</button></div>';
@@ -5679,6 +6190,7 @@ function confirmarRecomecarBatalha(){
 function recomecarBatalha(){
   if (papel!=='mestre' || !Object.keys(estado.combatentes).length) return false;
   estado.reacaoDefesaPendente = null;
+  estado.iniciativaPendente = null;
   estado.oportunidadePendente = null;
   estado.sequelasPendentes = [];
   estado.ultimaReacaoResolvida = null;
@@ -5693,14 +6205,19 @@ function recomecarBatalha(){
     c.movimentoZeradoPorExausto = false;
     reiniciarAcoesTurno(c);
     c.movimentoRestante = movimentoDoTurno(c);
+    c.iniciativaTeste = null;
     agendarSalvarFicha(c);
   });
   ordenar();
-  estado.fase = 'combate'; estado.rodada = 1; estado.agiram = [];
-  estado.turnoAtualId = estado.ordem[0];
-  selecionadoId = estado.turnoAtualId;
-  registrar('Batalha recomeçada pelo mestre. Rodada 1.');
-  comecarTurno(estado.combatentes[estado.turnoAtualId], true);
+  const participantes = estado.ordem.slice();
+  estado.fase = 'preparacao'; estado.rodada = 1; estado.agiram = [];
+  estado.turnoAtualId = null; selecionadoId = null;
+  estado.iniciativaPendente = { id:novoId('iniciativa'), tipo:'recomeco', fase:'d20',
+    participantes, resultados:{}, desempateParticipantes:[], resultadosD6:{},
+    rodada:1, turnoAtualIdAntes:null, criadoEm:Date.now() };
+  ultimoResultadoIniciativa = null;
+  ordenar();
+  registrar('Batalha recomeçada pelo mestre: novo teste de iniciativa.');
   sincronizar(); render();
   return true;
 }
@@ -5818,6 +6335,7 @@ function rotuloProximo(){
   return todosAgiram() ? 'Próximo turno' : 'Próximo a agir';
 }
 function avancarTurno(){
+  if (iniciativaPendenteAtual()){ aviso('Resolva o teste de iniciativa pendente antes de avançar o turno.'); return false; }
   if (estado.reacaoDefesaPendente){ aviso('Resolva a reação de defesa pendente antes de avançar o turno.'); return false; }
   if (estado.fase!=='combate' || !estado.ordem.length) return false;
   const idx = estado.ordem.indexOf(estado.turnoAtualId);
@@ -5837,6 +6355,7 @@ function proximoTurno(){
 }
 let finalizarComAcoesRestantesAte = 0;
 function finalizarTurnoJogador(){
+  if (iniciativaPendenteAtual()){ aviso('Resolva o teste de iniciativa pendente antes de finalizar o turno.'); return false; }
   if (estado.reacaoDefesaPendente){ aviso('Resolva a reação de defesa pendente antes de finalizar o turno.'); return false; }
   const meu = estado.combatentes[meuCombatenteId];
   if (finalizandoTurno || papel!=='jogador' || estado.fase!=='combate' ||
@@ -5860,6 +6379,7 @@ function finalizarTurnoJogador(){
   return avancou;
 }
 function voltarTurno(){
+  if (iniciativaPendenteAtual()){ aviso('Resolva o teste de iniciativa pendente antes de voltar o turno.'); return; }
   if (estado.reacaoDefesaPendente){ aviso('Resolva a reação de defesa pendente antes de voltar o turno.'); return; }
   if (papel!=='mestre' || estado.fase!=='combate' || !estado.ordem.length) return;
   let idx = estado.ordem.indexOf(estado.turnoAtualId) - 1;
@@ -6003,6 +6523,14 @@ function removerCombatente(id){
   Object.keys(roladasDados).forEach(k=>{ if (k.startsWith(id+'|')) delete roladasDados[k]; });
   Object.keys(animandoDados).forEach(k=>{ if (k===id) delete animandoDados[k]; });
   Object.keys(painelAtaqueState).forEach(k=>{ if (k===id) delete painelAtaqueState[k]; });
+  if (estado.iniciativaPendente){
+    const p = estado.iniciativaPendente;
+    p.participantes = p.participantes.filter(x=>x!==id);
+    p.desempateParticipantes = (p.desempateParticipantes||[]).filter(x=>x!==id);
+    if (p.resultados) delete p.resultados[id];
+    if (p.resultadosD6) delete p.resultadosD6[id];
+    if (!p.participantes.length) estado.iniciativaPendente = null;
+  }
   ordenar();
   const restantes = estado.ordem.filter(x=>estado.combatentes[x]);
   estado.ordem = restantes;
@@ -6025,11 +6553,12 @@ function removerCombatente(id){
     selecionadoId = proximo;
     comecarTurno(estado.combatentes[proximo], false);
   } else {
-    if (!estado.combatentes[estado.turnoAtualId])
+    if (!estado.combatentes[estado.turnoAtualId] && estado.fase==='combate')
       estado.turnoAtualId = restantes[0];
     if (selecionadoId===id || !estado.combatentes[selecionadoId])
       selecionadoId = estado.turnoAtualId;
   }
+  if (iniciativaPendenteAtual()) verificarConclusaoIniciativa();
   sincronizar(); render();
   return true;
 }
@@ -7015,14 +7544,14 @@ function renderOrdem(){
     const atual = id===estado.turnoAtualId && estado.fase==='combate';
     const agiu = estado.agiram.includes(id);
     if (papel==='jogador' && c.oculto)
-      return '<div class="ordem-item oculto '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+'"><div class="retrato-vazio">???</div><div class="nome">???</div><div class="ini">inic. ?</div>'+(estaCaido(c)?'<span class="selo-caido">CAÍDO</span>':podeVerExaustao(c)?'<span class="selo-exausto">EXAUSTO</span>':'')+'</div>';
+      return '<div class="ordem-item oculto '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+(aguardandoIniciativa(c)?' aguardando-iniciativa':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+'"><div class="retrato-vazio">???</div><div class="nome">???</div><div class="ini">inic. ?'+(aguardandoIniciativa(c)?' · aguardando':'')+'</div>'+(estaCaido(c)?'<span class="selo-caido">CAÍDO</span>':podeVerExaustao(c)?'<span class="selo-exausto">EXAUSTO</span>':'')+'</div>';
     let recursos = '';
     if (papel==='mestre' || c.tipo==='jogador' || estado.revelarHpMonstros)
       recursos = 'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp);
-    return '<div class="ordem-item '+c.tipo+' '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+'" data-ordem-id="'+c.id+'" title="'+escaparHtml(c.nome)+(estaCaido(c)?' (caído)':podeVerExaustao(c)?' (exausto)':'')+'">'+
+    return '<div class="ordem-item '+c.tipo+' '+(atual?'atual':'')+' '+(agiu?'ja-agiu':'')+(aguardandoIniciativa(c)?' aguardando-iniciativa':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+'" data-ordem-id="'+c.id+'" title="'+escaparHtml(c.nome)+(aguardandoIniciativa(c)?' (aguardando iniciativa)':estaCaido(c)?' (caído)':podeVerExaustao(c)?' (exausto)':'')+'">'+
       retratoHtml(c,'retrato')+
       '<div class="nome">'+escaparHtml((c.nome||'').length>16?(c.nome.slice(0,15)+'…'):c.nome)+(c.oculto?' (oculto)':'')+'</div>'+
-       '<div class="ini">inic. '+fmt(c.iniciativa)+(recursos?' · '+recursos:'')+'</div>'+
+       '<div class="ini">inic. '+textoIniciativa(c)+(aguardandoIniciativa(c)?' · espera':'')+(recursos?' · '+recursos:'')+'</div>'+
       (estaCaido(c)?'<span class="selo-caido">CAÍDO</span>':podeVerExaustao(c)?'<span class="selo-exausto">EXAUSTO</span>':'')+'</div>';
   }).join('');
   lista.querySelectorAll('[data-ordem-id]').forEach(el=>el.onclick=()=>{
@@ -7045,8 +7574,8 @@ function renderPresencial(){
   const total = estado.ordem.length;
   let h = '<h3>Mesa presencial — ordem de ação (rodada '+estado.rodada+')</h3>';
   if (estado.fase==='preparacao'){
-    h += '<p class="nota-ajuda">'+tituloAjuda('Preparação','Mesa presencial','Confira a iniciativa de cada um nos cards e inicie o combate.')+'</p>';
-    if (papel==='mestre') h += '<div class="ferramentas"><button class="btn grande" id="btn-iniciar-presencial">▶ Iniciar combate</button></div>';
+    h += '<p class="nota-ajuda">'+tituloAjuda(iniciativaPendenteAtual()?'Teste de iniciativa':'Preparação','Mesa presencial','Iniciar combate pede o teste de iniciativa de cada controlador: Agilidade + d20. O total fica na ordem.')+'</p>';
+    if (papel==='mestre' && !iniciativaPendenteAtual()) h += '<div class="ferramentas"><button class="btn grande" id="btn-iniciar-presencial">▶ Iniciar combate</button></div>';
   } else {
     h += '<div class="progresso"><div style="width:'+(total?Math.round(agiramCount/total*100):0)+'%"></div></div>'+
       '<p>'+agiramCount+' de '+total+' já agiram nesta rodada.</p>';
@@ -7067,7 +7596,7 @@ function renderPresencial(){
     return '<div class="presencial-item '+c.tipo+' '+(atual?'atual':'')+' '+(proximo?'proximo':'')+' '+(agiu&&!atual?'ja-agiu':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+'">'+
       '<span class="numero">'+(idx+1)+'º</span>'+retratoHtml(c,'retrato')+
       '<span><strong>'+escaparHtml(nomeVisivel(c))+'</strong>'+(estaCaido(c)?' <span class="selo-caido">CAÍDO</span>':podeVerExaustao(c)?' <span class="selo-exausto">EXAUSTO</span>':'')+' · iniciativa '+
-      ((papel==='jogador'&&c.oculto)?'?':fmt(c.iniciativa))+
+      ((papel==='jogador'&&c.oculto)?'?':textoIniciativa(c))+(aguardandoIniciativa(c)?' · aguardando':'')+
       (recursos?'<br><small>'+recursos+'</small>':'')+
       (c.condicoes.length&&!(papel==='jogador'&&(c.oculto||ehFichaInimigo(c)))?'<br><small>'+c.condicoes.map(x=>escaparHtml(x.nome)+' ('+x.rodadas+(estadoBuffCondicao(c,x)?' · '+estadoBuffCondicao(c,x):'')+')').join(', ')+'</small>':'')+
       '</span><span class="estado-acao">'+estadoAcao+'</span></div>';
@@ -9008,14 +9537,14 @@ function cardHtml(c){
       '<div class="controles">'+['st','mp','psi'].map(t=>
         '<button class="btn secundario pequeno" data-acao="gastar-'+t+'">− '+t.toUpperCase()+'</button>'+
         '<button class="btn secundario pequeno" data-acao="recuperar-'+t+'">+ '+t.toUpperCase()+'</button>').join('')+'</div>'+
-      '<div class="controles"><label class="campo-inline">Iniciativa <input type="number" step="any" value="'+fmt(c.iniciativa)+'" data-iniciativa></label>'+
+      '<div class="controles"><label class="campo-inline">Iniciativa total <input type="number" step="any" value="'+fmt(totalIniciativa(c))+'" data-iniciativa></label>'+
       '<label class="campo-inline">Anda <input type="number" min="0" value="'+fmt(c.movimentoMax)+'" data-movimento> hex/turno</label>'+
        '<span style="font-size:.85rem">'+(movimentoExibicao(c).aguardando && estado.fase==='combate' ? 'aguardando sua vez · movimento 0' : 'restam '+fmt(movimentoExibicao(c).valor))+'</span></div>'+
       '<div class="controles"><select data-condicao>'+CONDICOES.map(n=>'<option>'+n+'</option>').join('')+'</select>'+
       '<input type="number" min="1" value="3" data-condicao-rodadas aria-label="Rodadas">'+
       '<button class="btn magia pequeno" data-acao="condicao">Aplicar condição</button></div></details>';
   } else {
-    h += '<p style="font-size:.9rem">Iniciativa '+fmt(c.iniciativa)+' · anda '+fmt(c.movimentoMax)+' hex/turno</p>';
+    h += '<p style="font-size:.9rem">Iniciativa '+textoIniciativa(c)+(aguardandoIniciativa(c)?' · aguardando teste':'')+' · anda '+fmt(c.movimentoMax)+' hex/turno</p>';
   }
   if (papel==='mestre'){
     h += '<div class="controles">'+
@@ -9085,7 +9614,9 @@ function ligarCards(){
         const copia=JSON.parse(JSON.stringify(c)); copia.id=novoId('mon');
         copia.nome=c.nome+' (cópia)'; copia.condicoes=[];
         posicionarEmHexLivre(copia, c.q+1, c.r);
+        copia.iniciativaTeste=null;
         estado.combatentes[copia.id]=normalizarCombatente(copia); ordenar(); registrar('Mestre adicionou '+copia.nome+'.', logSecretoCombatente(copia), '', copia.oculto?'':'Mestre adicionou '+copia.nome+'.');
+        registrarEntradaCombatente(estado.combatentes[copia.id]);
       }
       else if (a==='remover-peao'){ pedirRemoverPeao(c.id, b); return; }
       else if (a==='criar-item'){ abrirModalItemArena('inv:'+c.id, b); return; }
@@ -9384,6 +9915,7 @@ function chavePosicaoPopup(el){
   if (el.id==='painel-capitulo') return 'capitulo-'+abaCapitulo;
   if (el.dataset && el.dataset.comandoPopup) return 'comando-'+el.dataset.comandoPopup;
   if (el.classList && el.classList.contains('reacao-defesa')) return 'reacao-defesa';
+  if (el.classList && el.classList.contains('iniciativa')) return 'iniciativa';
   if (el.classList && el.classList.contains('duelo')) return 'duelo';
   if (el.classList && el.classList.contains('teste-status')) return 'teste-status';
   if (el.id==='rolar-dano-pendente') return 'rolar-dano-v3'; // posição antiga podia cobrir descrição/sequência
@@ -9404,7 +9936,7 @@ function aplicarPosicaoPopup(el){
   return true;
 }
 function aplicarPosicoesPopups(){
-  document.querySelectorAll('#painel-capitulo,.comando-popup,#popup-acao .duelo,#popup-acao .teste-status,#reacao-defesa-pendente .duelo,#rolar-dano-pendente,'+
+  document.querySelectorAll('#painel-capitulo,.comando-popup,#popup-acao .duelo,#popup-acao .teste-status,#reacao-defesa-pendente .duelo,#rolar-dano-pendente,#iniciativa-pendente .duelo,'+
     '#modal-monstro-caixa,#modal-item-arena-caixa,#modal-oportunidade-caixa,#modal-sequela-caixa,'+
     '#modal-remover-peao-caixa,#modal-sala-caixa').forEach(aplicarPosicaoPopup);
 }
@@ -9418,7 +9950,7 @@ function ligarArrastoPopups(){
     const alca = e.target.closest('.painel-capitulo-cabecalho,.comando-popup-cab,.duelo-cabecalho,.rolar-dano-cab,.mm-cabecalho,'+
       '#modal-oportunidade-caixa>h2,#modal-sequela-caixa>h2,#modal-remover-peao-caixa>h2,#modal-sala-caixa>h2');
     if (!alca) return;
-    const el = alca.closest('#painel-capitulo,.comando-popup,.duelo,.teste-status,#reacao-defesa-pendente,#rolar-dano-pendente,'+
+    const el = alca.closest('#painel-capitulo,.comando-popup,.duelo,.teste-status,#reacao-defesa-pendente,#rolar-dano-pendente,#iniciativa-pendente,'+
       '#modal-monstro-caixa,#modal-item-arena-caixa,#modal-oportunidade-caixa,#modal-sequela-caixa,'+
       '#modal-remover-peao-caixa,#modal-sala-caixa');
     if (!el) return;
@@ -9542,7 +10074,7 @@ function comandoFichaPopupHtml(c){
       recursos.map(([t,a,m])=>'<li>'+t+': <strong>'+fmt(a)+'/'+fmt(m)+'</strong></li>').join('')+
       (c.recursos.sobrevida?'<li>Sobrevida: <strong>'+fmt(c.recursos.sobrevida)+'</strong></li>':'')+
       '<li>Deslocamento: <strong>'+fmt(c.movimentoMax)+'</strong></li>'+
-      '<li>Iniciativa: <strong>'+fmt(c.iniciativa)+'</strong></li>'+
+      '<li>Iniciativa: <strong>'+textoIniciativa(c)+(aguardandoIniciativa(c)?' · aguardando teste':'')+'</strong></li>'+
       '<li>Inspiração: <strong>'+fmt(Math.max(0,parseInt(c.inspiracao)||0))+'</strong></li>'+
       '<li>Dado do dia: <strong>'+(dadoDiaDisponivel(c)?'disponível':'usado')+'</strong></li></ul></div>'+
     '<div class="ficha-popup-caixa"><h4>Perícias</h4>'+
@@ -9714,7 +10246,7 @@ const CATEGORIAS_MOD = ['Alcances Básicos','Alcances Avançados','Modificadores
 let modalMonstro = null; // { modo:'criar'|'ver'|'editar', id, rascunho, focoAnterior, erro }
 
 function rascunhoNovoMonstro(){
-  const c = criarMonstro({ nome:'', hp:30, st:10, mp:10, psi:10, iniciativa:10, movimento:6,
+  const c = criarMonstro({ nome:'', hp:30, st:10, mp:10, psi:10, iniciativaBonus:0, movimento:6,
     forca:3, destreza:3, agilidade:3, resistencia:3, espirito:2, carisma:2, inteligencia:2 });
   c.nome = '';
   return c;
@@ -9906,7 +10438,7 @@ function renderModalMonstro(focar){
      '<section class="mm-secao"><h3>Identificação</h3>'+
      '<label class="mm-campo">Nome<input type="text" id="mm-nome" value="'+escaparHtml(d.nome||'')+'" data-m="nome" placeholder="Nome do monstro / peão"></label>'+
      '<div class="mm-linha" style="margin-top:10px">'+
-     '<label class="mm-campo">Iniciativa<input type="number" step="any" value="'+fmt(d.iniciativa)+'" data-m="iniciativa"></label>'+
+     '<label class="mm-campo">'+tituloAjuda('Bônus de iniciativa','Bônus de iniciativa','Soma no teste de iniciativa: Agilidade + bônus + d20. Item, skill passiva/buff e condição de iniciativa somam à parte.')+'<input type="number" step="any" value="'+fmt(d.iniciativaBonus)+'" data-m="iniciativaBonus"></label>'+
      '<label class="mm-campo">Anda (espaços/turno)<input type="number" min="0" step="any" value="'+fmt(d.movimentoMax)+'" data-m="movimentoMax"></label></div>'+
      '<label class="mm-check"><input type="checkbox" data-m="oculto" '+(d.oculto?'checked':'')+'> Oculto dos jogadores</label>'+
      '</section>'+
@@ -10037,8 +10569,10 @@ function salvarModalMonstro(){
     const c = normalizarCombatente(JSON.parse(JSON.stringify(d)));
     c.tipo = 'monstro'; c.uidDono = null; c.fichaDocId = null;
     posicionarLivre(c);
+    c.iniciativaTeste = null;
     estado.combatentes[c.id] = c; ordenar();
     registrar('Mestre adicionou '+c.nome+'.');
+    registrarEntradaCombatente(c);
     selecionadoId = c.id; abaMestre = 'monstros';
   } else {
     const atual = estado.combatentes[modalMonstro.id];
@@ -10047,6 +10581,7 @@ function salvarModalMonstro(){
     const c = normalizarCombatente(JSON.parse(JSON.stringify(d)));
     c.id = atual.id; c.tipo = 'monstro'; c.q = atual.q; c.r = atual.r;
     c.uidDono = null; c.fichaDocId = null; c.fichaInimigo = atual.fichaInimigo;
+    c.iniciativaTeste = atual.iniciativaTeste || null;
     c.movimentoRestante = Math.min(c.movimentoRestante, movimentoDoTurno(c));
     estado.combatentes[c.id] = c; ordenar();
     registrar('Mestre editou a ficha de '+c.nome+'.', true);
@@ -11106,7 +11641,7 @@ function renderFerramentasMestre(){
     '<div class="monstro-linha">'+retratoHtml(c,'')+
     '<div class="monstro-info"><strong>'+escaparHtml((c.nome||'').length>16?(c.nome.slice(0,15)+'…'):c.nome)+(c.oculto?' (oculto)':'')+'</strong>'+
     '<small>'+(ehFichaInimigo(c)?'Ficha pronta · ':'')+'HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+
-    ' · iniciativa '+fmt(c.iniciativa)+' · '+(c.skills?c.skills.length:0)+' skill(s)</small></div>'+
+    ' · iniciativa '+textoIniciativa(c)+(aguardandoIniciativa(c)?' · aguardando':'')+' · '+(c.skills?c.skills.length:0)+' skill(s)</small></div>'+
     '<button class="btn secundario pequeno" data-ver-ficha="'+c.id+'">Ver ficha</button>'+
     '<button class="btn pequeno" data-editar-ficha="'+c.id+'">Editar</button>'+
     '<button class="btn perigo pequeno" data-remover-peao="'+c.id+'" '+
@@ -11175,6 +11710,7 @@ function renderFerramentasMestre(){
     const c=combatenteDaFicha(ficha, usuarioAtual?usuarioAtual.uid:null);
     posicionarEmHexLivre(c, 1, Math.floor(rows()/2));
     estado.combatentes[c.id]=c; ordenar(); registrar('Mestre adicionou '+c.nome+'.');
+    registrarEntradaCombatente(c);
     sincronizar(); render();
   };
 }
@@ -11736,9 +12272,9 @@ function render(){
   $('tela-lobby').classList.add('oculto');
   $('tela-arena').style.display='block';
   const atual=estado.combatentes[estado.turnoAtualId];
-  $('banner-vez').textContent = estado.fase==='preparacao'
-    ? 'Preparação'
-    : 'Rodada '+estado.rodada;
+  $('banner-vez').textContent = iniciativaPendenteAtual() && estado.fase==='preparacao'
+    ? 'Iniciativa'
+    : estado.fase==='preparacao' ? 'Preparação' : 'Rodada '+estado.rodada;
   $('banner-detalhe').textContent =
     (papel==='jogador' && estado.fase==='combate' && atual && atual.id===meuCombatenteId
       ? 'É o seu turno. ' : '')+
@@ -11759,21 +12295,25 @@ function render(){
   const btnRenomear=$('btn-renomear-sala');
   if (btnRenomear){ btnRenomear.classList.toggle('oculto', !(papel==='mestre' && modo==='online' && codigoSala));
     const rot=$('menu-nome-sala'); if (rot) rot.textContent = codigoSala ? nomeSalaExibicao(codigoSala, estado.nomeSala)+' · '+codigoSala : 'Só o mestre'; }
-  $('btn-iniciar').style.display = (papel==='mestre' && estado.fase==='preparacao') ? '' : 'none';
+  $('btn-iniciar').style.display = (papel==='mestre' && estado.fase==='preparacao' && !iniciativaPendenteAtual()) ? '' : 'none';
   $('btn-proximo-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
+  $('btn-proximo-turno').disabled = !!iniciativaPendenteAtual();
+  $('btn-proximo-turno').title = iniciativaPendenteAtual() ? 'Aguardando teste de iniciativa' : '';
   $('btn-proximo-turno').textContent = estado.presencial ? rotuloProximo()+' ▸' : 'Próximo turno ▸';
   $('btn-voltar-turno').style.display = (papel==='mestre' && estado.fase==='combate') ? '' : 'none';
-  $('btn-voltar-turno').disabled = estado.rodada<=1 && estado.ordem.indexOf(estado.turnoAtualId)<=0;
+  $('btn-voltar-turno').disabled = !!iniciativaPendenteAtual() ||
+    (estado.rodada<=1 && estado.ordem.indexOf(estado.turnoAtualId)<=0);
   $('btn-recomecar-batalha').style.display =
-    (papel==='mestre' && estado.fase==='combate' && Object.keys(estado.combatentes).length) ? '' : 'none';
+    (papel==='mestre' && estado.fase==='combate' && !iniciativaPendenteAtual() && Object.keys(estado.combatentes).length) ? '' : 'none';
   const btnFinalizar = $('btn-finalizar-turno');
   const meuTurno = papel==='jogador' && estado.fase==='combate' &&
     !!atual && atual.id===meuCombatenteId;
   btnFinalizar.style.display = papel==='jogador' ? '' : 'none';
-  btnFinalizar.disabled = !meuTurno || finalizandoTurno;
-  btnFinalizar.classList.toggle('ativo', meuTurno && !finalizandoTurno);
-  btnFinalizar.textContent = meuTurno ? (estaCaido(atual) ? 'Finalizar turno (caído)' : estaExausto(atual) ? 'Finalizar turno (exausto)' : 'Finalizar turno')
-    : estado.fase!=='combate' ? 'Aguardando início do combate'
+  btnFinalizar.disabled = !meuTurno || finalizandoTurno || !!iniciativaPendenteAtual();
+  btnFinalizar.classList.toggle('ativo', meuTurno && !finalizandoTurno && !iniciativaPendenteAtual());
+  btnFinalizar.textContent = iniciativaPendenteAtual() && estado.fase==='combate' ? 'Aguardando iniciativa'
+    : meuTurno ? (estaCaido(atual) ? 'Finalizar turno (caído)' : estaExausto(atual) ? 'Finalizar turno (exausto)' : 'Finalizar turno')
+    : estado.fase!=='combate' ? (iniciativaPendenteAtual() ? 'Aguardando iniciativa' : 'Aguardando início do combate')
     : atual ? 'Aguardando · vez de '+(atual.oculto ? 'alguém nas sombras' : atual.nome)
     : 'Aguardando sua vez';
   btnFinalizar.title = meuTurno
@@ -11791,6 +12331,7 @@ function render(){
   renderPopupAcao();
   renderReacaoDefesaPendente();
   renderRolarDanoPendente();
+  renderIniciativaPendente();
 }
 
 /* ---------- Firebase: fichas, salas e salvamento de volta ---------- */
@@ -11873,7 +12414,7 @@ function renderLobby(){
     ? fichasNuvem.map(f=>'<div class="ficha-item">'+
         (f.dados.imagem?'<img src="'+escaparHtml(f.dados.imagem)+'" alt="">':'')+
         '<div class="info"><strong>'+escaparHtml(f.nome)+'</strong><br><small>'+
-        (f.dados.skills?f.dados.skills.length:0)+' skill(s) · iniciativa da ficha: '+fmt(num(f.dados.iniciativa))+'</small></div></div>').join('')
+        (f.dados.skills?f.dados.skills.length:0)+' skill(s) · Agilidade '+fmt(atributo(f.dados,'Agilidade'))+'</small></div></div>').join('')
     : '<p>Nenhuma ficha encontrada na sua conta. Salve uma ficha na nuvem pelo site da ficha primeiro.</p>';
   const selLobby = $('ficha-jogador-select');
   const docLobby = fichasNuvem[parseInt(selLobby.value)] &&
@@ -12358,6 +12899,7 @@ async function entrarSalaOnline(codigo, ficha){
       posicionarEmHexLivre(c, 1, Math.floor(rows()/2));
       estado.combatentes[c.id]=c; meuCombatenteId=c.id; ordenar();
       registrar(c.nome+' entrou na sala.');
+      registrarEntradaCombatente(c);
     }
     selecionadoId = meuCombatenteId;
     registrarSalaRecente(cod, 'jogador', ficha.docId, estado.nomeSala);
@@ -12594,7 +13136,7 @@ window.Arena = {
   vizinhos, custoEntrar, alcancaveis, movimentoDoTurno, moverCombatente, confirmarMovimentoPendente, cancelarMovimentoPendente, renderModalMovimento,
   get movimentoPendente(){ return movimentoPendente; }, inimigosOportunidade, oportunidadeAtual, rolarOportunidadeAtual, resolverOportunidadeAtual, cancelarMovimentoOportunidade,
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
-  ordenar, definirIniciativa, iniciarCombate, pedirRecomecarBatalha, fecharRecomecarBatalha, confirmarRecomecarBatalha, recomecarBatalha, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
+  ordenar, definirIniciativa, iniciarCombate, iniciativaPendenteAtual, podeTestarIniciativa, tarefasIniciativaPendentes, minhaTarefaIniciativa, rolarIniciativa, animarRolarIniciativa, registrarEntradaCombatente, cancelarIniciativaPendente, verificarConclusaoIniciativa, baseIniciativa, bonusIniciativaArena, totalIniciativa, textoIniciativa, aguardandoIniciativa, compararIniciativa, renderIniciativaPendente, pedirRecomecarBatalha, fecharRecomecarBatalha, confirmarRecomecarBatalha, recomecarBatalha, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
   abrirCapitulo, renderCapitulos, renderRegistro, definirRegistroRecolhido, definirGavetaRegistro,
   abrirPopupAcao, fecharPopupAcao, renderPopupAcao, popupAcaoCombatente, definirPopupAcaoMinimizado, aplicarPosicoesPopups, ajustarPosicaoRolarDano, renderRolarDanoPendente,
   get popupAcaoMinimizado(){ return popupAcaoMinimizado; },
