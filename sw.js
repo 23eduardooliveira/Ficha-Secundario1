@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v15'; // v15: teste por fora e encerrar batalha 2026-12-25
+const CACHE_NAME = 'grimorio-obsidiana-v16'; // v16: atributo na reacao do teste por fora e botoes de turno 3x3 2026-12-25
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
