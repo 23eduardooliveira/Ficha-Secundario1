@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v19'; // v19: pop-up de reacao fecha ao aplicar resultado 2026-12-25
+const CACHE_NAME = 'grimorio-obsidiana-v20'; // v20: declarar ataque visivel, token alvo e alcance no mapa 2026-12-25
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

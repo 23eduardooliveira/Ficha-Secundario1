@@ -2449,6 +2449,31 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 .mm-secao>h3 .titulo-ajuda,.painel>h2 .titulo-ajuda{display:inline-flex}
 .item-buffs-topo .titulo-ajuda{flex:1}
 </style>
+<style id="arena-alcance-ataque-css">
+/* Alcance da skill/arma selecionada: verde válido, vermelho inválido. */
+.hex.alcance-valido{fill:rgba(67,194,115,.38)!important;stroke:#43c273!important;stroke-width:2}
+.hex.alcance-invalido{fill:rgba(229,72,60,.16)!important;stroke:rgba(229,72,60,.72)!important;stroke-dasharray:4 3}
+.hex.alvo-ataque-selecionado{stroke:#eec26a!important;stroke-width:3.6!important}
+.token.alvo-valido .token-aro{stroke:#43c273!important;stroke-width:5!important;filter:drop-shadow(0 0 5px rgba(67,194,115,.9))}
+.token.alvo-invalido .token-aro{stroke:#e5483c!important;stroke-width:5!important;stroke-dasharray:5 3;filter:drop-shadow(0 0 5px rgba(229,72,60,.85))}
+.token.alvo-selecionado .token-aro{stroke:#eec26a!important;stroke-width:5.5!important}
+#popup-acao .ataque-motivo{position:sticky;top:0;z-index:5}
+#popup-acao .ataque-confirmar{position:sticky;bottom:0;z-index:5;background:rgba(22,15,9,.96);padding-top:6px}
+#popup-acao [data-ataque-rolar]{font-weight:900}
+@media (max-width:900px){
+  body.arena-ativa.papel-jogador #popup-acao{height:min(54dvh,470px);max-height:min(54dvh,470px)}
+  body.arena-ativa.papel-jogador #popup-acao.altura-expandida{height:min(68dvh,580px);max-height:min(68dvh,580px)}
+  body.arena-ativa.papel-jogador #popup-acao .comando-personagem{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1fr);gap:6px 10px;
+    flex:none;max-height:150px;overflow-y:auto;padding-right:42px}
+  body.arena-ativa.papel-jogador #popup-acao .comando-personagem-cab{min-width:0}
+  body.arena-ativa.papel-jogador #popup-acao .comando-barras{min-width:0}
+  body.arena-ativa.papel-jogador #popup-acao .comando-personagem-acoes,
+  body.arena-ativa.papel-jogador #popup-acao .comando-recursos-mesa{grid-column:1/-1}
+  body.arena-ativa.papel-jogador #popup-acao .comando-centro{flex:1 1 auto;min-height:150px}
+  body.arena-ativa.papel-jogador #popup-acao .comando-direita{flex:none;max-height:82px;overflow-y:auto}
+}
+</style>
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -8295,6 +8320,8 @@ function clicarHex(q,r){
     aplicarPincel(q,r);
     return;
   }
+  const ocupanteClique = ocupanteEm(q,r);
+  if (ocupanteClique && selecionarAlvoAtaqueToken(ocupanteClique)) return;
   const selecionado = estado.combatentes[selecionadoId];
   const daVez = estado.combatentes[estado.turnoAtualId];
   const c = (selecionado && podeControlar(selecionado) &&
@@ -8610,6 +8637,88 @@ function renderFerramentasMapa(){
     }
   }));
 }
+
+/* Alcance visível da ação selecionada (básico ou skill ofensiva):
+   hexágonos verdes são válidos, vermelhos inválidos; clicar num token
+   troca o alvo do painel sem precisar abrir o seletor. */
+function atacantePainelMapa(){
+  if (mira && estado.combatentes[mira.combatenteId]) return estado.combatentes[mira.combatenteId];
+  const popup = popupAcaoCombatente();
+  if (popup && !popupAcaoMinimizado) return popup;
+  const sel = estado.combatentes[selecionadoId] || estado.combatentes[estado.turnoAtualId];
+  return (sel && podeControlar(sel)) ? sel : null;
+}
+function contextoAlcancePainel(c){
+  if (!c || estado.presencial || !podeControlar(c)) return null;
+  if (mira && mira.combatenteId===c.id){
+    const skill = c.skills[mira.skillIdx]; if (!skill) return null;
+    const armaMira = armasEquipadas(c)[0] || null;
+    const infoMira = infoComAlcanceEfetivo(c, skill, interpretarSkill(skill), armaMira);
+    if (infoMira.categoria!=='ataque') return null;
+    return { c, st:estadoPainelAtaque(c), arma:armaMira, skill, info:infoMira,
+      alcance:infoMira.alcanceMax, tipo:infoMira.alcanceTipo,
+      alvoId:mira.alvoId || estadoPainelAtaque(c).alvoId, nome:skill.nome };
+  }
+  const st = estadoPainelAtaque(c);
+  const { arma, skill, info } = parcelasPainel(c, st);
+  if (st.aba==='basico'){
+    if (!arma) return null;
+    const alcance = alcanceArma(arma.eq);
+    return { c, st, arma, skill:null, info:null, alcance,
+      tipo:alcance>1 ? 'projetil' : 'toque', alvoId:st.alvoId, nome:arma.eq.nome };
+  }
+  if (!skill || !info || info.categoria!=='ataque') return null;
+  return { c, st, arma, skill, info, alcance:info.alcanceMax,
+    tipo:info.alcanceTipo, alvoId:st.alvoId, nome:skill.nome };
+}
+function formaAlcancePainel(ctx){
+  if (!ctx || (ctx.tipo!=='raio' && ctx.tipo!=='cone')) return null;
+  const alvo = estado.combatentes[ctx.alvoId];
+  const centroQ = mira && mira.centroQ!=null ? mira.centroQ : (alvo ? alvo.q : Math.min(cols()-1,ctx.c.q+2));
+  const centroR = mira && mira.centroR!=null ? mira.centroR : (alvo ? alvo.r : ctx.c.r);
+  return new Set(hexesFormaSkill(ctx.c, ctx.info, centroQ, centroR).map(([q,r])=>chaveHex(q,r)));
+}
+function hexAlcancePainelValido(ctx,q,r){
+  if (!ctx || (q===ctx.c.q && r===ctx.c.r)) return false;
+  if (ctx.tipo==='raio' || ctx.tipo==='cone'){
+    const forma = formaAlcancePainel(ctx);
+    return !!(forma && forma.has(chaveHex(q,r)));
+  }
+  if (ctx.alcance==null || distanciaHex(ctx.c.q,ctx.c.r,q,r)>ctx.alcance) return false;
+  if (!ctx.skill) return true; // básico: regra atual valida distância
+  if (ctx.tipo==='feitico') return true;
+  return linhaDeVisao(ctx.c.q,ctx.c.r,q,r).livre;
+}
+function alvoAlcancePainelValido(ctx,alvo){
+  if (!ctx || !alvo || alvo.id===ctx.c.id || !visivelParaMim(alvo)) return false;
+  if (ctx.skill) return validarAlvoSkill(ctx.c, ctx.skill, alvo, null, ctx.arma).ok;
+  return validarAtaqueBasico(ctx.c, ctx.arma, alvo).ok;
+}
+function selecionarAlvoAtaqueToken(alvo){
+  const atacante = atacantePainelMapa();
+  if (!atacante || !alvo || alvo.id===atacante.id || !visivelParaMim(alvo)) return false;
+  const ctx = contextoAlcancePainel(atacante);
+  if (!ctx) return false;
+  const st = estadoPainelAtaque(atacante);
+  if (st.dadosTravados || estado.reacaoDefesaPendente){
+    aviso('<strong>Alvo travado:</strong> resolva o ataque/reação atual antes de trocar o alvo.');
+    return true;
+  }
+  st.alvoId = alvo.id;
+  if (st.sequencia) st.sequencia.alvoId = alvo.id;
+  st.dueloRolado=null; st.dueloAtacante=''; st.dueloDefensor='';
+  st.dueloAtacanteD6=''; st.dueloDefensorD6=''; st.acaoSlotPerguntado='';
+  selecionadoId = atacante.id;
+  if (!alvoAlcancePainelValido(ctx, alvo)){
+    const dist = distanciaHex(atacante.q,atacante.r,alvo.q,alvo.r);
+    const alcanceTexto = ctx.alcance!=null ? ctx.alcance : 'área';
+    aviso('<strong>Alvo fora do alcance:</strong> '+escaparHtml(nomeVisivel(alvo))+
+      ' está a distância '+dist+'; alcance de '+escaparHtml(ctx.nome)+' é '+alcanceTexto+
+      '. Hexágonos verdes são válidos; vermelhos, inválidos.');
+  } else aviso('');
+  render();
+  return true;
+}
 function renderMapa(){
   const escondido = mapaOculto || estado.presencial;
   $('mapa-caixa').classList.toggle('oculto', escondido);
@@ -8695,6 +8804,14 @@ function renderMapa(){
       }
     }
   }
+  const ctxAlcance = mira ? null : contextoAlcancePainel(atacantePainelMapa());
+  const alcanceValidoSet = new Set(), alcanceInvalidoSet = new Set();
+  if (ctxAlcance){
+    for (let q=0;q<cols();q++) for (let r=0;r<rows();r++){
+      if (q===ctxAlcance.c.q && r===ctxAlcance.c.r) continue;
+      (hexAlcancePainelValido(ctxAlcance,q,r) ? alcanceValidoSet : alcanceInvalidoSet).add(chaveHex(q,r));
+    }
+  }
   const previaSet = new Set((editor.previa||[]).map(([q,r])=>chaveHex(q,r)));
   const vbVista=viewBoxVistaMapa();
   let svg = '<svg id="mapa-svg" class="fundo-'+estado.mapa.fundo+'" style="--opacidade-hex:'+((estado.mapa.opacidadeHex||100)/100)+'" viewBox="'+vbVista.x.toFixed(2)+' '+vbVista.y.toFixed(2)+' '+vbVista.w.toFixed(2)+' '+vbVista.h.toFixed(2)+'" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa hexagonal">';
@@ -8705,11 +8822,18 @@ function renderMapa(){
   for (let r=0;r<rows();r++) for (let q=0;q<cols();q++){
     const [cx,cy]=centroHex(q,r,size), t=terrenoEm(q,r);
     const custo=alcance[chaveHex(q,r)], chave=chaveHex(q,r);
+    const ocupanteHex = ocupanteEm(q,r);
     const classes=['hex', t?t.tipo:'', custo!==undefined?'alcancavel':'',
       (sel && sel.q===q && sel.r===r)?'selecionado':'',
       miraAlcance.has(chave)?'mira-alcance':'', miraArea.has(chave)?'mira-area':'',
-      miraObstruido.has(chave)?'mira-obstruido':'', previaSet.has(chave)?'previa-editor':''].join(' ');
-    svg += '<polygon class="'+classes+'" data-q="'+q+'" data-r="'+r+'" points="'+pontosHex(cx,cy,size-1.5)+'"></polygon>';
+      miraObstruido.has(chave)?'mira-obstruido':'',
+      alcanceValidoSet.has(chave)?'alcance-valido':'',
+      alcanceInvalidoSet.has(chave)?'alcance-invalido':'',
+      (ctxAlcance && ocupanteHex && ocupanteHex.id===ctxAlcance.alvoId)?'alvo-ataque-selecionado':'',
+      previaSet.has(chave)?'previa-editor':''].join(' ');
+    const dataAlcance = alcanceValidoSet.has(chave) ? ' data-alcance="valido"'
+      : alcanceInvalidoSet.has(chave) ? ' data-alcance="invalido"' : '';
+    svg += '<polygon class="'+classes+'" data-q="'+q+'" data-r="'+r+'"'+dataAlcance+' points="'+pontosHex(cx,cy,size-1.5)+'"></polygon>';
     if (t && t.tipo==='bloqueado') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">✕</text>';
     if (t && t.tipo==='obstrucao') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">✦</text>';
     if (t && t.tipo==='lama') svg += '<text class="hex-rotulo" x="'+cx+'" y="'+(cy+4)+'">~</text>';
@@ -8723,7 +8847,9 @@ function renderMapa(){
     const [cx,cy]=centroHex(c.q,c.r,size);
     const atual = c.id===estado.turnoAtualId && estado.fase==='combate';
     const persToken=c.personalizacao||{}; const corAroToken=window.GrimorioPreferencias?GrimorioPreferencias.cor(persToken.aro||persToken.cor||GrimorioPreferencias.get().destaque).forte:'#dfe6f5'; const fraseToken=String(persToken.fraseToken||c.titulo||'').slice(0,34);
-    svg += '<g class="token '+c.tipo+' moldura-'+escaparHtml(persToken.moldura||'simples')+(atual?' atual':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+'" data-token="'+c.id+'">'+
+    const ehAlvoCtx = !!(ctxAlcance && c.id!==ctxAlcance.c.id);
+    const alvoCtxValido = ehAlvoCtx && alvoAlcancePainelValido(ctxAlcance,c);
+    svg += '<g class="token '+c.tipo+' moldura-'+escaparHtml(persToken.moldura||'simples')+(atual?' atual':'')+(estaCaido(c)?' caido':podeVerExaustao(c)?' exausto':'')+(ehAlvoCtx?(alvoCtxValido?' alvo-valido':' alvo-invalido'):'')+(ctxAlcance&&c.id===ctxAlcance.alvoId?' alvo-selecionado':'')+'" data-token="'+c.id+'"'+(ehAlvoCtx?' data-alvo-ataque="'+(alvoCtxValido?'valido':'invalido')+'"':'')+'>'+
       '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="#222"></circle>'+
       '<text x="'+cx+'" y="'+(cy+5)+'" fill="#eee" font-size="12" font-weight="bold" text-anchor="middle">'+escaparHtml((c.nome||'?').slice(0,2).toUpperCase())+'</text>'+
       ((c.imagem && !imagensTokenFalhas.has(normalizarUrlImagemToken(c.imagem)))
@@ -8762,6 +8888,7 @@ function renderMapa(){
     if (vistaMapaBloqueiaClique()) return;
     const c=estado.combatentes[t.dataset.token];
     if (mira){ mira.alvoId=c.id; mira.centroQ=c.q; mira.centroR=c.r; render(); return; }
+    if (selecionarAlvoAtaqueToken(c)) return;
     if (podeControlar(c) && (estado.fase==='preparacao' || estado.turnoAtualId===c.id)){
       abrirPopupAcao(c.id, true); return;
     }
@@ -8781,7 +8908,9 @@ function renderMapa(){
     }
     if (podeControlar(c)) abrirPopupAcao(c.id, true);
   });
-  const ajudaMapa = 'Arraste o mapa para mover a vista; roda do mouse ou pinça para zoom. ' + (mira
+  const ajudaMapa = 'Arraste o mapa para mover a vista; roda do mouse ou pinça para zoom. ' + (ctxAlcance
+    ? 'Alcance de '+ctxAlcance.nome+': hexágonos verdes são válidos e vermelhos são inválidos. Toque num token para selecionar o alvo; alvo fora do alcance avisa e não libera Declarar ataque.'
+    : mira
     ? 'Verde = alcance válido (Feitiço ignora cobertura); amarelo = forma da área; vermelho tracejado = cobertura obstruindo. Toque no alvo e confirme em "Usar skill".'
     : estado.fase==='preparacao'
     ? 'Preparação: toque num token seu e depois num hexágono para posicionar.'+
@@ -8793,7 +8922,8 @@ function renderMapa(){
         : sel && podeControlar(sel)
         ? 'Toque na peça e num hexágono laranja para mover; ao mover, escolha ação principal ou secundária.'
         : 'Aguarde sua vez; o mestre avança os turnos.'));
-  $('mapa-ajuda').textContent = mira ? 'Mirando'
+  $('mapa-ajuda').textContent = ctxAlcance ? 'Alcance · '+ctxAlcance.nome+' · verde válido / vermelho inválido'
+    : mira ? 'Mirando'
     : estado.fase==='preparacao' ? 'Preparação'
     : (sel && podeControlar(sel) && estaCaido(sel)) ? sel.nome+' · CAÍDO'
     : (sel && podeControlar(sel) && movimentoExibicao(sel).aguardando)
@@ -9051,7 +9181,7 @@ function rotuloBotaoPainel(st, skill, info){
     return 'Aplicar '+skill.nome;
   return 'Usar '+skill.nome;
 }
-function alvoSugeridoSkill(c, info, outros){
+function alvoSugeridoSkill(c, skill, info, outros, arma){
   const dist = x=>distanciaHex(c.q,c.r,x.q,x.r);
   const perto = lista=>lista.slice().sort((a,b)=>dist(a)-dist(b))[0];
   if (info.categoria==='cura'){
@@ -9063,7 +9193,9 @@ function alvoSugeridoSkill(c, info, outros){
   }
   if (info.categoria==='ataque'){
     const inimigos = outros.filter(x=>x.id!==c.id && x.tipo!==c.tipo);
-    const alvo = perto(inimigos) || perto(outros.filter(x=>x.id!==c.id));
+    const skillAtual = skill || null;
+    const validos = skillAtual ? inimigos.filter(x=>validarAlvoSkill(c, skillAtual, x, null, arma).ok) : [];
+    const alvo = perto(validos) || perto(inimigos) || perto(outros.filter(x=>x.id!==c.id));
     return alvo ? alvo.id : '';
   }
   return c.id; // buff/escudo/livre: você mesmo
@@ -9075,7 +9207,7 @@ function aplicarPadroesSkillPainel(c, st, silencioso){
   st.atributo = atributoDominanteAcerto(c, skill, info, armaAtual);
   st.tipo = tipoDanoSkillInterno(skill, info);
   const outros = Object.values(estado.combatentes).filter(x=>visivelParaMim(x));
-  st.alvoId = alvoSugeridoSkill(c, info, outros);
+  st.alvoId = alvoSugeridoSkill(c, skill, info, outros, armaAtual);
   st.somarArma = skillSTDano(skill, info); // só ST de dano soma a arma; Mana/PSI nunca
   st.manualSkill=''; st.manualArma=''; st.assentado=false;
   st.dueloAtacante=''; st.dueloDefensor=''; st.dueloAtacanteD6=''; st.dueloDefensorD6=''; st.dueloRolado=null; st.reacaoDefesa=null;
@@ -9197,7 +9329,15 @@ function previaPainelAtaque(c, st){
   if (alvo && total>0 && !faltaArma && !faltaSkill && info && info.categoria==='cura')
     texto += ' · Cura em '+nomeVisivel(alvo)+': +'+fmt(total)+' HP.';
   let motivo = '';
-  if (foraDeCombate(c)){
+  if (iniciativaPendenteAtual()){
+    motivo = 'Aguardando o teste de iniciativa para começar o combate.';
+  } else if (estado.fase!=='combate'){
+    motivo = 'Inicie o combate e faça o teste de iniciativa para atacar.';
+  } else if (estado.turnoAtualId!==c.id){
+    const daVez = estado.combatentes[estado.turnoAtualId];
+    motivo = 'Aguardando a vez de '+(daVez?nomeVisivel(daVez):'outro combatente')+
+      ' — Declarar ataque libera na vez de '+c.nome+'.';
+  } else if (foraDeCombate(c)){
     motivo = motivoForaDeCombate(c);
   } else if (st.aba==='basico' && !arma){
     motivo = 'Sem arma equipada para o ataque básico.';
@@ -9397,8 +9537,8 @@ function painelAtaqueHtml(c, meu, comando){
       ? (previa.precisaDuelo && !st.reacaoDefesa
         ? '<span class="declaracao-manual"><label>d20 físico do atacante<input type="number" min="1" max="20" data-declaracao-atacante value="'+escaparHtml(st.dueloAtacante)+'" placeholder="1–20"></label>'+
           '<button type="button" class="btn pequeno" data-ataque-declarar '+((previa.motivo||estado.reacaoDefesaPendente)?'disabled title="'+escaparHtml(previa.motivo||'Já existe uma reação de defesa pendente.')+'"':'')+'>Declarar ataque</button></span>' : '')
-      : '<button type="button" class="btn pequeno" data-ataque-rolar '+((animandoDados[c.id]||!previa.podeRolar)?'disabled':'')+
-    (previa.motivo?' title="'+escaparHtml(previa.motivo)+'"':'')+'>'+(previa.precisaDuelo?'Declarar ataque':'Rolar no site')+'</button>')+
+      : '<button type="button" class="btn pequeno" data-ataque-rolar '+((animandoDados[c.id]||(!previa.podeRolar&&!previa.ok))?'disabled':'')+
+    (previa.motivo?' title="'+escaparHtml(previa.motivo)+'"':'')+'>'+(previa.precisaDuelo?'Declarar ataque':previa.ok?escaparHtml(previa.rotuloBotao):info&&info.categoria==='ataque'?'Atacar / rolar dano':info&&(info.categoria==='buff'||info.ehBuff)?'Ativar buff':info&&info.categoria==='cura'?'Curar / rolar':'Usar skill / rolar')+'</button>')+
     '<button type="button" class="btn secundario pequeno modo-digitacao" data-ataque-digitacao aria-pressed="'+!!st.modoDigitacao+'">'+
       (st.modoDigitacao?'Usar rolagem do site':'Digitar dados')+'</button>';
   if (st.modoDigitacao && !previa.precisaDuelo && ((st.aba!=='basico' && previa.notacaoConjunto) ||
@@ -9413,6 +9553,8 @@ function painelAtaqueHtml(c, meu, comando){
     h += '</div>';
   }
   h += '</div></div>';
+  h += '<div class="ataque-motivo" data-ataque-motivo role="alert"'+(previa.motivo?'':' hidden')+'>'+
+    escaparHtml(previa.motivo||'')+'</div>';
   const pendenteReacao = reacaoDefesaAtual();
   if (pendenteReacao && pendenteReacao.atacanteId===c.id){
     const alvoPend = estado.combatentes[pendenteReacao.alvoId];
@@ -9453,8 +9595,6 @@ function painelAtaqueHtml(c, meu, comando){
     h += '<div class="ataque-efeitos" data-ataque-efeitos><strong>O que vai acontecer</strong><ul>'+
       previa.efeitos.map(e=>'<li>'+escaparHtml(e)+'</li>').join('')+'</ul></div>';
   h += '<div class="ataque-previa" data-ataque-previa>'+escaparHtml(previa.texto)+'</div></details>';
-  h += '<div class="ataque-motivo" data-ataque-motivo role="alert"'+(previa.motivo?'':' hidden')+'>'+
-    escaparHtml(previa.motivo||'')+'</div>';
   h += '<div class="ataque-confirmar'+(previa.precisaDuelo?' sem-principal':'')+'">'+
     (st.aba!=='basico' && skill ? '<button type="button" class="btn secundario pequeno" data-ataque-mirar '+
       (estado.presencial?'disabled title="Sem mapa na mesa presencial"'
@@ -9522,7 +9662,10 @@ function ligarPainelAtaque(card, c){
       btn.textContent = previa.rotuloBotao;
       if (previa.motivo) btn.title = previa.motivo; else btn.removeAttribute('title'); }
     const btnRolarPrev = painel.querySelector('[data-ataque-rolar]');
-    if (btnRolarPrev){ btnRolarPrev.disabled = !previa.podeRolar || !!animandoDados[c.id];
+    if (btnRolarPrev){ btnRolarPrev.disabled = (!previa.podeRolar && !previa.ok) || !!animandoDados[c.id];
+      btnRolarPrev.textContent = previa.precisaDuelo ? 'Declarar ataque'
+        : previa.ok ? previa.rotuloBotao
+        : previa.info && previa.info.categoria==='ataque' ? 'Atacar / rolar dano' : 'Usar skill / rolar';
       if (previa.motivo) btnRolarPrev.title = previa.motivo; else btnRolarPrev.removeAttribute('title'); }
     const caixaMotivo = painel.querySelector('[data-ataque-motivo]');
     if (caixaMotivo){ caixaMotivo.textContent = previa.motivo || '';
@@ -9674,6 +9817,11 @@ function ligarPainelAtaque(card, c){
   if (btnRolar) btnRolar.onclick = ()=>{
     if (animandoDados[c.id]) return;
     const previaRolar = previaPainelAtaque(c, st);
+    if (!previaRolar.podeRolar && previaRolar.ok){
+      const confirmar = painel.querySelector('[data-ataque-confirmar]');
+      if (confirmar && !confirmar.disabled) confirmar.click();
+      return;
+    }
     if (!previaRolar.podeRolar){ atualizarPrevia(); return; }
     comAcaoPainel(c, st, previaRolar, slotAcao=>{
     const previaRolar = previaPainelAtaque(c, st);
@@ -14153,7 +14301,7 @@ window.Arena = {
   distanciaHex, hexesLinha, linhaDeVisao, hexesRaio, hexesCone,
   ordenar, definirIniciativa, iniciarCombate, iniciativaPendenteAtual, podeTestarIniciativa, tarefasIniciativaPendentes, minhaTarefaIniciativa, rolarIniciativa, animarRolarIniciativa, registrarEntradaCombatente, cancelarIniciativaPendente, verificarConclusaoIniciativa, baseIniciativa, bonusIniciativaArena, totalIniciativa, textoIniciativa, aguardandoIniciativa, compararIniciativa, renderIniciativaPendente, pedirRecomecarBatalha, fecharRecomecarBatalha, confirmarRecomecarBatalha, recomecarBatalha, abrirTesteExterno, fecharTesteExterno, criarTesteExterno, testeExternoAtual, podeRolarTesteExterno, tarefasTesteExterno, minhasTarefasTesteExterno, rolarTesteExterno, rolarTodosTesteExterno, cancelarTesteExterno, verificarConclusaoTesteExterno, renderTesteExternoPendente, atualizarReacaoTesteExterno, pedirEncerrarBatalha, fecharEncerrarBatalha, confirmarEncerrarBatalha, encerrarBatalha, comecarTurno, avancarTurno, proximoTurno, finalizarTurnoJogador, voltarTurno, rotuloProximo, todosAgiram,
   abrirCapitulo, renderCapitulos, renderRegistro, definirRegistroRecolhido, definirGavetaRegistro,
-  abrirPopupAcao, fecharPopupAcao, renderPopupAcao, popupAcaoCombatente, definirPopupAcaoMinimizado, aplicarPosicoesPopups, ajustarPosicaoRolarDano, renderRolarDanoPendente,
+  abrirPopupAcao, fecharPopupAcao, renderPopupAcao, popupAcaoCombatente, definirPopupAcaoMinimizado, aplicarPosicoesPopups, ajustarPosicaoRolarDano, renderRolarDanoPendente, atacantePainelMapa, contextoAlcancePainel, hexAlcancePainelValido, alvoAlcancePainelValido, selecionarAlvoAtaqueToken,
   get popupAcaoMinimizado(){ return popupAcaoMinimizado; },
   get posicoesPopups(){ return posicoesPopups; },
   normalizarAcoesTurno, reiniciarAcoesTurno, selecionarAcaoTurno, escolhaAcaoTurno, gastarAcaoTurno, perguntarAcaoTurno, cancelarAcaoTurnoPendente, confirmarAcaoTurnoPendente, renderModalAcaoTurno, fecharCaixinhaRolarDano,
