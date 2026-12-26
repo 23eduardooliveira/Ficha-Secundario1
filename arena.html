@@ -230,6 +230,13 @@ input[type=file]{font-weight:500}
 .condicao.buff-ativo{background:rgba(67,194,115,.16);color:#8ee6ae;border-color:#43c273}
 .condicao.buff-suprimido{background:rgba(127,127,127,.14);color:var(--muted);border-color:var(--line);opacity:.72}
 .condicao .buff-estado{font-size:.78em;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.buffs-ativos{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
+.buff-ativo-chip{display:inline-flex;flex:1 1 100%;align-items:center;gap:4px;max-width:100%;background:rgba(67,194,115,.16);color:#8ee6ae;border:1px solid #43c273;border-radius:3px;padding:2px 6px;font-size:.76rem;font-weight:800;line-height:1.2}
+.comando-centro .buffs-ativos{margin:0 0 6px}
+.comando-centro .buff-ativo-chip{flex:0 1 auto}
+.buff-ativo-chip.suprimido{background:rgba(127,127,127,.14);color:var(--muted);border-color:var(--line);opacity:.75}
+.buff-ativo-chip .buff-duracao{color:#ffe1a8;white-space:nowrap}
+.buff-ativo-chip.suprimido .buff-duracao{color:inherit}
 .defesas{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0;font-size:.94rem;line-height:1.5}
 .carga-arena{display:inline-block;background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:4px 0 6px;font-size:.95rem;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
 .carga-arena strong{color:var(--cor-titulo,#ffb347)}
@@ -3444,7 +3451,67 @@ function estadoBuffCondicao(c, cond){
 }
 function bonusDanoBuffAtivo(c){
   const negativos=(c&&c.condicoes||[]).reduce((t,x)=>t+Math.min(0,num(x.bonusDano)),0);
-  return valorBuffAtivo(c,'dano')+negativos;
+  const maior=maiorBuffDoGrupo(c,'dano');
+  // Buff em dados (ex.: 1d12) nao e bonus fixo: nao soma os pontos no
+  // Status de Combate; os dados entram na rolagem do dano.
+  return (maior && !maior.dadosDanoBuff ? maior.valor : 0)+negativos;
+}
+function conjuntoBuffDano(c){
+  const negativos=(c&&c.condicoes||[]).reduce((t,x)=>t+Math.min(0,num(x.bonusDano)),0);
+  const maior=maiorBuffDoGrupo(c,'dano');
+  if (!maior || !(maior.valor>0))
+    return { fonte:null, notacao:'', fixo:0, potencial:0, skill:null, buff:null,
+             negativos, textoFonte:'' };
+  const nomeBuff=String(maior.cond.nome||'').replace(/^Buff de dano\s*/i,'').replace(/^\(|\)$/g,'');
+  const buff={ fonte:'buff', notacao:maior.dadosDanoBuff||'',
+    fixo:maior.dadosDanoBuff?0:maior.valor,
+    potencial:maior.potencial!=null?maior.potencial:maior.valor,
+    nome:nomeBuff, condicao:maior.cond };
+  const textoFonte=(buff.notacao?'dados do buff':'dano fixo do buff')+
+    (nomeBuff?' ('+nomeBuff+')':'')+' '+textoConjuntoDano(buff);
+  return Object.assign({}, buff, { skill:null, buff, negativos, textoFonte });
+}
+function textoDuracaoRestante(cond){
+  if (!cond) return '';
+  if (cond.permanente) return 'permanente';
+  const n=Math.max(0,parseInt(cond.rodadas)||0);
+  return n===1 ? '1 turno restante' : n+' turnos restantes';
+}
+function nomeLimpoCondicao(cond){
+  const nome=String((cond&&cond.nome)||'Buff');
+  const m=nome.match(/^.+?\s*\((.+)\)$/);
+  return m ? m[1] : nome;
+}
+function rotuloEfeitoCondicao(cond){
+  const dados=dadosDanoBuffValidos(cond&&cond.dadosDanoBuff);
+  if (dados) return dados+' dano';
+  if (num(cond&&cond.bonusDano)>0) return '+'+fmt(cond.bonusDano)+' dano';
+  if (num(cond&&cond.bonusDefesaFisica)>0) return '+'+fmt(cond.bonusDefesaFisica)+' Defesa Física';
+  if (num(cond&&cond.bonusDefesaMagica)>0) return '+'+fmt(cond.bonusDefesaMagica)+' Defesa Mágica';
+  if (num(cond&&cond.bonusDefesaPsiquica)>0) return '+'+fmt(cond.bonusDefesaPsiquica)+' Defesa Psíquica';
+  if (num(cond&&cond.curaPorTurno)>0) return 'cura '+fmt(cond.curaPorTurno)+' HP/turno';
+  if (num(cond&&cond.stPorTurno)>0) return 'regenera '+fmt(cond.stPorTurno)+' ST/turno';
+  if (num(cond&&cond.valor)>0) return '+'+fmt(cond.valor);
+  return cond&&cond.detalhe ? String(cond.detalhe) : '';
+}
+function buffsAtivosHtml(c){
+  if (!c || !podeControlar(c)) return '';
+  const lista=(c.condicoes||[]).filter(cond=>cond && !cond.sequela &&
+    cond.tipoStatus!=='negativo' &&
+    (ehBuffCondicao(cond) || cond.tipoStatus==='positivo'));
+  if (!lista.length) return '';
+  return '<div class="buffs-ativos" data-buffs-ativos aria-label="Buffs ativos">'+
+    lista.map(cond=>{
+      const estadoBuff=estadoBuffCondicao(c,cond);
+      const efeito=rotuloEfeitoCondicao(cond);
+      return '<span class="buff-ativo-chip'+(estadoBuff==='suprimido'?' suprimido':'')+
+        '" data-buff-ativo data-buff-estado="'+escaparHtml(estadoBuff||'ativo')+'"'+
+        (cond.detalhe?' title="'+escaparHtml(cond.detalhe)+'"':'')+'>'+
+        escaparHtml(nomeLimpoCondicao(cond))+
+        (efeito?' · '+escaparHtml(efeito):'')+
+        ' · <span class="buff-duracao">'+escaparHtml(textoDuracaoRestante(cond))+'</span>'+
+        (estadoBuff?' · '+escaparHtml(estadoBuff):'')+'</span>';
+    }).join('')+'</div>';
 }
 /* Dados de dano: vale o conjunto MAIS FORTE entre o buff ativo e a
    skill usada — nunca os dois somados (regra do Dudu, 25/12).
@@ -3481,15 +3548,7 @@ function escolherConjuntoDano(c, info){
     skill={ fonte:'skill', notacao:'', fixo:dadosSkill.fixo, potencial:dadosSkill.fixo };
   else if (num(info.dano)>0)
     skill={ fonte:'skill', notacao:'', fixo:num(info.dano), potencial:num(info.dano) };
-  let buff=null;
-  const maior = maiorBuffDoGrupo(c,'dano');
-  if (maior && maior.valor>0){
-    const nomeBuff = String(maior.cond.nome||'').replace(/^Buff de dano\s*/i,'').replace(/^\(|\)$/g,'');
-    buff={ fonte:'buff', notacao:maior.dadosDanoBuff||'',
-           fixo:maior.dadosDanoBuff?0:maior.valor,
-           potencial:maior.potencial!=null?maior.potencial:maior.valor,
-           nome:nomeBuff, condicao:maior.cond };
-  }
+  const buff = conjuntoBuffDano(c).buff;
   const escolhido = (buff && (!skill || buff.potencial>skill.potencial)) ? buff : (skill || buff);
   if (!escolhido) return Object.assign({}, vazio, { negativos });
   const rotuloConjunto = conj => conj.fonte==='buff'
@@ -5187,7 +5246,14 @@ function ataqueBasico(c, chaveArma, opcoes){
     : (danoArmaEquipado(arma.eq)!=null ? danoArmaEquipado(arma.eq) : c.ataqueBasicoDanos[arma.chave]))));
   const dominante = parcelaDominanteArena(c, arma);
   const bonusItens = somaBonusItens(c);
-  const dano = Math.max(0, dominante.valor + danoArma + bonusItens);
+  const escolhaBuff = conjuntoBuffDano(c);
+  let parcelaBuff = opcoes.parcelaBuff || opcoes.parcelaSkill || null;
+  if (!parcelaBuff && escolhaBuff.notacao && opcoes.danoBuff!=null && opcoes.danoBuff!=='')
+    parcelaBuff = parcelaManualDados(escolhaBuff.notacao, opcoes.danoBuff, 'buff');
+  let valorBuff = escolhaBuff.fonte
+    ? (escolhaBuff.notacao ? (parcelaBuff?Math.abs(num(parcelaBuff.total)):0) : escolhaBuff.fixo)
+    : 0;
+  let dano = Math.max(0, dominante.valor + danoArma + bonusItens + valorBuff + escolhaBuff.negativos);
   const tipo = TIPOS_DANO.some(([t])=>t===opcoes.tipo) ? opcoes.tipo
     : tipoDanoArma(arma.eq);
   const valoresDuelo = valoresDueloAtaque(c, alvo, null, null, opcoes.defesaEscolha, arma.eq);
@@ -5196,13 +5262,27 @@ function ataqueBasico(c, chaveArma, opcoes){
   else if (duelo && !duelo.vencedor) duelo = resolverDueloArena(Object.assign({}, valoresDuelo, duelo));
   if (duelo && duelo.precisaD6){ aviso('Empate total no duelo: role o d6 dos dois lados.'); return false; }
   const defensorVenceu = !!(duelo && duelo.vencedor==='defensor');
-  if (!defensorVenceu && (!(danoArma>0) || !(dano>0))){ aviso('Acertou: role os dados de dano da arma ou digite o resultado do dado físico.'); return false; }
+  if (!defensorVenceu && escolhaBuff.notacao && !parcelaBuff){
+    parcelaBuff = rolarParcelaDados(escolhaBuff.notacao, 'buff');
+    if (parcelaBuff){
+      valorBuff = Math.abs(num(parcelaBuff.total));
+      dano = Math.max(0, dominante.valor + danoArma + bonusItens + valorBuff + escolhaBuff.negativos);
+    }
+  }
+  if (!defensorVenceu && ((arma.eq.extra && !(danoArma>0)) ||
+      (escolhaBuff.notacao && !parcelaBuff) || !(dano>0))){
+    aviso('Acertou: role os dados de dano (arma/buff) ou digite o resultado do dado físico.');
+    return false;
+  }
   c.ataqueBasicoAtributos[arma.chave] = atributo;
   c.ataqueBasicoDanos[arma.chave] = danoArma;
   c.ataqueBasicoTipos[arma.chave] = tipo;
   const detalheBase = opcoes.detalheDados ||
     [parcelaArma?textoParcelaDados(parcelaArma):'arma = '+fmt(danoArma),
-     bonusItens?textoBonusItens(c):''].filter(Boolean).join(' + ');
+     parcelaBuff?textoParcelaDados(parcelaBuff)
+       :(escolhaBuff.fonte?escolhaBuff.textoFonte:''),
+     bonusItens?textoBonusItens(c):'',
+     escolhaBuff.negativos?'debuff '+fmt(escolhaBuff.negativos):''].filter(Boolean).join(' + ');
   const detalheDados = detalheBase.includes(textoDominanteArena(dominante))
     ? detalheBase : textoDominanteArena(dominante)+' + '+detalheBase;
   const textoDuelo = duelo ? textoDueloArena(duelo, c.nome+' '+rotuloAtributoArena(valoresDuelo.atributo),
@@ -5797,6 +5877,7 @@ function dadosOportunidade(atacante, mover, defesaEscolha){
   const valoresDuelo = valoresDueloAtaque(atacante, mover, null, null, defesaEscolha);
   const notacao = arma ? String(arma.eq.extra||'').trim() : '';
   return { arma, dominante, valoresDuelo, notacao,
+           escolhaBuff: conjuntoBuffDano(atacante),
            tipo: arma ? tipoDanoArma(arma.eq) : 'generico',
            bonusItens: somaBonusItens(atacante) };
 }
@@ -5814,11 +5895,13 @@ function rolarOportunidadeAtual(){
   const dados = dadosOportunidade(atacante, mover, op.defesaEscolha);
   op.dueloRolado = rolarDueloArena(dados.valoresDuelo.atacanteValor, dados.valoresDuelo.defensorValor);
   op.parcelaRolada = dados.notacao ? rolarParcelaDados(dados.notacao, 'arma') : null;
+  op.parcelaBuffRolada = dados.escolhaBuff.notacao
+    ? rolarParcelaDados(dados.escolhaBuff.notacao, 'buff') : null;
   op.campos = { atacanteD20:String(op.dueloRolado.atacanteD20),
     defensorD20:String(op.dueloRolado.defensorD20),
     atacanteD6:op.dueloRolado.atacanteD6?String(op.dueloRolado.atacanteD6):'',
     defensorD6:op.dueloRolado.defensorD6?String(op.dueloRolado.defensorD6):'',
-    danoFisico:'' };
+    danoFisico:'', danoBuffFisico:'' };
   sincronizar(); render();
   return op.dueloRolado;
 }
@@ -5855,7 +5938,20 @@ function resolverOportunidadeAtual(opcoes){
     }
   }
   const danoArma = parcela ? Math.abs(num(parcela.total)) : 0;
-  const dano = Math.max(0, dados.dominante.valor + danoArma + dados.bonusItens);
+  let parcelaBuff = opcoes.parcelaBuff || op.parcelaBuffRolada || null;
+  if (!parcelaBuff && dados.escolhaBuff.notacao &&
+      campos.danoBuffFisico!=='' && campos.danoBuffFisico!=null)
+    parcelaBuff = parcelaManualDados(dados.escolhaBuff.notacao, campos.danoBuffFisico, 'buff');
+  if (!parcelaBuff && dados.escolhaBuff.notacao && duelo.vencedor==='atacante'){
+    aviso('Role no site ou ative o modo digitação para informar o dado físico do buff.');
+    return false;
+  }
+  const valorBuff = dados.escolhaBuff.fonte
+    ? (dados.escolhaBuff.notacao ? (parcelaBuff?Math.abs(num(parcelaBuff.total)):0)
+                                 : dados.escolhaBuff.fixo)
+    : 0;
+  const dano = Math.max(0, dados.dominante.valor + danoArma + valorBuff +
+    dados.bonusItens + dados.escolhaBuff.negativos);
   atacante.oportunidadeRodada = estado.rodada; // 1× por rodada, acerte ou não
   const segredo = logSecretoCombatente(atacante) || logSecretoCombatente(mover);
   const textoDuelo = textoDueloArena(duelo,
@@ -5872,7 +5968,11 @@ function resolverOportunidadeAtual(opcoes){
   } else {
     const detalhe = [textoDominanteArena(dados.dominante),
       parcela?textoParcelaDados(parcela):'arma = 0',
-      dados.bonusItens?textoBonusItens(atacante):''].filter(Boolean).join(' + ');
+      parcelaBuff?textoParcelaDados(parcelaBuff)
+        :(dados.escolhaBuff.fonte?dados.escolhaBuff.textoFonte:''),
+      dados.bonusItens?textoBonusItens(atacante):'',
+      dados.escolhaBuff.negativos?'debuff '+fmt(dados.escolhaBuff.negativos):'']
+      .filter(Boolean).join(' + ');
     registrar(atacante.nome+' fez ataque de oportunidade em '+mover.nome+' com '+nomeArma+
       (duelo.criticoAtacante?' CRÍTICO':'')+' ('+textoDuelo+') (dados: '+detalhe+' = '+fmt(dano)+').', segredo, '',
       nomePublicoRegistro(atacante)+' fez ataque de oportunidade em '+nomePublicoRegistro(mover)+
@@ -5884,7 +5984,7 @@ function resolverOportunidadeAtual(opcoes){
   registrarUsosAtributosArena(atacante,[dados.valoresDuelo.atributo,dados.dominante.atributo],'ataque de oportunidade');
   registrarUsoAtributoArena(mover,dados.valoresDuelo.atributoDefesa,'defesa');
   op.indice++;
-  op.defesaEscolha='aparar'; op.dueloRolado=null; op.parcelaRolada=null; op.campos={}; op.modoDigitacao=false;
+  op.defesaEscolha='aparar'; op.dueloRolado=null; op.parcelaRolada=null; op.parcelaBuffRolada=null; op.campos={}; op.modoDigitacao=false;
   // Caído no meio da fila: o movimento não completa (provisório).
   if (estaCaido(mover)){
     estado.oportunidadePendente = null;
@@ -5932,6 +6032,7 @@ function renderModalOportunidade(){
       escaparHtml(dados.arma?dados.arma.eq.nome:'ataque desarmado')+'</strong>'+
       (dados.notacao?' ('+escaparHtml(dados.notacao)+')':'')+
       ': dano = '+escaparHtml(textoDominanteArena(dados.dominante))+' + arma'+
+      (dados.escolhaBuff.fonte?' + '+escaparHtml(dados.escolhaBuff.textoFonte):'')+
       (dados.bonusItens?' + '+escaparHtml(textoBonusItens(atacante)):'')+'.</p>'+
     '<div class="duelo"><h6>Defesa de '+escaparHtml(mover.nome)+'</h6>'+
     '<div class="duelo-linha">'+vd.defesasDuelo.map(d=>
@@ -5949,12 +6050,14 @@ function renderModalOportunidade(){
     '<label>d6 atacante (empate)<input type="number" min="1" max="6" data-op-campo="atacanteD6" value="'+escaparHtml(campos.atacanteD6||'')+'" placeholder="1–6"></label>'+
     '<label>d6 defensor (empate)<input type="number" min="1" max="6" data-op-campo="defensorD6" value="'+escaparHtml(campos.defensorD6||'')+'" placeholder="1–6"></label>'+
     '<label>Dano físico da arma<input type="number" min="0" step="any" data-op-campo="danoFisico" value="'+escaparHtml(campos.danoFisico||'')+'" placeholder="resultado"></label>'+
+    (dados.escolhaBuff.notacao?'<label>Dado físico do buff ('+escaparHtml(dados.escolhaBuff.notacao)+')<input type="number" min="0" step="any" data-op-campo="danoBuffFisico" value="'+escaparHtml(campos.danoBuffFisico||'')+'" placeholder="resultado"></label>':'')+
     '</div>' : '')+
     '<div class="duelo-resultado">'+(duelo&&duelo.vencedor
       ? escaparHtml(textoDueloArena(duelo,atacante.nome,mover.nome))+' — '+
         (duelo.vencedor==='atacante'?(duelo.criticoAtacante?'CRÍTICO: ignora defesas, direto no HP':'acertou')
           :(duelo.criticoDefensor?'defesa crítica: desviou inteiro':'defendeu, sem dano'))+
-        (op.parcelaRolada?' · '+escaparHtml(textoParcelaDados(op.parcelaRolada)):'')
+        (op.parcelaRolada?' · '+escaparHtml(textoParcelaDados(op.parcelaRolada)):'')+
+        (op.parcelaBuffRolada?' · '+escaparHtml(textoParcelaDados(op.parcelaBuffRolada)):'')
       : (op.modoDigitacao?'Digite atacante, defensor e dano físico.':'Escolha a defesa e role.'))+'</div></div>'+
     botaoInspiradoHtml(atacante,vd.atributo,'atacante',duelo)+botaoInspiradoHtml(mover,vd.atributoDefesa,'defensor',duelo)+
     '<div class="oportunidade-acoes">'+
@@ -5973,10 +6076,10 @@ function renderModalOportunidade(){
   const btnDigitacao=caixa.querySelector('[data-op-digitacao]');
   if (btnDigitacao) btnDigitacao.onclick=()=>{
     op.modoDigitacao=!op.modoDigitacao;
-    if (!op.modoDigitacao){ op.campos={}; op.dueloRolado=null; op.parcelaRolada=null; }
+    if (!op.modoDigitacao){ op.campos={}; op.dueloRolado=null; op.parcelaRolada=null; op.parcelaBuffRolada=null; }
     sincronizar(); render(); };
   caixa.querySelectorAll('[data-op-campo]').forEach(el=>el.oninput=()=>{
-    op.campos[el.dataset.opCampo]=el.value; op.dueloRolado=null; op.parcelaRolada=null; });
+    op.campos[el.dataset.opCampo]=el.value; op.dueloRolado=null; op.parcelaRolada=null; op.parcelaBuffRolada=null; });
   const btnCancelar=caixa.querySelector('[data-op-cancelar]');
   if (btnCancelar) btnCancelar.onclick=()=>cancelarMovimentoOportunidade();
   const btnResolver=caixa.querySelector('[data-op-resolver]');
@@ -9125,7 +9228,10 @@ function efeitosSkillDetectados(c, skill, info, total, alvo){
   if (info.categoria==='ataque' && info.alcanceEfetivo && info.alcanceEfetivo.texto)
     efeitos.push(info.alcanceEfetivo.texto.charAt(0).toUpperCase()+info.alcanceEfetivo.texto.slice(1));
   const temDano = info.categoria==='ataque' && (info.dano>0 || info.dadosDano);
-  if (temDano) efeitos.push('Dano '+(total>0?fmt(total):(info.dadosDano?info.dadosDano:fmt(info.dano)))+
+  const escolhaEfeito = temDano ? escolherConjuntoDano(c, info) : null;
+  if (temDano) efeitos.push('Dano '+(total>0?fmt(total)
+      :(escolhaEfeito && escolhaEfeito.fonte ? escolhaEfeito.textoFonte
+        :(info.dadosDano?info.dadosDano:fmt(info.dano))))+
     (info.danoReal?' real (ignora defesas)':'')+noAlvo+
     (info.alcanceTipo==='raio'?' (área: raio '+info.raioArea+' centrado no alvo, esquiva = metade)':
      info.alcanceTipo==='cone'?' (área: cone de '+info.coneEspacos+' espaços, esquiva = metade)':''));
@@ -9219,8 +9325,15 @@ function parcelasPainel(c, st){
   if (st.aba==='basico'){
     const parcelaArma = st.manualArma!=='' && st.manualArma!=null
       ? parcelaManualDados(arma?arma.eq.extra:'', st.manualArma, 'arma') : (rolada.arma||null);
-    return { arma, skill:null, info:null, parcelaSkill:null, parcelaArma,
-             incluiArma:true, dominante:parcelaDominanteArena(c, arma) };
+    const escolhaDano = conjuntoBuffDano(c);
+    const notacaoConjunto = escolhaDano.notacao || '';
+    const parcelaSkill = notacaoConjunto
+      ? (st.manualSkill!=='' && st.manualSkill!=null
+          ? parcelaManualDados(notacaoConjunto, st.manualSkill, 'buff') : (rolada.skill||null))
+      : null;
+    return { arma, skill:null, info:null, parcelaSkill, parcelaArma,
+             incluiArma:true, dominante:parcelaDominanteArena(c, arma),
+             escolhaDano, notacaoConjunto };
   }
   const skill = c.skills[st.skillIdx] || null;
   const info = skill ? infoComAlcanceEfetivo(c, skill, interpretarSkill(skill), arma) : null;
@@ -9285,12 +9398,14 @@ function previaPainelAtaque(c, st){
   const rotuloAtributo = (ATRIBUTOS_ATAQUE_BASICO.find(([k])=>k===st.atributo)||[])[1] || st.atributo;
   const bonusItens = (st.aba==='basico' || skillDano(skill, info))
     ? somaBonusItens(c) : 0;
-  const base = st.aba==='basico' ? (parcelaArma?parcelaArma.total:0)
+  const base = st.aba==='basico'
+    ? (escolhaDano && escolhaDano.fonte
+        ? (escolhaDano.notacao ? (parcelaSkill?parcelaSkill.total:0) : escolhaDano.fixo) : 0)
     : (escolhaDano && escolhaDano.fonte
         ? (escolhaDano.notacao ? (parcelaSkill?parcelaSkill.total:0) : escolhaDano.fixo)
         : (info && info.categoria==='cura'
             ? (info.dadosDano ? (parcelaSkill?parcelaSkill.total:0) : info.cura) : 0));
-  const total = Math.max(0, (st.aba==='basico'?0:base) + (dominante?dominante.valor:0) +
+  const total = Math.max(0, base + (dominante?dominante.valor:0) +
     (parcelaArma?parcelaArma.total:0) + bonusItens + (escolhaDano?escolhaDano.negativos:0));
   const faltaArma = incluiArma && !!arma && !parcelaArma;
   const faltaSkill = !!(notacaoConjunto && !parcelaSkill);
@@ -9379,8 +9494,12 @@ function previaPainelAtaque(c, st){
       : (duelo.criticoDefensor?'defesa crítica, desviou':valoresDuelo.metadeSeDefender?'esquivou, metade do dano':'defendeu')) : ' — declare o ataque para abrir a reação de defesa')+'.';
   const totalEfeito = (faltaArma || faltaSkill) ? 0 : total;
   const efeitos = st.aba==='basico'
-    ? (arma ? ['Dano da arma '+(totalEfeito>0?fmt(totalEfeito):String(arma.eq.extra||''))+
-        (alvo?' em '+nomeVisivel(alvo):'')+' · sem custo de recurso'] : [])
+    ? (arma ? ['Dano '+(totalEfeito>0?fmt(totalEfeito)
+          : String(arma.eq.extra||'arma')+
+            (escolhaDano && escolhaDano.fonte ? ' + '+escolhaDano.textoFonte : ''))+
+        (alvo?' em '+nomeVisivel(alvo):'')+
+        (totalEfeito>0 && escolhaDano && escolhaDano.fonte ? ' · '+escolhaDano.textoFonte : '')+
+        ' · sem custo de recurso'] : [])
     : efeitosSkillDetectados(c, skill, info, totalEfeito, alvo);
   return { texto, total, parcelaSkill, parcelaArma, arma, skill, info, alvo, efeitos, motivo, sequencia, escolhaDano, notacaoConjunto,
            alcanceEfetivo:info?info.alcanceEfetivo:null,
@@ -9393,7 +9512,7 @@ function chipsDadosHtml(c, st){
   const { arma, info, parcelaSkill, parcelaArma, incluiArma, dominante, escolhaDano, notacaoConjunto } = parcelasPainel(c, st);
   const grupos = [];
   if (incluiArma && arma) grupos.push({ notacao:arma.eq.extra, parcela:parcelaArma, rotulo:'arma' });
-  if (st.aba!=='basico' && notacaoConjunto)
+  if (notacaoConjunto)
     grupos.push({ notacao:notacaoConjunto, parcela:parcelaSkill, rotulo:(escolhaDano&&escolhaDano.fonte)||'skill' });
   const chipDominante = dominante
     ? '<span class="dado-chip assentado">'+fmt(dominante.valor)+'<small>'+escaparHtml(dominante.rotulo)+'</small></span>' : '';
@@ -9523,7 +9642,9 @@ function painelAtaqueHtml(c, meu, comando){
   if (st.aba==='basico' && arma)
     h += '<div class="ataque-detalhe">Ataque básico com <strong>'+escaparHtml(arma.eq.nome)+'</strong> · '+
       escaparHtml(textoDominanteArena(parcelaDominanteArena(c, arma)))+' + dados '+
-      escaparHtml(String(arma.eq.extra||'não definido'))+' · alcance '+alcanceArma(arma.eq)+' · sem custo de recurso.</div>';
+      escaparHtml(String(arma.eq.extra||'não definido'))+
+      (conjuntoBuffDano(c).fonte?' + '+escaparHtml(conjuntoBuffDano(c).textoFonte):'')+
+      ' · alcance '+alcanceArma(arma.eq)+' · sem custo de recurso.</div>';
   if (skill && info)
     h += '<div class="ataque-detalhe"><strong>'+escaparHtml(skill.nome)+'</strong>'+iconeFuncaoSkillHtml(skill.funcoes)+
       ' <span class="detalhe">('+escaparHtml(raridadeNorm(skill.raridade))+' · custo '+fmt(skill.custo)+' '+
@@ -9541,10 +9662,10 @@ function painelAtaqueHtml(c, meu, comando){
     (previa.motivo?' title="'+escaparHtml(previa.motivo)+'"':'')+'>'+(previa.precisaDuelo?'Declarar ataque':previa.ok?escaparHtml(previa.rotuloBotao):info&&info.categoria==='ataque'?'Atacar / rolar dano':info&&(info.categoria==='buff'||info.ehBuff)?'Ativar buff':info&&info.categoria==='cura'?'Curar / rolar':'Usar skill / rolar')+'</button>')+
     '<button type="button" class="btn secundario pequeno modo-digitacao" data-ataque-digitacao aria-pressed="'+!!st.modoDigitacao+'">'+
       (st.modoDigitacao?'Usar rolagem do site':'Digitar dados')+'</button>';
-  if (st.modoDigitacao && !previa.precisaDuelo && ((st.aba!=='basico' && previa.notacaoConjunto) ||
+  if (st.modoDigitacao && !previa.precisaDuelo && (previa.notacaoConjunto ||
       (arma && (st.aba==='basico' || skillSTDano(skill, info))))){
     h += '<div class="campos-fisicos" data-ataque-campos-fisicos>';
-    if (st.aba!=='basico' && previa.notacaoConjunto)
+    if (previa.notacaoConjunto)
       h += '<label>Dado físico ('+escaparHtml((previa.escolhaDano&&previa.escolhaDano.fonte)||'skill')+' '+escaparHtml(previa.notacaoConjunto)+')<input type="number" min="0" step="any" data-ataque-manual-skill '+(st.dadosTravados?'disabled ':'')+'value="'+
         escaparHtml(st.manualSkill)+'" placeholder="resultado"></label>';
     if (arma && (st.aba==='basico' || skillSTDano(skill, info)))
@@ -9588,7 +9709,13 @@ function painelAtaqueHtml(c, meu, comando){
   const alvoPrevia = previa.alvo ? nomeVisivel(previa.alvo) : 'sem alvo';
   const custoPrevia = skill ? fmt(skill.custo)+' '+recursoSkillNorm(skill) : 'sem custo';
   const alcancePrevia = info && info.alcanceMax ? (info.alcanceEfetivo?info.alcanceEfetivo.texto.replace(/^alcance /,''):info.alcanceMax) : (arma ? alcanceArma(arma.eq) : '—');
-  const danoPrevia = previa.total>0 ? fmt(previa.total) : (previa.notacaoConjunto || (arma&&arma.eq.extra) || '—');
+  const faltamDadosPrevia = [];
+  if (previa.faltaArma && arma && arma.eq.extra) faltamDadosPrevia.push(String(arma.eq.extra)+' arma');
+  if (previa.faltaSkill && previa.notacaoConjunto)
+    faltamDadosPrevia.push(previa.notacaoConjunto+' '+((previa.escolhaDano&&previa.escolhaDano.fonte)||'skill'));
+  const danoPrevia = faltamDadosPrevia.length
+    ? (previa.total>0?fmt(previa.total)+' + ':'')+faltamDadosPrevia.join(' + ')
+    : (previa.total>0 ? fmt(previa.total) : (previa.notacaoConjunto || (arma&&arma.eq.extra) || '—'));
   h += '<div class="previa-curta" data-previa-curta><strong>'+escaparHtml(alvoPrevia)+'</strong> · acerto '+escaparHtml(rotuloAtributoArena(st.atributo))+' '+fmt(valorAcertoArena(c,st.atributo))+' · alcance '+escaparHtml(String(alcancePrevia))+' · custo '+escaparHtml(custoPrevia)+' · dano provável '+escaparHtml(String(danoPrevia))+'</div>';
   h += '<details class="previa-detalhes" data-previa-detalhes'+(st.previaDetalhesAberta?' open':'')+'><summary>Detalhes da conta</summary>';
   if (previa.efeitos && previa.efeitos.length)
@@ -9828,7 +9955,7 @@ function ligarPainelAtaque(card, c){
     if (!previaRolar.podeRolar){ atualizarPrevia(); return; }
     const { arma, info, escolhaDano, notacaoConjunto } = parcelasPainel(c, st);
     const rolada = {};
-    if (!previaRolar.precisaDuelo && st.aba!=='basico' && notacaoConjunto){
+    if (!previaRolar.precisaDuelo && notacaoConjunto){
       rolada.skill = rolarParcelaDados(notacaoConjunto, (escolhaDano&&escolhaDano.fonte)||'skill');
       if (!rolada.skill){ aviso('Dados sem notação válida: ative Digitar dados.'); return; }
     }
@@ -9888,7 +10015,7 @@ function ligarPainelAtaque(card, c){
     }
     if (st.aba==='basico'){
       resolveu = ataqueBasico(c, st.armaChave, { alvoId:st.alvoId, rotuloAtaque,
-        parcelaArma:previa.parcelaArma, tipo:st.tipo,
+        parcelaArma:previa.parcelaArma, parcelaBuff:previa.parcelaSkill, tipo:st.tipo,
         defesaEscolha:st.defesaEscolha, duelo:previa.duelo });
     } else {
       resolveu = usarSkill(c, st.skillIdx, { alvoId:st.alvoId, tipoDano:st.tipo, rotuloAtaque,
@@ -10106,7 +10233,8 @@ function finalizarReacaoDefesaPendente(p, duelo, vd){
   try {
     if (p.aba==='basico'){
       resolveu = ataqueBasico(atacante, p.armaChave, { alvoId:p.alvoId,
-        rotuloAtaque:p.rotuloAtaque, parcelaArma:p.parcelaArma, tipo:p.tipo,
+        rotuloAtaque:p.rotuloAtaque, parcelaArma:p.parcelaArma,
+        parcelaBuff:p.parcelaSkill, tipo:p.tipo,
         defesaEscolha:p.defesaEscolha, duelo, resolucaoReacaoId:p.id });
     } else {
       resolveu = usarSkill(atacante, skillIdx, { alvoId:p.alvoId, tipoDano:p.tipo,
@@ -10177,7 +10305,8 @@ function parcelasDanoReacao(p){
   const skill = skillDaReacao(p, atacante);
   const arma = armasEquipadas(atacante).find(a=>a.chave===p.armaChave) || armasEquipadas(atacante)[0] || null;
   const info = skill ? infoComAlcanceEfetivo(atacante, skill, interpretarSkill(skill), arma) : null;
-  const escolhaDano = escolherConjuntoDano(atacante, info);
+  const escolhaDano = p.aba==='basico'
+    ? conjuntoBuffDano(atacante) : escolherConjuntoDano(atacante, info);
   return { atacante, skill, info, arma, escolhaDano,
     precisaSkill:!!escolhaDano.notacao,
     precisaArma:!!(arma && (p.aba==='basico' || skillSTDano(skill, info))) };
@@ -10610,15 +10739,16 @@ function cardHtml(c){
     statusCombateHtml(c)+
     '<div class="condicoes">'+c.condicoes.map(cond=>{
       const estadoBuff=estadoBuffCondicao(c,cond);
-      return '<span class="condicao'+(cond.sequela?' sequela':'')+(estadoBuff==='ativo'||estadoBuff==='ativo parcial'?' buff-ativo':estadoBuff==='suprimido'?' buff-suprimido':'')+'" data-condicao-estado="'+estadoBuff+'"'+(cond.detalhe?' title="'+escaparHtml(cond.detalhe)+'"':'')+'>'+escaparHtml(cond.nome)+(cond.pilhas>1?' ×'+cond.pilhas:'')+' · '+(cond.permanente?'permanente':cond.rodadas+' rodada(s)')+
+      return '<span class="condicao'+(cond.sequela?' sequela':'')+(estadoBuff==='ativo'||estadoBuff==='ativo parcial'?' buff-ativo':estadoBuff==='suprimido'?' buff-suprimido':'')+'" data-condicao-estado="'+estadoBuff+'"'+(cond.detalhe?' title="'+escaparHtml(cond.detalhe)+'"':'')+'>'+escaparHtml(cond.nome)+(cond.pilhas>1?' ×'+cond.pilhas:'')+' · '+textoDuracaoRestante(cond)+
       (estadoBuff?' · <span class="buff-estado">'+estadoBuff+'</span>':'')+
       (cond.danoRealPorTurno?' · '+fmt(cond.danoRealPorTurno)+' dano real/turno':'')+
       (cond.danoPorTurno?' · '+fmt(cond.danoPorTurno)+'/turno':'')+
       (cond.curaPorTurno?' · cura '+fmt(cond.curaPorTurno)+'/turno':'')+
       (cond.stPorTurno?' · regenera '+fmt(cond.stPorTurno)+' ST/turno':'')+
-      (cond.valor?' · +'+fmt(cond.valor):'')+
+      (cond.valor&&!cond.bonusDano?' · +'+fmt(cond.valor):'')+
       (cond.detalhe?' · '+escaparHtml(cond.detalhe):'')+
-      (cond.bonusDano?' · +'+fmt(cond.bonusDano)+' dano':'')+
+      (cond.dadosDanoBuff?' · '+escaparHtml(cond.dadosDanoBuff)+' dano'
+        :(cond.bonusDano?' · +'+fmt(cond.bonusDano)+' dano':''))+
       (meu?'<button data-remover-condicao="'+escaparHtml(cond.id||cond.nome)+'" title="Remover" aria-label="Remover '+escaparHtml(cond.nome)+'">✕</button>':'')+'</span>';}).join('')+'</div>';
   if (!(meu && popupAcaoAberto && popupAcaoCombatenteId===c.id)) h += testeStatusHtml(c);
   if (meu){
@@ -11039,8 +11169,10 @@ function chavePosicaoPopup(el){
   if (!el) return '';
   if (el.id==='painel-capitulo') return 'capitulo-'+abaCapitulo;
   if (el.dataset && el.dataset.comandoPopup) return 'comando-'+el.dataset.comandoPopup;
-  if (el.classList && el.classList.contains('reacao-defesa')) return 'reacao-defesa';
-  if (el.classList && el.classList.contains('iniciativa')) return 'iniciativa';
+  if (el.id==='reacao-defesa-pendente' ||
+      (el.classList && el.classList.contains('reacao-defesa'))) return 'reacao-defesa';
+  if (el.id==='iniciativa-pendente' ||
+      (el.classList && el.classList.contains('iniciativa'))) return 'iniciativa';
   if (el.classList && el.classList.contains('duelo')) return 'duelo';
   if (el.classList && el.classList.contains('teste-status')) return 'teste-status';
   if (el.id==='rolar-dano-pendente') return 'rolar-dano-v3'; // posição antiga podia cobrir descrição/sequência
@@ -11061,7 +11193,7 @@ function aplicarPosicaoPopup(el){
   return true;
 }
 function aplicarPosicoesPopups(){
-  document.querySelectorAll('#painel-capitulo,.comando-popup,#popup-acao .duelo,#popup-acao .teste-status,#reacao-defesa-pendente .duelo,#rolar-dano-pendente,#iniciativa-pendente .duelo,'+
+  document.querySelectorAll('#painel-capitulo,.comando-popup,#popup-acao .duelo,#popup-acao .teste-status,#reacao-defesa-pendente,#rolar-dano-pendente,#iniciativa-pendente,'+
     '#modal-monstro-caixa,#modal-item-arena-caixa,#modal-oportunidade-caixa,#modal-sequela-caixa,'+
     '#modal-remover-peao-caixa,#modal-sala-caixa').forEach(aplicarPosicaoPopup);
 }
@@ -11075,7 +11207,12 @@ function ligarArrastoPopups(){
     const alca = e.target.closest('.painel-capitulo-cabecalho,.comando-popup-cab,.duelo-cabecalho,.rolar-dano-cab,.mm-cabecalho,'+
       '#modal-oportunidade-caixa>h2,#modal-sequela-caixa>h2,#modal-remover-peao-caixa>h2,#modal-sala-caixa>h2');
     if (!alca) return;
-    const el = alca.closest('#painel-capitulo,.comando-popup,.duelo,.teste-status,#reacao-defesa-pendente,#rolar-dano-pendente,#iniciativa-pendente,'+
+    // Reação/iniciativa/rolar dano: o fundo mora na caixa externa e o
+    // miolo (.duelo) é transparente. Arrastar tem que mover a externa,
+    // senão só as letras andam e o fundo fica para trás.
+    const caixaExterna = alca.closest(
+      '#reacao-defesa-pendente,#iniciativa-pendente,#rolar-dano-pendente');
+    const el = caixaExterna || alca.closest('#painel-capitulo,.comando-popup,.duelo,.teste-status,'+
       '#modal-monstro-caixa,#modal-item-arena-caixa,#modal-oportunidade-caixa,#modal-sequela-caixa,'+
       '#modal-remover-peao-caixa,#modal-sala-caixa');
     if (!el) return;
@@ -11214,7 +11351,8 @@ function comandoFichaPopupHtml(c){
         :'<p class="detalhe">Sem perícias.</p>')+'</div>'+
     '<div class="ficha-popup-caixa"><h4>Condições</h4>'+
       (condicoes.length?'<ul>'+condicoes.map(cond=>'<li>'+escaparHtml(cond.nome)+' · '+
-        (cond.permanente?'permanente':fmt(cond.rodadas)+' rodada(s)')+'</li>').join('')+'</ul>'
+        textoDuracaoRestante(cond)+
+        (cond.dadosDanoBuff?' · '+escaparHtml(cond.dadosDanoBuff)+' dano':'')+'</li>').join('')+'</ul>'
         :'<p class="detalhe">Nenhuma.</p>')+'</div>'+
     '</div>'+statusCombateHtml(c)+defesasHtml(c,false)+
     '<h4>Skills</h4>'+(skillsHtml(c,false) || '<p class="detalhe">Sem skills.</p>')+passivasHtml(c)+
@@ -11307,7 +11445,7 @@ function renderPopupAcao(){
     '<button type="button" class="btn secundario pequeno" data-abrir-comando-popup="inventario" aria-pressed="'+(comandoPopupAberto==='inventario')+'">Inventário</button>'+
     '<button type="button" class="btn secundario pequeno" data-abrir-comando-popup="ficha" aria-pressed="'+(comandoPopupAberto==='ficha')+'">Ver ficha</button>'+
     '</div>'+recursosMesaHtml(c)+'</div>'+comandoInventarioPopupHtml(c)+comandoFichaPopupHtml(c)+
-    '<div class="comando-centro">'+painelAtaqueHtml(c, true, true)+testeStatusHtml(c)+'</div>'+
+    '<div class="comando-centro">'+buffsAtivosHtml(c)+painelAtaqueHtml(c, true, true)+testeStatusHtml(c)+'</div>'+
     '<div class="comando-direita">'+botoesTurnoComandoHtml()+'</div>';
   ligarPainelAtaque(caixa, c);
   const btnMinimizar = caixa.querySelector('[data-minimizar-popup-acao]');
@@ -11544,7 +11682,8 @@ function renderModalMonstro(focar){
     '</div>').join('');
   const condicoes = (d.condicoes||[]).map((cond,i)=>{
     const estadoBuff=estadoBuffCondicao(d,cond);
-    return '<span class="condicao'+(estadoBuff==='suprimido'?' buff-suprimido':estadoBuff?' buff-ativo':'')+'">'+escaparHtml(cond.nome)+' · '+cond.rodadas+' rodada(s)'+
+    return '<span class="condicao'+(estadoBuff==='suprimido'?' buff-suprimido':estadoBuff?' buff-ativo':'')+'">'+escaparHtml(cond.nome)+' · '+textoDuracaoRestante(cond)+
+    (cond.dadosDanoBuff?' · '+escaparHtml(cond.dadosDanoBuff)+' dano':'')+
     (estadoBuff?' · <span class="buff-estado">'+estadoBuff+'</span>':'')+
     (cond.detalhe?' · '+escaparHtml(cond.detalhe):'')+
     '<button type="button" class="so-editar" data-mm-acao="remover-cond" data-idx="'+i+'" title="Remover condição" aria-label="Remover '+escaparHtml(cond.nome)+'">✕</button></span>';}).join('');
