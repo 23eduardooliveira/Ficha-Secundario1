@@ -2481,6 +2481,28 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
   body.arena-ativa.papel-jogador #popup-acao .comando-direita{flex:none;max-height:82px;overflow-y:auto}
 }
 </style>
+
+<style id="arena-redesign-css">
+#painel-agora{position:fixed;left:10px;top:118px;z-index:38;width:min(300px,86vw);background:rgba(18,12,10,.94);border:1px solid #6b4a2f;border-radius:10px;padding:10px 12px;color:#f3e6d4;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#painel-agora h2{margin:0 0 4px;font-size:1rem;color:#ffb454}
+#painel-agora p{margin:3px 0;font-size:.92rem}
+#painel-agora .agora-selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#painel-agora .agora-selo{border:1px solid #6b4a2f;border-radius:999px;padding:2px 8px;font-size:.8rem}
+#painel-agora .agora-selo.livre{color:#9fe8a8}#painel-agora .agora-selo.gasta{opacity:.55;text-decoration:line-through}
+#painel-agora .agora-acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#menu-token-redesign{position:fixed;z-index:60;min-width:190px;background:rgba(18,12,10,.97);border:1px solid #6b4a2f;border-radius:10px;padding:8px;color:#f3e6d4;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+#menu-token-redesign h3{margin:0 0 6px;font-size:.95rem;color:#ffb454}
+#menu-token-redesign button{display:block;width:100%;text-align:left;margin:3px 0}
+#status-redesign-backdrop,#criacao-mestre-backdrop{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:14px}
+#status-redesign-backdrop[hidden],#criacao-mestre-backdrop[hidden]{display:none}
+#status-redesign-caixa,#criacao-mestre-caixa{background:#17100d;border:1px solid #6b4a2f;border-radius:12px;color:#f3e6d4;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:16px}
+#status-redesign-caixa h2,#criacao-mestre-caixa h2{margin-top:0;color:#ffb454}
+.status-abas{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.criacao-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.criacao-card{border:1px solid #6b4a2f;border-radius:10px;padding:12px}
+.criacao-card h3{margin:0 0 6px;color:#ffb454}
+@media(max-width:900px){#painel-agora{top:auto;bottom:118px;left:8px;width:min(270px,80vw);padding:8px 10px}}
+</style>
 </head>
 <body class="arena-livro">
 <header class="topo">
@@ -2686,6 +2708,10 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 
 
 <!-- Layout C: barra inferior de comando fixa do turno -->
+<aside id="painel-agora" aria-label="Agora: próximo passo" hidden></aside>
+<div id="menu-token-redesign" role="menu" hidden></div>
+<div id="status-redesign-backdrop" hidden><div id="status-redesign-caixa" role="dialog" aria-modal="true" aria-label="Status do peão"></div></div>
+<div id="criacao-mestre-backdrop" hidden><div id="criacao-mestre-caixa" role="dialog" aria-modal="true" aria-label="Criação do Mestre"></div></div>
 <aside id="popup-acao" role="dialog" aria-modal="false" aria-labelledby="popup-acao-titulo" hidden></aside>
 <button type="button" class="btn" id="btn-abrir-popup-acao" hidden>Ação</button>
 <!-- Reação de defesa: só quem controla o alvo vê e responde -->
@@ -4304,7 +4330,7 @@ function combatenteDaFicha(ficha, uidDono){
     imagem: dados.imagem || '', personalizacao: window.GrimorioPreferencias ? GrimorioPreferencias.normalizarPersonagem(dados.personalizacao||{}) : (dados.personalizacao||{}), uidDono: uidDono || null, fichaDocId: ficha.docId || null,
     iniciativa: agilidadeFicha + somaBuffEquipamentos(equipados,'iniciativa'),
     iniciativaBonus: 0, iniciativaTeste: null,
-    movimentoMax: Math.max(0,6+somaBuffEquipamentos(equipados,'deslocamento')), movimentoRestante: Math.max(0,6+somaBuffEquipamentos(equipados,'deslocamento')), q: 1, r: 4, oculto: false,
+    movimentoMax: Math.max(0,4+somaBuffEquipamentos(equipados,'deslocamento')), movimentoRestante: Math.max(0,4+somaBuffEquipamentos(equipados,'deslocamento')), q: 1, r: 4, oculto: false,
     recursos: recursosDaFicha(dados, maximos), maximos,
     atributos: { Forca:atributo(dados,'Forca'), Destreza:atributo(dados,'Destreza'),
       Agilidade:atributo(dados,'Agilidade'), Resistencia:atributo(dados,'Resistencia'),
@@ -4365,8 +4391,8 @@ function criarMonstro(d){
     iniciativaBonus: d.iniciativaBonus!=null ? num(d.iniciativaBonus)
       : (d.iniciativa==null ? 0 : num(d.iniciativa)-num(d.agilidade)),
     iniciativaTeste: null,
-    movimentoMax: Math.max(0,num(d.movimento==null?6:d.movimento)),
-    movimentoRestante: Math.max(0,num(d.movimento==null?6:d.movimento)),
+    movimentoMax: Math.max(0,num(d.movimento==null?4:d.movimento)),
+    movimentoRestante: Math.max(0,num(d.movimento==null?4:d.movimento)),
     q: cols()-2, r: Math.min(4, rows()-1), oculto: !!d.oculto, maximos,
     recursos:{ hp:(d.hpAtual==null?maximos.hp:num(d.hpAtual)), st:(d.stAtual==null?maximos.st:num(d.stAtual)),
       mp:(d.mpAtual==null?maximos.mp:num(d.mpAtual)), psi:(d.psiAtual==null?maximos.psi:num(d.psiAtual)),
@@ -4421,7 +4447,7 @@ function normalizarCombatente(c){
   c.imagem = typeof c.imagem==='string' ? c.imagem : '';
   c.personalizacao = window.GrimorioPreferencias ? GrimorioPreferencias.normalizarPersonagem(c.personalizacao||{}) : (c.personalizacao||{});
   c.iniciativaLegada = num(c.iniciativa);
-  c.movimentoMax = Math.max(0, num(c.movimentoMax==null?6:c.movimentoMax));
+  c.movimentoMax = Math.max(0, num(c.movimentoMax==null?4:c.movimentoMax));
   c.movimentoRestante = Math.max(0, num(c.movimentoRestante==null?c.movimentoMax:c.movimentoRestante));
   c.q = clamp(Math.round(num(c.q)), 0, Math.max(0,cols()-1));
   c.r = clamp(Math.round(num(c.r)), 0, Math.max(0,rows()-1));
@@ -8991,7 +9017,7 @@ function renderMapa(){
     if (vistaMapaBloqueiaClique()) return;
     const c=estado.combatentes[t.dataset.token];
     if (mira){ mira.alvoId=c.id; mira.centroQ=c.q; mira.centroR=c.r; render(); return; }
-    if (selecionarAlvoAtaqueToken(c)) return;
+    if (selecionarAlvoAtaqueToken(c)){ abrirMenuTokenRedesign(c,t); return; }
     if (podeControlar(c) && (estado.fase==='preparacao' || estado.turnoAtualId===c.id)){
       abrirPopupAcao(c.id, true); return;
     }
@@ -9010,6 +9036,7 @@ function renderMapa(){
       }
     }
     if (podeControlar(c)) abrirPopupAcao(c.id, true);
+    abrirMenuTokenRedesign(c,t);
   });
   const ajudaMapa = 'Arraste o mapa para mover a vista; roda do mouse ou pinça para zoom. ' + (ctxAlcance
     ? 'Alcance de '+ctxAlcance.nome+': hexágonos verdes são válidos e vermelhos são inválidos. Toque num token para selecionar o alvo; alvo fora do alcance avisa e não libera Declarar ataque.'
@@ -11515,7 +11542,7 @@ const CATEGORIAS_MOD = ['Alcances Básicos','Alcances Avançados','Modificadores
 let modalMonstro = null; // { modo:'criar'|'ver'|'editar', id, rascunho, focoAnterior, erro }
 
 function rascunhoNovoMonstro(){
-  const c = criarMonstro({ nome:'', hp:30, st:10, mp:10, psi:10, iniciativaBonus:0, movimento:6,
+  const c = criarMonstro({ nome:'', hp:30, st:10, mp:10, psi:10, iniciativaBonus:0, movimento:4,
     forca:3, destreza:3, agilidade:3, resistencia:3, espirito:2, carisma:2, inteligencia:2 });
   c.nome = '';
   return c;
@@ -11739,9 +11766,18 @@ function renderModalMonstro(focar){
      '<section class="mm-secao"><h3>'+tituloAjuda('Equipamentos','Equipamentos','Bônus escrito na descrição (ex.: “Defesa Mágica +2”) entra nas defesas.')+'</h3>'+
      (equipamentos||'<p class="mm-vazio">Nenhum equipamento.</p>')+
      '<button type="button" class="btn secundario pequeno so-editar" data-mm-acao="add-equip">+ Equipamento</button></section>'+
-     '<section class="mm-secao"><h3>'+tituloAjuda('Skills','Por que Dano aparece em categorias diferentes?','O nome é o mesmo, mas o papel muda: em Efeitos Imediatos é o dano do golpe, na hora de usar; em Buff/Debuff — Aprimoramento é bônus temporário enquanto o buff estiver ativo; em Habilidades Passivas vale de forma contínua. A categoria escolhida é que manda na regra.')+'</h3>'+
+     '<section class="mm-secao"><h3>Perícias</h3>'+
+    ((d.periciasPrincipais||[]).length ? d.periciasPrincipais.map((per,i)=>'<div class="mm-linha"><span>'+escaparHtml(per.nome)+' · '+escaparHtml(per.raridade||'Comum')+' · custo '+({Comum:1,Incomum:3,Raro:6,'Raríssimo':10,'Épico':14,'Lendário':18,'Mítico':22}[per.raridade]||1)+'</span><button type="button" class="btn perigo pequeno so-editar" data-mm-acao="remover-pericia" data-idx="'+i+'">Tirar</button></div>').join('') : '<p class="mm-vazio">Nenhuma perícia ainda.</p>')+
+    '<div class="mm-linha so-editar"><label class="mm-campo">Perícia<input type="text" id="mm-pericia-nome" placeholder="Nome da perícia"></label>'+
+    '<label class="mm-campo">Raridade<select id="mm-pericia-raridade"><option>Comum</option><option>Incomum</option><option>Raro</option><option>Raríssimo</option><option>Épico</option><option>Lendário</option><option>Mítico</option></select></label>'+
+    '<button type="button" class="btn secundario pequeno" data-mm-acao="add-pericia">+ Perícia</button></div>'+
+    '<p class="mm-vazio">Deslocamento: base 4 + bônus/passivas (campo Anda acima já inclui o total).</p></section>'+
+    '<section class="mm-secao"><h3>Itens do monstro</h3>'+
+    '<p class="mm-vazio">Item para jogador só pelo Baú liberado.</p>'+
+    '<div class="controles so-editar"><button type="button" class="btn secundario pequeno" data-mm-acao="add-item-monstro">+ Criar item</button></div></section>'+
+    '<section class="mm-secao"><h3>'+tituloAjuda('Skills','Por que Dano aparece em categorias diferentes?','O nome é o mesmo, mas o papel muda: em Efeitos Imediatos é o dano do golpe, na hora de usar; em Buff/Debuff — Aprimoramento é bônus temporário enquanto o buff estiver ativo; em Habilidades Passivas vale de forma contínua. A categoria escolhida é que manda na regra.')+'</h3>'+
      ((d.skills||[]).length ? d.skills.map(mmSkillHtml).join('') : '<p class="mm-vazio">Nenhuma skill ainda.</p>')+
-     '<div class="mm-item so-editar"><strong>Adicionar skill rápida</strong>'+
+     '<div class="mm-item so-editar"><strong>+ Criar skill</strong>'+
      '<div class="mm-linha" style="margin-top:8px">'+
      '<label class="mm-campo">Nome<input type="text" id="mm-qs-nome" placeholder="Nome da skill"></label>'+
      '<label class="mm-campo">Raridade (UPs que ela dá)<select id="mm-qs-raridade">'+mmOpcoesRaridade('Comum')+'</select></label>'+
@@ -11754,8 +11790,8 @@ function renderModalMonstro(focar){
      '<label class="mm-campo">Recurso<select id="mm-qs-recurso"><option>ST</option><option>MP</option><option>PSI</option></select></label>'+
      '</div><div class="mm-saldo-faixa"><div class="mm-saldo-cab"><strong>'+tituloAjuda('Raridade e saldo de UPs','Raridade e saldo de UPs','Nerfs têm teto de 50% dos UPs normais. Acima do limite pode salvar assim mesmo, só confira com a mesa. Mecânica especial fica fora da conta — conferir com o mestre.')+'</strong></div>'+
      '<div id="mm-qs-saldo" aria-live="polite"></div></div>'+
-     '<div class="controles"><button type="button" class="btn magia pequeno" data-mm-acao="add-skill-rapida">Adicionar skill rápida</button>'+
-     '<button type="button" class="btn secundario pequeno" data-mm-acao="add-skill">Adicionar skill em branco</button></div></div>'+
+     '<div class="controles"><button type="button" class="btn magia pequeno" data-mm-acao="add-skill-rapida">+ Criar skill</button>'+
+     '<button type="button" class="btn secundario pequeno" data-mm-acao="add-skill">Skill em branco (catálogo completo)</button></div></div>'+
      '</section>'+
      '<section class="mm-secao"><h3>Condições</h3>'+
      '<div class="mm-condicoes">'+(condicoes||'<span class="mm-vazio">Nenhuma condição ativa.</span>')+'</div>'+
@@ -11990,6 +12026,17 @@ function ligarModalMonstro(){
     }
     else if (acao==='add-equip'){ d.equipamentos.push({ slot:'', nome:'', categoria:'arma', desc:'', extra:'', raridade:'', tipoDano:'generico', bonusDano:0, buffs:[], alcance:1, atributoDominante:'' }); renderModalMonstro(false); }
     else if (acao==='remover-equip'){ d.equipamentos.splice(idx,1); renderModalMonstro(false); }
+    else if (acao==='add-pericia'){
+      const nome=($('mm-pericia-nome')||{}).value||'';
+      if (nome.trim()){ d.periciasPrincipais=d.periciasPrincipais||[];
+        d.periciasPrincipais.push({nome:nome.trim().slice(0,60),raridade:($('mm-pericia-raridade')||{}).value||'Comum'});
+        renderModalMonstro(false); }
+    }
+    else if (acao==='remover-pericia'){ (d.periciasPrincipais||[]).splice(idx,1); renderModalMonstro(false); }
+    else if (acao==='add-item-monstro'){
+      if (modalMonstro.id) abrirModalItemArena('inv:'+modalMonstro.id, btn);
+      else aviso('<strong>Itens do monstro:</strong> salve o monstro primeiro e depois use + Criar item aqui — o item entra no inventário dele (jogador só pelo Baú).');
+    }
     else if (acao==='add-skill'){
       d.skills.push(skillDaFicha({ nome:'Nova skill', raridade:'Comum', tipo:'A', custoRecurso:'ST', modificadores:[] }));
       renderModalMonstro(false);
@@ -13617,7 +13664,140 @@ function render(){
   renderRolarDanoPendente();
   renderIniciativaPendente();
   renderTesteExternoPendente();
+  renderRedesignArena();
 }
+
+
+/* ===== Redesign 28-30/12 integrado ao código real (aditivo) =====
+   Painel Agora, menu do token, status organizado e Criação do Mestre
+   reaproveitando combate, salas, Baú, Biblioteca e Mesa existentes. */
+let statusRedesignId=null, statusRedesignAba='resumo';
+function fecharMenuTokenRedesign(){ const m=$('menu-token-redesign'); if(m) m.hidden=true; }
+function abrirMenuTokenRedesign(c, tokenEl){
+  const m=$('menu-token-redesign'); if(!m||!c||!visivelParaMim(c)) return;
+  const atual=estado.combatentes[estado.turnoAtualId];
+  const dist=atual&&atual.id!==c.id?distanciaHex(atual.q,atual.r,c.q,c.r):0;
+  const meu=podeControlar(c);
+  m.innerHTML='<h3>'+escaparHtml(nomeVisivel(c))+(dist?' · distância '+dist:'')+'</h3>'+
+    (!meu?'<button type="button" class="btn pequeno" data-menu-token="atacar">Atacar</button>'+
+      '<button type="button" class="btn secundario pequeno" data-menu-token="skill">Usar skill</button>'+
+      '<button type="button" class="btn secundario pequeno" data-menu-token="perto">Mover até perto</button>':'')+
+    '<button type="button" class="btn secundario pequeno" data-menu-token="status">Ver alvo / status</button>'+
+    (!meu?'<button type="button" class="btn secundario pequeno" data-menu-token="teste">Teste por fora</button>':'')+
+    (papel==='mestre'&&c.tipo==='monstro'?'<button type="button" class="btn secundario pequeno" data-menu-token="editar">Editar peão</button>'+
+      '<button type="button" class="btn perigo pequeno" data-menu-token="remover">Remover peão</button>':'')+
+    '<button type="button" class="btn secundario pequeno" data-menu-token="fechar">Fechar</button>';
+  m.hidden=false;
+  try{ const r=tokenEl&&tokenEl.getBoundingClientRect?tokenEl.getBoundingClientRect():null;
+    if(r){ m.style.left=Math.min(innerWidth-210,Math.max(8,r.right+8))+'px';
+      m.style.top=Math.min(innerHeight-320,Math.max(8,r.top))+'px'; }
+    else { m.style.left='12px'; m.style.top='140px'; } }catch(e){}
+  m.querySelectorAll('[data-menu-token]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.menuToken; fecharMenuTokenRedesign();
+    if(a==='status') abrirStatusRedesign(c.id);
+    else if(a==='editar') abrirModalMonstro(c.id,'editar');
+    else if(a==='remover') pedirRemoverPeao(c.id,b);
+    else if(a==='teste'){ const bt=$('btn-teste-externo'); if(bt&&!bt.disabled) bt.click(); }
+    else if(a==='atacar'||a==='skill'){ selecionarAlvoAtaqueToken(c);
+      const alvo=document.querySelector('#popup-acao [data-declarar-ataque],#popup-acao button');
+      if(alvo) alvo.scrollIntoView({block:'nearest'}); }
+    else if(a==='perto') aviso('<strong>Mover até perto:</strong> clique num hexágono livre perto de '+escaparHtml(nomeVisivel(c))+' — o movimento pergunta a ação antes de gastar.');
+  });
+}
+function abrirStatusRedesign(id){ statusRedesignId=id; statusRedesignAba='resumo'; renderStatusRedesign(); }
+function renderStatusRedesign(){
+  const fundo=$('status-redesign-backdrop'), caixa=$('status-redesign-caixa');
+  const c=estado.combatentes[statusRedesignId];
+  if(!fundo||!caixa||!c){ if(fundo) fundo.hidden=true; return; }
+  const completo=papel==='mestre'||podeControlar(c);
+  const atual=estado.combatentes[estado.turnoAtualId];
+  const dist=atual&&atual.id!==c.id?distanciaHex(atual.q,atual.r,c.q,c.r):0;
+  const def=completo?defesas(c):null;
+  let corpo='';
+  if(statusRedesignAba==='resumo'||!completo){
+    corpo='<p>'+(estado.turnoAtualId===c.id?'Na vez agora':'Aguardando')+' · iniciativa '+textoIniciativa(c)+(dist?' · distância '+dist:'')+'</p>'+
+      (completo?'<p>HP '+fmt(c.recursos.hp)+'/'+fmt(c.maximos.hp)+(c.recursos.sobrevida?' · Sobrevida '+fmt(c.recursos.sobrevida):'')+
+        ' · ST '+fmt(c.recursos.st)+'/'+fmt(c.maximos.st)+' · MP '+fmt(c.recursos.mp)+'/'+fmt(c.maximos.mp)+' · PSI '+fmt(c.recursos.psi)+'/'+fmt(c.maximos.psi)+'</p>'+
+        '<p>Defesas: Física '+fmt(def.fisica)+' · Mágica '+fmt(def.magica)+' · Psíquica '+fmt(def.psiquica)+
+        ' · Deslocamento base 4 + bônus = '+fmt(movimentoDoTurno(c))+' (restante '+fmt(c.movimentoRestante)+')</p>'+
+        '<p>Condições/buffs: '+escaparHtml((c.condicoes||[]).map(x=>x.nome).join(', ')||'nenhuma')+'</p>'
+      :'<p>Informações públicas do alvo. HP, recursos, atributos, skills e notas ficam ocultos.</p>');
+  } else if(statusRedesignAba==='atributos'){
+    corpo='<p>'+ATRIBUTOS_7.map(([k,r])=>r+' '+fmt(c.atributos[k])).join(' · ')+'</p>';
+  } else if(statusRedesignAba==='pericias'){
+    corpo=(c.periciasPrincipais||[]).length?'<ul>'+c.periciasPrincipais.map(per=>'<li>'+escaparHtml(per.nome)+' · '+escaparHtml(per.raridade||'Comum')+'</li>').join('')+'</ul>':'<p>Nenhuma perícia registrada.</p>';
+  } else if(statusRedesignAba==='skills'){
+    corpo=(c.skills||[]).length?'<ul>'+c.skills.map(sk=>'<li>'+escaparHtml(sk.nome)+' · '+escaparHtml(sk.custoRecurso||'ST')+' '+fmt(sk.custo)+'</li>').join('')+'</ul>':'<p>Nenhuma skill.</p>';
+  } else if(statusRedesignAba==='itens'){
+    const itens=[...(c.equipamentos||[]),...(c.inventario||[])];
+    corpo=itens.length?'<ul>'+itens.map(i=>'<li>'+escaparHtml(i.nome||'Item')+'</li>').join('')+'</ul>':'<p>Nenhum item.</p>';
+  } else {
+    corpo='<p>'+escaparHtml(c.notasMestre||'Sem notas.')+'</p>';
+  }
+  const abas=completo?[['resumo','Resumo'],['atributos','Atributos'],['pericias','Perícias'],['skills','Skills'],['itens','Itens'],['notas','Notas']]:[['resumo','Resumo']];
+  caixa.innerHTML='<h2>'+escaparHtml(nomeVisivel(c))+'</h2>'+corpo+
+    '<div class="status-abas">'+abas.map(([id,r])=>'<button type="button" class="btn '+(statusRedesignAba===id?'':'secundario ')+'pequeno" data-status-aba="'+id+'">'+r+'</button>').join('')+'</div>'+
+    '<div class="controles">'+(papel==='mestre'&&c.tipo==='monstro'?'<button type="button" class="btn pequeno" data-status-editar>Editar ficha</button>'+
+      '<button type="button" class="btn perigo pequeno" data-status-remover>Remover peão</button>':'')+
+    '<button type="button" class="btn secundario pequeno" data-status-fechar>Fechar</button></div>';
+  fundo.hidden=false;
+  caixa.querySelectorAll('[data-status-aba]').forEach(b=>b.onclick=()=>{statusRedesignAba=b.dataset.statusAba;renderStatusRedesign();});
+  const bf=caixa.querySelector('[data-status-fechar]'); if(bf) bf.onclick=()=>{fundo.hidden=true;};
+  const be=caixa.querySelector('[data-status-editar]'); if(be) be.onclick=()=>{fundo.hidden=true;abrirModalMonstro(c.id,'editar');};
+  const br=caixa.querySelector('[data-status-remover]'); if(br) br.onclick=()=>{fundo.hidden=true;pedirRemoverPeao(c.id,br);};
+  fundo.onclick=e=>{ if(e.target===fundo) fundo.hidden=true; };
+}
+function abrirCriacaoMestre(){
+  if(papel!=='mestre') return;
+  const fundo=$('criacao-mestre-backdrop'), caixa=$('criacao-mestre-caixa'); if(!fundo||!caixa) return;
+  const card=(titulo,texto,acao,rotulo)=>'<div class="criacao-card"><h3>'+titulo+'</h3><p>'+texto+'</p><button type="button" class="btn pequeno" data-criacao="'+acao+'">'+rotulo+'</button></div>';
+  caixa.innerHTML='<h2>Criação do Mestre</h2><p>Preparar fora da batalha. Tudo usa os fluxos reais da sala.</p><div class="criacao-grade">'+
+    card('Monstros / NPCs','Criar monstro com 7 atributos, perícias, skills e itens na ficha.','monstro','+ Criar monstro')+
+    card('Itens / Baú','Criar item guardado ou liberado; jogador só pelo Baú.','item','+ Criar item')+
+    card('Skills','Criar skill dentro da ficha do monstro (+ Criar skill).','skill','Abrir monstro / skill')+
+    card('Biblioteca','Fichas, skills e itens salvos, copiar sem tirar da origem.','biblioteca','Abrir Biblioteca')+
+    card('Mapa / cenário','Terreno, imagem de fundo e hexágonos.','mapa','Abrir Mapa')+
+    card('Mesa / sala','Sala, descanso, baixar/importar e ajustes da mesa.','mesa','Abrir Mesa')+
+    '</div><div class="controles"><button type="button" class="btn secundario pequeno" data-criacao="fechar">Voltar à batalha</button></div>';
+  fundo.hidden=false;
+  caixa.querySelectorAll('[data-criacao]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.criacao; fundo.hidden=true;
+    if(a==='monstro') abrirModalMonstro(null,'criar');
+    else if(a==='item') abrirModalItemArena('bau-guardado',b);
+    else if(a==='skill'){ const sel=estado.combatentes[selecionadoId];
+      if(sel&&sel.tipo==='monstro') abrirModalMonstro(sel.id,'editar'); else abrirModalMonstro(null,'criar'); }
+    else if(a==='biblioteca') abrirCapitulo('biblioteca');
+    else if(a==='mapa') abrirCapitulo('mapa');
+    else if(a==='mesa') abrirCapitulo('mesa');
+  });
+  fundo.onclick=e=>{ if(e.target===fundo) fundo.hidden=true; };
+}
+function renderRedesignArena(){
+  const painel=$('painel-agora'); if(!painel||!papel) return;
+  const atual=estado.combatentes[estado.turnoAtualId];
+  const meu=papel==='jogador'?estado.combatentes[meuCombatenteId]:atual;
+  const foco=(atual&&podeControlar(atual))?atual:(meu&&podeControlar(meu)?meu:null);
+  let passo='Preparação: posicione os tokens e inicie o combate.';
+  if(estado.reacaoDefesaPendente) passo='Agora: quem controla o alvo escolhe a reação de defesa.';
+  else if(estado.rolarDanoPendente||document.querySelector('#rolar-dano-pendente:not([hidden])')) passo='Agora: rolar o dano e aplicar.';
+  else if(iniciativaPendenteAtual()) passo='Agora: teste de iniciativa de quem controla cada combatente.';
+  else if(estado.fase==='combate'&&atual) passo=podeControlar(atual)
+    ? 'Agora: escolha ação e alvo de '+atual.nome+', depois declare.'
+    : 'Agora: vez de '+nomeVisivel(atual)+'. Aguarde a ação.';
+  const slots=foco?normalizarAcoesTurno(foco.acoesTurno):null;
+  painel.innerHTML='<h2>Agora</h2><p>'+escaparHtml(passo)+'</p>'+
+    (foco?'<p>'+escaparHtml(foco.nome)+' · deslocamento base 4 + bônus = '+fmt(movimentoDoTurno(foco))+'</p>'+buffsAtivosHtml(foco):'')+
+    (slots?'<div class="agora-selos"><span class="agora-selo '+(slots.principal.livre?'livre':'gasta')+'">Principal '+(slots.principal.livre?'livre':'gasta')+'</span>'+
+      '<span class="agora-selo '+(slots.secundaria.livre?'livre':'gasta')+'">Secundária '+(slots.secundaria.livre?'livre':'gasta')+'</span></div>':'')+
+    '<div class="agora-acoes">'+(papel==='mestre'?'<button type="button" class="btn pequeno" data-agora-criacao>Criação do Mestre</button>':'')+
+    (foco?'<button type="button" class="btn secundario pequeno" data-agora-status>Status</button>':'')+'</div>';
+  painel.hidden=false;
+  const bc=painel.querySelector('[data-agora-criacao]'); if(bc) bc.onclick=abrirCriacaoMestre;
+  const bs=painel.querySelector('[data-agora-status]'); if(bs&&foco) bs.onclick=()=>abrirStatusRedesign(foco.id);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ fecharMenuTokenRedesign();
+  const s=$('status-redesign-backdrop'); if(s) s.hidden=true;
+  const c=$('criacao-mestre-backdrop'); if(c) c.hidden=true; }});
 
 /* ---------- Firebase: fichas, salas e salvamento de volta ---------- */
 function parseDadosFicha(bruto){

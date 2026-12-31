@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v21'; // v21: buff contagem/dados no dano e caixa de reacao com fundo 2026-12-26
+const CACHE_NAME = 'grimorio-obsidiana-v22'; // v22: redesign arena Agora/menu token/status/Criacao do Mestre/base 4 2026-12-31
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
