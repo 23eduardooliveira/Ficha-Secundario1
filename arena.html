@@ -2510,7 +2510,7 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
   <div class="acoes">
     <span id="usuario-info"></span>
   </div>
-</header>
+<nav class="redesign-nav" aria-label="Redesign da arena"><button type="button" data-redesign-view="batalha" class="on">Batalha</button><button type="button" data-redesign-view="criacao" id="nav-redesign-criacao">Criação</button><button type="button" data-redesign-view="funcoes">Funções</button><span class="redesign-role" id="redesign-papel">Mestre</span></nav></header>
 
 <div id="aviso-global" class="aviso oculto"></div>
 
@@ -2708,6 +2708,14 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 
 
 <!-- Layout C: barra inferior de comando fixa do turno -->
+
+<section id="view-criacao-redesign" class="redesign-page" hidden><div class="page">
+<h1>Criação do Mestre</h1><p class="lead">Página separada da batalha. Preparar aqui, jogar na Arena limpa. Jogador não vê esta página.</p>
+<div class="redesign-grid" id="criacao-redesign-grade"></div></div></section>
+<section id="view-funcoes-redesign" class="redesign-page" hidden><div class="page">
+<h1>Onde fica cada função</h1><p class="lead">Inventário do redesign: nada some, só muda de lugar. Batalha = agir agora. Criação = preparar. Pop-up = decidir sem rolar a tela.</p>
+<div id="funcoes-redesign-tabela"></div></div></section>
+<div id="biblioteca-redesign-backdrop" hidden><div id="biblioteca-redesign-caixa" role="dialog" aria-modal="true" aria-label="Biblioteca do Mestre"><div id="biblioteca-redesign-conteudo"></div><button type="button" class="fechar-biblioteca" id="btn-fechar-biblioteca-redesign">Fechar biblioteca</button></div></div>
 <aside id="painel-agora" aria-label="Agora: próximo passo" hidden></aside>
 <div id="menu-token-redesign" role="menu" hidden></div>
 <div id="status-redesign-backdrop" hidden><div id="status-redesign-caixa" role="dialog" aria-modal="true" aria-label="Status do peão"></div></div>
@@ -13772,7 +13780,88 @@ function abrirCriacaoMestre(){
   });
   fundo.onclick=e=>{ if(e.target===fundo) fundo.hidden=true; };
 }
+
+/* ===== Views do exemplo: Batalha / Criação / Funções + Biblioteca pop-up grande ===== */
+let viewRedesignAtual='batalha';
+function mostrarViewRedesign(view){
+  if(view==='criacao'&&papel!=='mestre') view='batalha';
+  viewRedesignAtual=view;
+  const vc=$('view-criacao-redesign'), vf=$('view-funcoes-redesign');
+  if(vc) vc.hidden=view!=='criacao';
+  if(vf) vf.hidden=view!=='funcoes';
+  document.querySelectorAll('[data-redesign-view]').forEach(b=>b.classList.toggle('on',b.dataset.redesignView===view));
+  if(view==='criacao') renderCriacaoRedesign();
+  if(view==='funcoes') renderFuncoesRedesign();
+}
+function renderCriacaoRedesign(){
+  const grade=$('criacao-redesign-grade'); if(!grade||papel!=='mestre') return;
+  const card=(titulo,texto,chips,acao,rotulo)=>'<div class="redesign-card"><h2>'+titulo+'</h2><p>'+texto+'</p><div class="redesign-mini">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div><button type="button" class="big" data-criacao-pagina="'+acao+'">'+rotulo+'</button></div>';
+  grade.innerHTML=
+    card('Monstros e NPCs','Pop-up grande com retrato/token, 7 atributos, recursos, Sobrevida, defesas, equipamentos, skills e condições.',['Criar peão','Ficha como inimigo','Duplicar','Remover peão'],'monstro','+ Criar monstro')+
+    card('Itens e Baú de Espólios','Criar item igual à ficha, montar drop, liberar/esconder. Item para jogador sempre pelo baú.',['Arma + alcance','Dominante','Acessório/buff','Editar item'],'item','+ Criar item')+
+    card('Skills','Criação didática, 15 divisões, busca, “?”, raridade e saldo de UPs ao vivo. Legado preservado.',['Dano/Cura fixo ou dados','Buff','Preparação','Confirmar remover'],'skill','+ Criar skill')+
+    card('Biblioteca do Mestre','Fichas salvas da sua conta, skills e itens. Copiar sem tirar da origem; ficha vira inimigo em cópia.',['Tudo/Fichas/Skills/Itens','Busca','Filtros','Copiar'],'biblioteca','Abrir biblioteca')+
+    card('Mapa e cenário','Imagem de fundo posicionável, opacidade dos hexágonos, terreno, elevação, obstrução e bloqueios.',['Importar imagem','Pincel','Desfazer/Refazer','Presencial'],'mapa','Editar mapa')+
+    card('Mesa e sala','Nome da sala, salas recentes, baixar/importar, descanso, ação livre, inspiração e dado do dia.',['Salas recentes','Renomear','Apagar sala','Descanso'],'mesa','Abrir mesa');
+  grade.querySelectorAll('[data-criacao-pagina]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.criacaoPagina;
+    if(a==='biblioteca'){ abrirBibliotecaRedesign(); return; }
+    mostrarViewRedesign('batalha');
+    if(a==='monstro') abrirModalMonstro(null,'criar');
+    else if(a==='item') abrirModalItemArena('bau-guardado',b);
+    else if(a==='skill'){ const sel=estado.combatentes[selecionadoId];
+      if(sel&&sel.tipo==='monstro') abrirModalMonstro(sel.id,'editar'); else abrirModalMonstro(null,'criar'); }
+    else if(a==='mapa') abrirCapitulo('mapa');
+    else if(a==='mesa') abrirCapitulo('mesa');
+  });
+}
+function renderFuncoesRedesign(){
+  const el=$('funcoes-redesign-tabela'); if(!el) return;
+  const linhas=[
+    ['Ordem, rodada, iniciativa','Topo da Batalha','Ordem sempre visível; iniciativa oculta individual ao começar/entrar'],
+    ['Declarar ataque/skill','Batalha: skill embaixo + alvo no mapa + botão à direita','Motivo do bloqueio logo abaixo do botão'],
+    ['Pergunta principal/secundária/livre','Pop-up curto antes de executar','Cancelar não gasta nada'],
+    ['Reação de defesa','Pop-up só de quem controla o alvo','Aparar/esquivar/resistir conforme o tipo'],
+    ['Rolar dano','Pop-up com dadinhos e parcelas','Fecha sozinho ao aplicar'],
+    ['Mover / oportunidade','Mapa: hexágonos válidos destacados','Pergunta a ação; sair de perto gera oportunidade'],
+    ['Buffs, status, caído, exausto','Selo no painel “Agora” + card do ator','Turnos restantes e dados do buff visíveis'],
+    ['Inventário / consumível / Ver ficha','Pop-ups do comando','Sem sair da batalha'],
+    ['Registro','Gaveta/painel recolhível','Só ações, rodada destacada, sigilo do jogador'],
+    ['Teste por fora','Botão no topo/turno → pop-up','Bônus/atributo de quem reage na reação'],
+    ['Recomeçar / Encerrar batalha','Menu Batalha do mestre','Confirmação; jogador não vê'],
+    ['Monstros, NPCs, ficha como inimigo','Criação do Mestre','Editor grande; entra na arena testando iniciativa'],
+    ['Baú de Espólios e itens','Criação do Mestre','Liberar/esconder; jogador pega o liberado'],
+    ['Biblioteca do Mestre','Criação do Mestre','Busca, filtros, copiar sem tirar da origem'],
+    ['Mapa: imagem, terreno, opacidade','Criação → Editar mapa sobre a batalha','Barra própria só do mestre'],
+    ['Mesa, salas, baixar/importar, descanso','Criação do Mestre → Mesa e sala','Fora do fluxo do turno'],
+    ['Aparência e preferências','Menu','Rótulos curtos, explicação no “?”'],
+    ['Visão/furtividade (ideias novas)','Ainda não desenhado','Definir regra antes; sigilo atual é de interface']
+  ];
+  el.innerHTML='<table class="redesign-table"><thead><tr><th>Função atual</th><th>Novo lugar</th><th>Como aparece</th></tr></thead><tbody>'+
+    linhas.map(l=>'<tr><td>'+l[0]+'</td><td>'+l[1]+'</td><td>'+l[2]+'</td></tr>').join('')+'</tbody></table>';
+}
+let bibliotecaRedesignOrigem=null;
+function abrirBibliotecaRedesign(){
+  if(papel!=='mestre') return;
+  const fundo=$('biblioteca-redesign-backdrop'), conteudo=$('biblioteca-redesign-conteudo'), area=$('area-biblioteca');
+  if(!fundo||!conteudo||!area) return;
+  if(!bibliotecaRedesignOrigem) bibliotecaRedesignOrigem=area.parentNode;
+  conteudo.appendChild(area);
+  fundo.hidden=false;
+  renderBiblioteca();
+}
+function fecharBibliotecaRedesign(){
+  const fundo=$('biblioteca-redesign-backdrop'), area=$('area-biblioteca');
+  if(fundo) fundo.hidden=true;
+  if(area&&bibliotecaRedesignOrigem) bibliotecaRedesignOrigem.appendChild(area);
+}
+document.querySelectorAll('[data-redesign-view]').forEach(b=>b.onclick=()=>mostrarViewRedesign(b.dataset.redesignView));
+const btnFecharBib=$('btn-fechar-biblioteca-redesign'); if(btnFecharBib) btnFecharBib.onclick=fecharBibliotecaRedesign;
+const fundoBib=$('biblioteca-redesign-backdrop'); if(fundoBib) fundoBib.onclick=e=>{if(e.target===fundoBib) fecharBibliotecaRedesign();};
 function renderRedesignArena(){
+  const navC=$('nav-redesign-criacao'); if(navC) navC.style.display=papel==='mestre'?'':'none';
+  const rp=$('redesign-papel'); if(rp) rp.textContent=papel==='mestre'?'Mestre':'Jogador';
+  if(papel!=='mestre'&&viewRedesignAtual==='criacao') mostrarViewRedesign('batalha');
   const painel=$('painel-agora'); if(!painel||!papel) return;
   const atual=estado.combatentes[estado.turnoAtualId];
   const meu=papel==='jogador'?estado.combatentes[meuCombatenteId]:atual;
@@ -13792,7 +13881,7 @@ function renderRedesignArena(){
     '<div class="agora-acoes">'+(papel==='mestre'?'<button type="button" class="btn pequeno" data-agora-criacao>Criação do Mestre</button>':'')+
     (foco?'<button type="button" class="btn secundario pequeno" data-agora-status>Status</button>':'')+'</div>';
   painel.hidden=false;
-  const bc=painel.querySelector('[data-agora-criacao]'); if(bc) bc.onclick=abrirCriacaoMestre;
+  const bc=painel.querySelector('[data-agora-criacao]'); if(bc) bc.onclick=()=>mostrarViewRedesign('criacao');
   const bs=painel.querySelector('[data-agora-status]'); if(bs&&foco) bs.onclick=()=>abrirStatusRedesign(foco.id);
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ fecharMenuTokenRedesign();
