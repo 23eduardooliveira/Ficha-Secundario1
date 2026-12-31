@@ -498,7 +498,7 @@ window.addEventListener('DOMContentLoaded', () => {
     atualizarSistemaCompleto();
 });
 
-const CACHE_NAME = 'grimorio-obsidiana-v23'; // v22: redesign arena Agora/menu token/status/Criacao do Mestre/base 4 2026-12-31
+const CACHE_NAME = 'grimorio-obsidiana-v24'; // v22: redesign arena Agora/menu token/status/Criacao do Mestre/base 4 2026-12-31
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -544,17 +544,27 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
             console.log('Arquivos cacheados com sucesso!');
-            return cache.addAll(ASSETS_TO_CACHE);
+            return cache.addAll(ASSETS_TO_CACHE).then(() => self.skipWaiting());
         })
     );
 });
 
 self.addEventListener('fetch', (event) => {
+    const url = new URL(event.request.url);
+    const ehPagina = event.request.mode === 'navigate' || url.pathname.endsWith('.html');
+    if (ehPagina) {
+        // Página sempre da rede primeiro: redesign novo não fica preso no cache.
+        event.respondWith(
+            fetch(event.request).then((response) => {
+                const copia = response.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copia));
+                return response;
+            }).catch(() => caches.match(event.request))
+        );
+        return;
+    }
     event.respondWith(
-        caches.match(event.request).then((response) => {
-            // Retorna do cache se existir, senão busca na rede
-            return response || fetch(event.request);
-        })
+        caches.match(event.request).then((response) => response || fetch(event.request))
     );
 });
 
@@ -566,7 +576,7 @@ self.addEventListener('activate', (event) => {
                 if (key !== CACHE_NAME) {
                     return caches.delete(key);
                 }
-            }));
+            })).then(() => self.clients.claim());
         })
     );
 });

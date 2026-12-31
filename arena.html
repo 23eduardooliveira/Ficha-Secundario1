@@ -2502,11 +2502,79 @@ h2>.titulo-ajuda,h3>.titulo-ajuda{vertical-align:middle}
 .criacao-card{border:1px solid #6b4a2f;border-radius:10px;padding:12px}
 .criacao-card h3{margin:0 0 6px;color:#ffb454}
 @media(max-width:900px){#painel-agora{top:auto;bottom:118px;left:8px;width:min(270px,80vw);padding:8px 10px}}
+
+/* ===== Redesign fiel ao exemplo (31-12): Batalha limpa ===== */
+.redesign-nav{display:none}
+body.arena-ativa .topo{top:0;left:0;right:0;height:54px;max-width:none;border-radius:0;border-left:none;border-right:none;border-top:none;padding:6px 12px;z-index:90}
+body.arena-ativa .topo h1{font-size:1.05rem;letter-spacing:.06em;color:#ffb454}
+body.arena-ativa .topo .acoes{display:none}
+body.arena-ativa .redesign-nav{display:flex;gap:6px;margin-left:auto;align-items:center}
+.redesign-nav button,.redesign-role{background:#241812;color:#f3e7d3;border:1px solid #6b4a2f;border-radius:8px;padding:8px 14px;font-weight:700;font:inherit;cursor:pointer}
+.redesign-nav button.on,.redesign-role{background:linear-gradient(#8a3b12,#5d240c);border-color:#ff7a1a;color:#fff}
+.redesign-page{position:fixed;inset:54px 0 0;z-index:85;overflow:auto;background:radial-gradient(900px 500px at 50% -10%,rgba(255,122,26,.16),transparent 60%),#120d0a;color:#f3e6d4;padding:22px}
+.redesign-page .page{max-width:1180px;margin:0 auto}
+.redesign-page h1{color:#ffb454;margin:0 0 6px}.redesign-page .lead{color:#cbb894;margin:0 0 18px}
+.redesign-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.redesign-card{border:1px solid #6b4a2f;border-radius:12px;padding:16px;background:rgba(24,17,13,.94)}
+.redesign-card h2{color:#ffb454;margin:0 0 8px;font-size:1.15rem}.redesign-card p{color:#e8dcc4}
+.redesign-mini{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.redesign-mini span{border:1px solid #6b4a2f;border-radius:999px;padding:2px 9px;font-size:.82rem;color:#cbb894}
+.redesign-card .big{width:100%;min-height:48px;border-radius:9px;border:1px solid #ff7a1a;background:linear-gradient(#ff8a2a,#d95d0e);color:#fff;font-weight:800;font:inherit;cursor:pointer}
+.redesign-table{width:100%;border-collapse:collapse}.redesign-table th,.redesign-table td{border:1px solid #6b4a2f;padding:9px 11px;text-align:left;vertical-align:top}.redesign-table th{color:#ffb454;background:rgba(255,122,26,.08)}
+#biblioteca-redesign-backdrop{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:16px}
+#biblioteca-redesign-backdrop[hidden]{display:none}
+#biblioteca-redesign-caixa{background:#17100d;border:1px solid #6b4a2f;border-radius:14px;color:#f3e6d4;width:min(980px,96vw);max-height:90dvh;overflow:auto;padding:18px}
+.fechar-biblioteca{margin-top:12px;min-height:46px;padding:8px 18px;border-radius:9px;border:1px solid #ff7a1a;background:#3a2410;color:#ffe3b3;font-weight:800;cursor:pointer}
+body.view-criacao #tela-arena,body.view-funcoes #tela-arena,body.view-criacao #popup-acao,body.view-funcoes #popup-acao,body.view-criacao #painel-agora,body.view-funcoes #painel-agora,body.view-criacao #btn-abrir-popup-acao,body.view-funcoes #btn-abrir-popup-acao{display:none!important}
+#abas-capitulo{display:none!important}
+.capitulos-chips{display:none!important}
+#btn-lista-capitulos{display:none!important}
+#painel-capitulo{position:fixed!important;z-index:88;top:118px;right:12px;bottom:12px;width:min(920px,94vw);max-width:94vw;height:auto!important;max-height:none!important;margin:0;overflow:auto;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.8)}
+#painel-capitulo.recolhido{display:none!important}
+.agora-passo{display:flex;gap:9px;margin:9px 0;align-items:flex-start}
+.agora-num{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#3a2410;border:1px solid #ff7a1a;color:#ffb454;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+.agora-passo b{display:block}.agora-passo small{color:#cbb894}
+@media(min-width:901px){
+ body.arena-ativa{overflow:hidden}
+ body.arena-ativa #tela-arena{padding:62px 8px 8px;height:100dvh}
+ body.arena-ativa #ordem-turno{backdrop-filter:none;top:auto;min-height:54px;padding:6px 10px;border-radius:10px;align-items:center}
+ .ordem-controles{flex:0 0 auto;width:auto;max-width:none;min-width:0;display:flex;align-items:center;gap:10px}
+ #banner-vez{font-size:1.3rem;color:#ffb454;font-weight:800;white-space:nowrap}
+ #banner-detalhe{font-size:.85rem;color:#cbb894}
+ #ordem-lista{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;align-items:center}
+ .ordem-botoes{position:fixed;right:8px;bottom:8px;width:292px;z-index:46;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:34px 10px 10px;background:linear-gradient(165deg,rgba(38,32,25,.96),rgba(23,19,16,.95));border:1px solid #6b4a2f;border-radius:12px;box-shadow:0 16px 44px rgba(0,0,0,.65)}
+ .ordem-botoes::before{content:"Turno";position:absolute;top:8px;left:12px;color:#ffb454;font-weight:800;font-size:1.05rem}
+ .ordem-botoes .btn{min-height:46px;width:100%}
+ #btn-iniciar{grid-column:1/-1}
+ #btn-finalizar-turno{background:linear-gradient(#2e7d4f,#1d5c38);border-color:#43c273;color:#fff}
+ #sala-info{display:none}
+ .arena-corpo{display:block;height:calc(100dvh - 124px)}
+ body.papel-mestre #registro-lateral,body.papel-jogador #registro-lateral{position:fixed;left:8px;bottom:8px;width:262px;height:148px;min-height:0;z-index:45;margin:0}
+ #registro-lateral.recolhido{width:auto;height:auto}
+ body.papel-mestre .arena-principal,body.papel-jogador .arena-principal{height:100%;min-height:0}
+ .mapa-cabecalho{position:fixed;left:272px;top:124px;z-index:30}
+ .mapa-cabecalho h3{display:none}
+ body.arena-ativa .mapa-vista-controles{position:fixed;right:322px;top:124px;bottom:auto;z-index:30}
+ #painel-agora{left:8px;top:124px;width:252px;max-height:calc(100dvh - 288px);overflow:auto;z-index:45;border-radius:12px}
+ #popup-acao{right:8px;top:124px;bottom:auto;width:302px;max-height:calc(100dvh - 288px);z-index:47;border-radius:12px}
+ body.papel-mestre .comando-personagem .popup-acao-titulo h2::before,body.papel-jogador .comando-personagem .popup-acao-titulo h2::before{content:""}
+ #popup-acao .abas-ataque{display:none}
+ #popup-acao .comando-skills{position:fixed;left:278px;right:308px;bottom:8px;height:148px;z-index:44;background:linear-gradient(165deg,rgba(38,32,25,.96),rgba(23,19,16,.95));border:1px solid #6b4a2f;border-radius:12px;padding:10px;overflow:auto;box-shadow:0 16px 44px rgba(0,0,0,.65)}
+ #btn-abrir-popup-acao{right:8px;bottom:168px}
+}
+@media(max-width:900px){
+ .redesign-grid{grid-template-columns:1fr}
+ body.arena-ativa .topo h1{display:none}
+ .redesign-nav button{padding:7px 9px}
+ #painel-agora{display:none!important}
+ #popup-acao{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:52dvh}
+ #painel-capitulo{top:64px;left:8px;right:8px;width:auto}
+ .ordem-botoes{display:flex;flex-wrap:wrap;gap:6px}
+}
 </style>
 </head>
 <body class="arena-livro">
 <header class="topo">
-  <h1>Arena <span>— Grimório RPG</span></h1>
+  <h1>GRIMÓRIO <span>· ARENA</span></h1>
   <div class="acoes">
     <span id="usuario-info"></span>
   </div>
@@ -13444,7 +13512,7 @@ function renderCapitulos(){
   if (!permitidos.includes(abaCapitulo)) abaCapitulo = 'acao';
   const cap = CAPITULOS_ARENA[abaCapitulo];
   const titulo = (papel==='jogador' && abaCapitulo==='acao') ? 'Minha ficha / Ação' : cap.titulo;
-  $('capitulo-titulo').textContent = 'Capítulo '+cap.num+' — '+titulo;
+  $('capitulo-titulo').textContent = titulo;
   document.querySelectorAll('[data-cap]').forEach(b=>{
     b.style.display = permitidos.includes(b.dataset.cap) ? '' : 'none';
     b.classList.toggle('ativa', b.dataset.cap===abaCapitulo);
@@ -13786,6 +13854,8 @@ let viewRedesignAtual='batalha';
 function mostrarViewRedesign(view){
   if(view==='criacao'&&papel!=='mestre') view='batalha';
   viewRedesignAtual=view;
+  document.body.classList.toggle('view-criacao',view==='criacao');
+  document.body.classList.toggle('view-funcoes',view==='funcoes');
   const vc=$('view-criacao-redesign'), vf=$('view-funcoes-redesign');
   if(vc) vc.hidden=view!=='criacao';
   if(vf) vf.hidden=view!=='funcoes';
@@ -13874,15 +13944,20 @@ function renderRedesignArena(){
     ? 'Agora: escolha ação e alvo de '+atual.nome+', depois declare.'
     : 'Agora: vez de '+nomeVisivel(atual)+'. Aguarde a ação.';
   const slots=foco?normalizarAcoesTurno(foco.acoesTurno):null;
-  painel.innerHTML='<h2>Agora</h2><p>'+escaparHtml(passo)+'</p>'+
+  painel.innerHTML='<h2>Agora'+(atual?': vez de '+escaparHtml(nomeVisivel(atual)):'')+'</h2><p>A tela responde uma pergunta: <b>o que fazer agora?</b></p><p>'+escaparHtml(passo)+'</p>'+
+    '<div class="agora-passo"><span class="agora-num">1</span><span><b>Buff ativo</b><small>Confira selos e turnos restantes</small></span></div>'+
+    '<div class="agora-passo"><span class="agora-num">2</span><span><b>Escolha ação e alvo</b><small>Skill embaixo, alvo no mapa</small></span></div>'+
+    '<div class="agora-passo"><span class="agora-num">3</span><span><b>Declarar</b><small>Pergunta principal/secundária</small></span></div>'+
+    '<div class="agora-passo"><span class="agora-num">4</span><span><b>Alvo reage → dano</b><small>Só quem controla o alvo</small></span></div>'+
     (foco?'<p>'+escaparHtml(foco.nome)+' · deslocamento base 4 + bônus = '+fmt(movimentoDoTurno(foco))+'</p>'+buffsAtivosHtml(foco):'')+
     (slots?'<div class="agora-selos"><span class="agora-selo '+(slots.principal.livre?'livre':'gasta')+'">Principal '+(slots.principal.livre?'livre':'gasta')+'</span>'+
       '<span class="agora-selo '+(slots.secundaria.livre?'livre':'gasta')+'">Secundária '+(slots.secundaria.livre?'livre':'gasta')+'</span></div>':'')+
     '<div class="agora-acoes">'+(papel==='mestre'?'<button type="button" class="btn pequeno" data-agora-criacao>Criação do Mestre</button>':'')+
-    (foco?'<button type="button" class="btn secundario pequeno" data-agora-status>Status</button>':'')+'</div>';
+    (foco?'<button type="button" class="btn secundario pequeno" data-agora-status>Status</button>':'')+(capitulosPermitidos().includes('espolios')?'<button type="button" class="btn secundario pequeno" data-agora-espolios>Espólios</button>':'')+'</div>';
   painel.hidden=false;
   const bc=painel.querySelector('[data-agora-criacao]'); if(bc) bc.onclick=()=>mostrarViewRedesign('criacao');
   const bs=painel.querySelector('[data-agora-status]'); if(bs&&foco) bs.onclick=()=>abrirStatusRedesign(foco.id);
+  const be=painel.querySelector('[data-agora-espolios]'); if(be) be.onclick=()=>abrirCapitulo('espolios');
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ fecharMenuTokenRedesign();
   const s=$('status-redesign-backdrop'); if(s) s.hidden=true;
