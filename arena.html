@@ -2779,6 +2779,163 @@ html body.arena-ativa.papel-jogador .popup-acao-titulo h2::before{content:""!imp
   html body.arena-ativa.papel-jogador .ordem-botoes{grid-template-columns:1fr 1fr!important}
 }
 </style>
+
+<style id="arena-dimensoes-css">
+/* ===== Passada limpa de dimensões/detalhes (31-12) =====
+   Só dimensionamento: nada de regra/combate/Firebase. Corrige toast
+   gigante sobre títulos, painéis estourando/sobrepostos, texto cortado,
+   alturas desencontradas da fileira de baixo e o celular empilhado. */
+#painel-agora,#popup-acao,#registro-lateral,.ordem-botoes,#ordem-turno,
+.redesign-card,#modal-monstro-caixa,#biblioteca-redesign-caixa,
+#status-redesign-caixa,#menu-token-redesign{box-sizing:border-box}
+/* aviso: faixa compacta embaixo no centro, nunca sobre título/faixa */
+html body.arena-ativa #aviso-global{
+  position:fixed!important;top:auto!important;bottom:166px!important;left:50%!important;
+  transform:translateX(-50%)!important;width:min(600px,92vw);max-width:92vw;
+  margin:0!important;padding:10px 50px 10px 14px!important;
+  font-size:.97rem!important;line-height:1.35!important;border-radius:10px;z-index:130}
+html body.arena-ativa #aviso-global .aviso-fechar{min-width:36px;min-height:36px;top:6px;right:6px}
+/* pop-ups de batalha não vazam para Criação/Funções */
+body.view-criacao .duelo,body.view-funcoes .duelo,
+body.view-criacao #menu-token-redesign,body.view-funcoes #menu-token-redesign,
+body.view-criacao .mapa-vista-controles,body.view-funcoes .mapa-vista-controles{display:none!important}
+/* Registro: título + selo sem sobrepor, altura igual à fileira */
+.registro-cabecalho{gap:6px;padding-bottom:6px;margin-bottom:4px}
+.registro-cabecalho h3{flex:0 0 auto;font-size:1rem!important}
+.registro-rodada-atual{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  text-align:center;font-size:.72rem;padding:2px 6px}
+#btn-recolher-registro,#btn-fechar-registro{min-width:32px;min-height:32px}
+#registro-lateral #log{padding:8px 10px 10px}
+#registro-lateral #log p{font-size:.92rem;line-height:1.28;padding:4px 6px}
+/* Agora mais enxuto, passos sem quebra feia */
+#painel-agora{padding:10px 12px}
+#painel-agora p{font-size:.9rem;line-height:1.3}
+.agora-passo{margin:7px 0;gap:8px}
+.agora-passo b{font-size:.98rem;line-height:1.2}
+.agora-passo small{font-size:.86rem;line-height:1.25;display:block}
+/* ator: subtítulo inteiro, painel compacto p/ caber sem rolar */
+.popup-acao-titulo small{white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;line-height:1.25;font-size:.88rem}
+#popup-acao{padding:10px 12px}
+#popup-acao .btn{min-height:38px}
+#popup-acao select{min-height:40px}
+/* zoom contido, sem invadir o painel do ator */
+.mapa-vista-controles{width:96px;align-items:stretch;gap:4px}
+.mapa-vista-controles button{width:100%;min-height:38px;padding:4px 6px;
+  font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Turno: rótulos numa linha só */
+.ordem-botoes .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+/* Criação/Funções: sem moldura dupla, cards alinhados, botão no rodapé */
+.redesign-page{padding:18px 22px 26px}
+.redesign-page .page{border:none!important;background:none!important;box-shadow:none!important;padding:0!important}
+.redesign-page h1{font-size:1.9rem;line-height:1.15}
+.redesign-page .lead{font-size:1rem;line-height:1.4;margin-bottom:14px}
+.redesign-grid{gap:12px;align-items:stretch}
+.redesign-card{display:flex;flex-direction:column;padding:14px 16px}
+.redesign-card p{margin:0;line-height:1.4;font-size:.98rem}
+.redesign-card .big{margin-top:auto;min-height:46px}
+.redesign-table{font-size:.97rem}
+.redesign-table th,.redesign-table td{padding:7px 10px;line-height:1.35}
+/* Biblioteca: uma moldura só */
+#biblioteca-redesign-caixa{padding:14px 16px}
+#biblioteca-redesign-caixa .painel,#biblioteca-redesign-caixa section{
+  border:none!important;box-shadow:none!important;background:none!important;padding:0!important;margin:0!important}
+/* modal monstro: retrato proporcional, campos alinhados */
+#modal-monstro-caixa{max-height:94dvh}
+.mm-retrato img,.mm-retrato .retrato-vazio{width:118px;height:118px}
+.mm-retrato{gap:8px}
+#modal-monstro-caixa input[type=file]{max-width:100%;font-size:.9rem}
+@media(min-width:901px){
+  /* fileira de baixo com a mesma altura e respiro do mapa */
+  html body.arena-ativa.papel-mestre #registro-lateral,
+  html body.arena-ativa.papel-jogador #registro-lateral{height:148px!important;max-height:148px}
+  html body.arena-ativa.papel-mestre #registro-lateral.recolhido,
+  html body.arena-ativa.papel-jogador #registro-lateral.recolhido{height:auto!important}
+  html body.arena-ativa.papel-mestre #painel-agora,
+  html body.arena-ativa.papel-jogador #painel-agora,
+  html body.arena-ativa.papel-mestre #popup-acao,
+  html body.arena-ativa.papel-jogador #popup-acao{max-height:calc(100dvh - 282px)}
+  #popup-acao .comando-skills{padding:8px 10px}
+}
+@media(max-width:1240px) and (min-width:901px){
+  /* notebook: painéis laterais mais estreitos, mapa respira */
+  html body.arena-ativa.papel-mestre #painel-agora,
+  html body.arena-ativa.papel-jogador #painel-agora{width:228px}
+  html body.arena-ativa.papel-mestre #registro-lateral,
+  html body.arena-ativa.papel-jogador #registro-lateral{width:228px}
+  html body.arena-ativa.papel-mestre #popup-acao,
+  html body.arena-ativa.papel-jogador #popup-acao{width:272px}
+  html body.arena-ativa.papel-mestre .ordem-botoes,
+  html body.arena-ativa.papel-jogador .ordem-botoes{width:272px}
+  html body.arena-ativa.papel-mestre #popup-acao .comando-skills,
+  html body.arena-ativa.papel-jogador #popup-acao .comando-skills{left:244px!important;right:288px!important}
+  html body.arena-ativa.papel-mestre .mapa-vista-controles,
+  html body.arena-ativa.papel-jogador .mapa-vista-controles{right:288px}
+  .redesign-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  html body.arena-ativa #aviso-global{bottom:158px!important;width:calc(100vw - 16px);
+    font-size:.92rem!important;padding:9px 46px 9px 12px!important}
+  .redesign-nav button,.redesign-role{padding:7px 8px;font-size:.95rem}
+  html body.arena-ativa.papel-mestre #ordem-turno,
+  html body.arena-ativa.papel-jogador #ordem-turno{top:56px!important;height:46px;min-height:46px;padding:4px 8px}
+  #banner-vez{font-size:1rem!important}
+  html body.arena-ativa.papel-mestre #painel-agora,
+  html body.arena-ativa.papel-jogador #painel-agora{top:108px!important;padding:7px 10px}
+  #painel-agora .agora-acoes{margin-top:6px}
+  #painel-agora .agora-acoes .btn{min-height:40px}
+  /* ator acima do Turno, skills com largura de verdade */
+  html body.arena-ativa.papel-mestre #popup-acao,
+  html body.arena-ativa.papel-jogador #popup-acao{bottom:150px!important;max-height:40dvh;padding:9px 11px}
+  html body.arena-ativa.papel-mestre #popup-acao .comando-skills,
+  html body.arena-ativa.papel-jogador #popup-acao .comando-skills{
+    position:static!important;left:auto!important;right:auto!important;width:auto!important;
+    max-width:100%;height:auto;max-height:118px;margin-top:8px;padding:8px}
+  /* Turno compacto em 4 colunas, sem empurrar o ator */
+  html body.arena-ativa.papel-mestre .ordem-botoes,
+  html body.arena-ativa.papel-jogador .ordem-botoes{
+    grid-template-columns:repeat(4,1fr)!important;gap:6px;padding:28px 8px 8px;max-height:144px;overflow-y:auto}
+  html body.arena-ativa.papel-mestre .ordem-botoes .btn,
+  html body.arena-ativa.papel-jogador .ordem-botoes .btn{min-height:40px;font-size:12px!important;padding:4px 4px!important}
+  html body.arena-ativa.papel-mestre #btn-iniciar,
+  html body.arena-ativa.papel-jogador #btn-iniciar,
+  html body.arena-ativa.papel-mestre #btn-finalizar-turno,
+  html body.arena-ativa.papel-jogador #btn-finalizar-turno{grid-column:span 2!important}
+  .ordem-botoes .teste-externo-botoes{grid-column:span 2}
+  html body.arena-ativa.papel-mestre .mapa-vista-controles,
+  html body.arena-ativa.papel-jogador .mapa-vista-controles{top:206px;right:6px;width:84px}
+  .redesign-page{padding:14px 12px 22px;inset:50px 0 0}
+  .redesign-page h1{font-size:1.55rem}
+  .redesign-grid{grid-template-columns:1fr;gap:10px}
+  .redesign-card{padding:12px 14px}
+  .redesign-table{font-size:.9rem}
+  .redesign-table th,.redesign-table td{padding:6px 8px}
+  #biblioteca-redesign-backdrop{padding:8px}
+  #biblioteca-redesign-caixa{width:100%;max-height:92dvh;padding:12px}
+  .mm-retrato img,.mm-retrato .retrato-vazio{width:104px;height:104px}
+  #status-redesign-caixa,#criacao-mestre-caixa{max-height:92dvh;padding:14px}
+  #menu-token-redesign{max-width:calc(100vw - 16px)}
+}
+
+/* ajustes finos da passada */
+.registro-rodada-atual{font-size:.58rem;letter-spacing:0;padding:2px 4px}
+.ordem-botoes .btn-rotulo{display:inline!important}
+.ordem-botoes .btn-rotulo span{display:inline!important;white-space:nowrap}
+.ordem-botoes .btn-rotulo span+span::before{content:" "}
+.redesign-page{border:none!important;box-shadow:none!important}
+.redesign-page .page::before,.redesign-page .page::after{content:none!important;display:none!important}
+.redesign-grid{width:100%;box-sizing:border-box}
+.redesign-card{min-width:0;box-sizing:border-box}
+#painel-agora .agora-acoes .btn{flex:1 1 auto;white-space:nowrap;padding:6px 8px;min-height:40px}
+@media(max-width:900px){
+  html body.arena-ativa #aviso-global{max-height:88px;overflow-y:auto}
+}
+
+body.view-criacao #popup-acao,body.view-funcoes #popup-acao{display:none!important}
+#modal-monstro-backdrop,#modal-item-arena-backdrop{z-index:110!important}
+#status-redesign-backdrop,#criacao-mestre-backdrop{z-index:108!important}
+#biblioteca-redesign-backdrop{z-index:112!important}
+</style>
 </head>
 <body class="arena-livro">
 <header class="topo">
