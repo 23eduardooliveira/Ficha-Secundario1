@@ -2935,6 +2935,48 @@ body.view-criacao #popup-acao,body.view-funcoes #popup-acao{display:none!importa
 #modal-monstro-backdrop,#modal-item-arena-backdrop{z-index:110!important}
 #status-redesign-backdrop,#criacao-mestre-backdrop{z-index:108!important}
 #biblioteca-redesign-backdrop{z-index:112!important}
+
+/* Menu + Registro fixados à direita da faixa de rodada/ordem
+   (logo abaixo do selo Mestre/Jogador), pedido do Dudu em 31-12.
+   A ordem de turno rola no meio e nunca empurra os botões. */
+html body.arena-ativa.papel-mestre #ordem-turno,
+html body.arena-ativa.papel-jogador #ordem-turno{
+  justify-content:flex-start!important}
+html body.arena-ativa.papel-mestre #ordem-lista,
+html body.arena-ativa.papel-jogador #ordem-lista{
+  flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+  overflow-x:auto!important;overflow-y:hidden!important}
+html body.arena-ativa.papel-mestre .ordem-acoes,
+html body.arena-ativa.papel-jogador .ordem-acoes{
+  margin-left:auto!important;flex:0 0 auto!important;
+  justify-content:flex-end!important}
+html body.arena-ativa.papel-mestre .ordem-acoes-botoes,
+html body.arena-ativa.papel-jogador .ordem-acoes-botoes{
+  justify-content:flex-end!important;width:auto!important}
+html body.arena-ativa.papel-mestre #btn-menu-arena,
+html body.arena-ativa.papel-jogador #btn-menu-arena,
+html body.arena-ativa.papel-mestre #btn-registro-celular,
+html body.arena-ativa.papel-jogador #btn-registro-celular{
+  flex:0 0 auto!important;width:auto!important;white-space:nowrap!important}
+@media(max-width:900px){
+  /* celular: botões inteiros à direita, ordem rola no espaço que sobra */
+  html body.arena-ativa.papel-mestre #ordem-turno,
+  html body.arena-ativa.papel-jogador #ordem-turno{flex-wrap:nowrap!important}
+  html body.arena-ativa.papel-mestre #ordem-lista,
+  html body.arena-ativa.papel-jogador #ordem-lista{
+    flex:1 1 0!important;height:38px;max-height:38px;align-self:center;
+    align-items:center}
+  html body.arena-ativa #ordem-lista .ordem-item{flex:0 0 auto}
+  html body.arena-ativa #ordem-lista>p{margin:0;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  html body.arena-ativa.papel-mestre .ordem-acoes,
+  html body.arena-ativa.papel-jogador .ordem-acoes{width:auto!important;max-width:none!important}
+  html body.arena-ativa.papel-mestre .ordem-acoes .btn,
+  html body.arena-ativa.papel-jogador .ordem-acoes .btn{
+    padding:5px 8px!important;font-size:.9rem!important;min-height:38px}
+  html body.arena-ativa.papel-mestre #banner-vez,
+  html body.arena-ativa.papel-jogador #banner-vez{font-size:.95rem!important}
+}
 </style>
 </head>
 <body class="arena-livro">
