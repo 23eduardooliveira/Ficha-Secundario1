@@ -2571,6 +2571,214 @@ body.view-criacao #tela-arena,body.view-funcoes #tela-arena,body.view-criacao #p
  .ordem-botoes{display:flex;flex-wrap:wrap;gap:6px}
 }
 </style>
+<style id="arena-redesign-final-css">
+/* ===== Redesign 31-12 FINAL: substitui o layout antigo da Batalha =====
+   Espelha a simulação revisada aprovada: barra Batalha/Criação/Funções,
+   faixa de rodada/ordem, Agora à esquerda, ator à direita, registro
+   embaixo à esquerda, skills no centro embaixo, Turno embaixo à direita.
+   Especificidade acima das camadas legadas (Layout A/C, capítulos I–VI),
+   que continuam existindo só como fluxos internos (painel de capítulo
+   vira sobreposição aberta pela Criação), nunca como layout da Batalha. */
+body.arena-ativa.papel-mestre .topo,
+body.arena-ativa.papel-jogador .topo{
+  display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;height:54px;
+  max-width:none;margin:0;padding:6px 12px;z-index:95;align-items:center;gap:10px;
+  background:rgba(16,12,9,.94);border:none;border-bottom:1px solid #6b4a2f;
+  border-radius:0;box-shadow:0 8px 28px rgba(0,0,0,.55);backdrop-filter:blur(10px)}
+body.arena-ativa.papel-mestre .topo h1,
+body.arena-ativa.papel-jogador .topo h1{
+  display:block;font-size:1.05rem;letter-spacing:.06em;color:#ffb454;white-space:nowrap;margin:0}
+body.arena-ativa.papel-mestre .topo .acoes,
+body.arena-ativa.papel-jogador .topo .acoes{display:none!important}
+body.arena-ativa.papel-mestre .redesign-nav,
+body.arena-ativa.papel-jogador .redesign-nav{
+  display:flex!important;gap:6px;margin-left:auto;align-items:center}
+body.arena-ativa.papel-mestre #abas-capitulo,
+body.arena-ativa.papel-jogador #abas-capitulo,
+body.arena-ativa.papel-mestre .capitulos-chips,
+body.arena-ativa.papel-jogador .capitulos-chips,
+body.arena-ativa.papel-mestre #btn-lista-capitulos,
+body.arena-ativa.papel-jogador #btn-lista-capitulos{display:none!important}
+body.arena-ativa.papel-mestre #ordem-turno,
+body.arena-ativa.papel-jogador #ordem-turno{
+  position:fixed!important;top:62px!important;left:8px!important;right:8px!important;height:52px;min-height:52px;
+  z-index:70;display:flex;align-items:center;gap:10px;padding:6px 10px;margin:0;
+  background:rgba(23,17,13,.92);border:1px solid #6b4a2f;border-radius:12px;
+  box-shadow:0 14px 36px rgba(0,0,0,.55);backdrop-filter:blur(10px);pointer-events:auto}
+body.arena-ativa.papel-mestre .ordem-controles,
+body.arena-ativa.papel-jogador .ordem-controles{
+  flex:0 0 auto;width:auto;min-width:0;max-width:none;display:flex;align-items:center;gap:8px}
+body.arena-ativa.papel-mestre #banner-vez,
+body.arena-ativa.papel-jogador #banner-vez{
+  font-size:1.3rem;color:#ffb454;font-weight:800;white-space:nowrap}
+body.arena-ativa.papel-mestre #banner-detalhe,
+body.arena-ativa.papel-jogador #banner-detalhe{display:none!important}
+body.arena-ativa.papel-mestre #ordem-lista,
+body.arena-ativa.papel-jogador #ordem-lista{
+  flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;
+  align-items:center;justify-content:flex-start;padding:0;scrollbar-width:none}
+body.arena-ativa.papel-mestre .ordem-acoes,
+body.arena-ativa.papel-jogador .ordem-acoes{flex:0 0 auto;display:flex;align-items:center;gap:6px;position:static!important}
+body.arena-ativa.papel-mestre #sala-info,
+body.arena-ativa.papel-jogador #sala-info{display:none!important}
+body.arena-ativa.papel-mestre #btn-registro-celular,
+body.arena-ativa.papel-jogador #btn-registro-celular{display:inline-flex!important}
+body.arena-ativa.papel-mestre #painel-agora,
+body.arena-ativa.papel-jogador #painel-agora{
+  display:block;position:fixed!important;left:8px!important;top:122px!important;width:252px;z-index:45;
+  max-height:calc(100dvh - 286px);overflow-y:auto;border-radius:12px;
+  background:rgba(23,17,13,.92);backdrop-filter:blur(10px)}
+body.arena-ativa.papel-mestre #popup-acao,
+body.arena-ativa.papel-jogador #popup-acao{
+  position:fixed!important;right:8px!important;top:122px!important;bottom:auto!important;left:auto!important;width:300px;z-index:47;
+  max-height:calc(100dvh - 286px);overflow-y:auto;border-radius:12px;
+  background:rgba(23,17,13,.94);backdrop-filter:blur(10px)}
+body.arena-ativa.papel-mestre #popup-acao .comando-direita,
+body.arena-ativa.papel-jogador #popup-acao .comando-direita{display:none!important}
+body.arena-ativa.papel-mestre #popup-acao .abas-ataque,
+body.arena-ativa.papel-jogador #popup-acao .abas-ataque{display:none!important}
+body.arena-ativa.papel-mestre #popup-acao .comando-skills,
+body.arena-ativa.papel-jogador #popup-acao .comando-skills{
+  position:fixed!important;left:268px!important;right:316px!important;bottom:8px!important;top:auto!important;height:148px;z-index:44;
+  background:rgba(23,17,13,.94);border:1px solid #6b4a2f;border-radius:12px;
+  padding:10px;overflow:auto;box-shadow:0 16px 44px rgba(0,0,0,.65);backdrop-filter:blur(10px)}
+body.arena-ativa.papel-mestre #registro-lateral,
+body.arena-ativa.papel-jogador #registro-lateral{
+  position:fixed!important;left:8px!important;bottom:8px!important;top:auto!important;width:252px;height:148px;min-height:0;
+  z-index:45;margin:0;border-radius:12px}
+body.arena-ativa.papel-mestre .ordem-botoes,
+body.arena-ativa.papel-jogador .ordem-botoes{
+  position:fixed!important;right:8px!important;bottom:8px!important;top:auto!important;left:auto!important;width:300px;z-index:46;
+  display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:auto;
+  gap:7px;padding:34px 10px 10px;margin:0;
+  background:rgba(23,17,13,.94);border:1px solid #6b4a2f;border-radius:12px;
+  box-shadow:0 16px 44px rgba(0,0,0,.65);backdrop-filter:blur(10px)}
+body.arena-ativa.papel-mestre .ordem-botoes::before,
+body.arena-ativa.papel-jogador .ordem-botoes::before{
+  content:"Turno";position:absolute;top:8px;left:12px;color:#ffb454;
+  font-weight:800;font-size:1.05rem}
+body.arena-ativa.papel-mestre .ordem-botoes .btn,
+body.arena-ativa.papel-jogador .ordem-botoes .btn{
+  min-height:44px;width:100%;padding:6px 8px!important;font-size:14px!important}
+body.arena-ativa.papel-mestre #btn-iniciar,
+body.arena-ativa.papel-jogador #btn-iniciar{grid-column:1/-1}
+body.arena-ativa.papel-mestre #btn-finalizar-turno,
+body.arena-ativa.papel-jogador #btn-finalizar-turno{
+  grid-column:1/-1;background:linear-gradient(#2e7d4f,#1d5c38);
+  border-color:#43c273;color:#fff;font-weight:800}
+body.arena-ativa.papel-mestre .ordem-botoes .teste-externo-botoes,
+body.arena-ativa.papel-jogador .ordem-botoes .teste-externo-botoes{
+  display:flex;gap:4px;align-items:stretch}
+body.arena-ativa.papel-mestre .mapa-cabecalho,
+body.arena-ativa.papel-jogador .mapa-cabecalho{
+  position:fixed;left:268px;top:122px;z-index:30}
+body.arena-ativa.papel-mestre .mapa-vista-controles,
+body.arena-ativa.papel-jogador .mapa-vista-controles{
+  position:fixed;right:316px;top:122px;bottom:auto;z-index:30}
+body.arena-ativa.papel-mestre #painel-capitulo,
+body.arena-ativa.papel-jogador #painel-capitulo{
+  position:fixed!important;z-index:88;top:122px;right:8px;bottom:8px;
+  width:min(920px,94vw);max-width:94vw;height:auto!important;max-height:none!important;
+  margin:0;overflow:auto;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.8)}
+body.arena-ativa.papel-mestre #painel-capitulo.recolhido,
+body.arena-ativa.papel-jogador #painel-capitulo.recolhido{display:none!important}
+body.view-criacao #painel-agora,body.view-funcoes #painel-agora,
+body.view-criacao #ordem-turno,body.view-funcoes #ordem-turno,
+body.view-criacao #registro-lateral,body.view-funcoes #registro-lateral,
+body.view-criacao .ordem-botoes,body.view-funcoes .ordem-botoes{display:none!important}
+
+body.arena-ativa.papel-mestre #ordem-turno,
+body.arena-ativa.papel-jogador #ordem-turno,
+body.arena-ativa.papel-mestre #popup-acao,
+body.arena-ativa.papel-jogador #popup-acao{backdrop-filter:none!important;filter:none!important;transform:none!important}
+body.arena-ativa.papel-mestre .ordem-acoes::before,
+body.arena-ativa.papel-jogador .ordem-acoes::before{content:none!important;display:none!important}
+body.arena-ativa.papel-mestre .ordem-acoes,
+body.arena-ativa.papel-jogador .ordem-acoes{flex-direction:row!important;height:auto!important;max-height:44px}
+body.arena-ativa.papel-mestre .ordem-acoes-botoes,
+body.arena-ativa.papel-jogador .ordem-acoes-botoes{display:flex!important;gap:6px;align-items:center;width:auto!important}
+
+body.arena-ativa.papel-mestre .ordem-controles,
+body.arena-ativa.papel-jogador .ordem-controles,
+body.arena-ativa.papel-mestre #ordem-lista,
+body.arena-ativa.papel-jogador #ordem-lista{position:static!important;transform:none!important}
+body.arena-ativa.papel-mestre #registro-lateral h3,
+body.arena-ativa.papel-jogador #registro-lateral h3{white-space:nowrap}
+@media (max-width:900px){
+  body.arena-ativa.papel-mestre .topo,
+  body.arena-ativa.papel-jogador .topo{height:50px;padding:5px 8px}
+  body.arena-ativa.papel-mestre .topo h1,
+  body.arena-ativa.papel-jogador .topo h1{display:none!important}
+  body.arena-ativa.papel-mestre .redesign-nav,
+  body.arena-ativa.papel-jogador .redesign-nav{margin-left:0;width:100%;justify-content:space-between}
+  body.arena-ativa.papel-mestre .redesign-nav button,
+  body.arena-ativa.papel-jogador .redesign-nav button{padding:7px 9px}
+  body.arena-ativa.papel-mestre #ordem-turno,
+  body.arena-ativa.papel-jogador #ordem-turno{top:56px;left:6px;right:6px;height:48px;min-height:48px}
+  body.arena-ativa.papel-mestre #banner-vez,
+  body.arena-ativa.papel-jogador #banner-vez{font-size:1.05rem}
+  body.arena-ativa.papel-mestre #painel-agora,
+  body.arena-ativa.papel-jogador #painel-agora{
+    display:block!important;left:6px;right:6px;top:110px;width:auto;
+    max-height:none;overflow:hidden;padding:7px 10px;z-index:45}
+  body.arena-ativa.papel-mestre #painel-agora .agora-passo,
+  body.arena-ativa.papel-jogador #painel-agora .agora-passo,
+  body.arena-ativa.papel-mestre #painel-agora p:first-of-type,
+  body.arena-ativa.papel-jogador #painel-agora p:first-of-type{display:none!important}
+  body.arena-ativa.papel-mestre #painel-agora h2,
+  body.arena-ativa.papel-jogador #painel-agora h2{font-size:1rem;margin:0}
+  body.arena-ativa.papel-mestre #popup-acao,
+  body.arena-ativa.papel-jogador #popup-acao{
+    left:6px;right:6px;top:auto;bottom:118px;width:auto;
+    max-height:44dvh;z-index:47}
+  body.arena-ativa.papel-mestre #popup-acao .comando-skills,
+  body.arena-ativa.papel-jogador #popup-acao .comando-skills{
+    position:static;height:auto;max-height:132px;margin-top:8px}
+  body.arena-ativa.papel-mestre .ordem-botoes,
+  body.arena-ativa.papel-jogador .ordem-botoes{
+    left:6px;right:6px;bottom:6px;width:auto;padding:30px 8px 8px;
+    grid-template-columns:repeat(4,1fr)!important;z-index:48}
+  body.arena-ativa.papel-mestre .ordem-botoes .btn,
+  body.arena-ativa.papel-jogador .ordem-botoes .btn{min-height:42px;font-size:12.5px!important}
+  body.arena-ativa.papel-mestre #btn-iniciar,
+  body.arena-ativa.papel-jogador #btn-iniciar,
+  body.arena-ativa.papel-mestre #btn-finalizar-turno,
+  body.arena-ativa.papel-jogador #btn-finalizar-turno{grid-column:span 2}
+  body.arena-ativa.papel-mestre .mapa-cabecalho,
+  body.arena-ativa.papel-jogador .mapa-cabecalho{left:6px;top:196px}
+  body.arena-ativa.papel-mestre .mapa-vista-controles,
+  body.arena-ativa.papel-jogador .mapa-vista-controles{right:6px;top:196px}
+  body.arena-ativa.papel-mestre #painel-capitulo,
+  body.arena-ativa.papel-jogador #painel-capitulo{top:110px;left:6px;right:6px;width:auto}
+}
+
+@media (max-width:900px){
+  html body.arena-ativa.papel-mestre #painel-agora,
+  html body.arena-ativa.papel-jogador #painel-agora{
+    height:auto!important;max-height:132px!important;bottom:auto!important}
+  html body.arena-ativa.papel-mestre #popup-acao,
+  html body.arena-ativa.papel-jogador #popup-acao{
+    display:flex!important;flex-direction:column!important;
+    left:6px!important;right:6px!important;top:auto!important;bottom:126px!important;
+    width:auto!important;height:auto!important;max-height:42dvh!important;overflow-y:auto!important}
+  html body.arena-ativa.papel-mestre #popup-acao.minimizado,
+  html body.arena-ativa.papel-jogador #popup-acao.minimizado{max-height:64px!important}
+  html body.arena-ativa.papel-mestre .ordem-botoes,
+  html body.arena-ativa.papel-jogador .ordem-botoes{
+    left:6px!important;right:6px!important;bottom:6px!important;top:auto!important;
+    width:auto!important;max-width:none!important}
+  html body.arena-ativa.papel-mestre #registro-lateral,
+  html body.arena-ativa.papel-jogador #registro-lateral{
+    left:6px!important;bottom:126px!important;width:min(320px,92vw)!important;height:180px!important}
+}
+
+html body.arena-ativa.papel-mestre .popup-acao-titulo h2::before,
+html body.arena-ativa.papel-jogador .popup-acao-titulo h2::before{content:""!important}
+@media (max-width:900px){
+  html body.arena-ativa.papel-mestre .ordem-botoes,
+  html body.arena-ativa.papel-jogador .ordem-botoes{grid-template-columns:1fr 1fr!important}
+}
+</style>
 </head>
 <body class="arena-livro">
 <header class="topo">
